@@ -1,17 +1,27 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/features/auth/supabase-server";
+import { PrintReport } from "@/features/reporting/print-report";
 import { activityTotals, reportingCsv, reportingPeriod, type ActivityRow } from "@/features/reporting/activity";
 
 export const dynamic = "force-dynamic";
 
 const labels: Record<string, string> = {
   registered_accounts: "الحسابات المسجلة",
+  attendance_present: "حضور",
+  attendance_absent: "غياب",
+  attendance_late: "تأخير",
+  attendance_unmarked: "حضور غير مسجل",
+  finance_net_collections: "صافي التحصيل",
   enrollments_created: "التسجيلات الجديدة",
   lessons_completed: "الدروس المكتملة",
   sessions_scheduled: "الجلسات المجدولة",
   sessions_completed: "الجلسات المكتملة",
   sessions_cancelled: "الجلسات الملغاة",
+  cases_first_reply_count: "حالات تم الرد عليها",
+  cases_first_reply_seconds: "إجمالي وقت الرد الأول (ثانية)",
+  cases_first_resolution_count: "حالات تم حلها",
+  cases_first_resolution_seconds: "إجمالي وقت الحل الأول (ثانية)",
   cases_new: "الحالات الجديدة",
   "cases_in-progress": "الحالات قيد العمل",
   cases_resolved: "الحالات المغلقة",
@@ -28,7 +38,14 @@ const labels: Record<string, string> = {
   finance_revenue_recognized: "الإيراد المعترف به",
 };
 
-type Query = { from?: string; until?: string; course?: string; metric?: string; page?: string };
+const domains = {
+  executive: { label: "الحسابات", prefixes: ["registered_"] },
+  academic: { label: "التعليم", prefixes: ["enrollments_", "lessons_", "attendance_", "sessions_"] },
+  operations: { label: "العمليات", prefixes: ["cases_", "teacher_applications_"] },
+  finance: { label: "المالية", prefixes: ["finance_"] },
+};
+
+type Query = { domain?: string; from?: string; until?: string; course?: string; group?: string; metric?: string; page?: string };
 const pageSize = 50;
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Query> }) {
@@ -37,16 +54,19 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", dateStyle: "short" }).format(new Date());
   const period = reportingPeriod(query.from, query.until, today);
   const course = query.course || undefined;
-  const validCourse = !course || /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(course);
-  const args = { p_course: course };
-  const result = period && validCourse && client
+  const group = query.group || undefined;
+  const validFilters = [course, group].every((value) => !value || /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value));
+  const args = { p_course: course, p_group: group };
+  const result = period && validFilters && client
     ? await Promise.all([
         client.rpc("reporting_activity", { ...args, p_from: period.from, p_until: period.until }),
         client.rpc("reporting_activity", { ...args, p_from: period.previousFrom, p_until: period.from }),
       ])
     : null;
-  const rows: ActivityRow[] = result?.[0].data ?? [];
-  const previous = activityTotals(result?.[1].data ?? []);
+  const selectedDomain = Object.entries(domains).find(([key]) => key === query.domain)?.[1];
+  const inDomain = ({ metric }: ActivityRow) => !selectedDomain || selectedDomain.prefixes.some((prefix) => metric.startsWith(prefix));
+  const rows: ActivityRow[] = (result?.[0].data ?? []).filter(inDomain);
+  const previous = activityTotals((result?.[1].data ?? []).filter(inDomain));
   const totals = activityTotals(rows);
   const filtered = query.metric ? rows.filter(({ metric }) => metric === query.metric) : rows;
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -63,14 +83,23 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   return <main id="main-content" className="dashboard-width space-y-5 py-6" dir="rtl">
     <h1 className="text-2xl font-bold">تقارير النشاط</h1>
-    <form className="soft-card flex flex-wrap items-end gap-3 p-4">
+    <form className="soft-card flex flex-wrap items-end gap-3 p-4 print:hidden">
+      <label>مجال التقرير <select name="domain" defaultValue={query.domain ?? ""} className="field">
+        <option value="">جميع المجالات</option>
+        {Object.entries(domains).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
+      </select></label>
       <label>من <input name="from" type="date" required defaultValue={query.from ?? period?.from} className="field" /></label>
       <label>إلى (غير شامل) <input name="until" type="date" required defaultValue={query.until ?? period?.until} className="field" /></label>
       <label>معرف المقرر <input name="course" dir="ltr" defaultValue={course} className="field" /></label>
+      <label>معرف المجموعة <input name="group" dir="ltr" defaultValue={group} className="field" /></label>
       <button className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">عرض التقرير</button>
     </form>
-    {failed ? <p role="alert">{!period || !validCourse ? "تحقق من المقرر والفترة. الحد الأقصى ٩٣ يوماً." : "تعذر تحميل التقرير. تحقق من صلاحياتك وحاول مرة أخرى."}</p> :
+    {failed ? <p role="alert">{!period || !validFilters ? "تحقق من المقرر والفترة. الحد الأقصى ٩٣ يوماً." : "تعذر تحميل التقرير. تحقق من صلاحياتك وحاول مرة أخرى."}</p> :
       <>
+        <div className="flex items-center justify-between gap-3">
+          <p dir="ltr">{period?.from} / {period?.until}</p>
+          <PrintReport />
+        </div>
         {rows.length === 0 && <p>لا توجد سجلات متاحة في الفترة المحددة.</p>}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[...new Set([...totals.keys(), ...previous.keys()])].map((metric) =>

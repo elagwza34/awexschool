@@ -1,4 +1,4 @@
-const portalRoute = /^\/(?:student|teacher|parent|admin|manager|support|customer-service|workspace|messages|notifications|finance|exams|exam-management)(?:\/|$)/;
+const portalRoute = /^\/(?:student|teacher|parent|admin|manager|support|customer-service|workspace|messages|notifications|finance|reports|exams|exam-management)(?:\/|$)/;
 const adminRoute = /^\/(?:admin|manager)(?:\/|$)/;
 const customerServiceRoute = /^\/customer-service(?:\/|$)/;
 const authRoute = /^\/(?:login|register)(?:\/|$)/;

@@ -55,6 +55,7 @@ export const liveDashboardPaths = new Set([
   "/messages",
   "/notifications",
   "/finance",
+  "/reports",
   "/exams",
   "/exam-management",
   ...dashboardRoles.flatMap(({ role }) => dashboardLinks(role).map(({ href }) => href)),

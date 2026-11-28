@@ -27,7 +27,7 @@ test("retired owner routes remain absent", async ({ request }) => {
 });
 
 test("guests cannot enter any supported live portal namespace", async ({ request }) => {
-  for (const path of ["/owner", "/student", "/student/progress", "/teacher", "/teacher/progress", "/parent", "/parent/progress", "/admin", "/manager", "/manager/requests", "/support", "/support/activity", "/support/requests", "/messages", "/notifications"]) {
+  for (const path of ["/owner", "/student", "/student/progress", "/teacher", "/teacher/progress", "/parent", "/parent/progress", "/admin", "/manager", "/manager/requests", "/support", "/support/activity", "/support/requests", "/messages", "/notifications", "/reports"]) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(307);
     expect(response.headers().location, path).toBe(`/login?next=${encodeURIComponent(path)}`);
