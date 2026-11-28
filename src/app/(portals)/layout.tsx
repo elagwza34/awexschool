@@ -20,6 +20,8 @@ export default async function PortalsLayout({ children }: { children: ReactNode 
             <LivePortalNavigation name={account.name} roles={account.roles} />
             <div className="dashboard-width flex items-center justify-end gap-4 pt-2">
               <Link href="/messages" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">?????????</Link>
+              {account.roles.some((role) => ["student","parent","teacher","admin","owner","manager"].includes(role)) &&
+                <Link href="/exams" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">الاختبارات</Link>}
               <Notifications compact />
             </div>
             {children}

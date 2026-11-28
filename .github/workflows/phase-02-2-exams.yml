@@ -1,0 +1,59 @@
+name: Phase 02.2 isolated examinations
+on:
+  push:
+    branches: [phase-02-2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-realtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.119.0
+      - name: Create isolated stack
+        run: |
+          mkdir -p "$RUNNER_TEMP/liveschool-supabase"
+          cd "$RUNNER_TEMP/liveschool-supabase"
+          supabase init
+          supabase start -x studio,imgproxy,logflare,vector,edge-runtime,storage-api,supavisor,postgres-meta,inbucket --ignore-health-check > "$RUNNER_TEMP/supabase-start.log" 2>&1 || { tail -12 "$RUNNER_TEMP/supabase-start.log"; exit 1; }
+          supabase status -o env > "$RUNNER_TEMP/supabase-local.env"
+      - name: Apply candidate schema
+        run: |
+          db='postgresql://postgres:postgres@127.0.0.1:54322/postgres'
+          psql -Xq -v ON_ERROR_STOP=1 "$db" -c 'create schema liveschool_internal; grant usage on schema liveschool_internal to authenticated;'
+          sed -n '/^create table public.profiles/,$p' tests/database/messaging-baseline.sql | psql -Xq -v ON_ERROR_STOP=1 "$db"
+          psql -Xq -v ON_ERROR_STOP=1 "$db" -f supabase/migrations/20261128150000_messaging.sql -f supabase/migrations/20261128150100_messaging_reminders.sql -f supabase/migrations/20261128160000_exam_core.sql -f supabase/migrations/20261128160100_exam_jobs.sql
+      - name: Install application and browser
+        run: |
+          npm ci --no-audit
+          npx playwright install --with-deps chromium
+      - name: Verify real Supabase exams with Chromium
+        run: |
+          set -eo pipefail
+          source "$RUNNER_TEMP/supabase-local.env"
+          test "$API_URL" = 'http://127.0.0.1:54321'
+          export QA_ADMIN_KEY="$SERVICE_ROLE_KEY"
+          unset SERVICE_ROLE_KEY API_URL
+          export NEXT_PUBLIC_SUPABASE_URL='http://127.0.0.1:54321'
+          export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_LIVESCHOOL_TEST_ALLOWED_PUBLISHABLE_KEY="$ANON_KEY"
+          export LIVESCHOOL_ENV=test NEXT_PUBLIC_LIVESCHOOL_ENV=test
+          export LIVESCHOOL_WEB_ORIGIN='http://127.0.0.1:3100'
+          npm run build:test
+          npm run start -- --port 3100 > "$RUNNER_TEMP/app.log" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 45); do
+            if curl -fsS -o /dev/null http://127.0.0.1:3100/login; then break; fi
+            sleep 1
+          done
+          node --test tests/database/exam-browser.test.mjs

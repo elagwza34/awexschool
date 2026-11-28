@@ -9,6 +9,9 @@ type Notice = { id: string; event_type: string; source_id: string | null; thread
 const labels: Record<string, string> = {
   message: "رسالة جديدة", announcement: "إعلان إداري", enrollment_active: "تم قبول التسجيل",
   enrollment_declined: "لم يُقبل التسجيل", assignment_new: "واجب جديد", assignment_submitted: "تم تسليم واجب",
+  exam_published: "اختبار جديد", exam_reminder: "اختبار قريب", exam_rescheduled: "تغيير موعد الاختبار",
+  exam_submitted: "تم تسليم الاختبار", exam_graded: "اكتمل التصحيح",
+  exam_result: "نتيجة اختبار منشورة", exam_corrected: "تم تصحيح نتيجة الاختبار",
   session_upcoming: "حصة قادمة", session_changed: "تم تعديل الحصة", session_cancelled: "تم إلغاء الحصة",
   attendance_changed: "تحديث الحضور", teacher_application: "تحديث طلب التدريس", support_reply: "رد على طلب الدعم",
 };
@@ -16,6 +19,7 @@ function destination(notice: Notice, roles: string[]) {
   if (notice.thread_id) return `/messages?thread=${encodeURIComponent(notice.thread_id)}`;
   if (notice.event_type === "support_reply" && notice.source_id) return `/messages?ticket=${encodeURIComponent(notice.source_id)}`;
   if (notice.event_type === "teacher_application" && notice.source_id) return `/teachers/track?reference=${encodeURIComponent(notice.source_id)}`;
+  if (notice.event_type.startsWith("exam_")) return "/exams";
   const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));
   if (academicRole && notice.event_type.startsWith("assignment_")) return `/${academicRole}/assignments`;
   if (academicRole && notice.event_type.startsWith("session_")) return `/${academicRole}/schedule`;

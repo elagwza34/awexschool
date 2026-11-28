@@ -35,7 +35,7 @@ const headers = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 
-const portalPath = /^\/(?:owner$|(?:admin|manager|support|customer-service|teacher|student|parent|workspace|messages|notifications)(?:\/|$))/;
+const portalPath = /^\/(?:owner$|(?:admin|manager|support|customer-service|teacher|student|parent|workspace|messages|notifications|exams|exam-management)(?:\/|$))/;
 const globalLockExemptPaths = new Set([
   "/login", "/register", "/account", "/account/callback", "/reset-password",
   "/teachers/apply", "/teachers/track", "/dashboards",
@@ -241,7 +241,7 @@ async function continueRoutedRequest(
     const access = verifiedAccess ?? await continueRequest(request);
     return redirectWithCookies(request, "/account?portal=student", access.response);
   }
-  if (portalPath.test(pathname) && !liveDashboardPaths.has(pathname)) {
+  if (portalPath.test(pathname) && !liveDashboardPaths.has(pathname) && !/^\/exams\/[a-f0-9-]{36}$/.test(pathname)) {
     const access = verifiedAccess ?? await continueRequest(request);
     const destination = new URL("/account", request.url);
     destination.searchParams.set("message", "section-unavailable");

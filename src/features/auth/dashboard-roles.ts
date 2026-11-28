@@ -54,6 +54,8 @@ export function isAdminWorkspace(path: string) {
 export const liveDashboardPaths = new Set([
   "/messages",
   "/notifications",
+  "/exams",
+  "/exam-management",
   ...dashboardRoles.flatMap(({ role }) => dashboardLinks(role).map(({ href }) => href)),
   "/admin/permissions",
   "/admin/settings",
