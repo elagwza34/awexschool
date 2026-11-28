@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { createClient } from "@supabase/supabase-js";
@@ -94,6 +94,15 @@ test("authenticated browser sends through real Supabase, receives over WebSocket
     await teacherPage.reload();
     await teacherPage.getByText("المحادثة غير متاحة.", { exact: true }).waitFor();
     assert.equal(await teacherPage.getByText(message, { exact: true }).count(), 0);
+    await studentPage.goto(web + "/messages");
+    await studentPage.getByText("طلب دعم جديد", { exact: true }).click();
+    await studentPage.getByLabel("عنوان الطلب").fill("Synthetic authenticated ticket");
+    await studentPage.getByLabel("تفاصيل الطلب").fill("Synthetic details for the test runner.");
+    await studentPage.getByRole("button", { name: "إرسال طلب الدعم", exact: true }).click();
+    await studentPage.waitForURL((url) => url.searchParams.has("ticket"));
+    await studentPage.getByRole("heading", { name: "Synthetic authenticated ticket" }).waitFor();
+    const isolatedTickets = value(await outsider.client.rpc("messaging_tickets"));
+    assert.equal(isolatedTickets.length, 0);
     const job = await db.query("select active from cron.job where jobname='liveschool-session-reminders'");
     assert.equal(job.rows[0]?.active, true);
   } finally {

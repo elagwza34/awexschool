@@ -150,7 +150,7 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
       p_request: ticketToken.current.id, p_title: values.get("title"), p_body: values.get("body"),
     });
     setPending(false);
-    if (failure || !data) setError("????? ??? ??? ?????.");
+    if (failure || !data) setError("تعذّر فتح طلب الدعم.");
     else window.location.assign(messagesHref("ticket", data));
   }
 
@@ -198,7 +198,7 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
           </Link></li>)}
           {tickets.filter(({ title }) => matches(title)).map((ticket) => <li key={ticket.id}>
             <Link aria-current={ticket.id === ticketId ? "page" : undefined} className="block min-h-11 py-2 text-primary underline" href={messagesHref("ticket", ticket.id)}>
-              {ticket.title}{ticket.unread > 0 ? ` (${ticket.unread} ??? ?????)` : ""}
+              {ticket.title}{ticket.unread > 0 ? ` (${ticket.unread} غير مقروء)` : ""}
             </Link>
           </li>)}</ul>
         {!!contacts.length && <details><summary className="cursor-pointer font-semibold">محادثة جديدة</summary>
@@ -207,7 +207,14 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
           </li>)}</ul>
         </details>}
         {canOpenCase && <button type="button" className="min-h-11 text-primary underline" disabled={pending} onClick={() => void open()}>محادثة مع الإدارة</button>}
-        <Link href="/contact" className="block min-h-11 text-primary underline">طلب دعم جديد</Link>
+        <details>
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">طلب دعم جديد</summary>
+          <form onSubmit={openTicket} className="grid gap-2">
+            <label className="grid gap-1">عنوان الطلب<input name="title" className="field" minLength={3} maxLength={120} required /></label>
+            <label className="grid gap-1">تفاصيل الطلب<textarea name="body" className="field min-h-20" minLength={3} maxLength={2000} required /></label>
+            <button type="submit" className="min-h-11 text-primary underline" disabled={pending}>إرسال طلب الدعم</button>
+          </form>
+        </details>
       </aside>
       <section className="soft-card min-w-0 space-y-4 p-4">
         {!selectedThread && !selectedTicket ? <p>{threadId || ticketId ? "المحادثة غير متاحة." : "اختر محادثة لعرض الرسائل."}</p> : <>
