@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import pg from "pg";
@@ -56,12 +56,12 @@ test("real isolated exam browser workflow, timing, and concurrent requests", {ti
     await Promise.all([page.waitForURL(origin+"/exams"),page.locator("form button[type=submit]").click()]);
     await page.goto(origin+"/exams/"+attempt);
     assert.ok(!(await page.content()).includes("answer_key"));
-    await page.getByRole("radio",{name:"Correct choice"}).check();
+    await page.getByRole("radio",{name:"Correct choice",exact:true}).check();
     await page.waitForFunction(async ({base,key,attempt})=>{
       return Boolean(base && key && attempt && document.querySelector('[role=status]')?.textContent?.includes("تم حفظ"));
     },{base,key,attempt});
     await page.reload();
-    assert.equal(await page.getByRole("radio",{name:"Correct choice"}).isChecked(),true);
+    assert.equal(await page.getByRole("radio",{name:"Correct choice",exact:true}).isChecked(),true);
     const submissions=await Promise.all(Array.from({length:6},()=>student.client.rpc("exam_submit",{p_attempt:attempt})));
     assert.ok(submissions.every((result)=>read(result)===read(submissions[0])));
     assert.equal(read(await student.client.rpc("exam_results")).length,0);

@@ -305,6 +305,9 @@ begin
   from academic.questions q left join academic.answers r on r.attempt=a.id and r.ordinal=q.ordinal
   where q.version=a.version and q.scoring<>'manual';
   perform liveschool_internal.notify_event(a.student,'exam_submitted',a.id::text,a.exam);
+  if not exists(select 1 from academic.questions where version=a.version and scoring='manual') then
+    perform liveschool_internal.notify_event(a.student,'exam_graded',a.id::text,a.exam);
+  end if;
   return a.submitted_at;
 end;
 $$;
