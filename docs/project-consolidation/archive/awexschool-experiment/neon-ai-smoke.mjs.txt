@@ -1,0 +1,56 @@
+import { existsSync } from 'node:fs';
+import { loadEnvFile } from 'node:process';
+import { neon } from '@neon/ai-sdk-provider';
+import { generateText } from 'ai';
+
+async function main() {
+  const envFile = existsSync('.env') ? '.env' : '.env.local';
+  if (existsSync(envFile)) loadEnvFile(envFile);
+
+  const baseUrl = process.env.NEON_AI_GATEWAY_BASE_URL;
+  const token = process.env.NEON_AI_GATEWAY_TOKEN;
+  if (!baseUrl || !token) {
+    throw new Error('Gateway credentials are missing. Run neon deploy from the app root.');
+  }
+
+  const response = await fetch(new URL('/v1/models', baseUrl), {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new Error(`Model listing returned HTTP ${response.status}.`);
+
+  const { data } = await response.json();
+  const enabled = data.filter((model) => model.enabled === true);
+  console.log('Enabled models:', enabled.map((model) => model.id).join(', ') || 'none');
+  if (enabled.length === 0) {
+    const reasons = [...new Set(data.map((model) => model.unavailable_reason).filter(Boolean))];
+    throw new Error(`No models are enabled (${reasons.join(', ') || 'reason unavailable'}).`);
+  }
+
+  const preferred = ['claude-haiku-4-5', 'gemini-3-flash', 'gpt-5-mini'];
+  const modelId = preferred.find((id) => enabled.some((model) => model.id === id))
+    ?? enabled.find((model) => model.architecture?.output_modalities?.includes('text'))?.id;
+  if (!modelId) throw new Error('No enabled text model was found.');
+
+  let reply;
+  try {
+    ({ text: reply } = await generateText({
+      model: neon(modelId),
+      prompt: 'In one short sentence, give a friendly study tip for a student.',
+      maxOutputTokens: 120,
+      maxRetries: 0,
+      abortSignal: AbortSignal.timeout(30_000),
+    }));
+  } catch (error) {
+    const status = Number.isInteger(error?.statusCode) ? ` (HTTP ${error.statusCode})` : '';
+    throw new Error(`Model request failed${status}.`);
+  }
+
+  if (!reply?.trim()) throw new Error('The model returned an empty reply.');
+  console.log(`${modelId}: ${reply.trim()}`);
+}
+
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
