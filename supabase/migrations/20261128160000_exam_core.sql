@@ -41,7 +41,7 @@ create table academic.questions (
   options jsonb not null default '[]',
   answer_key jsonb,
   scoring text not null check (scoring in ('exact','partial','manual')),
-  points numeric(10,2) not null check (points>0),
+  points numeric(10,2) not null check (points between 0.01 and 99999999.99),
   primary key(version,ordinal),
   check (jsonb_typeof(options)='array'),
   check ((kind in ('single','boolean') and scoring='exact')
@@ -204,7 +204,7 @@ returns uuid language plpgsql security definer set search_path='' as $$
 declare x academic.exams; v uuid; item record;
 begin
   if not academic.manage(p_course,p_group,auth.uid()) then raise exception 'exam_denied' using errcode='42501'; end if;
-  if jsonb_typeof(p_questions) is distinct from 'array' or jsonb_array_length(p_questions) not between 1 and 200 then
+  if jsonb_typeof(p_questions) is distinct from 'array' or jsonb_array_length(p_questions) not between 1 and 200 or octet_length(p_questions::text)>600000 then
     raise exception 'exam_invalid_questions' using errcode='22023';
   end if;
   if p_exam is null then
@@ -250,7 +250,7 @@ begin
   if p_state='published' and v.state='draft' and v.closes_at>clock_timestamp() then
     perform pg_advisory_xact_lock(hashtextextended('academic.answer_reviews',0));
     if exists(select 1 from academic.questions q join academic.questions disclosed
-        on q.kind=disclosed.kind and q.prompt=disclosed.prompt and q.options=disclosed.options and q.answer_key=disclosed.answer_key
+        on q.kind=disclosed.kind and q.prompt=disclosed.prompt and q.options=disclosed.options and q.answer_key @> disclosed.answer_key and disclosed.answer_key @> q.answer_key
       join academic.versions pv on pv.id=disclosed.version join academic.answer_reviews reviewed on reviewed.exam=pv.exam
       where q.version=v.id)
     then raise exception 'exam_question_already_disclosed' using errcode='22023'; end if;
@@ -530,7 +530,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('academic.answer_reviews',0));
   if nullif(trim(p_reason),'') is null
     or exists(select 1 from academic.questions q join academic.versions base on base.id=q.version
-      join academic.questions shared on shared.kind=q.kind and shared.prompt=q.prompt and shared.options=q.options and shared.answer_key=q.answer_key
+      join academic.questions shared on shared.kind=q.kind and shared.prompt=q.prompt and shared.options=q.options and shared.answer_key @> q.answer_key and q.answer_key @> shared.answer_key
       join academic.versions other on other.id=shared.version
       where base.exam=x.id and other.exam<>x.id and (
         (other.state='published' and other.closes_at>clock_timestamp())
