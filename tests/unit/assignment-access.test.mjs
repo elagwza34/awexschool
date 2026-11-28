@@ -2,13 +2,19 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import test from "node:test";
 
+globalThis.assignmentAccessRpc = async (name, { p_course }) => {
+  assert.equal(name, "finance_learning_access");
+  assert.ok(p_course);
+  return { data: true, error: null };
+};
+
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "server-only") {
       return { url: "data:text/javascript,export {}", shortCircuit: true };
     }
     if (specifier === "@/features/auth/supabase-server") {
-      return { url: "data:text/javascript,export function ownerClient() { return null; }", shortCircuit: true };
+      return { url: "data:text/javascript,export function ownerClient() { return null; } export async function sessionClient() { return { rpc: globalThis.assignmentAccessRpc }; }", shortCircuit: true };
     }
     return nextResolve(specifier, context);
   },
