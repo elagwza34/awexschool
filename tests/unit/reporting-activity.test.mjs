@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { activityTotals, reportingCsv, reportingPeriod } from "../../src/features/reporting/activity.ts";
+import { activityTotals, reportingCsv, reportingPeriod, reportingRate, reportingDashboardHref } from "../../src/features/reporting/activity.ts";
 
 test("report date bounds enforce a contiguous comparison of equal length", () => {
   assert.deepEqual(reportingPeriod("2026-11-01", "2026-11-28", "2026-11-28"), {
@@ -29,4 +29,18 @@ test("CSV preserves negative numeric entries and rejects formula or delimiter in
     { day, metric: "=BAD()", amount: "1" },
     { day, metric: "finance_refund", amount: "+1+2" },
   ]), "date,metric,value\r\n2026-11-28,cases_in-progress,2\r\n2026-11-28,finance_refund,-10");
+});
+
+test("rates distinguish an empty cohort from zero and retain exact rounding", () => {
+  const totals = new Map([["due", 3n], ["complete", 2n], ["score_basis_points", 24500n]]);
+  assert.equal(reportingRate(totals, "complete", "due"), "66.67%");
+  assert.equal(reportingRate(totals, "score_basis_points", "due", 10000n), "81.67%");
+  assert.equal(reportingRate(totals, "missing", "due"), "0.00%");
+  assert.equal(reportingRate(totals, "complete", "missing"), null);
+});
+
+test("report navigation defaults to relevant domains for each role", () => {
+  for (const role of ["teacher", "student", "parent"]) assert.equal(reportingDashboardHref([role]), "/reports?domain=academic");
+  for (const role of ["support", "customer_service"]) assert.equal(reportingDashboardHref([role]), "/reports?domain=operations");
+  for (const role of ["owner", "admin", "manager"]) assert.equal(reportingDashboardHref([role]), "/reports");
 });

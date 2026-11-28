@@ -11,6 +11,13 @@ end $$;
 alter table public.lesson_completions add column if not exists completed_at timestamptz;
 alter table public.support_request_activity add column if not exists created_at timestamptz;
 alter table public.support_request_activity add column if not exists status text;
+alter table public.courses add column if not exists subject_id text;
+alter table public.learning_groups add column if not exists created_at timestamptz;
+create table if not exists public.grades (id text primary key, stage_id text);
+create table if not exists public.course_assignments (id uuid primary key, course_id uuid, due_on date);
+create table if not exists public.course_assignment_submissions (assignment_id uuid, student_id uuid, submitted_at timestamptz);
+alter table public.course_assignments add column if not exists due_on date;
+alter table public.course_assignment_submissions add column if not exists submitted_at timestamptz;
 alter table public.profiles add column if not exists created_at timestamptz;
 alter table public.course_enrollments add column if not exists created_at timestamptz;
 alter table public.class_sessions add column if not exists group_id uuid;
@@ -135,7 +142,7 @@ begin
   if public.reporting_activity('2026-11-01','2026-11-02') <> '[]'::jsonb then
     raise exception 'Undelegated admin received reporting data';
   end if;
-  if has_function_privilege('anon','public.reporting_activity(date,date,uuid,uuid)','execute') then
+  if has_function_privilege('anon','public.reporting_activity(date,date,uuid,uuid,text,text,uuid,text)','execute') then
     raise exception 'Guest can execute report';
   end if;
 end $$;
@@ -191,6 +198,76 @@ begin
     raise exception 'Group filter crossed its scope';
   end if;
 end $$;
+-- Separate fixture dates keep the original exact-result authorization assertions intact.
+reset role;
+insert into public.grades(id,stage_id) values ('qa-grade','qa-stage');
+update public.courses set grade_id='qa-grade',subject_id='qa-subject'
+where id='20000000-0000-4000-8000-000000000001';
+insert into public.course_units(id,course_id) values
+ ('60000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001');
+insert into public.lessons(id,unit_id) values
+ ('60000000-0000-4000-8000-000000000002','60000000-0000-4000-8000-000000000001'),
+ ('60000000-0000-4000-8000-000000000003','60000000-0000-4000-8000-000000000001');
+insert into public.lesson_completions(student_id,lesson_id,completed_at) values
+ ('10000000-0000-4000-8000-000000000006','60000000-0000-4000-8000-000000000002','2026-11-02 08:00+02');
+insert into public.course_assignments(id,course_id,due_on) values
+ ('70000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','2026-11-02');
+insert into public.course_assignment_submissions(assignment_id,student_id,response,submitted_at) values
+ ('70000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000006','Fixture response','2026-11-02 09:00+02'),
+ ('70000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000010','Fixture response','2026-11-03 09:00+02');
+insert into academic.exams(id,course) values
+ ('80000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001');
+insert into academic.versions(id,exam,revision,title,instructions,duration_seconds,pass_percent,opens_at,closes_at,state) values
+ ('80000000-0000-4000-8000-000000000002','80000000-0000-4000-8000-000000000001',1,'Fixture exam','Fixture instructions',3600,60,'2026-11-02 09:00+02','2026-11-02 11:00+02','closed');
+insert into academic.attempts(id,exam,version,student,started_at,deadline,submitted_at) values
+ ('80000000-0000-4000-8000-000000000003','80000000-0000-4000-8000-000000000001','80000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000006','2026-11-02 09:00+02','2026-11-02 10:00+02','2026-11-02 09:30+02'),
+ ('80000000-0000-4000-8000-000000000004','80000000-0000-4000-8000-000000000001','80000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000010','2026-11-02 09:00+02','2026-11-02 10:00+02','2026-11-02 09:30+02');
+insert into academic.releases(attempt,revision,actor,score,maximum,passed,details,at) values
+ ('80000000-0000-4000-8000-000000000003',1,'10000000-0000-4000-8000-000000000005',5,10,false,'[]','2026-11-02 11:00+02'),
+ ('80000000-0000-4000-8000-000000000003',2,'10000000-0000-4000-8000-000000000005',8,10,true,'[]','2026-11-02 12:00+02'),
+ ('80000000-0000-4000-8000-000000000004',1,'10000000-0000-4000-8000-000000000005',4,10,false,'[]','2026-11-02 11:00+02');
+insert into finance.offers(id,course,title,kind,price_minor,duration_days,available_from) values
+ ('90000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','Fixture offer','monthly',500,30,'2026-10-01 08:00+02');
+insert into finance.orders(id,request_id,payer,student,offer,course,currency,price_minor,discount_minor,terms,created_at) values
+ ('90000000-0000-4000-8000-000000000002','90000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000007','10000000-0000-4000-8000-000000000006','90000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','EGP',500,0,'{}','2026-11-02 09:00+02');
+insert into finance.orders(id,request_id,payer,student,offer,course,currency,price_minor,discount_minor,terms,created_at,renewal_of) values
+ ('90000000-0000-4000-8000-000000000004','90000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000007','10000000-0000-4000-8000-000000000006','90000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','EGP',500,0,'{}','2026-11-02 10:00+02','90000000-0000-4000-8000-000000000002');
+insert into finance.entitlements(order_id,student,course,starts_at,ends_at,grace_ends_at) values
+ ('90000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000001','2026-11-02 09:15+02','2026-11-02 11:00+02','2026-11-02 12:00+02');
+set local role authenticated;
+do $$
+declare report jsonb;
+begin
+  perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000007',true);
+  report := public.reporting_activity('2026-11-02','2026-11-03',p_grade=>'qa-grade',p_subject=>'qa-subject',p_stage=>'qa-stage');
+  if not report @> '[{"metric":"exams_passed","amount":"1"},{"metric":"exams_released_results","amount":"1"},
+    {"metric":"exams_score_basis_points","amount":"8000"},{"metric":"exams_score_seventy_to_eighty_nine","amount":"1"},{"metric":"assignments_due","amount":"1"},
+    {"metric":"assignments_completed_on_time","amount":"1"},{"metric":"progress_available_lessons","amount":"2"},
+    {"metric":"progress_completed_lessons","amount":"1"},{"metric":"subscriptions_renewal_requested","amount":"1"},
+    {"metric":"subscriptions_expired","amount":"1"}]' or report @> '[{"metric":"exams_failed"}]' then
+    raise exception 'Guardian reporting accuracy or learner isolation failed';
+  end if;
+  if public.reporting_activity('2026-11-02','2026-11-03',p_stage=>'unrelated') <> '[]'::jsonb then
+    raise exception 'An unrelated stage returned activity';
+  end if;
+  perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000010',true);
+  report := public.reporting_activity('2026-11-02','2026-11-03');
+  if not report @> '[{"metric":"exams_failed","amount":"1"},{"metric":"progress_completed_lessons","amount":"0"}]'
+      or report @> '[{"metric":"exams_passed"}]' or report @> '[{"metric":"subscriptions_requested"}]' then
+    raise exception 'Student reporting crossed account boundaries';
+  end if;
+  perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000005',true);
+  report := public.reporting_activity('2026-11-02','2026-11-03',p_teacher=>'10000000-0000-4000-8000-000000000005');
+  if not report @> '[{"metric":"exams_released_results","amount":"2"},{"metric":"assignments_due","amount":"2"},
+    {"metric":"assignments_completed_on_time","amount":"1"}]' or report @> '[{"metric":"subscriptions_requested"}]' then
+    raise exception 'Teacher report metrics or financial isolation failed';
+  end if;
+  perform set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+  if public.reporting_activity('2026-11-02','2026-11-03') @> '[{"metric":"exams_released_results"}]' then
+    raise exception 'Executive exam metrics exposed a small cohort';
+  end if;
+end $$;
+
 -- Verify cardinality and inspect the bounded date-window query with a larger fixture.
 reset role;
 insert into public.support_requests(title,status,service_category,created_at)

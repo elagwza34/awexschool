@@ -33,3 +33,16 @@ export function reportingCsv(rows: ActivityRow[]): string {
   );
   return ["date,metric,value", ...safe.map(({ day, metric, amount }) => [day, metric, amount].join(","))].join("\r\n");
 }
+
+export function reportingRate(totals: Map<string, bigint>, numerator: string, denominator: string, unit = BigInt(1)) {
+  const count = totals.get(denominator);
+  if (!count || count < BigInt(1)) return null;
+  const scaled = ((totals.get(numerator) ?? BigInt(0)) * BigInt(10000) + (count * unit) / BigInt(2)) / (count * unit);
+  return `${scaled / BigInt(100)}.${String(scaled % BigInt(100)).padStart(2, "0")}%`;
+}
+
+export function reportingDashboardHref(roles: readonly string[]) {
+  if (roles.some((role) => ["owner", "admin", "manager"].includes(role))) return "/reports";
+  if (roles.some((role) => ["teacher", "student", "parent"].includes(role))) return "/reports?domain=academic";
+  return "/reports?domain=operations";
+}
