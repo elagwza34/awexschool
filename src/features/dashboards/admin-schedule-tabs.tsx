@@ -34,29 +34,24 @@ export function AdminScheduleTabs({
 }) {
   return (
     <section className="space-y-4" dir="rtl">
-      <div className="flex flex-col gap-2">
-        <h2 className="text-lg font-bold">الجدول الأسبوعي</h2>
-        <div className="flex w-full justify-end">
-          <Tabs defaultValue="calendar">
-            <TabsList className="w-fit border-b">
-              <TabsTrigger value="calendar">الجدول الأسبوعي</TabsTrigger>
-              <TabsTrigger value="sessions">إدارة الحصص</TabsTrigger>
-            </TabsList>
-            <TabsContent value="calendar" className="mt-4">
-              <RoleWeekCalendar
-                role="admin"
-                lessons={lessons}
-                preFiltered
-                studentId=""
-                teacherId=""
-              />
-            </TabsContent>
-            <TabsContent value="sessions" className="mt-4">
-              <SessionManagementView groups={groups} sessions={sessions} />
-            </TabsContent>
-          </Tabs>
-        </div>
-      </div>
+      <Tabs defaultValue="calendar">
+        <TabsList className="w-fit border-b">
+          <TabsTrigger value="calendar">الجدول الأسبوعي</TabsTrigger>
+          <TabsTrigger value="sessions">إدارة الحصص</TabsTrigger>
+        </TabsList>
+        <TabsContent value="calendar" className="mt-4">
+          <RoleWeekCalendar
+            role="admin"
+            lessons={lessons}
+            preFiltered
+            studentId=""
+            teacherId=""
+          />
+        </TabsContent>
+        <TabsContent value="sessions" className="mt-4">
+          <SessionManagementView groups={groups} sessions={sessions} />
+        </TabsContent>
+      </Tabs>
     </section>
   );
 }
