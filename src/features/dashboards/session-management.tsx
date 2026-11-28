@@ -44,12 +44,12 @@ export function SessionManagementView({
           <table className="w-full text-sm border-collapse border border-border">
             <thead>
               <tr className="border-b bg-muted/50 text-[11px] text-muted-foreground uppercase tracking-wider">
-                <th className="text-left p-3">المجموعة</th>
-                <th className="text-left p-3">المدرس</th>
-                <th className="text-left p-3">العنوان</th>
-                <th className="text-left p-3">التاريخ (القاهرة)</th>
-                <th className="text-left p-3">الوقت</th>
-                <th className="text-left p-3">المدة</th>
+                <th className="text-right p-3">المجموعة</th>
+                <th className="text-right p-3">المدرس</th>
+                <th className="text-right p-3">العنوان</th>
+                <th className="text-right p-3">التاريخ (القاهرة)</th>
+                <th className="text-right p-3">الوقت</th>
+                <th className="text-right p-3">المدة</th>
                 <th className="text-center p-3">الإجراء</th>
               </tr>
             </thead>
