@@ -1,0 +1,11 @@
+﻿# Approved examination rules
+
+| Area | Rule |
+| --- | --- |
+| Versions | Publish immutable question, key, point, threshold, instructions, and schedule configuration. Material changes, including a reschedule, publish a new revision. Existing attempts retain their version and effective deadline. |
+| Starts and expiry | Require current course enrollment and group membership when applicable. Default to one attempt. Under a transaction lock, resume the existing attempt or enforce the configured allowance. Save only before the deadline, which is the earlier of closing or start plus duration. Finalize the last acknowledged answers after expiry. |
+| Accommodations | Authorize additional attempts and deadline extensions within academic scope. Require a reason and retain previous and new values. Explicit extensions can change the attempt deadline within its published closing time. |
+| Grading | Single-choice and true/false are exact. Multiple-answer defaults to an exact set. Explicit partial credit awards the fraction of correct selections after offsetting incorrect selections, with a floor of zero. Deterministic short answers compare trimmed case-insensitive text when configured. Essays are manual. Written and objective points stay within bounds. Pass checks use the unrounded ratio. |
+| Release and corrections | Release each fully graded attempt explicitly. Preserve earlier grade and release revisions. Require a cause and audit details for corrections. Guard detailed feedback until the exam has no active window or attempt. Reveal answer keys only through an explicit audited review release after all versions are archived and all attempts finish, and block exact question reuse that would expose keys to active attempts. |
+| Effective result and reporting | Keep all released attempts. Mark the highest percentage as the effective result, favoring the later attempt for ties. Per-version cohort reports use one best released result per eligible student. Keep participation separate from score averages. Retain roster snapshots for closed windows. |
+| Notifications | Use the existing in-app channel and deduplicate publication, schedule changes, reminders, submissions, grading completion, releases and corrections. Reminder lead time is one hour. |

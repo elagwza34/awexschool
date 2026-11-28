@@ -35,78 +35,87 @@ async function withStore(run) {
 async function createStaleGlobalGuard(directory) {
   const guard = join(directory, "global.guard");
   await mkdir(guard);
-  await Promise.all(Array.from({ length: 4_000 }, (_, index) =>
-    writeFile(join(guard, `${index}.tmp`), "stale"),
-  ));
+  // Bound filesystem work during setup while keeping all 4,000 stale files.
+  for (let first = 0; first < 4_000; first += 64) {
+    const count = Math.min(64, 4_000 - first);
+    await Promise.all(Array.from({ length: count }, (_, offset) =>
+      writeFile(join(guard, `${first + offset}.tmp`), "stale"),
+    ));
+  }
   const stale = new Date(Date.now() - 31_000);
   await utimes(guard, stale, stale);
 }
 
-test("concurrent stale global guard takeovers remain usable on Windows", { timeout: 30_000 }, async () => {
+test("concurrent stale global guard takeovers remain usable on Windows", { timeout: 120_000 }, async (t) => {
   await withStore(async (directory) => {
     await createStaleGlobalGuard(directory);
 
-    const results = await Promise.allSettled(Array.from({ length: 64 }, () => getRequestLock("/")));
-    const failures = results.filter((result) => result.status === "rejected").map((result) => result.reason);
-    const summary = failures.reduce((counts, error) => {
-      const key = `${error.code ?? "ERROR"}:${error.syscall ?? "withStoreGuard"}`;
-      counts[key] = (counts[key] ?? 0) + 1;
-      return counts;
-    }, {});
-    assert.deepEqual(summary, {});
-    assert.equal(await getRequestLock("/"), undefined);
-    assert.equal((await readdir(directory)).some((name) => name.endsWith(".guard")), false);
+    await t.test("takeover completes within the contention deadline", { timeout: 30_000 }, async () => {
+      const results = await Promise.allSettled(Array.from({ length: 64 }, () => getRequestLock("/")));
+      const failures = results.filter((result) => result.status === "rejected").map((result) => result.reason);
+      const summary = failures.reduce((counts, error) => {
+        const key = `${error.code ?? "ERROR"}:${error.syscall ?? "withStoreGuard"}`;
+        counts[key] = (counts[key] ?? 0) + 1;
+        return counts;
+      }, {});
+      assert.deepEqual(summary, {});
+      assert.equal(await getRequestLock("/"), undefined);
+      assert.equal((await readdir(directory)).some((name) => name.endsWith(".guard")), false);
+    });
   });
 });
 
-test("concurrent stale global guard takeovers are safe across processes", { timeout: 30_000 }, async () => {
+test("concurrent stale global guard takeovers are safe across processes", { timeout: 120_000 }, async (t) => {
   await withStore(async (directory) => {
     await createStaleGlobalGuard(directory);
-    const moduleUrl = new URL("../../src/lib/site-access.ts", import.meta.url).href;
-    const script = `
-      import { getRequestLock } from ${JSON.stringify(moduleUrl)};
-      process.send("ready");
-      process.on("message", async () => {
-        try {
-          await getRequestLock("/");
-          process.send("ok");
-        } catch (error) {
-          process.send(JSON.stringify({ code: error.code, syscall: error.syscall, message: error.message }));
-        } finally {
-          process.disconnect();
+
+    await t.test("takeover completes within the contention deadline", { timeout: 30_000 }, async () => {
+      const moduleUrl = new URL("../../src/lib/site-access.ts", import.meta.url).href;
+      const script = `
+        import { getRequestLock } from ${JSON.stringify(moduleUrl)};
+        process.send("ready");
+        process.on("message", async () => {
+          try {
+            await getRequestLock("/");
+            process.send("ok");
+          } catch (error) {
+            process.send(JSON.stringify({ code: error.code, syscall: error.syscall, message: error.message }));
+          } finally {
+            process.disconnect();
+          }
+        });
+      `;
+      const children = Array.from({ length: 8 }, () => spawn(process.execPath, ["--input-type=module", "-e", script], {
+        env: { SITE_LOCK_STORE_DIR: directory, SystemRoot: process.env.SystemRoot },
+        stdio: ["ignore", "ignore", "inherit", "ipc"],
+      }));
+      const runs = children.map((child) => {
+        const messages = [];
+        const ready = new Promise((resolve, reject) => {
+          child.on("message", (message) => {
+            messages.push(message);
+            if (message === "ready") resolve();
+          });
+          child.once("error", reject);
+          child.once("close", (code) => {
+            if (!messages.includes("ready")) reject(new Error(`Store child exited before readiness: ${code}`));
+          });
+        });
+        const done = new Promise((resolve) => child.once("close", () => resolve(messages.at(-1))));
+        return { child, ready, done };
+      });
+      try {
+        await Promise.all(runs.map(({ ready }) => ready));
+        for (const { child } of runs) child.send("go");
+        assert.deepEqual(await Promise.all(runs.map(({ done }) => done)), Array(8).fill("ok"));
+        assert.equal((await readdir(directory)).some((name) => name.endsWith(".guard")), false);
+      } finally {
+        for (const { child } of runs) {
+          if (child.exitCode === null && child.signalCode === null) child.kill();
         }
-      });
-    `;
-    const children = Array.from({ length: 8 }, () => spawn(process.execPath, ["--input-type=module", "-e", script], {
-      env: { SITE_LOCK_STORE_DIR: directory, SystemRoot: process.env.SystemRoot },
-      stdio: ["ignore", "ignore", "inherit", "ipc"],
-    }));
-    const runs = children.map((child) => {
-      const messages = [];
-      const ready = new Promise((resolve, reject) => {
-        child.on("message", (message) => {
-          messages.push(message);
-          if (message === "ready") resolve();
-        });
-        child.once("error", reject);
-        child.once("close", (code) => {
-          if (!messages.includes("ready")) reject(new Error(`Store child exited before readiness: ${code}`));
-        });
-      });
-      const done = new Promise((resolve) => child.once("close", () => resolve(messages.at(-1))));
-      return { child, ready, done };
-    });
-    try {
-      await Promise.all(runs.map(({ ready }) => ready));
-      for (const { child } of runs) child.send("go");
-      assert.deepEqual(await Promise.all(runs.map(({ done }) => done)), Array(8).fill("ok"));
-      assert.equal((await readdir(directory)).some((name) => name.endsWith(".guard")), false);
-    } finally {
-      for (const { child } of runs) {
-        if (child.exitCode === null && child.signalCode === null) child.kill();
+        await Promise.all(runs.map(({ done }) => done));
       }
-      await Promise.all(runs.map(({ done }) => done));
-    }
+    });
   });
 });
 

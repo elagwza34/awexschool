@@ -24,6 +24,7 @@ export default async function PortalsLayout({ children }: { children: ReactNode 
                 <Link href="/exams" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">الاختبارات</Link>}
               {!account.roles.every((role) => role === "support") &&
                 <Link href="/finance" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">الاشتراكات والمالية</Link>}
+              <Link href="/reports" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">التقارير</Link>
               <Notifications compact />
             </div>
             {children}

@@ -85,3 +85,7 @@ The live project rebuilds the application because the public Supabase key is com
 - [Historical dashboard preview scope](docs/ui/dashboard-previews.md)
 
 Older UI documents describe earlier frontend-only deliveries. Their statements about absent Supabase, public mock portals, or demo-only authentication are historical, not current runtime claims. Unresolved editorial publication rules, guardian policy, commercial terms, and later integration phases still require separate approval.
+
+## Development workspace
+
+Use `D:/Projects-code/liveschool` for development. Verify the root with `git rev-parse --show-toplevel` before making changes. Follow [the workspace rules](AGENTS.md) for migrations, tests, documentation, and external files.

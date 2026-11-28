@@ -1,0 +1,113 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getAccount, sessionClient } from "@/features/auth/supabase-server";
+import { activityTotals, reportingCsv, reportingPeriod, type ActivityRow } from "@/features/reporting/activity";
+
+export const dynamic = "force-dynamic";
+
+const labels: Record<string, string> = {
+  registered_accounts: "الحسابات المسجلة",
+  enrollments_created: "التسجيلات الجديدة",
+  lessons_completed: "الدروس المكتملة",
+  sessions_scheduled: "الجلسات المجدولة",
+  sessions_completed: "الجلسات المكتملة",
+  sessions_cancelled: "الجلسات الملغاة",
+  cases_new: "الحالات الجديدة",
+  "cases_in-progress": "الحالات قيد العمل",
+  cases_resolved: "الحالات المغلقة",
+  teacher_applications_pending: "طلبات التدريس قيد المراجعة",
+  teacher_applications_accepted: "طلبات التدريس المقبولة",
+  teacher_applications_rejected: "طلبات التدريس المرفوضة",
+  finance_collection: "التحصيل النقدي",
+  finance_refund: "المبالغ المستردة",
+  finance_discount: "الخصومات",
+  finance_earning: "مستحقات المدرسين",
+  finance_earning_adjustment: "تسويات مستحقات المدرسين",
+  finance_payout: "مدفوعات المدرسين",
+  finance_expense: "المصروفات التشغيلية",
+  finance_revenue_recognized: "الإيراد المعترف به",
+};
+
+type Query = { from?: string; until?: string; course?: string; metric?: string; page?: string };
+const pageSize = 50;
+
+export default async function ReportsPage({ searchParams }: { searchParams: Promise<Query> }) {
+  const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams]);
+  if (!account) redirect("/login?next=%2Freports");
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", dateStyle: "short" }).format(new Date());
+  const period = reportingPeriod(query.from, query.until, today);
+  const course = query.course || undefined;
+  const validCourse = !course || /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(course);
+  const args = { p_course: course };
+  const result = period && validCourse && client
+    ? await Promise.all([
+        client.rpc("reporting_activity", { ...args, p_from: period.from, p_until: period.until }),
+        client.rpc("reporting_activity", { ...args, p_from: period.previousFrom, p_until: period.from }),
+      ])
+    : null;
+  const rows: ActivityRow[] = result?.[0].data ?? [];
+  const previous = activityTotals(result?.[1].data ?? []);
+  const totals = activityTotals(rows);
+  const filtered = query.metric ? rows.filter(({ metric }) => metric === query.metric) : rows;
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const page = Math.max(1, Math.min(Number.parseInt(query.page ?? "1", 10) || 1, pages));
+  const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
+  const chart = visible.slice().reverse();
+  const maximum = chart.reduce((max, entry) => Math.max(max, Math.abs(Number(entry.amount))), 0);
+  const failed = !result || result.some((response) => response.error);
+  const link = (search: Record<string, string>) => {
+    const params = new URLSearchParams(Object.entries(query).filter((pair): pair is [string, string] => typeof pair[1] === "string"));
+    for (const [key, value] of Object.entries(search)) params.set(key, value);
+    return `/reports?${params}`;
+  };
+
+  return <main id="main-content" className="dashboard-width space-y-5 py-6" dir="rtl">
+    <h1 className="text-2xl font-bold">تقارير النشاط</h1>
+    <form className="soft-card flex flex-wrap items-end gap-3 p-4">
+      <label>من <input name="from" type="date" required defaultValue={query.from ?? period?.from} className="field" /></label>
+      <label>إلى (غير شامل) <input name="until" type="date" required defaultValue={query.until ?? period?.until} className="field" /></label>
+      <label>معرف المقرر <input name="course" dir="ltr" defaultValue={course} className="field" /></label>
+      <button className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">عرض التقرير</button>
+    </form>
+    {failed ? <p role="alert">{!period || !validCourse ? "تحقق من المقرر والفترة. الحد الأقصى ٩٣ يوماً." : "تعذر تحميل التقرير. تحقق من صلاحياتك وحاول مرة أخرى."}</p> :
+      <>
+        {rows.length === 0 && <p>لا توجد سجلات متاحة في الفترة المحددة.</p>}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[...new Set([...totals.keys(), ...previous.keys()])].map((metric) =>
+            <article className="soft-card space-y-2 p-4" key={metric}>
+              <h2 className="font-semibold"><Link href={link({ metric, page: "1" })}>{labels[metric] ?? metric}</Link></h2>
+              <p className="text-2xl tabular-nums">{totals.get(metric)?.toString() ?? "—"}</p>
+              <p className="text-sm text-muted-foreground">الفترة السابقة {previous.get(metric)?.toString() ?? "—"}</p>
+              {metric.startsWith("finance_") && <p className="text-xs">القيمة بالقروش</p>}
+            </article>
+          )}
+        </div>
+        {query.metric && <Link href={link({ metric: "", page: "1" })}>عرض جميع المؤشرات</Link>}
+        {visible.length > 0 && <section className="soft-card space-y-4 p-4">
+          <h2 className="font-semibold">التفاصيل اليومية</h2>
+          {query.metric && <ol className="space-y-2">
+            {chart.map(({ day, amount }) => <li key={day} className="grid grid-cols-3 gap-2">
+              <time dateTime={day}>{day}</time>
+              <meter className="w-full" min={0} max={maximum || 1} value={Math.abs(Number(amount))} aria-label={day} />
+              <span>{amount}</span>
+            </li>)}
+          </ol>}
+          <div className="overflow-x-auto">
+            <table className="w-full text-start">
+              <thead><tr><th scope="col">التاريخ</th><th scope="col">المؤشر</th><th scope="col">القيمة</th></tr></thead>
+              <tbody>{visible.map(({ day, metric, amount }) =>
+                <tr key={`${day}:${metric}`} className="border-t"><td>{day}</td><td>{labels[metric] ?? metric}</td><td>{amount}</td></tr>
+              )}</tbody>
+            </table>
+          </div>
+          <a download="liveschool-report.csv" className="underline print:hidden"
+            href={`data:text/csv;charset=utf-8,${encodeURIComponent("\uFEFF" + reportingCsv(visible))}`}>تنزيل الصفحة CSV</a>
+          <nav aria-label="صفحات التقرير" className="flex gap-4 print:hidden">
+            {page > 1 && <Link href={link({ page: String(page - 1) })}>السابق</Link>}
+            <span>{page} / {pages}</span>
+            {page < pages && <Link href={link({ page: String(page + 1) })}>التالي</Link>}
+          </nav>
+        </section>}
+      </>}
+  </main>;
+}
