@@ -12,6 +12,11 @@ const labels: Record<string, string> = {
   exam_published: "اختبار جديد", exam_reminder: "اختبار قريب", exam_rescheduled: "تغيير موعد الاختبار",
   exam_submitted: "تم تسليم الاختبار", exam_graded: "اكتمل التصحيح",
   exam_result: "نتيجة اختبار منشورة", exam_corrected: "تم تصحيح نتيجة الاختبار",
+  finance_payment_submitted: "تم تقديم الدفع", finance_payment_confirmed: "تم اعتماد الدفع",
+  finance_payment_rejected: "تم رفض الدفع", finance_activated: "تم تفعيل الاشتراك", finance_renewed: "تم تجديد الاشتراك",
+  finance_expiring: "الاشتراك يوشك أن ينتهي", finance_expired: "انتهى الاشتراك",
+  finance_refund_approved: "تم اعتماد الاسترداد", finance_refund_settled: "تم تسجيل الاسترداد",
+  finance_teacher_payout: "تم تسجيل صرف المستحقات",
   session_upcoming: "حصة قادمة", session_changed: "تم تعديل الحصة", session_cancelled: "تم إلغاء الحصة",
   attendance_changed: "تحديث الحضور", teacher_application: "تحديث طلب التدريس", support_reply: "رد على طلب الدعم",
 };
@@ -19,6 +24,7 @@ function destination(notice: Notice, roles: string[]) {
   if (notice.thread_id) return `/messages?thread=${encodeURIComponent(notice.thread_id)}`;
   if (notice.event_type === "support_reply" && notice.source_id) return `/messages?ticket=${encodeURIComponent(notice.source_id)}`;
   if (notice.event_type === "teacher_application" && notice.source_id) return `/teachers/track?reference=${encodeURIComponent(notice.source_id)}`;
+  if (notice.event_type.startsWith("finance_")) return "/finance";
   if (notice.event_type.startsWith("exam_")) return "/exams";
   const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));
   if (academicRole && notice.event_type.startsWith("assignment_")) return `/${academicRole}/assignments`;
