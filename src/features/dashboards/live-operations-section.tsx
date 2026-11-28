@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { activeLinkedStudentIds } from "./guardian-learner-scope";
 import { RoleWeekCalendar } from "./role-week-calendar";
 import type { CalendarLesson } from "./calendar-data";
+import { AdminScheduleTabs } from "./admin-schedule-tabs";
 
 type Role = "admin" | "teacher" | "student" | "parent";
 
@@ -163,6 +164,23 @@ export async function LiveOperationsSection({
   let error = false;
 
   let calendarLessons: CalendarLesson[] = [];
+
+  let adminGroups: {
+    id: string;
+    name: string;
+    teacherId: string;
+    teacherName: string;
+  }[] = [];
+  let adminSessions: {
+    id: string;
+    title: string;
+    groupId: string;
+    groupName: string;
+    teacherId: string;
+    teacherName: string;
+    starts_at: string;
+    ends_at: string;
+  }[] = [];
 
   let rows: {
     id: string;
@@ -332,7 +350,7 @@ export async function LiveOperationsSection({
   }
 
   // ==========================================
-  // SCHEDULE (weekly calendar view)
+  // SCHEDULE (weekly calendar view + session management for admin)
   // ==========================================
 
   else if (section === "schedule") {
@@ -439,6 +457,46 @@ export async function LiveOperationsSection({
         teacherId: role === "teacher" ? account.user.id : undefined,
       }));
     }
+
+    if (role === "admin") {
+      const groupResult = await client
+        .from("learning_groups")
+        .select(
+          "id,name,teacher_id,teacher_profiles(full_name)"
+        )
+        .eq("active", true)
+        .order("name");
+
+      if (!groupResult.error) {
+        adminGroups = (groupResult.data ?? []).map((g) => ({
+          id: g.id,
+          name: g.name,
+          teacherId: g.teacher_id,
+          teacherName: g.teacher_profiles?.[0]?.full_name ?? "المدرس المعيّن",
+        }));
+      }
+
+      const sessionResult = await client
+        .from("class_sessions")
+        .select("id,group_id,title,starts_at,ends_at,learning_groups(name),teacher_profiles(full_name)")
+        .eq("status", "scheduled")
+        .gt("starts_at", new Date().toISOString())
+        .order("starts_at")
+        .limit(100);
+
+      if (!sessionResult.error) {
+        adminSessions = (sessionResult.data ?? []).map((s) => ({
+          id: s.id,
+          title: s.title,
+          groupId: s.group_id,
+          groupName: s.learning_groups?.[0]?.name ?? "",
+          teacherId: "",
+          teacherName: s.teacher_profiles?.[0]?.full_name ?? "",
+          starts_at: s.starts_at,
+          ends_at: s.ends_at,
+        }));
+      }
+    }
   }
 
   // ==========================================
@@ -477,14 +535,21 @@ export async function LiveOperationsSection({
         </p>
       ) : section === "schedule" ? (
         <>
-          {children}
-          <RoleWeekCalendar
-            role={role}
-            lessons={calendarLessons}
-            preFiltered
-            studentId={account.user.id}
-            teacherId={account.user.id}
-          />
+          {role === "admin" ? (
+            <AdminScheduleTabs
+              lessons={calendarLessons}
+              groups={adminGroups}
+              sessions={adminSessions}
+            />
+          ) : (
+            <RoleWeekCalendar
+              role={role}
+              lessons={calendarLessons}
+              preFiltered
+              studentId={account.user.id}
+              teacherId={account.user.id}
+            />
+          )}
         </>
       ) : rows.length ? (
         <ul className="grid gap-3 sm:grid-cols-2">
