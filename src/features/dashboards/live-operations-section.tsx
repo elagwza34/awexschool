@@ -6,6 +6,8 @@ import {
 } from "@/features/auth/supabase-server";
 import type { ReactNode } from "react";
 import { activeLinkedStudentIds } from "./guardian-learner-scope";
+import { RoleWeekCalendar } from "./role-week-calendar";
+import type { CalendarLesson } from "./calendar-data";
 
 type Role = "admin" | "teacher" | "student" | "parent";
 
@@ -159,6 +161,8 @@ export async function LiveOperationsSection({
   }
 
   let error = false;
+
+  let calendarLessons: CalendarLesson[] = [];
 
   let rows: {
     id: string;
@@ -328,13 +332,10 @@ export async function LiveOperationsSection({
   }
 
   // ==========================================
-  // SCHEDULE AND CLASS SESSIONS
+  // SCHEDULE (weekly calendar view)
   // ==========================================
 
-  else if (
-    section === "schedule" ||
-    section === "sessions"
-  ) {
+  else if (section === "schedule") {
     let query = client
       .from("class_sessions")
       .select(
@@ -351,30 +352,15 @@ export async function LiveOperationsSection({
       .order("starts_at")
       .limit(50);
 
-    // Upcoming seven days.
-    if (section === "schedule") {
-      const now = new Date();
+    const now = new Date();
+    const nextWeek = new Date(now.getTime() + 7 * 86400_000);
+    query = query
+      .gte("starts_at", now.toISOString())
+      .lt("starts_at", nextWeek.toISOString());
 
-      const nextWeek = new Date(
-        now.getTime() + 7 * 86400_000
-      );
-
-      query = query
-        .gte("starts_at", now.toISOString())
-        .lt("starts_at", nextWeek.toISOString());
-    }
-
-    // Teachers can access their own sessions only.
     if (role === "teacher") {
-      query = query.eq(
-        "teacher_id",
-        account.user.id
-      );
+      query = query.eq("teacher_id", account.user.id);
     }
-
-    // ==========================================
-    // STUDENT AND GUARDIAN ACCESS
-    // ==========================================
 
     let canReadSessions = true;
 
@@ -396,9 +382,6 @@ export async function LiveOperationsSection({
         }
       }
 
-      // Retrieve group memberships for authorized
-      // students only.
-
       const memberships =
         !error && studentIds.length
           ? await client
@@ -417,9 +400,6 @@ export async function LiveOperationsSection({
         ),
       ];
 
-      // Never execute an unrestricted query when
-      // authorized group IDs are unavailable.
-
       if (error || !groupIds.length) {
         canReadSessions = false;
       } else {
@@ -435,26 +415,29 @@ export async function LiveOperationsSection({
 
       error = !!result.error;
 
-      rows =
-        result.data?.map((r) => ({
-          id: r.id,
-          title: r.title,
-
-          details: [
-            r.learning_groups?.name,
-
-            r.teacher_profiles?.full_name,
-
-            time.formatRange(
-              new Date(r.starts_at),
-              new Date(r.ends_at)
-            ),
-
-            statuses[r.status] ?? r.status,
-          ]
-            .filter(Boolean)
-            .join(" · "),
-        })) ?? [];
+      calendarLessons = (result.data ?? []).map((r) => ({
+        id: r.id,
+        title: r.title,
+        courseId: r.learning_groups?.name ?? "",
+        teacherName: r.teacher_profiles?.full_name ?? "مدرس",
+        date: new Date(r.starts_at).toISOString().slice(0, 10),
+        time: new Date(r.starts_at).toISOString().slice(11, 16),
+        duration: Math.max(
+          1,
+          Math.round(
+            (new Date(r.ends_at).getTime() - new Date(r.starts_at).getTime()) /
+              1000 /
+              60
+          ),
+        ),
+        provider: "google-meet" as const,
+        source: "session-preview" as const,
+        status: (r.status === "cancelled"
+          ? "cancelled"
+          : "scheduled") as "scheduled" | "cancelled",
+        groupName: r.learning_groups?.name,
+        teacherId: role === "teacher" ? account.user.id : undefined,
+      }));
     }
   }
 
@@ -470,7 +453,6 @@ export async function LiveOperationsSection({
       id="main-content"
       className="dashboard-width space-y-4 py-5 lg:py-6"
     >
-      {children}
 
       <Title
         className={
@@ -493,6 +475,17 @@ export async function LiveOperationsSection({
           تعذّر تحميل البيانات حاليًا.
           برجاء المحاولة مرة أخرى.
         </p>
+      ) : section === "schedule" ? (
+        <>
+          {children}
+          <RoleWeekCalendar
+            role={role}
+            lessons={calendarLessons}
+            preFiltered
+            studentId={account.user.id}
+            teacherId={account.user.id}
+          />
+        </>
       ) : rows.length ? (
         <ul className="grid gap-3 sm:grid-cols-2">
           {rows.map((row) => (
@@ -512,9 +505,7 @@ export async function LiveOperationsSection({
         </ul>
       ) : (
         <p className="soft-card p-5 text-muted-foreground">
-          {section === "schedule"
-            ? "لا توجد حصص مسجلة خلال الأيام السبعة القادمة."
-            : "لا توجد سجلات متاحة حاليًا."}
+          لا توجد سجلات متاحة حاليًا.
         </p>
       )}
     </main>
