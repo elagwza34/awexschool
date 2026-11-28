@@ -30,7 +30,7 @@ export function SessionManagementView({
 
   return (
     <section className="space-y-4" dir="rtl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-start gap-3">
         <h1 className="text-2xl font-bold">إدارة الحصص</h1>
         <Button onClick={() => { setEditing(null); setOpen(true); }}>
           إنشاء حصة
