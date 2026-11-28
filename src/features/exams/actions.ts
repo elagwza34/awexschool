@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/features/auth/supabase-server";
@@ -62,6 +62,9 @@ export async function manageExam(form: FormData) {
         break;
       case "release":
         success = !!attempt && !(await client.rpc("exam_release", { p_attempt:attempt })).error;
+        break;
+      case "release-answers":
+        success = !(await client.rpc("exam_release_answers", { p_exam:uuid(value(form,"exam")), p_reason:value(form,"reason") })).error;
         break;
       case "bank":
         success = !(await client.rpc("exam_bank", { p_title:value(form,"title"), p_questions:JSON.parse(value(form,"questions")) })).error;

@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/features/auth/supabase-server";
 import { beginExam } from "@/features/exams/actions";
@@ -25,13 +25,13 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
     {student && <section className="soft-card space-y-3 p-4">
       <h2 className="font-bold">الاختبارات المتاحة</h2>
       {!available?.data?.length && <p>لا توجد اختبارات متاحة.</p>}
-      {available?.data?.map((exam: { id: string; title: string; instructions: string; opens_at: string; closes_at: string; duration_seconds: number }) => <article className="space-y-2 border-b pb-3" key={exam.id}>
+      {available?.data?.map((exam: { id: string; title: string; instructions: string; opens_at: string; closes_at: string; duration_seconds: number; can_start: boolean }) => <article className="space-y-2 border-b pb-3" key={exam.id}>
         <h3 className="font-semibold">{exam.title}</h3>
         <p className="whitespace-pre-wrap">{exam.instructions}</p>
         <p>{date(exam.opens_at)} — {date(exam.closes_at)} · {Math.ceil(exam.duration_seconds / 60)} دقيقة</p>
         <form action={beginExam}>
           <input type="hidden" name="exam" value={exam.id} />
-          <button className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground" disabled={Date.parse(exam.opens_at)>Date.now()}>بدء الاختبار أو استئنافه</button>
+          <button className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground" disabled={!exam.can_start}>بدء الاختبار أو استئنافه</button>
         </form>
       </article>)}
     </section>}
@@ -46,10 +46,10 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
     {results && <section className="soft-card space-y-3 p-4">
       <h2 className="font-bold">النتائج المنشورة</h2>
       {!published?.data?.length && <p>لا توجد نتائج منشورة.</p>}
-      {published?.data?.map((result: { attempt: string; title: string; student_name: string; score: number; maximum: number; passed: boolean; details: { ordinal: number; points: number; maximum: number; feedback?: string }[] }) => <article key={result.attempt} className="space-y-2 border-b py-3">
-        <h3 className="font-semibold">{result.title} · {result.student_name}</h3>
+      {published?.data?.map((result: { attempt: string; title: string; student_name: string; score: number; maximum: number; passed: boolean; effective: boolean; details: { ordinal: number; points: number; maximum: number; feedback?: string; answer?: string }[] }) => <article key={result.attempt} className="space-y-2 border-b py-3">
+        <h3 className="font-semibold">{result.title} · {result.student_name}{result.effective && " · أفضل نتيجة"}</h3>
         <p>{result.score} / {result.maximum} · {Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(result.score * 100 / result.maximum)}٪ · {result.passed ? "ناجح" : "لم يجتز"}</p>
-        <ul>{result.details.map((item) => <li key={item.ordinal}>السؤال {item.ordinal} · {item.points}/{item.maximum}{item.feedback && <p className="whitespace-pre-wrap">{item.feedback}</p>}</li>)}</ul>
+        <ul>{result.details.map((item) => <li key={item.ordinal}>السؤال {item.ordinal} · {item.points}/{item.maximum}{item.feedback && <p className="whitespace-pre-wrap">{item.feedback}</p>}{item.answer && <p>الإجابة الصحيحة: {item.answer}</p>}</li>)}</ul>
       </article>)}
     </section>}
   </main>;

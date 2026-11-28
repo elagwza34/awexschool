@@ -1,11 +1,12 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/features/auth/supabase-server";
 import { manageExam } from "@/features/exams/actions";
+import { QuestionEditor } from "@/features/exams/question-editor";
 
 type Scope = { course: string; group_id: string | null; title: string };
 type Version = { exam: string; version: string; title: string; state: string; revision: number };
-type Queue = { id: string; student_name: string; released: boolean };
+type Queue = { id: string; student: string; student_name: string; submitted_at: string | null; released: boolean };
 type Grade = { ordinal: number; prompt: string; response: unknown; maximum: number; awarded: number | null; feedback: string | null };
 type Report = { version: string; title: string; course_title: string; group_name: string | null; eligible_count: number; absent: number; incomplete: number; submitted: number; awaiting_grading: number; failed: number | null; passed: number | null; average_score: number | null; highest_score: number | null };
 type Item = { ordinal: number; prompt: string; answered: number; average_points: number | null; maximum: number };
@@ -13,7 +14,6 @@ type Bank = { id: string; title: string; questions: unknown[] };
 type Preview = { course: string; group_id: string | null; settings: { exam: string; state: string; title: string; instructions: string; opens_at: string; closes_at: string; duration_seconds: number; attempt_limit: number; pass_percent: number }; questions: unknown[] };
 const button = "min-h-11 rounded-lg bg-primary px-4 text-primary-foreground";
 const uuid = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const example = JSON.stringify([{ kind:"single", prompt:"نص السؤال", options:["الخيار الأول","الخيار الثاني"], answer_key:[0], points:1 }], null, 2);
 const states: Record<string,string> = { draft:"مسودة", published:"منشور", closed:"مغلق", archived:"مؤرشف" };
 
 function Operation({ name, version, attempt }: { name: string; version?: string; attempt?: string }) {
@@ -42,6 +42,7 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
   const versions: Version[] = versionsResponse?.data ?? [];
   const preview = previewResponse?.data as Preview | null;
   const queue: Queue[] = queueResponse?.data ?? [];
+  const selected = queue.find((item) => item.id === attempt);
   const grades: Grade[] = gradesResponse?.data ?? [];
   const reports: Report[] = reportsResponse.data ?? [];
   const items: Item[] = itemsResponse?.data ?? [];
@@ -93,7 +94,7 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
           <label className="grid gap-1">المدة بالدقائق<input name="duration" type="number" min="1" max="1440" className="field" required defaultValue={draft ? draft.duration_seconds/60 : 30} /></label>
           <label className="grid gap-1">عدد المحاولات<input name="limit" type="number" min="1" className="field" required defaultValue={draft?.attempt_limit ?? 1} /></label>
           <label className="grid gap-1">نسبة النجاح<input name="pass" type="number" min="0" max="100" step="0.01" className="field" required defaultValue={draft?.pass_percent} /></label>
-          <label className="grid gap-1 sm:col-span-2">الأسئلة (JSON)<textarea name="questions" dir="ltr" rows={9} required className="field" defaultValue={JSON.stringify(selectedBank?.questions ?? preview?.questions ?? JSON.parse(example),null,2)} /></label>
+          <QuestionEditor id="exam-questions" key={`${version ?? "new"}:${selectedBank?.id ?? ""}`} initial={selectedBank?.questions ?? preview?.questions} />
           <button className={button}>حفظ المسودة</button>
         </form>
       </details>
@@ -102,14 +103,14 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
         <form action={manageExam} className="grid gap-2">
           <Operation name="bank" version={version} />
           <label className="grid gap-1">اسم البنك<input name="title" className="field" required /></label>
-          <label className="grid gap-1">أسئلة البنك (JSON)<textarea name="questions" dir="ltr" rows={6} className="field" defaultValue={example} required /></label>
+          <QuestionEditor id="bank-questions" />
           <button className={button}>إضافة بنك أسئلة</button>
         </form>
       </details>
     </section>}
     {preview && version && <section className="soft-card space-y-3 p-4">
       <h2 className="font-bold">التصحيح والنتائج</h2>
-      <ul className="grid gap-2">{queue.map((item) => <li key={item.id}><Link className="text-primary underline" href={`?version=${version}&attempt=${item.id}`}>{item.student_name} · {item.released?"نتيجة منشورة":"تم التسليم"}</Link></li>)}</ul>
+      <ul className="grid gap-2">{queue.map((item) => <li key={item.id}><Link className="text-primary underline" href={`?version=${version}&attempt=${item.id}`}>{item.student_name} · {item.released?"نتيجة منشورة":item.submitted_at?"تم التسليم":"محاولة جارية"}</Link></li>)}</ul>
       {attempt && grades.map((item) => <form key={item.ordinal} action={manageExam} className="grid gap-2 border-t py-3">
         <Operation name="grade" version={version} attempt={attempt} />
         <input type="hidden" name="ordinal" value={item.ordinal} />
@@ -123,13 +124,19 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
       <details><summary>تسهيلات المحاولات والوقت</summary>
         <form action={manageExam} className="grid gap-2">
           <Operation name="accommodate" version={version} attempt={attempt} /><input type="hidden" name="exam" value={draft?.exam} />
-          <label className="grid gap-1">معرّف الطالب<input name="student" className="field" required /></label>
+          <label className="grid gap-1">معرّف الطالب<input name="student" className="field" required defaultValue={selected?.student} /></label>
           <label className="grid gap-1">إجمالي المحاولات الإضافية<input name="extra" type="number" min="1" className="field" /></label>
           {attempt && <label className="grid gap-1">الموعد الممتد (ISO 8601)<input name="deadline" className="field" /></label>}
           <label className="grid gap-1">السبب<input name="reason" className="field" required /></label>
           <button className={button}>حفظ التسهيل</button>
         </form>
       </details>
+      {draft?.state==="archived" && <form action={manageExam} className="grid gap-2">
+        <Operation name="release-answers" version={version} />
+        <input type="hidden" name="exam" value={draft.exam} />
+        <label className="grid gap-1">سبب إتاحة الإجابات الصحيحة<input name="reason" className="field" required /></label>
+        <button className={button}>إتاحة الإجابات للاختبار المؤرشف</button>
+      </form>}
       {!!items.length && <><h3 className="font-bold">تحليل الأسئلة</h3><ul>{items.map((item) => <li key={item.ordinal}>{item.prompt} · {item.answered} إجابة · متوسط {item.average_points ?? "—"} / {item.maximum}</li>)}</ul></>}
     </section>}
     <section className="soft-card space-y-3 p-4"><h2 className="font-bold">تقارير المقررات والمجموعات</h2>

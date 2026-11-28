@@ -213,6 +213,7 @@ begin
     select * into x from academic.exams where id=p_exam for update;
     if not found or x.course<>p_course or x.group_id is distinct from p_group then raise exception 'exam_denied' using errcode='42501'; end if;
   end if;
+  if exists(select 1 from academic.answer_reviews where exam=x.id) then raise exception 'exam_answer_review_frozen' using errcode='22023'; end if;
   select id into v from academic.versions where exam=x.id and state='draft' order by revision desc limit 1 for update;
   if found then
     update academic.versions set title=p_settings->>'title',instructions=coalesce(p_settings->>'instructions',''),
@@ -245,7 +246,14 @@ begin
   select e.* into x from academic.exams e join academic.versions w on w.exam=e.id where w.id=p_version for update of e;
   if not found or not academic.manage(x.course,x.group_id,auth.uid()) then raise exception 'exam_denied' using errcode='42501'; end if;
   select * into v from academic.versions where id=p_version;
+  if exists(select 1 from academic.answer_reviews where exam=x.id) then raise exception 'exam_answer_review_frozen' using errcode='22023'; end if;
   if p_state='published' and v.state='draft' and v.closes_at>clock_timestamp() then
+    perform pg_advisory_xact_lock(hashtextextended('academic.answer_reviews',0));
+    if exists(select 1 from academic.questions q join academic.questions disclosed
+        on q.kind=disclosed.kind and q.prompt=disclosed.prompt and q.options=disclosed.options and q.answer_key=disclosed.answer_key
+      join academic.versions pv on pv.id=disclosed.version join academic.answer_reviews reviewed on reviewed.exam=pv.exam
+      where q.version=v.id)
+    then raise exception 'exam_question_already_disclosed' using errcode='22023'; end if;
     if not exists(select 1 from academic.questions where version=v.id) or exists(
       select 1 from academic.questions q where q.version=v.id and (
         (q.kind in ('single','boolean','multiple') and (
@@ -392,9 +400,9 @@ returns jsonb language sql stable security definer set search_path='' as $$
 $$;
 
 create function public.exam_available()
-returns table(id uuid,title text,instructions text,opens_at timestamptz,closes_at timestamptz,duration_seconds integer)
+returns table(id uuid,title text,instructions text,opens_at timestamptz,closes_at timestamptz,duration_seconds integer,can_start boolean)
 language sql stable security definer set search_path='' as $$
- select v.exam,v.title,v.instructions,v.opens_at,v.closes_at,v.duration_seconds
+ select v.exam,v.title,v.instructions,v.opens_at,v.closes_at,v.duration_seconds,v.opens_at<=statement_timestamp()
  from academic.versions v where state='published' and closes_at>statement_timestamp()
  and academic.eligible(v.exam,auth.uid()) order by v.opens_at,v.exam;
 $$;
@@ -426,11 +434,11 @@ returns jsonb language sql stable security definer set search_path='' as $$
 $$;
 
 create function public.exam_grade_queue(p_version uuid)
-returns table(id uuid,student_name text,submitted_at timestamptz,released boolean)
+returns table(id uuid,student uuid,student_name text,submitted_at timestamptz,released boolean)
 language sql stable security definer set search_path='' as $$
- select a.id,p.display_name,a.submitted_at,exists(select 1 from academic.releases r where r.attempt=a.id)
+ select a.id,a.student,p.display_name,a.submitted_at,exists(select 1 from academic.releases r where r.attempt=a.id)
  from academic.attempts a join academic.exams e on e.id=a.exam join public.profiles p on p.user_id=a.student
- where a.version=p_version and a.submitted_at is not null and academic.manage(e.course,e.group_id,auth.uid())
+ where a.version=p_version and academic.manage(e.course,e.group_id,auth.uid())
  order by a.submitted_at,a.id;
 $$;
 
@@ -502,8 +510,44 @@ begin
 end;
 $$;
 
+create table academic.answer_reviews (
+  exam uuid primary key references academic.exams(id),
+  actor uuid not null,
+  released_at timestamptz not null default clock_timestamp()
+);
+alter table academic.answer_reviews enable row level security;
+revoke all on academic.answer_reviews from public,anon,authenticated;
+
+create function public.exam_release_answers(p_exam uuid,p_reason text)
+returns void language plpgsql security definer set search_path='' as $$
+declare x academic.exams;
+begin
+  select * into x from academic.exams where id=p_exam for update;
+  if not found or not academic.manage(x.course,x.group_id,auth.uid()) then raise exception 'exam_denied' using errcode='42501'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('academic.answer_reviews',0));
+  if nullif(trim(p_reason),'') is null
+    or exists(select 1 from academic.questions q join academic.versions base on base.id=q.version
+      join academic.questions shared on shared.kind=q.kind and shared.prompt=q.prompt and shared.options=q.options and shared.answer_key=q.answer_key
+      join academic.versions other on other.id=shared.version
+      where base.exam=x.id and other.exam<>x.id and (
+        (other.state='published' and other.closes_at>clock_timestamp())
+        or exists(select 1 from academic.attempts active where active.version=other.id and active.submitted_at is null)))
+    or exists(select 1 from academic.attempts where exam=x.id and submitted_at is null)
+    or exists(select 1 from academic.versions where exam=x.id and state<>'archived')
+    or not exists(select 1 from academic.releases r join academic.attempts a on a.id=r.attempt where a.exam=x.id)
+  then raise exception 'exam_answer_review_unavailable' using errcode='22023'; end if;
+  insert into academic.answer_reviews(exam,actor) values(x.id,auth.uid()) on conflict do nothing;
+  if found then
+    insert into academic.audit(actor,action,subject,current_value,reason)
+      values(auth.uid(),'answer_review_release',x.id,'true',trim(p_reason));
+  end if;
+end;
+$$;
+revoke all on function public.exam_release_answers(uuid,text) from public,anon,authenticated;
+grant execute on function public.exam_release_answers(uuid,text) to authenticated;
+
 create function public.exam_results()
-returns table(attempt uuid,exam uuid,title text,student_name text,score numeric,maximum numeric,passed boolean,published_at timestamptz,details jsonb)
+returns table(attempt uuid,exam uuid,title text,student_name text,score numeric,maximum numeric,passed boolean,published_at timestamptz,details jsonb,effective boolean)
 language sql stable security definer set search_path='' as $$
  select a.id,a.exam,v.title,p.display_name,r.score,r.maximum,r.passed,r.at,
    case when v.closes_at<=statement_timestamp() and not exists(
@@ -512,9 +556,18 @@ language sql stable security definer set search_path='' as $$
    ) and not exists(
      select 1 from academic.attempts open_attempt where open_attempt.exam=a.exam
        and open_attempt.submitted_at is null and open_attempt.deadline>statement_timestamp()
-   ) then r.details else (
+   ) then coalesce((select jsonb_agg(
+        case when approved.exam is not null and q.answer_key is not null then d||jsonb_build_object(
+          'answer',case when q.kind='short' then q.answer_key#>>'{}' else (
+            select string_agg(q.options->>((item#>>'{}')::integer),' / ') from jsonb_array_elements(q.answer_key) item
+          ) end)
+        else d end order by q.ordinal)
+      from jsonb_array_elements(r.details) d join academic.questions q on q.version=a.version
+        and q.ordinal=(d->>'ordinal')::integer left join academic.answer_reviews approved on approved.exam=a.exam),
+      r.details) else (
      select jsonb_agg(d-'feedback' order by (d->>'ordinal')::integer) from jsonb_array_elements(r.details) d
-   ) end
+   ) end,
+   row_number() over(partition by a.exam,a.student order by r.score/r.maximum desc,a.started_at desc,a.id)=1
  from academic.attempts a join academic.versions v on v.id=a.version join public.profiles p on p.user_id=a.student
  join lateral (select * from academic.releases fresh where fresh.attempt=a.id order by revision desc limit 1) r on true
  where (a.student=auth.uid() and liveschool_internal.messaging_active(auth.uid(),array['student']))
@@ -602,6 +655,7 @@ create table academic.rosters (
   primary key(version,student)
 );
 alter table academic.versions add column roster_frozen_at timestamptz;
+create index exam_rosters_due on academic.versions(closes_at,id) where state<>'draft' and roster_frozen_at is null;
 alter table academic.rosters enable row level security;
 revoke all on academic.rosters from public,anon,authenticated;
 
