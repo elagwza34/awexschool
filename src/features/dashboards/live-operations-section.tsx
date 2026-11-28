@@ -6,6 +6,9 @@ import {
 } from "@/features/auth/supabase-server";
 import type { ReactNode } from "react";
 import { activeLinkedStudentIds } from "./guardian-learner-scope";
+import { RoleWeekCalendar } from "./role-week-calendar";
+import type { CalendarLesson } from "./calendar-data";
+import { AdminScheduleTabs } from "./admin-schedule-tabs";
 
 type Role = "admin" | "teacher" | "student" | "parent";
 
@@ -159,6 +162,25 @@ export async function LiveOperationsSection({
   }
 
   let error = false;
+
+  let calendarLessons: CalendarLesson[] = [];
+
+  let adminGroups: {
+    id: string;
+    name: string;
+    teacherId: string;
+    teacherName: string;
+  }[] = [];
+  let adminSessions: {
+    id: string;
+    title: string;
+    groupId: string;
+    groupName: string;
+    teacherId: string;
+    teacherName: string;
+    starts_at: string;
+    ends_at: string;
+  }[] = [];
 
   let rows: {
     id: string;
@@ -328,13 +350,10 @@ export async function LiveOperationsSection({
   }
 
   // ==========================================
-  // SCHEDULE AND CLASS SESSIONS
+  // SCHEDULE (weekly calendar view + session management for admin)
   // ==========================================
 
-  else if (
-    section === "schedule" ||
-    section === "sessions"
-  ) {
+  else if (section === "schedule") {
     let query = client
       .from("class_sessions")
       .select(
@@ -351,30 +370,15 @@ export async function LiveOperationsSection({
       .order("starts_at")
       .limit(50);
 
-    // Upcoming seven days.
-    if (section === "schedule") {
-      const now = new Date();
+    const now = new Date();
+    const nextWeek = new Date(now.getTime() + 7 * 86400_000);
+    query = query
+      .gte("starts_at", now.toISOString())
+      .lt("starts_at", nextWeek.toISOString());
 
-      const nextWeek = new Date(
-        now.getTime() + 7 * 86400_000
-      );
-
-      query = query
-        .gte("starts_at", now.toISOString())
-        .lt("starts_at", nextWeek.toISOString());
-    }
-
-    // Teachers can access their own sessions only.
     if (role === "teacher") {
-      query = query.eq(
-        "teacher_id",
-        account.user.id
-      );
+      query = query.eq("teacher_id", account.user.id);
     }
-
-    // ==========================================
-    // STUDENT AND GUARDIAN ACCESS
-    // ==========================================
 
     let canReadSessions = true;
 
@@ -396,9 +400,6 @@ export async function LiveOperationsSection({
         }
       }
 
-      // Retrieve group memberships for authorized
-      // students only.
-
       const memberships =
         !error && studentIds.length
           ? await client
@@ -417,9 +418,6 @@ export async function LiveOperationsSection({
         ),
       ];
 
-      // Never execute an unrestricted query when
-      // authorized group IDs are unavailable.
-
       if (error || !groupIds.length) {
         canReadSessions = false;
       } else {
@@ -435,26 +433,69 @@ export async function LiveOperationsSection({
 
       error = !!result.error;
 
-      rows =
-        result.data?.map((r) => ({
-          id: r.id,
-          title: r.title,
+      calendarLessons = (result.data ?? []).map((r) => ({
+        id: r.id,
+        title: r.title,
+        courseId: r.learning_groups?.name ?? "",
+        teacherName: r.teacher_profiles?.full_name ?? "مدرس",
+        date: new Date(r.starts_at).toISOString().slice(0, 10),
+        time: new Date(r.starts_at).toISOString().slice(11, 16),
+        duration: Math.max(
+          1,
+          Math.round(
+            (new Date(r.ends_at).getTime() - new Date(r.starts_at).getTime()) /
+              1000 /
+              60
+          ),
+        ),
+        provider: "google-meet" as const,
+        source: "session-preview" as const,
+        status: (r.status === "cancelled"
+          ? "cancelled"
+          : "scheduled") as "scheduled" | "cancelled",
+        groupName: r.learning_groups?.name,
+        teacherId: role === "teacher" ? account.user.id : undefined,
+      }));
+    }
 
-          details: [
-            r.learning_groups?.name,
+    if (role === "admin") {
+      const groupResult = await client
+        .from("learning_groups")
+        .select(
+          "id,name,teacher_id,teacher_profiles(full_name)"
+        )
+        .eq("active", true)
+        .order("name");
 
-            r.teacher_profiles?.full_name,
+      if (!groupResult.error) {
+        adminGroups = (groupResult.data ?? []).map((g) => ({
+          id: g.id,
+          name: g.name,
+          teacherId: g.teacher_id,
+          teacherName: g.teacher_profiles?.[0]?.full_name ?? "المدرس المعيّن",
+        }));
+      }
 
-            time.formatRange(
-              new Date(r.starts_at),
-              new Date(r.ends_at)
-            ),
+      const sessionResult = await client
+        .from("class_sessions")
+        .select("id,group_id,title,starts_at,ends_at,learning_groups(name),teacher_profiles(full_name)")
+        .eq("status", "scheduled")
+        .gt("starts_at", new Date().toISOString())
+        .order("starts_at")
+        .limit(100);
 
-            statuses[r.status] ?? r.status,
-          ]
-            .filter(Boolean)
-            .join(" · "),
-        })) ?? [];
+      if (!sessionResult.error) {
+        adminSessions = (sessionResult.data ?? []).map((s) => ({
+          id: s.id,
+          title: s.title,
+          groupId: s.group_id,
+          groupName: s.learning_groups?.[0]?.name ?? "",
+          teacherId: "",
+          teacherName: s.teacher_profiles?.[0]?.full_name ?? "",
+          starts_at: s.starts_at,
+          ends_at: s.ends_at,
+        }));
+      }
     }
   }
 
@@ -470,7 +511,6 @@ export async function LiveOperationsSection({
       id="main-content"
       className="dashboard-width space-y-4 py-5 lg:py-6"
     >
-      {children}
 
       <Title
         className={
@@ -493,6 +533,24 @@ export async function LiveOperationsSection({
           تعذّر تحميل البيانات حاليًا.
           برجاء المحاولة مرة أخرى.
         </p>
+      ) : section === "schedule" ? (
+        <>
+          {role === "admin" ? (
+            <AdminScheduleTabs
+              lessons={calendarLessons}
+              groups={adminGroups}
+              sessions={adminSessions}
+            />
+          ) : (
+            <RoleWeekCalendar
+              role={role}
+              lessons={calendarLessons}
+              preFiltered
+              studentId={account.user.id}
+              teacherId={account.user.id}
+            />
+          )}
+        </>
       ) : rows.length ? (
         <ul className="grid gap-3 sm:grid-cols-2">
           {rows.map((row) => (
@@ -512,9 +570,7 @@ export async function LiveOperationsSection({
         </ul>
       ) : (
         <p className="soft-card p-5 text-muted-foreground">
-          {section === "schedule"
-            ? "لا توجد حصص مسجلة خلال الأيام السبعة القادمة."
-            : "لا توجد سجلات متاحة حاليًا."}
+          لا توجد سجلات متاحة حاليًا.
         </p>
       )}
     </main>
