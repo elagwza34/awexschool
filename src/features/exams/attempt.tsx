@@ -74,6 +74,7 @@ export function ExamAttempt({ initial }: { initial: Attempt }) {
     const reconcile = () => {
       if (!document.hidden) void sync().then(() => { if (pending.current.size) void flush(); });
     };
+    reconcile();
     window.addEventListener("online", reconcile);
     document.addEventListener("visibilitychange", reconcile);
     const periodic = window.setInterval(reconcile, 15000);

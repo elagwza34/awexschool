@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import pg from "pg";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
 const base = "http://127.0.0.1:54321";
@@ -57,11 +57,11 @@ test("real isolated exam browser workflow, timing, and concurrent requests", {ti
     await page.goto(origin+"/exams/"+attempt);
     assert.ok(!(await page.content()).includes("answer_key"));
     await page.getByRole("radio",{name:"Correct choice",exact:true}).check();
-    await page.waitForFunction(async ({base,key,attempt})=>{
-      return Boolean(base && key && attempt && document.querySelector('[role=status]')?.textContent?.includes("تم حفظ"));
-    },{base,key,attempt});
+    await page.getByText("تم حفظ الإجابات.", { exact:true }).waitFor();
+    const saved = read(await student.client.rpc("exam_attempt_view",{p_attempt:attempt}));
+    assert.deepEqual(saved.questions[0].response,[1]);
     await page.reload();
-    assert.equal(await page.getByRole("radio",{name:"Correct choice",exact:true}).isChecked(),true);
+    await expect(page.getByRole("radio",{name:"Correct choice",exact:true})).toBeChecked();
     const submissions=await Promise.all(Array.from({length:6},()=>student.client.rpc("exam_submit",{p_attempt:attempt})));
     assert.ok(submissions.every((result)=>read(result)===read(submissions[0])));
     assert.equal(read(await student.client.rpc("exam_results")).length,0);
