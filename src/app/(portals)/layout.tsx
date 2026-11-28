@@ -1,4 +1,7 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { InboxProvider } from "@/features/messaging/inbox-provider";
+import { Notifications } from "@/features/messaging/notifications";
 import { LivePortalNavigation } from "@/components/layout/live-portal-navigation";
 import { getAccount } from "@/features/auth/supabase-server";
 import { PortalPreviewProvider } from "@/features/dashboards/preview-context";
@@ -13,8 +16,14 @@ export default async function PortalsLayout({ children }: { children: ReactNode 
     <PortalPreviewProvider>
       <AssignmentProvider>
         <ContentProvider>
-          {account && <LivePortalNavigation name={account.name} roles={account.roles} />}
-          {children}
+          {account ? <InboxProvider accountId={account.user.id} roles={account.roles}>
+            <LivePortalNavigation name={account.name} roles={account.roles} />
+            <div className="dashboard-width flex items-center justify-end gap-4 pt-2">
+              <Link href="/messages" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">?????????</Link>
+              <Notifications compact />
+            </div>
+            {children}
+          </InboxProvider> : children}
         </ContentProvider>
       </AssignmentProvider>
     </PortalPreviewProvider>

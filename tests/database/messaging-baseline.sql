@@ -1,0 +1,45 @@
+do $$ begin
+  if not exists(select 1 from pg_roles where rolname='anon') then create role anon; end if;
+  if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if;
+  if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role; end if;
+end $$;
+create schema auth;
+create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
+create schema realtime;
+create schema liveschool_internal;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+create function realtime.topic() returns text language sql stable as $$ select current_setting('realtime.topic',true) $$;
+create table realtime.messages(extension text, topic text, payload jsonb);
+alter table realtime.messages enable row level security;
+create function realtime.send(payload jsonb,event text,topic text,private boolean) returns void language sql as $$
+  insert into realtime.messages values ('broadcast',topic,payload);
+$$;
+grant usage on schema auth,realtime,liveschool_internal to authenticated,anon;
+grant select on realtime.messages to authenticated;
+create table public.profiles(user_id uuid primary key,display_name text,status text);
+create table public.account_roles(user_id uuid,role_code text);
+create table public.guardian_links(guardian_id uuid,student_id uuid);
+create table public.courses(id uuid primary key,title text,grade_id text,status text,teacher_id uuid);
+create table public.course_enrollments(course_id uuid,requester_id uuid,student_id uuid,status text);
+create table public.learning_groups(id uuid primary key,teacher_id uuid,active boolean,name text,course_id uuid);
+create table public.group_members(group_id uuid,student_id uuid);
+create table public.chat_threads(id uuid primary key default gen_random_uuid(),group_id uuid not null unique references public.learning_groups,created_at timestamptz not null default now());
+create table public.chat_participants(thread_id uuid references public.chat_threads,user_id uuid,primary key(thread_id,user_id));
+create table public.chat_messages(id uuid primary key default gen_random_uuid(),thread_id uuid references public.chat_threads,sender_id uuid,body text,attachment_key text,created_at timestamptz not null default now());
+alter table public.chat_threads enable row level security;
+alter table public.chat_participants enable row level security;
+alter table public.chat_messages enable row level security;
+create policy "Read joined threads" on public.chat_threads for select to authenticated using(false);
+create policy "Read own thread memberships" on public.chat_participants for select to authenticated using(false);
+create policy "Read messages in joined threads" on public.chat_messages for select to authenticated using(false);
+grant select on public.chat_threads,public.chat_participants,public.chat_messages to authenticated;
+create table public.course_assignments(id uuid primary key,course_id uuid);
+create table public.course_assignment_submissions(assignment_id uuid,student_id uuid,response text);
+create table public.class_sessions(id uuid primary key,teacher_id uuid,title text,starts_at timestamptz,ends_at timestamptz,status text);
+create table public.session_roster_entries(session_id uuid,student_id uuid);
+create table public.session_attendance(session_id uuid,student_id uuid,status text);
+create table public.teacher_applications(id uuid,requester_id uuid,status text);
+create table public.support_requests(id uuid primary key default gen_random_uuid(),title text,details text,requester_id uuid,contact_name text,contact_email text,created_at timestamptz default now(),status text,service_category text,assigned_staff_id uuid,escalated_manager_id uuid);
+create table public.support_replies(id uuid primary key default gen_random_uuid(),request_id uuid,author_id uuid,body text,created_at timestamptz default now());
+
+create table public.support_request_activity(request_id uuid,actor_id uuid,event_type text);

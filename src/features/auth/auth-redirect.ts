@@ -1,4 +1,4 @@
-const loginDestinations = /^\/(?:account|student|teacher|parent|admin|manager|support|workspace|courses)(?:\/|$)/;
+const loginDestinations = /^\/(?:account|student|teacher|parent|admin|manager|support|workspace|courses|messages|notifications)(?:\/|\?|$)/;
 const authenticationRoutes = /^\/(?:login|register|reset-password|account\/callback)(?:\/|$)/;
 
 function hasUnsafePathSyntax(value: string) {

@@ -1,0 +1,89 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase";
+import { useInbox } from "./inbox-provider";
+
+type Notice = { id: string; event_type: string; source_id: string | null; thread_id: string | null; detail: string | null; created_at: string; read_at: string | null };
+const labels: Record<string, string> = {
+  message: "رسالة جديدة", announcement: "إعلان إداري", enrollment_active: "تم قبول التسجيل",
+  enrollment_declined: "لم يُقبل التسجيل", assignment_new: "واجب جديد", assignment_submitted: "تم تسليم واجب",
+  session_upcoming: "حصة قادمة", session_changed: "تم تعديل الحصة", session_cancelled: "تم إلغاء الحصة",
+  attendance_changed: "تحديث الحضور", teacher_application: "تحديث طلب التدريس", support_reply: "رد على طلب الدعم",
+};
+function destination(notice: Notice, roles: string[]) {
+  if (notice.thread_id) return `/messages?thread=${encodeURIComponent(notice.thread_id)}`;
+  if (notice.event_type === "support_reply" && notice.source_id) return `/messages?ticket=${encodeURIComponent(notice.source_id)}`;
+  if (notice.event_type === "teacher_application" && notice.source_id) return `/teachers/track?reference=${encodeURIComponent(notice.source_id)}`;
+  const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));
+  if (academicRole && notice.event_type.startsWith("assignment_")) return `/${academicRole}/assignments`;
+  if (academicRole && notice.event_type.startsWith("session_")) return `/${academicRole}/schedule`;
+  if (academicRole && notice.event_type === "attendance_changed") return `/${academicRole}/attendance`;
+  if (academicRole && notice.event_type.startsWith("enrollment_")) return `/${academicRole}/courses`;
+  return "/account";
+}
+
+export function Notifications({ compact = false }: { compact?: boolean }) {
+  const inbox = useInbox();
+  const revision = inbox?.revision;
+  const [notices, setNotices] = useState<Notice[] | null>(null);
+  const [unread, setUnread] = useState(0);
+  const [limit, setLimit] = useState(compact ? 5 : 25);
+  const [error, setError] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    if (revision === undefined) return;
+    let ignore = false;
+    const client = createClient();
+    void Promise.all([
+      client.from("in_app_notifications").select("id,event_type,source_id,thread_id,detail,created_at,read_at")
+        .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(limit),
+      client.from("in_app_notifications").select("id", { head: true, count: "exact" }).is("read_at", null),
+    ]).then(([history, count]) => {
+      if (ignore) return;
+      setError(Boolean(history.error || count.error));
+      setNotices(history.data ?? []);
+      setUnread(count.count ?? 0);
+    });
+    return () => { ignore = true; };
+  }, [revision, limit, reload]);
+
+  const markAsRead = useCallback(async (id?: string) => {
+    setPending(true);
+    const { error: failure } = await createClient().rpc("mark_notifications_read", { p_id: id ?? null });
+    setPending(false);
+    setError(Boolean(failure));
+    if (!failure) setReload((value) => value + 1);
+  }, []);
+
+  if (!inbox) return null;
+  const content = <div className="space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <span aria-live="polite">{unread} غير مقروء</span>
+      <button type="button" className="min-h-11 text-primary underline" disabled={pending || !unread}
+        onClick={() => void markAsRead()}>قراءة الكل</button>
+    </div>
+    {error && <p role="alert">تعذّر تحميل الإشعارات. <button type="button" onClick={() => setReload((value) => value + 1)}>حاول مرة أخرى</button></p>}
+    {notices === null ? <p role="status">جاري تحميل الإشعارات...</p> : !notices.length && !error ? <p>لا توجد إشعارات.</p> : (
+      <ul className="divide-y">{notices.map((notice) => <li key={notice.id} className="space-y-1 py-3">
+        <Link className="block min-h-11 break-words text-primary underline" href={destination(notice, inbox.roles)}>
+          {labels[notice.event_type] ?? "إشعار"}{notice.read_at ? "" : " •"}
+        </Link>
+        {notice.detail && <p className="whitespace-pre-wrap break-words">{notice.detail}</p>}
+        <time className="block text-xs" dateTime={notice.created_at}>{new Date(notice.created_at).toLocaleString("ar-EG")}</time>
+        {!notice.read_at && <button type="button" className="min-h-11 text-primary underline" disabled={pending}
+          onClick={() => void markAsRead(notice.id)}>تحديد كمقروء</button>}
+      </li>)}</ul>
+    )}
+    {compact ? <Link href="/notifications" className="block min-h-11 text-primary underline">كل الإشعارات</Link> :
+      notices?.length === limit && <button type="button" className="min-h-11 text-primary underline" onClick={() => setLimit((value) => value + 25)}>إشعارات أقدم</button>}
+  </div>;
+
+  return compact ? <details className="relative">
+    <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">الإشعارات <span>{unread || ""}</span></summary>
+    <section className="absolute end-0 z-30 w-[min(85vw,22rem)] rounded-lg border bg-white p-4 shadow-lg">{content}</section>
+  </details> : <section className="soft-card p-4">{content}</section>;
+}
