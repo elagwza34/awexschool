@@ -1,5 +1,5 @@
 # Test status
 
-Production catalog, row counts, grants, RLS, Storage lookup and remote release checks passed using read-only inspection. The existing 321 unit tests and 90 Playwright tests remain the previously verified baseline. Financial tests are pending implementation.
+GitHub Actions run [46172745182](https://github.com/elagwza34/awexschool/actions/runs/46172745182) passed the isolated finance acceptance workflow using Supabase and Chromium. The workflow covered receipt Storage isolation, concurrent cash confirmation, duplicate references, entitlement expiry, refund-adjusted teacher earnings, and browser authorization. The production migration files matched this validated candidate.
 
-Validate exact amounts, concurrent approval and redemption, reference reuse, scope and receipt isolation, entitlement expiry, partial refund constraints, immutable reversals, reconciliation, and zero-cost deployment on isolated infrastructure before production.
+See the production acceptance report for the authenticated live smoke and migration checks.
