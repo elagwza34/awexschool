@@ -33,7 +33,7 @@ export function AdminScheduleTabs({
   sessions: AdminSessionRow[];
 }) {
   return (
-    <section className="space-y-4">
+    <section className="space-y-4" dir="rtl">
       <Tabs defaultValue="calendar">
         <TabsList className="w-fit border-b">
           <TabsTrigger value="calendar">الجدول الأسبوعي</TabsTrigger>

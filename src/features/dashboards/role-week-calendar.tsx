@@ -110,7 +110,7 @@ export function RoleWeekCalendar({
   const selected = visible.find((l) => l.id === selectedId) ?? null;
 
   return (
-    <section id="main-content" className="soft-card min-w-0 overflow-hidden" aria-label="كالندر الحصص الأسبوعي">
+    <section id="main-content" className="soft-card min-w-0 overflow-hidden" aria-label="كالندر الحصص الأسبوعي" dir="rtl">
       <div className="border-b p-4 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -121,11 +121,11 @@ export function RoleWeekCalendar({
             <p className="mt-2 text-xs text-muted-foreground">{title}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="icon" aria-label={view === "week" ? "الأسبوع السابق" : "اليوم السابق"} onClick={() => setDate(shiftCalendarDate(date, view === "week" ? -7 : -1))}>
+            <Button variant="outline" size="icon" aria-label={view === "week" ? "الأسبوع التالي" : "اليوم التالي"} onClick={() => setDate(shiftCalendarDate(date, view === "week" ? 7 : 1))}>
               <ChevronRight aria-hidden="true" />
             </Button>
             <Button variant="outline" onClick={() => setDate(calendarReferenceDate)}>اليوم</Button>
-            <Button variant="outline" size="icon" aria-label={view === "week" ? "الأسبوع التالي" : "اليوم التالي"} onClick={() => setDate(shiftCalendarDate(date, view === "week" ? 7 : 1))}>
+            <Button variant="outline" size="icon" aria-label={view === "week" ? "الأسبوع السابق" : "اليوم السابق"} onClick={() => setDate(shiftCalendarDate(date, view === "week" ? -7 : -1))}>
               <ChevronLeft aria-hidden="true" />
             </Button>
             <div className="ms-1 flex rounded-xl border p-1" role="group" aria-label="طريقة عرض الكالندر">

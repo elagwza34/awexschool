@@ -29,7 +29,7 @@ export function SessionManagementView({
   const [editing, setEditing] = useState<SessionRow | null>(null);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">إدارة الحصص</h1>
         <Button onClick={() => { setEditing(null); setOpen(true); }}>
