@@ -35,7 +35,7 @@ const headers = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 
-const portalPath = /^\/(?:owner$|(?:admin|manager|support|customer-service|teacher|student|parent|workspace|messages|notifications|exams|exam-management)(?:\/|$))/;
+const portalPath = /^\/(?:owner$|(?:admin|manager|support|customer-service|teacher|student|parent|workspace|messages|notifications|finance|exams|exam-management)(?:\/|$))/;
 const globalLockExemptPaths = new Set([
   "/login", "/register", "/account", "/account/callback", "/reset-password",
   "/teachers/apply", "/teachers/track", "/dashboards",

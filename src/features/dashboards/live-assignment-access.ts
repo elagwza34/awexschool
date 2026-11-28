@@ -1,5 +1,5 @@
-﻿import "server-only";
-import { ownerClient } from "@/features/auth/supabase-server";
+import "server-only";
+import { ownerClient, sessionClient } from "@/features/auth/supabase-server";
 
 export type AssignmentRole = "admin" | "teacher" | "student" | "parent";
 export const cairoDate = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", dateStyle: "short" }).format(new Date());
@@ -39,5 +39,10 @@ export async function assignmentScope(client: NonNullable<ReturnType<typeof owne
   const result = students.length ? await client.from("course_enrollments")
     .select("course_id,courses!inner(status)").in("student_id", students)
     .eq("status", "active").eq("courses.status", "published") : null;
-  return { ids: [...new Set(result?.data?.map(({ course_id }) => course_id) ?? [])], students, error: scopeError || !!result?.error };
+  const ids = [...new Set(result?.data?.map(({ course_id }) => course_id) ?? [])];
+  const actor = await sessionClient();
+  if (!actor) return { ids: [], students, error: true };
+  const access = await Promise.all(ids.map((course) => actor.rpc("finance_learning_access", { p_course: course })));
+  return { ids: ids.filter((_, index) => access[index].data === true), students,
+    error: scopeError || !!result?.error || access.some((row) => !!row.error) };
 }
