@@ -1,14 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const chatRoutes = [
-  "/student/chat",
-  "/student/admin-chat",
-  "/teacher/chat",
-  "/teacher/admin-chat",
-  "/parent/admin-chat",
-  "/admin/chat",
-];
+import { legacyChatPaths as chatRoutes } from "../src/features/messaging/conversation-link";
 
 test("guest chat routes require authentication and expose no chat controls", async ({ page }) => {
   const effects: string[] = [];
@@ -33,6 +26,17 @@ test("guest chat routes require authentication and expose no chat controls", asy
 
   expect(effects).toEqual([]);
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+});
+
+test("each legacy chat route preserves a conversation URL through the login gate", async ({ request }) => {
+  const suffix = "?thread=00000000-0000-4000-8000-000000000001";
+  for (const route of chatRoutes) {
+    const response = await request.get(route + suffix, { maxRedirects: 0 });
+    expect(response.status(), route).toBe(307);
+    const login = new URL(response.headers().location!, response.url());
+    expect(login.pathname).toBe("/login");
+    expect(login.searchParams.get("next")).toBe(route + suffix);
+  }
 });
 
 test("chat attachment requests cannot create or retrieve files", async ({ request }) => {

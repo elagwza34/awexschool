@@ -106,3 +106,112 @@ Discovered 100 page files and 2 route handlers. The table records source files, 
 | Public / service | `/login` | تسجيل الدخول | `src/app/login/page.tsx` | `src/app/layout.tsx` | account-actions, auth-card, form-controls | See source | Source present |
 | Public / service | `/register` | تسجيل جديد | `src/app/register/page.tsx` | `src/app/layout.tsx` | account-actions, auth-card, form-controls | See source | Source present |
 | Public / service | `/reset-password` | استعادة كلمة المرور | `src/app/reset-password/page.tsx` | `src/app/layout.tsx` | account-actions, auth-card, form-controls | See source | Source present |
+
+## Executed URL checks on b214b7d
+
+Guest status is from the isolated production-mode preview. Authenticated status is from dedicated sessions on production. Dynamic routes used one representative parameter. Status codes reflect the initial response and do not establish per-control behavior.
+
+| Route template | Guest | Authenticated role probes |
+| --- | ---: | --- |
+| `/` | 200 | Pending |
+| `/account` | 307 | owner: 200, admin: 200, manager: 200, customer_service: 200, support: 200, teacher: 200, student1: 200, parent1: 200 |
+| `/account/callback` | 307 | Pending |
+| `/admin` | 307 | owner: 200, admin: 200 |
+| `/admin/assignments` | 307 | owner: 200, admin: 200 |
+| `/admin/catalog` | 307 | owner: 200, admin: 200 |
+| `/admin/chat` | 307 | owner: 200, admin: 200 |
+| `/admin/content` | 307 | owner: 307, admin: 307 |
+| `/admin/curricula` | 307 | owner: 307, admin: 307 |
+| `/admin/enrollments` | 307 | owner: 307, admin: 307 |
+| `/admin/finance` | 307 | owner: 200, admin: 200 |
+| `/admin/group-requests` | 307 | owner: 200, admin: 200 |
+| `/admin/integrations` | 307 | owner: 200, admin: 200 |
+| `/admin/learn/[courseId]` | 307 | owner: 307, admin: 307 |
+| `/admin/permissions` | 307 | owner: 200, admin: 200 |
+| `/admin/schedule` | 307 | owner: 200, admin: 200 |
+| `/admin/settings` | 307 | owner: 200, admin: 200 |
+| `/admin/teacher-applications` | 307 | owner: 200, admin: 200 |
+| `/admin/teachers` | 307 | owner: 200, admin: 200 |
+| `/admin/team` | 307 | owner: 307, admin: 307 |
+| `/admin/users` | 307 | owner: 307, admin: 307 |
+| `/api/chat-attachment` | 404 | Pending |
+| `/contact` | 200 | Pending |
+| `/courses` | 200 | Pending |
+| `/courses/[courseId]` | 404 | Pending |
+| `/courses/[courseId]/lessons` | 404 | Pending |
+| `/customer-service` | 307 | customer_service: 200 |
+| `/customer-service/activity` | 307 | customer_service: 200 |
+| `/customer-service/requests` | 307 | customer_service: 200 |
+| `/dashboards` | 307 | Pending |
+| `/exam-management` | 307 | owner: 200, admin: 200, manager: 200, customer_service: 200, support: 200, teacher: 200, student1: 200, parent1: 200 |
+| `/exams` | 307 | owner: 200, admin: 200, manager: 200, customer_service: 200, support: 200, teacher: 200, student1: 200, parent1: 200 |
+| `/exams/[attempt]` | 307 | Pending |
+| `/faq` | 200 | Pending |
+| `/finance` | 307 | owner: 200, admin: 200, manager: 200, customer_service: 200, support: 200, teacher: 200, student1: 200, parent1: 200 |
+| `/grades/[gradeId]` | 200 | Pending |
+| `/groups` | 200 | Pending |
+| `/home-2` | 200 | Pending |
+| `/lessons/[lessonId]` | 307 | Pending |
+| `/login` | 200 | Pending |
+| `/manager` | 307 | manager: 200 |
+| `/manager/activity` | 307 | manager: 307 |
+| `/manager/requests` | 307 | manager: 200 |
+| `/manager/team` | 307 | manager: 307 |
+| `/messages` | 307 | owner: 200, admin: 200, manager: 200, customer_service: 200, support: 200, teacher: 200, student1: 200, parent1: 200 |
+| `/notifications` | 307 | owner: 200, admin: 200, manager: 200, customer_service: 200, support: 200, teacher: 200, student1: 200, parent1: 200 |
+| `/owner` | 307 | owner: 200 |
+| `/parent` | 307 | parent1: 200 |
+| `/parent/admin-chat` | 307 | parent1: 200 |
+| `/parent/assignments` | 307 | parent1: 200 |
+| `/parent/attendance` | 307 | parent1: 200 |
+| `/parent/courses` | 307 | parent1: 200 |
+| `/parent/courses/[childId]` | 307 | parent1: 307 |
+| `/parent/help` | 307 | parent1: 307 |
+| `/parent/learn/[courseId]` | 307 | parent1: 307 |
+| `/parent/progress` | 307 | parent1: 200 |
+| `/parent/schedule` | 307 | parent1: 200 |
+| `/pricing` | 200 | Pending |
+| `/register` | 200 | Pending |
+| `/reports` | 307 | owner: 200, admin: 200, manager: 200, customer_service: 200, support: 200, teacher: 200, student1: 200, parent1: 200 |
+| `/reset-password` | 200 | Pending |
+| `/search` | 200 | Pending |
+| `/stages` | 200 | Pending |
+| `/stages/[stageId]` | 200 | Pending |
+| `/student` | 307 | student1: 200 |
+| `/student/admin-chat` | 307 | student1: 200 |
+| `/student/assignments` | 307 | student1: 200 |
+| `/student/attendance` | 307 | student1: 200 |
+| `/student/chat` | 307 | student1: 200 |
+| `/student/courses` | 307 | student1: 200 |
+| `/student/help` | 307 | student1: 307 |
+| `/student/learn/[courseId]` | 307 | student1: 307 |
+| `/student/library` | 307 | student1: 307 |
+| `/student/progress` | 307 | student1: 200 |
+| `/student/schedule` | 307 | student1: 200 |
+| `/student/subscriptions` | 307 | student1: 307 |
+| `/subjects` | 200 | Pending |
+| `/subjects/[subjectId]` | 200 | Pending |
+| `/support` | 307 | support: 200 |
+| `/support/activity` | 307 | support: 200 |
+| `/support/requests` | 307 | support: 200 |
+| `/teacher` | 307 | teacher: 200 |
+| `/teacher/admin-chat` | 307 | teacher: 200 |
+| `/teacher/assignments` | 307 | teacher: 200 |
+| `/teacher/attendance` | 307 | teacher: 200 |
+| `/teacher/chat` | 307 | teacher: 200 |
+| `/teacher/content` | 307 | teacher: 307 |
+| `/teacher/courses` | 307 | teacher: 200 |
+| `/teacher/finance` | 307 | teacher: 200 |
+| `/teacher/groups` | 307 | teacher: 200 |
+| `/teacher/learn/[courseId]` | 307 | teacher: 307 |
+| `/teacher/profile` | 307 | teacher: 200 |
+| `/teacher/progress` | 307 | teacher: 200 |
+| `/teacher/reviews` | 307 | teacher: 200 |
+| `/teacher/schedule` | 307 | teacher: 200 |
+| `/teacher/sessions` | 307 | teacher: 200 |
+| `/teachers` | 200 | Pending |
+| `/teachers/[teacherId]` | 404 | Pending |
+| `/teachers/apply` | 200 | Pending |
+| `/teachers/track` | 200 | Pending |
+| `/track-request` | 307 | Pending |
+| `/workspace/[role]/[area]` | 307 | Pending |

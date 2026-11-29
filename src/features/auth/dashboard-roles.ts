@@ -1,4 +1,4 @@
-import { messagesPath } from "@/features/messaging/conversation-link";
+import { legacyChatPaths, messagesPath } from "@/features/messaging/conversation-link";
 import { parentSections } from "@/features/dashboards/parent-navigation";
 import { studentSections } from "@/features/dashboards/student-navigation";
 import { teacherSections } from "@/features/dashboards/teacher-navigation";
@@ -19,11 +19,6 @@ export type DashboardRole = (typeof dashboardRoles)[number]["role"];
 
 export { messagesPath };
 const messagesLink = { href: messagesPath, label: "الرسائل" };
-const legacyChatPaths = [
-  "/admin/chat", "/teacher/chat", "/teacher/admin-chat",
-  "/student/chat", "/student/admin-chat", "/parent/admin-chat",
-] as const;
-
 type DashboardLink = { href: string; label: string };
 
 export const adminWorkspaceSections = [

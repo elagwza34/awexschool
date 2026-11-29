@@ -1,5 +1,10 @@
 export const messagesPath = "/messages";
 
+export const legacyChatPaths = [
+  "/admin/chat", "/teacher/chat", "/teacher/admin-chat",
+  "/student/chat", "/student/admin-chat", "/parent/admin-chat",
+] as const;
+
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
 export function conversationSelection({ thread, ticket }: { thread?: unknown; ticket?: unknown }) {

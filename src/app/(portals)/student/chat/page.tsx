@@ -1,5 +1,1 @@
-﻿import { redirect } from "next/navigation";
-
-export default function Page() {
-  redirect("/messages");
-}
+export { default } from "@/features/messaging/legacy-chat-redirect";
