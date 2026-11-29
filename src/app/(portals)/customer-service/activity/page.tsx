@@ -1,5 +1,5 @@
 import { CustomerServiceWorkspace } from "@/features/dashboards/customer-service-workspace";
 
-export default function CustomerServiceActivityPage() {
-  return <CustomerServiceWorkspace section="activity" />;
+export default async function CustomerServiceActivityPage({ searchParams }: { searchParams: Promise<{ before?: string | string[] }> }) {
+  return <CustomerServiceWorkspace section="activity" before={(await searchParams).before} />;
 }

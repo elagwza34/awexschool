@@ -2,6 +2,11 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RequestStatus, StaffRequest } from "./staff-data";
 
+export const serviceCategories = {
+  support: ["technical"],
+  customer_service: ["general", "registration", "enrollment", "complaint"],
+};
+
 export async function readServiceTickets(
   client: SupabaseClient,
   accountId: string,
@@ -10,8 +15,7 @@ export async function readServiceTickets(
   let query = client.from("support_requests")
     .select("id,title,details,contact_name,contact_email,status,escalated_manager_id,support_replies(body,created_at)")
     .eq(scope === "manager" ? "escalated_manager_id" : "assigned_staff_id", accountId);
-  if (scope === "support") query = query.eq("service_category", "technical");
-  if (scope === "customer_service") query = query.in("service_category", ["general", "registration", "enrollment", "complaint"]);
+  if (scope !== "manager") query = query.in("service_category", serviceCategories[scope]);
   const result = await query.order("created_at", { ascending: false });
   if (result.error) return null;
   return (result.data ?? []).map((row): StaffRequest => ({
