@@ -23,7 +23,13 @@ foreach ($path in @($root.FullName, $passwordFile)) {
     throw 'Keep backup artifacts and credentials outside the repository'
   }
 }
-$connection = "host=aws-0-eu-west-1.pooler.supabase.com port=5432 dbname=postgres user=postgres.$project sslmode=verify-full sslrootcert=system connect_timeout=10"
+$rootCertificate = 'system'
+if ($env:PGSSLROOTCERT -and $env:PGSSLROOTCERT -ne 'system') {
+  $certificate = Get-Item -LiteralPath (Resolve-Path -LiteralPath $env:PGSSLROOTCERT).Path
+  if ($certificate.PSIsContainer) { throw 'PGSSLROOTCERT must name the Supabase root certificate file' }
+  $rootCertificate = $certificate.FullName.Replace('\', '\\').Replace("'", "\'")
+}
+$connection = "host=aws-0-eu-west-1.pooler.supabase.com port=5432 dbname=postgres user=postgres.$project sslmode=verify-full sslrootcert='$rootCertificate' connect_timeout=10"
 $identity = & "$PgBin/psql.exe" -X -w -qAt -v ON_ERROR_STOP=1 $connection -c "select current_database() || ':' || exists (select 1 from supabase_migrations.schema_migrations where version='20261128180000')"
 if ($LASTEXITCODE -ne 0 -or $identity -ne 'postgres:true') { throw 'Database identity check failed' }
 
