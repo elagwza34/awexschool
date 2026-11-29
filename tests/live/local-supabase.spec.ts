@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { readSupabaseEnvironment } from "../../src/lib/environment";
+import { adminNavigationDomains } from "../../src/features/auth/dashboard-roles";
 
 let localEnvironment: ReturnType<typeof readSupabaseEnvironment> = null;
 let skipReason = "BLOCKED: set LIVESCHOOL_LIVE_TESTS=1 with explicitly allowlisted local-only Supabase keys.";
@@ -64,7 +65,7 @@ for (const kind of ["student", "parent"] as const) {
   });
 }
 
-test("local role gates protect admin and fixture chat remains read-only", async ({ page, browser, baseURL }) => {
+test("local role gates protect administration and inbox attachment controls", async ({ page, browser, baseURL }) => {
   const admin = localAdmin();
   const studentPassword = `Local-test-${randomUUID()}`;
   const adminPassword = `Local-test-${randomUUID()}`;
@@ -92,10 +93,11 @@ test("local role gates protect admin and fixture chat remains read-only", async 
 
     const writes: string[] = [];
     page.on("request", (request) => {
-      if (/\/storage\/v1\/object\/upload|\/rpc\/send_direct_chat/.test(request.url())) writes.push(request.url());
+      if (/\/storage\/v1\/object\/upload|\/rpc\/(send_direct_chat|send_message)/.test(request.url())) writes.push(request.url());
     });
     await page.goto("/student/chat");
-    await expect(page.getByRole("main").getByRole("status")).toContainText("الشات للعرض فقط حاليًا");
+    await expect(page).toHaveURL(/\/messages$/);
+    await expect(page.getByRole("heading", { name: "المحادثات", exact: true })).toBeVisible();
     await expect(page.locator("textarea")).toHaveCount(0);
     await expect(page.locator('input[type="file"]')).toHaveCount(0);
     expect(writes).toEqual([]);
@@ -106,6 +108,27 @@ test("local role gates protect admin and fixture chat remains read-only", async 
       await login(adminPage, administrator!.data.user!.email!, adminPassword, "/admin");
       await adminPage.goto("/admin");
       await expect(adminPage).toHaveURL(/\/admin$/);
+      for (const width of [375, 768, 1440]) {
+        await adminPage.setViewportSize({ width, height: 1000 });
+        const nav = adminPage.getByRole("navigation", { name: "أقسام الإدارة", exact: true });
+        await expect(nav).toHaveCount(1);
+        await expect(nav.locator('a[href="/admin/settings"]')).toHaveCount(0);
+        for (const destination of adminNavigationDomains(["admin"]).flatMap(({ links }) => links)
+          .filter(({ href }) => href === "/admin" || href.startsWith("/admin/"))) {
+          const link = nav.locator(`a[href="${destination.href}"]`);
+          const group = link.locator("xpath=ancestor::details");
+          if (await group.getAttribute("open") === null) await group.locator("summary").click();
+          await link.click();
+          await expect(adminPage).toHaveURL((url) => url.pathname === destination.href);
+          await expect(link).toHaveAttribute("aria-current", "page");
+          await expect(link).toBeInViewport();
+          await expect(adminPage.getByRole("heading", { level: 1 })).toBeVisible();
+          await expect(adminPage.locator("html")).toHaveAttribute("dir", "rtl");
+          expect(await adminPage.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        }
+      }
+      await adminPage.goto("/admin/settings");
+      await expect(adminPage).toHaveURL(/\/account(?:\?|$)/);
     } finally {
       await adminContext.close();
     }
