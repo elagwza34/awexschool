@@ -1,0 +1,18 @@
+# Control acceptance matrix
+
+The audit detected 785 static JSX control candidates. Applying the same matcher to the candidate counted 793 candidates across 121 source files. Static candidates are source locations, not runtime controls. The updated live authenticated pass, fail and blocked counts are unavailable because the candidate has not been deployed.
+
+| Control group | Current evidence | Result |
+|---|---|---|
+| Finance CSV encoding, formula-like text, signed amount and range | Automated unit fixtures | PASS in isolated unit scope |
+| Finance operation outcome | Server action wiring and guard contract test | PASS in static regression scope |
+| Admin shared role entry and visibility | Source contract plus guest route checks | PASS in tested scope |
+| Manager status link | Known-status selection tests, scoped query wiring | PASS in isolated unit scope |
+| Parent selector | Unit coverage for linked, outside and repeated IDs | PASS in isolated unit scope |
+| Attendance session filter | Simulated database client and scoped unit assertions | PASS in isolated unit scope |
+| Cairo time fields | Winter and summer offsets, malformed values and unchanged timestamps in unit tests | PASS in isolated unit scope |
+| Service activity pagination | Bounded scope and cursor contract unit evidence | PASS in isolated unit scope |
+| Live authenticated changed controls | Dedicated authenticated eight-role run | BLOCKED pending release and fixtures |
+| Entire historical 785-candidate inventory | 57 live scenarios on original deployment | BLOCKED for exhaustive current per-control acceptance |
+
+Role reports describe button, link and form changes. No new count of live passed controls is inferred from these unit scenarios.

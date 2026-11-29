@@ -1,0 +1,15 @@
+# Regression results
+
+Source candidate: 00eae48. Expanded regression tests are in 9118919. Full repository ESLint, TypeScript and the production-mode Next.js build with the isolated test configuration passed.
+
+| Suite | Result |
+|---|---|
+| Unit | 355 passed, 0 failed |
+| Configured preview | 96 passed, 32 per Chromium, Firefox and WebKit |
+| Dedicated chat browser | 18 passed, six per engine |
+| Current isolated financial, Realtime and authenticated role integration | Blocked. No local Supabase Auth/REST or database listeners. The Supabase CLI reports that Docker and Podman are unavailable. |
+| Fresh authenticated performance and accessibility | Open. Guest access and chat denial are covered by the current preview passes. |
+
+One diagnostic attempt ran all three preview engines in a single server process and returned 104 passing and 10 failing cases. The failures were confined to repeated Site Lock throttling checks across engines sharing the same persistent state. The repository's per-engine preview runner passed all 96 independently with no application or security changes to the test setup.
+
+The broad Playwright diagnostic at 7860128 discovered 191 cases. It stopped at the three-failure threshold after legacy Admin tests timed out at 375px, 768px and 1440px. Those tests enter as guests and wait for the old horizontal navigation; the application correctly presents the login gate. The remaining 188 cases were unexecuted. Existing assertions and authorization safeguards were preserved.
