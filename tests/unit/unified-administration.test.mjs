@@ -1,16 +1,38 @@
 ﻿import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import test from "node:test";
 const source = (path) => readFileSync(new URL("../../" + path, import.meta.url), "utf8");
 
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    return specifier.startsWith("@/")
+      ? { url: new URL("../../src/" + specifier.slice(2) + ".ts", import.meta.url).href, shortCircuit: true }
+      : nextResolve(specifier, context);
+  },
+});
+const { adminNavigationDomains, dashboardFor, dashboardLinks, liveDashboardPaths } =
+  await import("../../src/features/auth/dashboard-roles.ts");
+
 test("Owner and Admin resolve to the same canonical dashboard and link model", () => {
-  const roles = source("src/features/auth/dashboard-roles.ts");
-  assert.match(roles, /role === "owner" \|\| role === "admin"\) return adminWorkspaceSections/);
-  assert.match(roles, /roles\.includes\("owner"\) \|\| roles\.includes\("admin"\)\) return "\/admin"/);
+  assert.equal(dashboardFor(["owner"]), "/admin");
+  assert.equal(dashboardFor(["admin"]), "/admin");
+  assert.equal(dashboardFor(["admin", "owner"]), "/admin");
+  assert.deepEqual(dashboardLinks("owner"), dashboardLinks("admin"));
+  assert.equal(liveDashboardPaths.has("/owner"), true);
   assert.match(source("src/app/(portals)/owner/page.tsx"), /redirect\("\/admin"\)/);
 });
 
 test("administrative navigation and home preserve owner-only privileges", () => {
+  const hrefs = (role) => adminNavigationDomains([role]).flatMap(({ links }) => links.map(({ href }) => href));
+  const admin = hrefs("admin");
+  const owner = hrefs("owner");
+  assert.deepEqual(owner.filter((href) => !admin.includes(href)), [
+    "/admin/permissions", "/admin/settings", "/admin/integrations",
+  ]);
+  for (const href of owner) {
+    assert.ok(href === "/account" || liveDashboardPaths.has(href), href);
+  }
   const nav = source("src/components/layout/live-portal-navigation.tsx");
   assert.match(nav, /roles\.includes\("owner"\)/);
   assert.match(nav, /adminNavigationDomains\(roles\)/);

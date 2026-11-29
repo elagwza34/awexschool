@@ -96,7 +96,7 @@ registerHooks({
         url: `data:text/javascript,
           export async function getAccount() {
             return {
-              roles: ['student', 'teacher'],
+              roles: globalThis.__previewAccountRoles ?? ['student', 'teacher'],
               user: {
                 id: '22222222-2222-4222-8222-222222222222'
               }
@@ -178,7 +178,9 @@ registerHooks({
     ) {
       return {
         url: `data:text/javascript,
-          export async function getEnrollmentLearners() { return { state: 'ready', data: [] }; }
+          export async function getEnrollmentLearners() {
+            return { state: 'ready', data: globalThis.__previewGuardianLearners ?? [] };
+          }
           export async function getCourseEnrollments() {
             return globalThis.__previewCatalogState === 'error'
               ? {
@@ -577,5 +579,23 @@ test("attendance with no frozen roster exposes no save forms", async () => {
     assert.equal(containsForm(element), false);
   } finally {
     globalThis.__previewAttendanceMode = "error";
+  }
+});
+
+test("Parent courses render only the selected linked learner's identified enrollments", async () => {
+  globalThis.__previewAccountRoles = ["parent"];
+  globalThis.__previewGuardianLearners = [{ student_id: "student-1", profiles: { display_name: "Authoritative Learner" } }];
+  globalThis.__previewCatalogState = "ready";
+  try {
+    const selected = await MyCourses({ role: "parent", requestedLearner: "student-1" });
+    assert.match(textOf(selected), /Authoritative Learner/);
+    assert.doesNotMatch(textOf(selected), /Legacy Learner/);
+    for (const requestedLearner of ["other-account", ["student-1", "other-account"]]) {
+      const denied = await MyCourses({ role: "parent", requestedLearner });
+      assert.doesNotMatch(textOf(denied), /Authoritative Learner|Legacy Learner|Real Course/);
+    }
+  } finally {
+    delete globalThis.__previewAccountRoles;
+    delete globalThis.__previewGuardianLearners;
   }
 });
