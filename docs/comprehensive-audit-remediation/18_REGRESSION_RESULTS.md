@@ -29,3 +29,7 @@ Of the seven diagnostic cases that did not run, three preview route cases passed
 The rebuilt isolated production preview, full ESLint, TypeScript and 362 unit tests passed. Browser results were 96 supported preview cases, 18 dedicated chat cases across Chromium, Firefox and WebKit, and 16 independently selected Chromium cases. See the [121-case reconciliation](23_REGRESSION_FAILURE_RECONCILIATION.md) for first-cause classification and serial rerun evidence.
 
 The complete authenticated and broad release suites remain open. The guarded runner refused to start without an approved disposable Supabase stack. No populated dashboard screenshot or database persistence result was recorded in this follow-up.
+
+## Infrastructure follow-up
+
+The production-mode offline test build passed, and the consolidated preview runner passed 126 cases (42 per Chromium, Firefox and WebKit). The count includes 18 chat and 12 Admin guest cases. The production read-only guest gate passed. The native PostgreSQL runner passed finance, exams and reporting SQL contracts. The Owner read-only probe stopped before browser session loading because its dedicated role state directory was unset. No authenticated role, interactive controls or browser persistence checks are recorded for this follow-up.

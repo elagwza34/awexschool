@@ -37,3 +37,5 @@ Production acceptance is open. This checkpoint does not establish full project r
 [Requirement completion matrix](21_REQUIREMENT_COMPLETION_MATRIX.md) and [Admin login-gate investigation](22_ADMIN_LOGIN_GATE_INVESTIGATION.md).
 
 [121-case regression reconciliation](23_REGRESSION_FAILURE_RECONCILIATION.md).
+
+[QA execution lanes and session setup](24_QA_EXECUTION_LANES.md).

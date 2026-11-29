@@ -1,0 +1,71 @@
+param(
+  [string]$PgBin = 'C:/Program Files/PostgreSQL/17/bin',
+  [ValidateRange(1024, 65535)][int]$FixturePort = 56422
+)
+$ErrorActionPreference = 'Stop'
+
+$workspace = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
+if ((Get-Location).Path -ne $workspace) { throw 'Run from the canonical repository root' }
+if (Get-NetTCPConnection -State Listen -LocalPort $FixturePort -ErrorAction SilentlyContinue) {
+  throw "Fixture port $FixturePort is already in use. Existing services were left untouched."
+}
+$results = Join-Path $workspace 'test-results'
+if (!(Test-Path -LiteralPath $results)) { [void](New-Item -ItemType Directory -Path $results) }
+if ((Get-Item -LiteralPath $results).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+  throw 'Use a test-results directory inside the repository'
+}
+$fixture = Join-Path $results ('native-contracts-' + [guid]::NewGuid().ToString('N'))
+[void](New-Item -ItemType Directory -Path $fixture)
+$data = Join-Path $fixture 'pgdata'
+$passwordFile = Join-Path $fixture 'init-password'
+$previousPassword = $env:PGPASSWORD
+$started = $false
+
+function Invoke-FixtureSql([string]$Database, [string[]]$SqlArguments) {
+  & "$PgBin/psql.exe" -h 127.0.0.1 -p $FixturePort -U postgres -d $Database -X -q -v ON_ERROR_STOP=1 @SqlArguments
+  if ($LASTEXITCODE -ne 0) { throw "Isolated psql failed for $Database" }
+}
+
+try {
+  $env:PGPASSWORD = [guid]::NewGuid().ToString('N')
+  [IO.File]::WriteAllText($passwordFile, $env:PGPASSWORD)
+  & "$PgBin/initdb.exe" -D $data -U postgres --auth=scram-sha-256 --pwfile=$passwordFile --no-locale --encoding=UTF8
+  if ($LASTEXITCODE -ne 0) { throw 'Isolated initdb failed' }
+  Remove-Item -LiteralPath $passwordFile
+  & "$PgBin/pg_ctl.exe" -D $data -l (Join-Path $fixture 'postgres.log') -o "-h 127.0.0.1 -p $FixturePort" -w start
+  if ($LASTEXITCODE -ne 0) { throw 'Isolated PostgreSQL startup failed' }
+  $started = $true
+  Invoke-FixtureSql postgres @('-c', 'create database reporting024')
+  $setup = @(
+    'tests/database/messaging-baseline.sql',
+    'supabase/migrations/20261128150000_messaging.sql',
+    'tests/database/finance-baseline.sql',
+    'supabase/migrations/20261128160000_exam_core.sql',
+    'supabase/migrations/20261128170000_finance_core.sql',
+    'supabase/migrations/20261128170100_finance_access.sql',
+    'supabase/migrations/20261128170200_finance_receipts.sql',
+    'supabase/migrations/20261128170300_finance_compensation.sql',
+    'supabase/migrations/20261128170400_finance_reads.sql',
+    'supabase/migrations/20261128170600_finance_accounting.sql',
+    'supabase/migrations/20261128180000_reporting_activity.sql'
+  )
+  foreach ($file in $setup) { Invoke-FixtureSql reporting024 @('-f', $file) }
+  foreach ($contract in 'finance-core', 'exam-core', 'reporting-activity') {
+    Invoke-FixtureSql reporting024 @('-f', "tests/database/$contract.sql")
+    Write-Output "$contract SQL contract PASS"
+  }
+} finally {
+  if ($started) {
+    & "$PgBin/pg_ctl.exe" -D $data -m fast -w stop
+    if ($LASTEXITCODE -eq 0) { $started = $false }
+  }
+  $env:PGPASSWORD = $previousPassword
+  if (Test-Path -LiteralPath $passwordFile) { Remove-Item -LiteralPath $passwordFile }
+  if (!$started -and (Test-Path -LiteralPath $data)) {
+    $resolved = (Resolve-Path -LiteralPath $data).Path
+    if ($resolved -eq $data -and $resolved.StartsWith($results + '\native-contracts-', [StringComparison]::OrdinalIgnoreCase)) {
+      Remove-Item -LiteralPath $resolved -Recurse
+    }
+  }
+  if ($started) { throw "Disposable PostgreSQL did not stop. Fixture data remains in $fixture." }
+}

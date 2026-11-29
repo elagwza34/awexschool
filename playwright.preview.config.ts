@@ -19,6 +19,8 @@ const config = defineConfig({
     "live-data.spec.ts",
     "site-access.spec.ts",
     "phase-01-preview.spec.ts",
+    "**/admin-navigation.spec.ts",
+    "**/chat.spec.ts",
   ],
   webServer: {
     ...webServer,

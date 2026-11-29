@@ -27,3 +27,18 @@ Sanitized result: port 5432 returned `SSL error: certificate verify failed`. The
 `supabase status` returned `docker: command not found (podman also not found)`. No listeners were present on local Supabase API or database ports 54321 and 54322. `npm run test:qa:live` stopped at its disposable-environment guard. Auth, JWT issuance, RLS acceptance and storage state require an approved local Supabase stack and local allowlisted keys.
 
 [Supabase project CA setup](https://supabase.com/docs/guides/database/psql)
+
+## Manual input for the verified backup retry
+
+Open the LiveSchool project in the Supabase Dashboard, navigate to Database Settings, find SSL Configuration, and select Download Certificate. Save the downloaded official CA locally. Configure the project Postgres password in a restricted libpq password file outside Git using the exact Session Pooler host, port 5432, database postgres and user postgres.<project-ref>. Supply the file path locally. Do not paste the password or the file contents into chat.
+
+```powershell
+$env:PGSSLROOTCERT = '<absolute path to downloaded project CA>'
+$env:PGPASSFILE = '<absolute path to restricted libpq password file>'
+Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
+& 'C:/Program Files/PostgreSQL/17/bin/psql.exe' -X -w 'host=aws-0-eu-west-1.pooler.supabase.com port=5432 dbname=postgres user=postgres.<project-ref> sslmode=verify-full connect_timeout=10' -c 'select current_database()'
+```
+
+When hostname and chain verification succeeds, run the checked-in backup script against an approved existing encrypted backup volume and restore only into an isolated target. In this follow-up both local paths were unset. The connector did not yield the project CA. No current production backup or restore was executed.
+
+[Official Supabase CA instructions](https://supabase.com/docs/guides/database/psql)
