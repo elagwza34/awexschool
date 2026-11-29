@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getAccount, sessionClient } from "@/features/auth/supabase-server";
+import { parseOperationTime } from "@/features/dashboards/session-time";
 import { financialOperations } from "./operations";
 
 export type FinanceFeedback = { ok: true; id?: string } | { ok: false; unchanged?: boolean } | null;
@@ -16,7 +17,13 @@ export async function runFinance(_previous: FinanceFeedback, form: FormData): Pr
   for (const field of operation.fields) {
     const input = form.get(field.key);
     const value = typeof input === "string" ? input.trim() : "";
-    args[field.key] = field.kind === "boolean" ? value === "yes" : value || null;
+    if (field.kind === "date") {
+      const timestamp = value ? parseOperationTime(value) : null;
+      if (!timestamp && (value || !field.optional)) return { ok: false };
+      args[field.key] = timestamp;
+    } else {
+      args[field.key] = field.kind === "boolean" ? value === "yes" : value || null;
+    }
   }
   const result = await client.rpc(operation.name,args);
   if (result.error) return { ok: false };

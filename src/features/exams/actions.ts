@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/features/auth/supabase-server";
+import { parseOperationTime } from "@/features/dashboards/session-time";
 
 export async function beginExam(form: FormData) {
   const account = await getAccount();
@@ -37,11 +38,14 @@ export async function manageExam(form: FormData) {
       case "save": {
         const [course, group] = value(form,"scope").split(":");
         if (!uuid(course)) break;
+        const opens = parseOperationTime(value(form,"opens_at"), value(form,"original_opens_at"));
+        const closes = parseOperationTime(value(form,"closes_at"), value(form,"original_closes_at"));
+        if (!opens || !closes) break;
         const result = await client.rpc("exam_save_draft", {
           p_exam: uuid(value(form,"exam")), p_course: course, p_group: uuid(group ?? ""),
           p_settings: {
             title: value(form,"title"), instructions: value(form,"instructions"),
-            opens_at: value(form,"opens_at"), closes_at: value(form,"closes_at"),
+            opens_at: opens, closes_at: closes,
             duration_seconds: Number(value(form,"duration")) * 60,
             attempt_limit: Number(value(form,"limit")), pass_percent: Number(value(form,"pass")),
           },
@@ -75,13 +79,17 @@ export async function manageExam(form: FormData) {
           p_grant:value(form,"grant")==="yes", p_reason:value(form,"reason"),
         })).error;
         break;
-      case "accommodate":
+      case "accommodate": {
+        const rawDeadline = value(form,"deadline");
+        const deadline = rawDeadline ? parseOperationTime(rawDeadline) : null;
+        if (rawDeadline && !deadline) break;
         success = !(await client.rpc("exam_accommodate", {
           p_exam:uuid(value(form,"exam")), p_student:uuid(value(form,"student")), p_attempt:attempt,
           p_extra:value(form,"extra") ? Number(value(form,"extra")) : null,
-          p_deadline:value(form,"deadline") || null, p_reason:value(form,"reason"),
+          p_deadline:deadline, p_reason:value(form,"reason"),
         })).error;
         break;
+      }
     }
   } catch {
     success = false;

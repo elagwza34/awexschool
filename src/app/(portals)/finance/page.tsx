@@ -120,10 +120,10 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
         <FinanceOperationForm>
           <input type="hidden" name="operation" value={operation.name} />
           {operation.fields.map(field=>field.key==="p_request"?<input key={field.key} type="hidden" name={field.key} value={randomUUID()} />:
-            <label className="grid gap-1" key={field.key}>{field.label}
+            <label className="grid gap-1" key={field.key}>{field.label}{field.kind==="date" && " (القاهرة)"}
               {field.kind==="boolean"?<select name={field.key} className="field"><option value="no">لا</option><option value="yes">نعم</option></select>:
-                <input name={field.key} className="field" type={field.kind==="number"?"number":"text"} required={!field.optional}
-                  placeholder={field.kind==="date"?"2026-12-01T12:00:00+02:00":undefined} />}
+                <input name={field.key} className="field" type={field.kind==="number"?"number":field.kind==="date"?"datetime-local":"text"} required={!field.optional}
+                  dir={field.kind==="date"?"ltr":undefined} />}
             </label>)}
           <button className={button}>تأكيد العملية</button>
         </FinanceOperationForm>

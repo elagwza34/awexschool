@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/features/auth/supabase-server";
 import { manageExam } from "@/features/exams/actions";
 import { QuestionEditor } from "@/features/exams/question-editor";
+import { cairoOperationInput } from "@/features/dashboards/session-time";
 
 type Scope = { course: string; group_id: string | null; title: string };
 type Version = { exam: string; version: string; title: string; state: string; revision: number };
@@ -89,8 +90,9 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
           </select></label>
           <label className="grid gap-1">العنوان<input name="title" className="field" required maxLength={160} defaultValue={draft?.title} /></label>
           <label className="grid gap-1 sm:col-span-2">التعليمات<textarea name="instructions" className="field" defaultValue={draft?.instructions} /></label>
-          <label className="grid gap-1">يفتح في (ISO 8601 مع التوقيت)<input name="opens_at" className="field" dir="ltr" required defaultValue={draft?.opens_at} placeholder="2026-12-01T12:00:00+02:00" /></label>
-          <label className="grid gap-1">يغلق في (ISO 8601 مع التوقيت)<input name="closes_at" className="field" dir="ltr" required defaultValue={draft?.closes_at} /></label>
+          <label className="grid gap-1">يفتح في (القاهرة)<input name="opens_at" type="datetime-local" step="any" className="field" dir="ltr" required defaultValue={cairoOperationInput(draft?.opens_at ?? "")} /></label>
+          <label className="grid gap-1">يغلق في (القاهرة)<input name="closes_at" type="datetime-local" step="any" className="field" dir="ltr" required defaultValue={cairoOperationInput(draft?.closes_at ?? "")} /></label>
+          {draft && <><input type="hidden" name="original_opens_at" value={draft.opens_at} /><input type="hidden" name="original_closes_at" value={draft.closes_at} /></>}
           <label className="grid gap-1">المدة بالدقائق<input name="duration" type="number" min="1" max="1440" className="field" required defaultValue={draft ? draft.duration_seconds/60 : 30} /></label>
           <label className="grid gap-1">عدد المحاولات<input name="limit" type="number" min="1" className="field" required defaultValue={draft?.attempt_limit ?? 1} /></label>
           <label className="grid gap-1">نسبة النجاح<input name="pass" type="number" min="0" max="100" step="0.01" className="field" required defaultValue={draft?.pass_percent} /></label>
@@ -126,7 +128,7 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
           <Operation name="accommodate" version={version} attempt={attempt} /><input type="hidden" name="exam" value={draft?.exam} />
           <label className="grid gap-1">معرّف الطالب<input name="student" className="field" required defaultValue={selected?.student} /></label>
           <label className="grid gap-1">إجمالي المحاولات الإضافية<input name="extra" type="number" min="1" className="field" /></label>
-          {attempt && <label className="grid gap-1">الموعد الممتد (ISO 8601)<input name="deadline" className="field" /></label>}
+          {attempt && <label className="grid gap-1">الموعد الممتد (القاهرة)<input name="deadline" type="datetime-local" step="any" className="field" dir="ltr" /></label>}
           <label className="grid gap-1">السبب<input name="reason" className="field" required /></label>
           <button className={button}>حفظ التسهيل</button>
         </form>
