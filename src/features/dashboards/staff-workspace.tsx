@@ -15,6 +15,7 @@ import {
   type RequestStatus,
 } from "./staff-data";
 import type { StaffRole } from "./types";
+import type { ServiceStatusFilter } from "./service-status";
 export function StaffWorkspace({
   role,
   section = "overview",
@@ -29,7 +30,7 @@ export function StaffWorkspace({
 }
 
 export function StaffWorkspaceView({
-  role, section, members, requests, activity, updateRequest, replyToRequest, escalateRequest, managers = [], persisted = false,
+  role, section, members, requests, activity, updateRequest, replyToRequest, escalateRequest, managers = [], persisted = false, initialFilter = "all",
 }: {
   role: StaffRole | "customer-service";
   section: "overview" | "requests" | "team" | "activity";
@@ -41,10 +42,11 @@ export function StaffWorkspaceView({
   escalateRequest?: (id: string, manager: string) => Promise<string | undefined>;
   managers?: { id: string; name: string }[];
   persisted?: boolean;
+  initialFilter?: ServiceStatusFilter;
 }) {
   const live = persisted;
   const [replyFeedback, setReplyFeedback] = useState<{ id: string; error?: string }>();
-  const [filter, setFilter] = useState("all"),
+  const [filter, setFilter] = useState<string>(initialFilter),
     [query, setQuery] = useState("");
   const definition = role === "customer-service" ? { label: "خدمة العملاء", description: "تابع الطلبات المسندة إليك ورد على العملاء." }
     : live && role === "manager" ? { label: "مدير", description: "تابع الطلبات المصعّدة إليك." }

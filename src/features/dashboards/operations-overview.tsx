@@ -1,34 +1,31 @@
-﻿import { PortalMetrics } from "@/components/layout/portal-metrics";
-import { getAccount, ownerClient } from "@/features/auth/supabase-server";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getAccount, sessionClient } from "@/features/auth/supabase-server";
+import { requestStatusLabels } from "./staff-data";
+import { serviceStatuses } from "./service-status";
 
-export async function OperationsOverview({ role }: { role: "manager" | "support" }) {
+export async function OperationsOverview() {
   const account = await getAccount();
-  if (!account?.roles.includes(role)) redirect("/account");
-  const client = ownerClient();
-  const support = role === "support";
-  const items = support
-    ? await Promise.all([
-      { status: "new", label: "طلبات جديدة" },
-      { status: "in-progress", label: "قيد المتابعة" },
-      { status: "resolved", label: "طلبات محلولة" },
-    ].map(async ({ status, label }) => {
-      const result = await client?.from("support_requests").select("status", { head: true, count: "exact" }).eq("status", status);
-      return { label, value: result?.count ?? null };
-    }))
-    : await Promise.all([
-      client?.from("courses").select("id", { head: true, count: "exact" }).eq("status", "published"),
-      client?.from("teacher_profiles").select("user_id", { head: true, count: "exact" }),
-      client?.from("course_enrollments").select("course_id", { head: true, count: "exact" }).eq("status", "pending"),
-    ]).then(([courses, teachers, requests]) => [
-      { label: "المقررات المنشورة", value: courses?.count ?? null },
-      { label: "المدرسون", value: teachers?.count ?? null },
-      { label: "طلبات التحاق معلّقة", value: requests?.count ?? null },
-    ]);
+  if (!account?.roles.includes("manager")) redirect("/account");
+  const client = await sessionClient();
+  const items = await Promise.all(serviceStatuses.map(async (status) => {
+    const result = await client?.from("support_requests")
+      .select("id", { head: true, count: "exact" })
+      .eq("escalated_manager_id", account.user.id)
+      .eq("status", status);
+    return { status, value: result?.error ? null : result?.count ?? null };
+  }));
 
   return <main id="main-content" className="dashboard-width space-y-5 pt-5 pb-10">
-    <h1 className="text-xl font-bold sm:text-2xl">{support ? "حالة طلبات الدعم" : "نظرة عامة على المنصة"}</h1>
-    <PortalMetrics items={items} />
-    {items.some(({ value }) => value === null) && <p role="status" className="text-sm text-muted-foreground">بعض الأعداد غير متاحة حاليًا.</p>}
+    <h1 className="text-xl font-bold sm:text-2xl">الطلبات المصعّدة إليّ</h1>
+    <ul className="grid gap-3 sm:grid-cols-3">
+      {items.map(({ status, value }) => <li key={status}>
+        <Link href={`/manager/requests?status=${status}`}
+          className="soft-card flex min-h-20 items-center justify-between gap-3 p-4 focus-visible:outline-2">
+          <span className="font-bold">{requestStatusLabels[status]}</span>
+          <span>{value === null ? "غير متاح" : value.toLocaleString("ar-EG")}</span>
+        </Link>
+      </li>)}
+    </ul>
   </main>;
 }
