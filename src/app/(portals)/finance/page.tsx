@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { notFound,redirect } from "next/navigation";
 import { getAccount,sessionClient } from "@/features/auth/supabase-server";
 import { financialOperations } from "@/features/finance/operations";
-import { runFinance } from "@/features/finance/actions";
+import { FinanceOperationForm } from "@/features/finance/operation-form";
 import { egpMinor } from "@/features/finance/money";
 import { financeReportRange, financeTransactionsCsv, type FinancePosting } from "@/features/finance/export";
 import { FilePayment,ReceiptDownload } from "@/features/finance/payment-form";
@@ -25,7 +25,7 @@ const labels: Record<string,string> = {
 const button="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground";
 function status(key:string){return labels[key] ?? key;}
 
-export default async function FinancePage({searchParams}:{searchParams:Promise<{status?:string;record?:string;from?:string;until?:string}>}) {
+export default async function FinancePage({searchParams}:{searchParams:Promise<{from?:string;until?:string}>}) {
   const [account,client,query]=await Promise.all([getAccount(),sessionClient(),searchParams]);
   if(!account || !client) redirect("/login?next=%2Ffinance");
   const roles=account.roles;
@@ -57,22 +57,21 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
   const failed=[catalogResult,ordersResult,queueResult,statementResult,reportResult,txResult,accountingResult].some(result=>result?.error);
   return <main id="main-content" dir="rtl" className="dashboard-width space-y-5 py-5">
     <h1 className="text-2xl font-bold">الاشتراكات والمعاملات المالية</h1>
-    {(failed||query.status==="failed")&&<p role="alert">تعذّر إكمال الطلب. تحقق من البيانات والصلاحيات.</p>}
+    {failed&&<p role="alert">تعذّر إكمال الطلب. تحقق من البيانات والصلاحيات.</p>}
     {report && !range && <p role="alert">تعذّر تحديد فترة التقرير. اختر تاريخ بداية ونهاية صالحين.</p>}
-    {query.status==="saved"&&<p role="status">تمت معالجة العملية. {query.record&&<bdi>{query.record}</bdi>}</p>}
     {customer&&<section className="soft-card space-y-3 p-4"><h2 className="font-bold">العروض المتاحة</h2>
       {!catalog?.offers.length&&<p>لا توجد عروض منشورة.</p>}
       {catalog?.offers.map(offer=><article key={offer.id} className="space-y-2 border-b py-3">
         <h3 className="font-semibold">{offer.title} · {offer.course_title}</h3>
         <p>{egpMinor(offer.price_minor)} · {offer.duration_days} يوم</p>
-        <form action={runFinance} className="grid gap-2 sm:grid-cols-2">
+        <FinanceOperationForm>
           <input type="hidden" name="operation" value="finance_place_order" /><input type="hidden" name="p_offer" value={offer.id} /><input type="hidden" name="p_request" value={randomUUID()} />
           <label className="grid gap-1">المتعلم<select className="field" name="p_student" required>{catalog.students.map(student=><option value={student.id} key={student.id}>{student.name}</option>)}</select></label>
           <label className="grid gap-1">كوبون اختياري<input className="field" name="p_code" /></label>
           <label className="grid gap-1">تجديد طلب سابق<select className="field" name="p_renewal"><option value="">طلب جديد</option>
             {orders.map(order=><option value={order.id} key={order.id}>{order.title} · {order.id}</option>)}</select></label>
           <button type="submit" className={button}>تسجيل الطلب</button>
-        </form>
+        </FinanceOperationForm>
       </article>)}
     </section>}
     {customer&&<section className="soft-card space-y-3 p-4"><h2 className="font-bold">طلباتي واشتراكاتي</h2>
@@ -118,7 +117,7 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
     <section className="soft-card space-y-2 p-4"><h2 className="font-bold">العمليات</h2>
       {financialOperations.filter(operation=>operation.roles.some(role=>roles.includes(role))&&operation.name!=="finance_place_order").map(operation=><details key={operation.name} className="border-b py-2">
         <summary className="min-h-11 cursor-pointer font-semibold">{operation.label}</summary>
-        <form action={runFinance} className="grid gap-2 sm:grid-cols-2">
+        <FinanceOperationForm>
           <input type="hidden" name="operation" value={operation.name} />
           {operation.fields.map(field=>field.key==="p_request"?<input key={field.key} type="hidden" name={field.key} value={randomUUID()} />:
             <label className="grid gap-1" key={field.key}>{field.label}
@@ -127,7 +126,7 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
                   placeholder={field.kind==="date"?"2026-12-01T12:00:00+02:00":undefined} />}
             </label>)}
           <button className={button}>تأكيد العملية</button>
-        </form>
+        </FinanceOperationForm>
       </details>)}
     </section>
   </main>;
