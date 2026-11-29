@@ -20,3 +20,5 @@ Role reports describe button, link and form changes. No new count of live passed
 New automated acceptance: three Admin login-gate tests passed individually at 375, 768 and 1440px. They verify intended-route preservation, restricted settings visibility, RTL and viewport overflow. Assignment and learner selector unit tests verify well-formed IDs, rejection of repeated IDs and omission of enrollment reads for an unrelated learner. No new authenticated production controls were exercised.
 
 The current revision contains 798 static candidate control locations in 121 source files. The count is an inventory measure. Live authenticated pass, fail and blocked totals remain unavailable.
+
+The current 16-case independent Chromium run covered guest Admin protection, public course search and filters, FAQ and informational pricing interactions, protected support routes, and offline catalog semantics. All 16 passed. This adds no authenticated dashboard or database persistence claims.

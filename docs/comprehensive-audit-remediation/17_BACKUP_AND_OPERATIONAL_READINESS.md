@@ -11,3 +11,19 @@ The PostgreSQL 17 Session Pooler probe on port 5432 reached TLS and returned cer
 The backup script now accepts the Supabase CA through PGSSLROOTCERT and retains system trust as its default. A workspace or approved local CA file named in that variable is validated before opening the connection. The Postgres project password must be configured separately via the restricted local PGPASSFILE required by the script. The dashboard project CA and credential were unavailable in the current local environment. No new archive or isolated restoration was produced.
 
 [Supabase Session Pooler certificate instructions](https://supabase.com/docs/guides/database/psql)
+
+## Current certificate and runtime blockers
+
+A read-only retry from PostgreSQL 17 reached the Session Pooler. Command with project identity redacted:
+
+```powershell
+& 'C:/Program Files/PostgreSQL/17/bin/psql.exe' -X -w -qAt 'host=aws-0-eu-west-1.pooler.supabase.com port=5432 dbname=postgres user=postgres.<project-ref> sslmode=verify-full sslrootcert=system connect_timeout=5' -c 'select 1'
+```
+
+Sanitized result: port 5432 returned `SSL error: certificate verify failed`. The authorized project connector returned a permission denial. Neither PGSSLROOTCERT nor PGPASSFILE was set. Download the official project CA from Supabase Database Settings, set PGSSLROOTCERT to the local certificate path and set PGPASSFILE to the restricted local project Postgres password file. The backup script can then retry with verify-full. The certificate chain and hostname remain unverified for this path. No current archive or isolated restore exists.
+
+`supabase backups list` returned zero backups and PITR disabled. Read-only CLI SQL showed 38 migrations, zero commercial methods and offers, zero receipt objects, and uploads disabled. Storage quota headroom remains unverified.
+
+`supabase status` returned `docker: command not found (podman also not found)`. No listeners were present on local Supabase API or database ports 54321 and 54322. `npm run test:qa:live` stopped at its disposable-environment guard. Auth, JWT issuance, RLS acceptance and storage state require an approved local Supabase stack and local allowlisted keys.
+
+[Supabase project CA setup](https://supabase.com/docs/guides/database/psql)

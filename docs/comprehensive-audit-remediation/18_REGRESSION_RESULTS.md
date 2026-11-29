@@ -23,3 +23,9 @@ The broad diagnostic using the repository case timeout stopped at its four-minut
 The serial recheck passed all 96 official preview cases, including Site Lock, and 30 targeted cases across Chromium, Firefox and WebKit. Targeted totals are 18 chat cases and 12 Admin guest cases, including schedule login-gate axe checks. Pass counts are from the individual serial runs after the resource failures.
 
 Of the seven diagnostic cases that did not run, three preview route cases passed in the official serial run. The four remaining legacy permission cases were run separately with the diagnostic timeout and each timed out waiting for preview controls. The three guarded local Supabase cases remain blocked. No authenticated dashboard acceptance or before-and-after screenshots are recorded for this revision.
+
+## Release regression follow-up
+
+The rebuilt isolated production preview, full ESLint, TypeScript and 362 unit tests passed. Browser results were 96 supported preview cases, 18 dedicated chat cases across Chromium, Firefox and WebKit, and 16 independently selected Chromium cases. See the [121-case reconciliation](23_REGRESSION_FAILURE_RECONCILIATION.md) for first-cause classification and serial rerun evidence.
+
+The complete authenticated and broad release suites remain open. The guarded runner refused to start without an approved disposable Supabase stack. No populated dashboard screenshot or database persistence result was recorded in this follow-up.
