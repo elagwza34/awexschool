@@ -52,24 +52,26 @@ export function LivePortalNavigation({ name, roles, accountRole, children }: {
         </div>
       </div>
     </div>
-    {adminWorkspace ? <div className={cn("dashboard-width gap-4 lg:items-start", children && "lg:grid lg:grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)]")}>
-      <nav aria-label="أقسام الإدارة" className={cn("grid gap-2 py-3 sm:grid-cols-2", children ? "lg:grid-cols-1" : "lg:grid-cols-4")}>
-        {adminNavigationDomains(roles).map(({ label, links }) => {
-          const active = links.some(({ href }) => activePath === href);
-          return <details key={`${label}:${activePath}`} open={active || undefined} className="min-w-0 rounded-lg border px-3">
-            <summary className="min-h-11 cursor-pointer content-center text-sm font-bold focus-visible:outline-2">{label}</summary>
-            <ul className="mb-2 grid gap-1">
-              {links.map(({ href, label: linkLabel }) => <li key={href}>
-                <Link href={href} aria-current={activePath === href ? "page" : undefined}
-                  className={cn("flex min-h-11 items-center rounded-md px-2 text-sm hover:bg-secondary focus-visible:outline-2",
-                    activePath === href && "bg-accent font-bold text-primary")}>{linkLabel}</Link>
-              </li>)}
-            </ul>
-          </details>;
-        })}
-      </nav>
-      {children && <div className="min-w-0">{children}</div>}
-    </div> : <>
+    {adminWorkspace ? <>
+      <div className="border-b bg-white">
+        <nav aria-label="أقسام الإدارة" className="dashboard-width flex flex-wrap items-start gap-2 py-3">
+          {adminNavigationDomains(roles).map(({ label, links }) => {
+            const active = links.some(({ href }) => activePath === href);
+            return <details key={`${label}:${activePath}`} open={active || undefined} className="min-w-0 basis-36 rounded-lg border px-2 sm:basis-40">
+              <summary className="min-h-11 cursor-pointer content-center text-sm font-bold focus-visible:outline-2">{label}</summary>
+              <ul className="mb-2 grid gap-1">
+                {links.map(({ href, label: linkLabel }) => <li key={href}>
+                  <Link href={href} aria-current={activePath === href ? "page" : undefined}
+                    className={cn("flex min-h-11 items-center rounded-md px-2 text-sm hover:bg-secondary focus-visible:outline-2",
+                      activePath === href && "bg-accent font-bold text-primary")}>{linkLabel}</Link>
+                </li>)}
+              </ul>
+            </details>;
+          })}
+        </nav>
+      </div>
+      {children}
+    </> : <>
     <div className="border-b bg-white">
       <nav ref={tabStrip} aria-label="أقسام لوحة التحكم" className="dashboard-width overflow-x-auto">
         <div className="flex w-max min-w-full gap-2">
