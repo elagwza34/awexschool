@@ -9,6 +9,7 @@ import { activeLinkedStudentIds } from "./guardian-learner-scope";
 import { RoleWeekCalendar } from "./role-week-calendar";
 import type { CalendarLesson } from "./calendar-data";
 import { AdminScheduleTabs } from "./admin-schedule-tabs";
+import { cairoSessionInput } from "./session-time";
 
 type Role = "admin" | "teacher" | "student" | "parent";
 
@@ -164,6 +165,7 @@ export async function LiveOperationsSection({
   let error = false;
 
   let calendarLessons: CalendarLesson[] = [];
+  let scheduleToday = "";
 
   let adminGroups: {
     id: string;
@@ -371,6 +373,7 @@ export async function LiveOperationsSection({
       .limit(50);
 
     const now = new Date();
+    scheduleToday = cairoSessionInput(now).slice(0, 10);
     const nextWeek = new Date(now.getTime() + 7 * 86400_000);
     query = query
       .gte("starts_at", now.toISOString())
@@ -433,29 +436,32 @@ export async function LiveOperationsSection({
 
       error = !!result.error;
 
-      calendarLessons = (result.data ?? []).map((r) => ({
-        id: r.id,
-        title: r.title,
-        courseId: r.learning_groups?.name ?? "",
-        teacherName: r.teacher_profiles?.full_name ?? "مدرس",
-        date: new Date(r.starts_at).toISOString().slice(0, 10),
-        time: new Date(r.starts_at).toISOString().slice(11, 16),
-        duration: Math.max(
-          1,
-          Math.round(
-            (new Date(r.ends_at).getTime() - new Date(r.starts_at).getTime()) /
-              1000 /
-              60
+      calendarLessons = (result.data ?? []).map((r) => {
+        const localStart = cairoSessionInput(new Date(r.starts_at));
+        return {
+          id: r.id,
+          title: r.title,
+          courseId: r.learning_groups?.name ?? "",
+          teacherName: r.teacher_profiles?.full_name ?? "مدرس",
+          date: localStart.slice(0, 10),
+          time: localStart.slice(11, 16),
+          duration: Math.max(
+            1,
+            Math.round(
+              (new Date(r.ends_at).getTime() - new Date(r.starts_at).getTime()) /
+                1000 /
+                60
+            ),
           ),
-        ),
-        provider: "google-meet" as const,
-        source: "session-preview" as const,
-        status: (r.status === "cancelled"
-          ? "cancelled"
-          : "scheduled") as "scheduled" | "cancelled",
-        groupName: r.learning_groups?.name,
-        teacherId: role === "teacher" ? account.user.id : undefined,
-      }));
+          provider: "google-meet" as const,
+          source: "session-preview" as const,
+          status: (r.status === "cancelled"
+            ? "cancelled"
+            : "scheduled") as "scheduled" | "cancelled",
+          groupName: r.learning_groups?.name,
+          teacherId: role === "teacher" ? account.user.id : undefined,
+        };
+      });
     }
 
     if (role === "admin") {
@@ -538,6 +544,7 @@ export async function LiveOperationsSection({
           {role === "admin" ? (
             <AdminScheduleTabs
               lessons={calendarLessons}
+              today={scheduleToday}
               groups={adminGroups}
               sessions={adminSessions}
             />
@@ -545,6 +552,7 @@ export async function LiveOperationsSection({
             <RoleWeekCalendar
               role={role}
               lessons={calendarLessons}
+              today={scheduleToday}
               preFiltered
               studentId={account.user.id}
               teacherId={account.user.id}

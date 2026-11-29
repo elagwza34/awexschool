@@ -27,10 +27,12 @@ export function AdminScheduleTabs({
   lessons,
   groups,
   sessions,
+  today,
 }: {
   lessons: CalendarLesson[];
   groups: AdminGroupOption[];
   sessions: AdminSessionRow[];
+  today?: string;
 }) {
   return (
     <section className="space-y-4" dir="rtl">
@@ -43,6 +45,7 @@ export function AdminScheduleTabs({
           <RoleWeekCalendar
             role="admin"
             lessons={lessons}
+            today={today}
             preFiltered
             studentId=""
             teacherId=""

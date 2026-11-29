@@ -35,6 +35,7 @@ export function RoleWeekCalendar({
   studentIds,
   teacherId = "ahmed-hassan",
   date: initialDate,
+  today = calendarReferenceDate,
   preFiltered = false,
 }: {
   role?: Role;
@@ -43,10 +44,11 @@ export function RoleWeekCalendar({
   studentIds?: string[];
   teacherId?: string;
   date?: string;
+  today?: string;
   preFiltered?: boolean;
 }) {
   const [view, setView] = useState<"week" | "day">("week");
-  const [date, setDate] = useState(initialDate ?? calendarReferenceDate);
+  const [date, setDate] = useState(initialDate ?? today);
   const [courseId, setCourseId] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState("");
@@ -124,7 +126,7 @@ export function RoleWeekCalendar({
             <Button variant="outline" size="icon" aria-label={view === "week" ? "الأسبوع التالي" : "اليوم التالي"} onClick={() => setDate(shiftCalendarDate(date, view === "week" ? 7 : 1))}>
               <ChevronRight aria-hidden="true" />
             </Button>
-            <Button variant="outline" onClick={() => setDate(calendarReferenceDate)}>اليوم</Button>
+            <Button variant="outline" onClick={() => setDate(today)}>اليوم</Button>
             <Button variant="outline" size="icon" aria-label={view === "week" ? "الأسبوع السابق" : "اليوم السابق"} onClick={() => setDate(shiftCalendarDate(date, view === "week" ? -7 : -1))}>
               <ChevronLeft aria-hidden="true" />
             </Button>
@@ -178,9 +180,9 @@ export function RoleWeekCalendar({
           <div className="grid border-b" style={{ gridTemplateColumns: `64px repeat(${days.length}, minmax(0, 1fr))` }}>
             <div className="flex items-center justify-center border-e bg-muted/40 text-[10px] text-muted-foreground">القاهرة</div>
             {days.map((day) => (
-              <div key={day} className={cn("border-e px-2 py-4 text-center last:border-e-0", day === calendarReferenceDate && "bg-secondary/60")}>
+              <div key={day} className={cn("border-e px-2 py-4 text-center last:border-e-0", day === today && "bg-secondary/60")}>
                 <p className="text-xs font-bold">{calendarDateLabel(day, { weekday: "long" })}</p>
-                <span className={cn("mx-auto mt-1 flex size-9 items-center justify-center rounded-full text-sm font-bold", day === calendarReferenceDate ? "bg-primary text-white" : "text-muted-foreground")}>{calendarDateLabel(day, { day: "numeric" })}</span>
+                <span className={cn("mx-auto mt-1 flex size-9 items-center justify-center rounded-full text-sm font-bold", day === today ? "bg-primary text-white" : "text-muted-foreground")}>{calendarDateLabel(day, { day: "numeric" })}</span>
               </div>
             ))}
           </div>
@@ -191,7 +193,7 @@ export function RoleWeekCalendar({
               ))}
             </div>
             {days.map((day) => (
-              <div key={day} className={cn("relative border-e last:border-e-0", day === calendarReferenceDate && "bg-secondary/20")} style={{ height, backgroundImage: "repeating-linear-gradient(to bottom, transparent 0, transparent 71px, var(--color-border) 71px, var(--color-border) 72px)" }}>
+              <div key={day} className={cn("relative border-e last:border-e-0", day === today && "bg-secondary/20")} style={{ height, backgroundImage: "repeating-linear-gradient(to bottom, transparent 0, transparent 71px, var(--color-border) 71px, var(--color-border) 72px)" }}>
                 <div className="sr-only">حصص {calendarDateLabel(day, { weekday: "long", day: "numeric", month: "long" })}</div>
                 {calendarEventLanes(visible.filter((lesson) => lesson.date === day)).map(({ event, lane, lanes }) => (
                   <button type="button" data-calendar-event={event.id} key={event.id} className={cn("absolute overflow-hidden rounded-lg border border-current/15 px-2 py-1.5 text-start shadow-none transition-shadow hover:shadow-none", event.status === "cancelled" && "bg-muted text-muted-foreground")} style={{ top: ((calendarMinutes(event.time) - firstHour * 60) / 60) * 72 + 3, height: Math.max(44, (event.duration / 60) * 72 - 6), insetInlineStart: `calc(${(lane / lanes) * 100}% + 4px)`, width: `calc(${100 / lanes}% - 8px)` }} onClick={() => setSelectedId(event.id)} aria-label={`${event.title}، ${calendarDateLabel(event.date, { weekday: "long", day: "numeric", month: "long" })}، ${calendarTime(calendarMinutes(event.time))}، ${event.duration} دقيقة${event.status === "cancelled" ? "، ملغاة" : ""}`}>
