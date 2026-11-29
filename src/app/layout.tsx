@@ -28,6 +28,7 @@ export default async function RootLayout({
         <a
           className="fixed start-4 top-4 z-50 -translate-y-32 rounded-xl bg-primary px-4 py-3 text-white focus:translate-y-0"
           href="#main-content"
+          tabIndex={0}
         >
           انتقل إلى المحتوى
         </a>

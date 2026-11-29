@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase";
 import { useInbox } from "./inbox-provider";
 
@@ -36,6 +37,10 @@ function destination(notice: Notice, roles: string[]) {
 
 export function Notifications({ compact = false }: { compact?: boolean }) {
   const inbox = useInbox();
+  const pathname = usePathname();
+  const [expanded, setExpanded] = useState(false);
+  const hidden = compact && pathname === "/notifications";
+  const showHistory = !compact || expanded;
   const revision = inbox?.revision;
   const [notices, setNotices] = useState<Notice[] | null>(null);
   const [unread, setUnread] = useState(0);
@@ -45,21 +50,21 @@ export function Notifications({ compact = false }: { compact?: boolean }) {
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
-    if (revision === undefined) return;
+    if (revision === undefined || hidden) return;
     let ignore = false;
     const client = createClient();
     void Promise.all([
-      client.from("in_app_notifications").select("id,event_type,source_id,thread_id,detail,created_at,read_at")
-        .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(limit),
+      showHistory ? client.from("in_app_notifications").select("id,event_type,source_id,thread_id,detail,created_at,read_at")
+        .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(limit) : Promise.resolve(null),
       client.from("in_app_notifications").select("id", { head: true, count: "exact" }).is("read_at", null),
     ]).then(([history, count]) => {
       if (ignore) return;
-      setError(Boolean(history.error || count.error));
-      setNotices(history.data ?? []);
+      setError(Boolean(history?.error || count.error));
+      if (history) setNotices(history.data ?? []);
       setUnread(count.count ?? 0);
     });
     return () => { ignore = true; };
-  }, [revision, limit, reload]);
+  }, [revision, limit, reload, hidden, showHistory]);
 
   const markAsRead = useCallback(async (id?: string) => {
     setPending(true);
@@ -69,7 +74,7 @@ export function Notifications({ compact = false }: { compact?: boolean }) {
     if (!failure) setReload((value) => value + 1);
   }, []);
 
-  if (!inbox) return null;
+  if (!inbox || hidden) return null;
   const content = <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <span aria-live="polite">{unread} غير مقروء</span>
@@ -92,8 +97,8 @@ export function Notifications({ compact = false }: { compact?: boolean }) {
       notices?.length === limit && <button type="button" className="min-h-11 text-primary underline" onClick={() => setLimit((value) => value + 25)}>إشعارات أقدم</button>}
   </div>;
 
-  return compact ? <details className="relative">
+  return compact ? <details className="relative" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
     <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">الإشعارات <span>{unread || ""}</span></summary>
-    <section className="absolute end-0 z-30 w-[min(85vw,22rem)] rounded-lg border bg-white p-4 shadow-lg">{content}</section>
+    <section className="absolute end-0 z-30 max-h-[min(65dvh,32rem)] w-[min(85vw,22rem)] overflow-y-auto rounded-lg border bg-white p-4 shadow-lg max-sm:fixed max-sm:inset-x-3 max-sm:w-auto">{content}</section>
   </details> : <section className="soft-card p-4">{content}</section>;
 }

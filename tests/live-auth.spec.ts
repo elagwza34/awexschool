@@ -100,3 +100,15 @@ test("native login submits with the same-origin server action policy", async ({ 
     await context.close();
   }
 });
+
+test("keyboard users can skip to public page content at 320 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/login");
+  await page.keyboard.press("Tab");
+  const skip = page.locator('a[href="#main-content"]');
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

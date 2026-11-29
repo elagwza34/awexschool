@@ -19,15 +19,15 @@ export default async function PortalsLayout({ children }: { children: ReactNode 
         <ContentProvider>
           {account ? <InboxProvider accountId={account.user.id} roles={account.roles}>
             <LivePortalNavigation name={account.name} roles={account.roles} />
-            <div className="dashboard-width flex items-center justify-end gap-4 pt-2">
-              <Link href="/messages" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">?????????</Link>
+            <nav aria-label="روابط البوابة" className="dashboard-width flex flex-wrap items-center justify-end gap-x-4 gap-y-1 pt-2 print:hidden">
+              <Link href="/messages" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">الرسائل</Link>
               {account.roles.some((role) => ["student","parent","teacher","admin","owner","manager"].includes(role)) &&
                 <Link href="/exams" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">الاختبارات</Link>}
               {!account.roles.every((role) => role === "support") &&
                 <Link href="/finance" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">الاشتراكات والمالية</Link>}
               <Link href={reportingDashboardHref(account.roles)} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">التقارير</Link>
               <Notifications compact />
-            </div>
+            </nav>
             {children}
           </InboxProvider> : children}
         </ContentProvider>

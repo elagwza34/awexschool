@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { PlatformHeroImage } from "@/features/home/platform-hero-image";
 import Link from "next/link";
 import styles from "../home.module.css";
 import {
@@ -45,13 +45,7 @@ export default async function HomeTwoPage() {
     <div id="school-platform" className={styles.home}>
       <section className={styles.hero} aria-labelledby="home-title">
         <div className={styles.heroPhoto} aria-hidden="true">
-          <Image
-            src="/hero-bg.webp"
-            alt=""
-            fill
-            preload
-            sizes="(max-width: 767px) max(100vw, 34rem), max(56vw, min(185svh, 132rem))"
-          />
+          <PlatformHeroImage priority />
         </div>
         <div className={`container-shell ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
