@@ -72,6 +72,9 @@ end
 $case$;
 reset role;
 insert into public.course_enrollments values ('00000000-0000-0000-0000-000000000101','00000000-0000-0000-0000-000000000013','00000000-0000-0000-0000-000000000013','active');
+insert into public.courses values ('00000000-0000-0000-0000-000000000102','Unscoped fixture course','test','published',null);
+insert into finance.postings(course,currency,kind,amount_minor,source,actor) values
+  ('00000000-0000-0000-0000-000000000102','EGP','adjustment',9007199254740993,gen_random_uuid(),'00000000-0000-0000-0000-000000000011');
 set local role authenticated;
 do $case$
 declare learner uuid:='00000000-0000-0000-0000-000000000013';
@@ -100,6 +103,31 @@ begin
  if not exists(select 1 from public.finance_report(now()-interval '1 hour',now()+interval '1 hour') x
    where x.course='00000000-0000-0000-0000-000000000101'::uuid and collections='8000' and discounts='2000' and refunds='8000' and net_collections='0')
    then raise exception 'report mismatch'; end if;
+
+ if not exists(select 1 from public.finance_transactions(now()-interval '1 hour',now()+interval '1 hour') x
+   where x.kind='collection' and x.amount_minor='8000')
+   or (select count(*) from public.finance_transactions(now()-interval '1 hour',now()+interval '1 hour') x
+     where x.kind='refund' and x.amount_minor='-4000') <> 2
+   or not exists(select 1 from public.finance_transactions(now()-interval '1 hour',now()+interval '1 hour') x
+     where x.kind='adjustment' and x.amount_minor='9007199254740993')
+   then raise exception 'export postings mismatch'; end if;
+
+ perform set_config('request.jwt.claim.sub',admin::text,true);
+ if exists(select 1 from public.finance_transactions(now()-interval '1 hour',now()+interval '1 hour'))
+   then raise exception 'undelegated admin can export'; end if;
+
+ perform set_config('request.jwt.claim.sub',owner::text,true);
+ perform public.finance_delegate(admin,course,'report',true,'fixture export delegation');
+ perform set_config('request.jwt.claim.sub',admin::text,true);
+ if (select count(*) from public.finance_transactions(now()-interval '1 hour',now()+interval '1 hour') x
+     where x.kind in ('collection','refund')) <> 3
+   or exists(select 1 from public.finance_transactions(now()-interval '1 hour',now()+interval '1 hour') x
+     where x.course='00000000-0000-0000-0000-000000000102'::uuid)
+   then raise exception 'delegated admin export scope mismatch'; end if;
+
+ perform set_config('request.jwt.claim.sub',guardian::text,true);
+ if exists(select 1 from public.finance_transactions(now()-interval '1 hour',now()+interval '1 hour'))
+   then raise exception 'guardian can export'; end if;
 end
 $case$;
 reset role;

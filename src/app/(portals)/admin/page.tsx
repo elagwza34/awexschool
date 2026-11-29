@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   getAccount,
   ownerClient,
+  sessionClient,
 } from "@/features/auth/supabase-server";
 import { updateManagedAccount } from "@/features/auth/owner-administration-actions";
 import { dashboardRoles } from "@/features/auth/dashboard-roles";
@@ -108,6 +109,18 @@ export default async function AdminPage({
       label,
       value: await count(table, filters),
     };
+  }
+
+  async function ownerActivityMetric(): Promise<Metric> {
+    const session = await sessionClient();
+    const result = await session?.from("owner_account_activity").select("id", {
+      head: true,
+      count: "exact",
+    });
+    if (result?.error) {
+      console.error("[Admin Dashboard] owner_account_activity:", result.error.code);
+    }
+    return { label: "العمليات الإدارية", value: result?.error ? null : result?.count ?? null };
   }
 
   // Dashboard sections.
@@ -252,7 +265,6 @@ export default async function AdminPage({
       metric("الطلبات المحلولة", "support_requests", {
         status: "resolved",
       }),
-      metric("إجمالي الردود", "support_replies"),
     ]),
 
     // Group chat — aggregate counts only
@@ -295,8 +307,7 @@ export default async function AdminPage({
           metric("خدمة العملاء", "account_roles", {
             role_code: "customer_service",
           }),
-          metric("العمليات الإدارية", "owner_account_activity"),
-          metric("نشاط خدمة العملاء", "support_request_activity"),
+          ownerActivityMetric(),
         ]),
 
         Promise.all([
