@@ -4,6 +4,7 @@ import { getAccount,sessionClient } from "@/features/auth/supabase-server";
 import { financialOperations } from "@/features/finance/operations";
 import { runFinance } from "@/features/finance/actions";
 import { egpMinor } from "@/features/finance/money";
+import { financeReportRange, financeTransactionsCsv, type FinancePosting } from "@/features/finance/export";
 import { FilePayment,ReceiptDownload } from "@/features/finance/payment-form";
 
 type Catalog = {
@@ -14,7 +15,6 @@ type Catalog = {
 type Order = {id: string; title: string; price_minor: number; discount_minor: number; payable_minor: number; payment_state:string; subscription_state:string; ends_at:string | null};
 type Claim = {claim:string;order_id:string;title:string;payment_state:string;payable_minor:string;method:string;reference_code:string|null;receipt_key:string|null};
 type Teacher = {id:string;course_title:string;amount_minor:number;status:string;payout_minor:number|null};
-type Posting = {id:number;course:string;group_id:string|null;kind:string;amount_minor:string;currency:string;posted_at:string};
 type Accounting = {course:string;group_id:string|null;recognized_minor:string;outstanding_payables_minor:string};
 type Report = {course:string;group_id:string|null;collections:string;discounts:string;refunds:string;net_collections:string;teacher_liabilities:string;payouts:string;expenses:string};
 const labels: Record<string,string> = {
@@ -24,9 +24,6 @@ const labels: Record<string,string> = {
 };
 const button="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground";
 function status(key:string){return labels[key] ?? key;}
-function date(raw:string | undefined,fallback:Date){
-  return raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) && Number.isFinite(Date.parse(raw)) ? new Date(raw) : fallback;
-}
 
 export default async function FinancePage({searchParams}:{searchParams:Promise<{status?:string;record?:string;from?:string;until?:string}>}) {
   const [account,client,query]=await Promise.all([getAccount(),sessionClient(),searchParams]);
@@ -37,15 +34,17 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
   const teacher=roles.includes("teacher");
   if(!customer&&!staff&&!teacher) notFound();
   const report=roles.some(role=>["owner","admin","manager"].includes(role));
-  const clock = Number((await client.rpc("finance_report_clock")).data ?? 0);
-  const from=date(query.from,new Date(clock-30*86400000)).toISOString();
-  const until=date(query.until,new Date(clock+86400000)).toISOString();
+  const clock = report && (query.from === undefined || query.until === undefined)
+    ? await client.rpc("finance_report_clock") : null;
+  const range = report ? financeReportRange(query.from, query.until,
+    clock && !clock.error && clock.data != null ? Number(clock.data) : null) : null;
+  const bounds = range ? { p_from: range.from, p_until: range.until } : null;
   const [catalogResult,ordersResult,queueResult,statementResult,reportResult,txResult,accountingResult]=await Promise.all([
     customer?client.rpc("finance_catalog"):null, customer?client.rpc("finance_my_orders"):null,
     staff?client.rpc("finance_staff_queue"):null, teacher?client.rpc("finance_teacher_statement"):null,
-    report?client.rpc("finance_report",{p_from:from,p_until:until}):null,
-    report?client.rpc("finance_transactions",{p_from:from,p_until:until}):null,
-    report?client.rpc("finance_accounting_summary",{p_from:from,p_until:until}):null,
+    bounds?client.rpc("finance_report",bounds):null,
+    bounds?client.rpc("finance_transactions",bounds):null,
+    bounds?client.rpc("finance_accounting_summary",bounds):null,
   ]);
   const catalog=catalogResult?.data as Catalog | null;
   const orders:Order[]=ordersResult?.data??[];
@@ -53,14 +52,13 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
   const earnings:Teacher[]=statementResult?.data??[];
   const totals:Report[]=reportResult?.data??[];
   const accounting:Accounting[]=accountingResult?.data??[];
-  const transactions:Posting[]=txResult?.data??[];
-  const csv=["id,course,group,kind,currency,minor_units,posted_at",...transactions.map(row=>[
-    row.id,row.course,row.group_id,row.kind,row.currency,row.amount_minor,row.posted_at,
-  ].join(","))].join("\n");
+  const transactions:FinancePosting[]=txResult?.data??[];
+  const csv=report && !txResult?.error && transactions.length ? financeTransactionsCsv(transactions) : null;
   const failed=[catalogResult,ordersResult,queueResult,statementResult,reportResult,txResult,accountingResult].some(result=>result?.error);
   return <main id="main-content" dir="rtl" className="dashboard-width space-y-5 py-5">
     <h1 className="text-2xl font-bold">الاشتراكات والمعاملات المالية</h1>
     {(failed||query.status==="failed")&&<p role="alert">تعذّر إكمال الطلب. تحقق من البيانات والصلاحيات.</p>}
+    {report && !range && <p role="alert">تعذّر تحديد فترة التقرير. اختر تاريخ بداية ونهاية صالحين.</p>}
     {query.status==="saved"&&<p role="status">تمت معالجة العملية. {query.record&&<bdi>{query.record}</bdi>}</p>}
     {customer&&<section className="soft-card space-y-3 p-4"><h2 className="font-bold">العروض المتاحة</h2>
       {!catalog?.offers.length&&<p>لا توجد عروض منشورة.</p>}
@@ -104,9 +102,9 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
     </section>}
     {report&&<section className="soft-card space-y-3 p-4"><h2 className="font-bold">تحصيلات نقدية ومستحقات حسب الفترة</h2>
       <p>سجل تشغيلي. تُعرض التحصيلات النقدية والإيرادات المعترف بها كلٌّ على حدة.</p>
-      <form className="flex flex-wrap gap-2"><label>من<input type="date" name="from" className="field" defaultValue={from.slice(0,10)} /></label>
-        <label>إلى (غير شامل)<input type="date" name="until" className="field" defaultValue={until.slice(0,10)} /></label><button className="text-primary underline">تطبيق الفترة</button></form>
-      {!totals.length&&<p>لا توجد قيود في الفترة المحددة.</p>}
+      <form className="flex flex-wrap gap-2"><label>من<input type="date" name="from" className="field" defaultValue={range?.from.slice(0,10) ?? query.from} required /></label>
+        <label>إلى (غير شامل)<input type="date" name="until" className="field" defaultValue={range?.until.slice(0,10) ?? query.until} required /></label><button className="text-primary underline">تطبيق الفترة</button></form>
+      {range && !reportResult?.error && !totals.length&&<p>لا توجد قيود في الفترة المحددة.</p>}
       {totals.map(total=><article className="border-b py-3" key={`${total.course}:${total.group_id}`}><bdi>{total.course}{total.group_id&&` · ${total.group_id}`}</bdi>
         <p>التحصيل {egpMinor(total.collections)} · الخصم {egpMinor(total.discounts)} · الاسترداد {egpMinor(total.refunds)} · الصافي {egpMinor(total.net_collections)}</p>
         <p>المستحقات {egpMinor(total.teacher_liabilities)} · الصرف {egpMinor(total.payouts)} · المصروفات {egpMinor(total.expenses)}</p>
@@ -115,7 +113,7 @@ export default async function FinancePage({searchParams}:{searchParams:Promise<{
         <bdi>{item.course}{item.group_id&&` · ${item.group_id}`}</bdi>
         <p>الإيراد المعترف به {egpMinor(item.recognized_minor)} · الطلبات غير المحصّلة {egpMinor(item.outstanding_payables_minor)}</p>
       </article>)}
-      {!!transactions.length&&<a download="liveschool-finance.csv" href={`data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`} className="text-primary underline">تنزيل القيود CSV</a>}
+      {csv&&<a download="liveschool-finance.csv" href={`data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`} className="text-primary underline">تنزيل القيود CSV</a>}
     </section>}
     <section className="soft-card space-y-2 p-4"><h2 className="font-bold">العمليات</h2>
       {financialOperations.filter(operation=>operation.roles.some(role=>roles.includes(role))&&operation.name!=="finance_place_order").map(operation=><details key={operation.name} className="border-b py-2">
