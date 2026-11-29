@@ -10,6 +10,8 @@ export function FinanceOperationForm({ children }: { children: ReactNode }) {
       {children}
     </fieldset>
     {result?.ok && <p role="status">تمت معالجة العملية. {result.id && <bdi>{result.id}</bdi>}</p>}
-    {result?.ok === false && <p role="alert">تعذّر إكمال الطلب. تحقق من البيانات والصلاحيات.</p>}
+    {result?.ok === false && (result.unchanged
+      ? <p role="status">لم تتغير حالة السجل.</p>
+      : <p role="alert">تعذّر إكمال الطلب. تحقق من البيانات والصلاحيات.</p>)}
   </form>;
 }

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getAccount, sessionClient } from "@/features/auth/supabase-server";
 import { financialOperations } from "./operations";
 
-export type FinanceFeedback = { ok: boolean; id?: string } | null;
+export type FinanceFeedback = { ok: true; id?: string } | { ok: false; unchanged?: boolean } | null;
 
 export async function runFinance(_previous: FinanceFeedback, form: FormData): Promise<FinanceFeedback> {
   const [account, client] = await Promise.all([getAccount(), sessionClient(true)]);
@@ -20,6 +20,7 @@ export async function runFinance(_previous: FinanceFeedback, form: FormData): Pr
   }
   const result = await client.rpc(operation.name,args);
   if (result.error) return { ok: false };
+  if (result.data === false) return { ok: false, unchanged: true };
   const id = typeof result.data === "string" && /^(?:[a-f0-9-]{36}|[A-F0-9]{32})$/.test(result.data) ? result.data : undefined;
   revalidatePath("/finance");
   return { ok: true, id };

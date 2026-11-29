@@ -31,6 +31,16 @@ registerHooks({
   },
 
   resolve(specifier, context, nextResolve) {
+    const guardianModules = {
+      "@/features/dashboards/guardian-context": "guardian-context.ts",
+      "@/features/dashboards/live-guardian-selection": "live-guardian-selection.tsx",
+    };
+    if (Object.hasOwn(guardianModules, specifier)) {
+      return {
+        url: new URL("../../src/features/dashboards/" + guardianModules[specifier], import.meta.url).href,
+        shortCircuit: true,
+      };
+    }
     if (specifier === "server-only") return { url: "data:text/javascript,export {}", shortCircuit: true };
     if (specifier === "server-only") {
       return {
@@ -168,6 +178,7 @@ registerHooks({
     ) {
       return {
         url: `data:text/javascript,
+          export async function getEnrollmentLearners() { return { state: 'ready', data: [] }; }
           export async function getCourseEnrollments() {
             return globalThis.__previewCatalogState === 'error'
               ? {

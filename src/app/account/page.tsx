@@ -58,7 +58,7 @@ export default async function AccountPage({
   const isOwner = account.roles.includes("owner");
   const accountRole = (isOwner ? "admin" : dashboardRoles.find(({ role }) => role === portal &&
     account.roles.includes(role))?.role) ??
-    dashboardRoles.find(({ role }) => `/${role}` === dashboard)?.role;
+    dashboardRoles.find(({ role }) => account.roles.includes(role) && dashboardFor([role]) === dashboard)?.role;
   const admin = account?.roles.includes("owner") ? ownerClient() : null;
   const pageNumber = Math.max(1, Math.min(1000, Number.parseInt(page ?? "1", 10) || 1));
   const directory = admin ? await admin.auth.admin.listUsers({ page: pageNumber, perPage: 25 }) : null;
@@ -76,7 +76,7 @@ export default async function AccountPage({
           </dl>
           {!isOwner && <div className="flex flex-wrap gap-2">
             {dashboardRoles.filter(({ role }) => account.roles.includes(role)).map(({ role, label }) => (
-              <Button asChild key={role} variant="outline"><Link href={`/${role}`}>{label}</Link></Button>
+              <Button asChild key={role} variant="outline"><Link href={dashboardFor([role])}>{label}</Link></Button>
             ))}
           </div>}
           {account.roles.includes("owner") && (

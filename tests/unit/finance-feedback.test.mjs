@@ -8,6 +8,7 @@ test("Finance feedback is tied to the authorized server action result instead of
   const action = load("src/features/finance/actions.ts");
   assert.match(action, /operation\.roles\.some/);
   assert.match(action, /await client\.rpc/);
+  assert.match(action, /result\.data === false/);
   assert.match(action, /revalidatePath\("\/finance"\)/);
   assert.match(load("src/features/finance/operation-form.tsx"), /useActionState\(runFinance/);
 });
