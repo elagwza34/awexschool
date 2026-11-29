@@ -41,6 +41,10 @@ export function LivePortalNavigation({ name, roles, accountRole, children }: {
     { href: `/account?portal=${current.role}`, label: "حسابي" },
   ];
   const activePath = pathname.startsWith("/exams/") ? "/exams" : pathname;
+  const adminDomains = adminWorkspace ? adminNavigationDomains(roles) : [];
+  const activeDomain = adminDomains.find(({ links }) => links.some(({ href }) => href === activePath))
+    ?? adminDomains.find(({ links }) => links.some(({ href }) => href !== "/admin" && activePath.startsWith(href + "/")))
+    ?? adminDomains[0];
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
   return <div className="min-w-0 pt-24">
     <div className="border-b bg-white">
@@ -55,21 +59,26 @@ export function LivePortalNavigation({ name, roles, accountRole, children }: {
     {adminWorkspace ? <>
       <div className="border-b bg-white">
         <nav aria-label="أقسام الإدارة" className="dashboard-width flex flex-wrap items-start gap-2 py-3">
-          {adminNavigationDomains(roles).map(({ label, links }) => {
-            const active = links.some(({ href }) => activePath === href);
-            return <details key={`${label}:${activePath}`} open={active || undefined} className="min-w-0 basis-36 rounded-lg border px-2 sm:basis-40">
-              <summary className="min-h-11 cursor-pointer content-center text-sm font-bold focus-visible:outline-2">{label}</summary>
-              <ul className="mb-2 grid gap-1">
-                {links.map(({ href, label: linkLabel }) => <li key={href}>
-                  <Link href={href} aria-current={activePath === href ? "page" : undefined}
-                    className={cn("flex min-h-11 items-center rounded-md px-2 text-sm hover:bg-secondary focus-visible:outline-2",
-                      activePath === href && "bg-accent font-bold text-primary")}>{linkLabel}</Link>
-                </li>)}
-              </ul>
-            </details>;
-          })}
+          {adminDomains.map((domain) => (
+            <Link key={domain.label} href={domain.links[0].href}
+              aria-current={domain === activeDomain ? "location" : undefined}
+              className={cn("inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-secondary focus-visible:outline-2",
+                domain === activeDomain && "bg-accent text-primary")}>{domain.label}</Link>
+          ))}
         </nav>
       </div>
+      {activeDomain && activeDomain.links.length > 1 && (
+        <div className="border-b bg-white">
+          <nav aria-label={activeDomain.label} className="dashboard-width flex flex-wrap gap-x-2">
+            {activeDomain.links.map(({ href, label }) => {
+              const active = activePath === href || activePath.startsWith(href + "/");
+              return <Link key={href} href={href} aria-current={active ? "page" : undefined}
+                className={cn("inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
+                  active ? "border-primary text-primary" : "border-transparent text-muted-foreground")}>{label}</Link>;
+            })}
+          </nav>
+        </div>
+      )}
       {children}
     </> : <>
     <div className="border-b bg-white">
