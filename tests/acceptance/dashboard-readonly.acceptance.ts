@@ -22,9 +22,10 @@ for (const [role, dashboard] of Object.entries(acceptanceRoutes)) {
     const state = join(directory, role + ".json");
     if (!(await stat(state).catch(() => null))?.isFile()) throw new Error(`Missing dedicated ${role} QA session state`);
     const context = await browser.newContext({
-      baseURL, storageState: state, javaScriptEnabled: false, serviceWorkers: "block", acceptDownloads: false,
+      baseURL, storageState: state, javaScriptEnabled: true, serviceWorkers: "block", acceptDownloads: false,
     });
     try {
+      await context.routeWebSocket("**/*", (socket) => socket.close());
       await context.route("**/*", (route) => {
         const request = route.request();
         return isReadOnlyRequest(baseURL, request.url(), request.method())
@@ -40,7 +41,7 @@ for (const [role, dashboard] of Object.entries(acceptanceRoutes)) {
       }
       if (role === "owner" || role === "admin") {
         await page.goto("/admin/settings");
-        expect(new URL(page.url()).href).toBe(new URL(role === "owner" ? "/admin/settings" : "/account", baseURL).href);
+        await expect(page).toHaveURL(new URL(role === "owner" ? "/admin/settings" : "/account", baseURL).href);
       }
     } finally {
       await context.close();

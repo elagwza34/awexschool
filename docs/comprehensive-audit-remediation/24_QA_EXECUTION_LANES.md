@@ -13,7 +13,7 @@ The previous [production acceptance](../dashboard-routing-and-chat/08_PRODUCTION
 
 The read-only runner requires active Playwright storage-state files for `owner.json`, `admin.json`, `manager.json`, `customer_service.json`, `support.json`, `teacher.json`, `student.json`, and `parent.json`. Store each file in an access-restricted local directory outside Git. Each should represent a different dedicated QA account, with a valid Site Lock session where applicable. Treat stored browser session data as credentials.
 
-Set `LIVESCHOOL_QA_STATE_DIR` to that absolute directory and `LIVESCHOOL_QA_READONLY=1`. Set `LIVESCHOOL_QA_ORIGIN` to the exact production origin or an approved running loopback origin. Run `npm run test:qa:readonly`. Browser JavaScript, service workers, tracing, screenshots and video are disabled. The request gate permits same-origin GET only. It verifies the server-rendered dashboard and Messages, RTL, and different Owner and Admin access to platform settings. Interactive actions, realtime delivery and persistence require the separate browser and data acceptance lanes.
+Set `LIVESCHOOL_QA_STATE_DIR` to that absolute directory and `LIVESCHOOL_QA_READONLY=1`. Set `LIVESCHOOL_QA_ORIGIN` to the exact production origin or an approved running loopback origin. Run `npm run test:qa:readonly`. Browser hydration is enabled. Service workers, WebSockets, tracing, screenshots and video are disabled. The request gate permits same-origin GET only. It verifies the server-rendered dashboard and Messages, RTL, and different Owner and Admin access to platform settings. Interactive actions, realtime delivery and persistence require the separate browser and data acceptance lanes.
 
 ## Current execution evidence
 
@@ -22,3 +22,5 @@ The guest gate passed against production. The runner lists nine cases. An Owner 
 The [121-case reconciliation](23_REGRESSION_FAILURE_RECONCILIATION.md) continues to govern historical diagnostic results. Moving read-only access into its own lane does not change failures or assertions in the broad legacy runner.
 
 The native SQL command passed all three contracts and removed its temporary cluster after verified shutdown. The existing native service on port 5432 and the service on the original messaging fixture port 56421 remained untouched. SQL results exercise migrated functions and policy/role behavior with synthetic claims. Full browser Auth, JWT issuance, Realtime and Storage remain separate.
+
+The final authenticated follow-up provisioned a fresh cohort and verified eight live roles. See [authenticated production QA](25_AUTHENTICATED_PRODUCTION_QA.md) for the dashboard checks, read-only runner corrections, settings boundary and QA account retirement.

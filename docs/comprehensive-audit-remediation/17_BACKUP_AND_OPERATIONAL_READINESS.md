@@ -42,3 +42,5 @@ Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
 When hostname and chain verification succeeds, run the checked-in backup script against an approved existing encrypted backup volume and restore only into an isolated target. In this follow-up both local paths were unset. The connector did not yield the project CA. No current production backup or restore was executed.
 
 [Official Supabase CA instructions](https://supabase.com/docs/guides/database/psql)
+
+The November 30 authenticated QA follow-up confirmed authorized application Auth Admin and a separate project connector permission denial. The certificate-verified native retry against port 5432 returned `timeout expired` on all three resolved pooler addresses. PGSSLROOTCERT and PGPASSFILE were unset. The exact official CA download and local retry steps above remain applicable. No current backup or restoration was performed.

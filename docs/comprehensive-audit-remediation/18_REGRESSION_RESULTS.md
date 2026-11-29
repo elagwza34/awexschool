@@ -33,3 +33,9 @@ The complete authenticated and broad release suites remain open. The guarded run
 ## Infrastructure follow-up
 
 The production-mode offline test build passed, and the consolidated preview runner passed 126 cases (42 per Chromium, Firefox and WebKit). The count includes 18 chat and 12 Admin guest cases. The production read-only guest gate passed. The native PostgreSQL runner passed finance, exams and reporting SQL contracts. The Owner read-only probe stopped before browser session loading because its dedicated role state directory was unset. No authenticated role, interactive controls or browser persistence checks are recorded for this follow-up.
+
+## Final authenticated QA follow-up
+
+ESLint and TypeScript passed. The full unit suite passed 365 of 365 tests. The isolated production-mode build succeeded, and Chromium, Firefox and WebKit each passed all 42 preview cases, including the chat and Site Lock cases. The independent finance, exam and reporting PostgreSQL contracts all passed and the temporary database shut down cleanly.
+
+The 79 legacy authentication cases remain unresolved. The production-safe [authenticated checks](25_AUTHENTICATED_PRODUCTION_QA.md) cover dashboard access and selected controls. The guarded legacy mutation runner requires an approved disposable Supabase runtime.

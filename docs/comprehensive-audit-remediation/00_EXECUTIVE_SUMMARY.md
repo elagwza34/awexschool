@@ -39,3 +39,5 @@ Production acceptance is open. This checkpoint does not establish full project r
 [121-case regression reconciliation](23_REGRESSION_FAILURE_RECONCILIATION.md).
 
 [QA execution lanes and session setup](24_QA_EXECUTION_LANES.md).
+
+[Authenticated production QA](25_AUTHENTICATED_PRODUCTION_QA.md).

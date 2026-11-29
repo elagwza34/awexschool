@@ -9,3 +9,5 @@ The follow-up read confirmed Hostinger still runs faa842a, with 38 migration led
 The release follow-up rechecked Hostinger and confirmed its latest completed deployment remains faa842a. The local catalog changes required no migration or production fixture. Mandatory full regression and authenticated acceptance remain open.
 
 The new read-only guest check passed at the live origin. Hostinger reports faa842a remains its latest completed deployment. The separate seven-dashboard authenticated runner is ready to load approved session files, but none were configured. The previous QA cohort remains retired.
+
+The final authenticated follow-up verified real production sign-in, seven dashboard interfaces across eight roles, responsive RTL checks and Messages search. Owner settings access and the Admin redirect were also verified. See [authenticated QA evidence](25_AUTHENTICATED_PRODUCTION_QA.md) for control scope, fixture retirement and remaining release gates. The candidate remained local.
