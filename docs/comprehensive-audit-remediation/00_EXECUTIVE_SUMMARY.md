@@ -33,3 +33,5 @@ Production acceptance is open. This checkpoint does not establish full project r
 - [Support](dashboards/support.md)
 - [Teacher](dashboards/teacher.md)
 - [Unified Owner/Admin](dashboards/unified-admin.md)
+
+[Requirement completion matrix](21_REQUIREMENT_COMPLETION_MATRIX.md) and [Admin login-gate investigation](22_ADMIN_LOGIN_GATE_INVESTIGATION.md).

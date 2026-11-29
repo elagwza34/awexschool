@@ -11,3 +11,5 @@
 | Finance report | Scoped transaction CSV | finance_transactions RPC and server-rendered result |
 
 Course/group/student handoffs outside these flows remain open. Keep cross-record queries bounded by the destination's existing authorization predicates.
+
+Assignment notices retain the originating assignment ID and link to teacher Reviews or the learner assignment workspace. Parent progress and courses link to assignments for the active selected learner. The assignment scope filters the student before reading enrollments. Calendar data converts authoritative timestamps to Cairo time for display and initializes Today using the same timezone.

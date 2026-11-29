@@ -16,3 +16,7 @@ The audit detected 785 static JSX control candidates. Applying the same matcher 
 | Entire historical 785-candidate inventory | 57 live scenarios on original deployment | BLOCKED for exhaustive current per-control acceptance |
 
 Role reports describe button, link and form changes. No new count of live passed controls is inferred from these unit scenarios.
+
+New automated acceptance: three Admin login-gate tests passed individually at 375, 768 and 1440px. They verify intended-route preservation, restricted settings visibility, RTL and viewport overflow. Assignment and learner selector unit tests verify well-formed IDs, rejection of repeated IDs and omission of enrollment reads for an unrelated learner. No new authenticated production controls were exercised.
+
+The current revision contains 798 static candidate control locations in 121 source files. The count is an inventory measure. Live authenticated pass, fail and blocked totals remain unavailable.

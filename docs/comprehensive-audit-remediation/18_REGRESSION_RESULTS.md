@@ -13,3 +13,13 @@ Source candidate: 00eae48. Expanded regression tests are in 9118919. Full reposi
 One diagnostic attempt ran all three preview engines in a single server process and returned 104 passing and 10 failing cases. The failures were confined to repeated Site Lock throttling checks across engines sharing the same persistent state. The repository's per-engine preview runner passed all 96 independently with no application or security changes to the test setup.
 
 The broad Playwright diagnostic at 7860128 discovered 191 cases. It stopped at the three-failure threshold after legacy Admin tests timed out at 375px, 768px and 1440px. Those tests enter as guests and wait for the old horizontal navigation; the application correctly presents the login gate. The remaining 188 cases were unexecuted. Existing assertions and authorization safeguards were preserved.
+
+## Dashboard integration follow-up
+
+The production-mode preview build passed. After serializing resource-heavy verification, repository ESLint and TypeScript passed and the full unit suite returned 361 passing tests, zero failures.
+
+The broad diagnostic using the repository case timeout stopped at its four-minute run limit. It reached 13 passes and 21 failures, leaving 157 unexecuted. A second diagnostic covered the non-Site Lock cases with an explicit 12-second test limit. It discovered 179 cases, with 48 passing, 121 failing, three guarded local-Supabase cases skipped and seven did not run. This diagnostic exposed old guest-accessible fixture expectations and local resource exhaustion, including browser/context startup errors. It is not a release gate pass.
+
+The serial recheck passed all 96 official preview cases, including Site Lock, and 30 targeted cases across Chromium, Firefox and WebKit. Targeted totals are 18 chat cases and 12 Admin guest cases, including schedule login-gate axe checks. Pass counts are from the individual serial runs after the resource failures.
+
+Of the seven diagnostic cases that did not run, three preview route cases passed in the official serial run. The four remaining legacy permission cases were run separately with the diagnostic timeout and each timed out waiting for preview controls. The three guarded local Supabase cases remain blocked. No authenticated dashboard acceptance or before-and-after screenshots are recorded for this revision.
