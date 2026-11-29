@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TeacherCard } from "@/components/catalog-cards";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ export function TeachersCarousel({ teachers }: { teachers: ComponentProps<typeof
     return 280;
   };
 
-  const scroll = (dir: 1 | -1) => {
+  const scroll = useCallback((dir: 1 | -1) => {
     const el = ref.current;
     if (!el) return;
     const step = getStep();
@@ -32,13 +32,15 @@ export function TeachersCarousel({ teachers }: { teachers: ComponentProps<typeof
     if (canLoop) {
       if (dir === 1 && el.scrollLeft >= setWidth - 2) {
         el.scrollTo({ left: el.scrollLeft - setWidth, behavior: "auto" });
+        return;
       } else if (dir === -1 && el.scrollLeft <= 2) {
         el.scrollTo({ left: el.scrollLeft + setWidth, behavior: "auto" });
+        return;
       }
     }
 
     el.scrollBy({ left: dir * step, behavior: "smooth" });
-  };
+  }, [canLoop]);
 
   useEffect(() => {
     if (paused || !canLoop) return;
@@ -46,8 +48,7 @@ export function TeachersCarousel({ teachers }: { teachers: ComponentProps<typeof
       scroll(1);
     }, 3000);
     return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, canLoop, teachers.length]);
+  }, [paused, canLoop, teachers, scroll]);
 
   return (
     <div

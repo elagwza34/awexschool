@@ -24,8 +24,9 @@ export function TeacherFinance({ role }: { role: "admin" | "teacher" }) {
   const [result, setResult] = useState<{ error?: string; success: string }>();
   const [payoutOpen, setPayoutOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
+  const [dirty, setDirty] = useState(false);
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 15000);
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -51,8 +52,10 @@ export function TeacherFinance({ role }: { role: "admin" | "teacher" }) {
           <label className="grid content-start gap-2 text-sm font-semibold">
             المدرس
             <select className="field" value={selectedId} onChange={(event) => {
+              if (dirty && !confirm("يوجد تغييرات غير محفوظة. المتابعة ستتجاهلها؟")) return;
               setTeacherId(event.target.value);
               setResult(undefined);
+              setDirty(false);
             }}>
               {teachers.map((teacher) => <option key={teacher.id} value={teacher.entityId}>{teacher.name}</option>)}
             </select>
@@ -61,12 +64,13 @@ export function TeacherFinance({ role }: { role: "admin" | "teacher" }) {
             <form key={selectedId} className="grid gap-2" onSubmit={(event) => {
               event.preventDefault();
               const value = String(new FormData(event.currentTarget).get("rate") ?? "");
+              setDirty(false);
               setResult({ error: saveSessionRate(selectedId, value), success: "تم حفظ سعر الحصة." });
             }}>
               <label className="grid gap-2 text-sm font-semibold">
                 سعر الحصة بالجنيه
                 <input className="field" name="rate" inputMode="decimal" dir="ltr" maxLength={9} required
-                  disabled={!adminActive} defaultValue={rate === undefined ? "" : (rate / 100).toFixed(2)} />
+                  disabled={!adminActive} defaultValue={rate === undefined ? "" : (rate / 100).toFixed(2)} onChange={() => setDirty(true)} />
               </label>
               <p className="text-xs leading-6 text-muted-foreground">السعر الجديد يسري على الحصص التي تُعتمد بعد الحفظ.</p>
               <Button type="submit" className="justify-self-start" disabled={!adminActive}>حفظ سعر الحصة</Button>

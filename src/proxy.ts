@@ -250,12 +250,12 @@ async function continueRoutedRequest(
   }
   if (pathname === "/login" || pathname === "/register") {
     const access = await continueRequest(request, "user");
-    const destination = routeAccessRedirect(pathname, access);
+    const destination = routeAccessRedirect(pathname, access, request.nextUrl.search);
     return destination ? redirectWithCookies(request, destination, access.response) : access.response;
   }
   if (globalLockExemptPaths.has(pathname)) return (await continueRequest(request)).response;
   const access = verifiedAccess ?? await continueRequest(request, sessionVerificationMode(pathname));
-  const destination = routeAccessRedirect(pathname, access);
+  const destination = routeAccessRedirect(pathname, access, request.nextUrl.search);
   return destination ? redirectWithCookies(request, destination, access.response) : access.response;
 }
 

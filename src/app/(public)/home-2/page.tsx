@@ -26,7 +26,7 @@ import { stagePresentation, subjectPresentation } from "@/features/catalog/catal
 import { isPreviewFixtureEnvironment } from "@/lib/environment";
 import { GradeFinder } from "@/features/home/grade-finder";
 
-export const metadata = { title: "????? ?????????" };
+export const metadata = { title: "الصفحة التعليمية" };
 
 export default async function HomeTwoPage() {
   const hierarchy = await listEducationHierarchy();

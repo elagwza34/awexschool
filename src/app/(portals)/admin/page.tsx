@@ -318,15 +318,19 @@ export default async function AdminPage({
       ])
     : [];
 
+  // Named metric references — avoid fragile positional indexing.
+  const getMetric = (items: Metric[], label: string): Metric | undefined =>
+    items.find((item) => item.label === label);
+
   const queues = [
     {
       label: "طلبات الالتحاق",
-      count: sections[2][2].value,
+      count: getMetric(sections[2], "الاشتراكات المعلقة")?.value ?? null,
       href: "/admin/catalog?tab=enrollments",
     },
     {
       label: "طلبات المدرسين",
-      count: sections[3][2].value,
+      count: getMetric(sections[3], "الطلبات المعلقة")?.value ?? null,
       href: "/admin/teacher-applications?filter=pending",
     },
   ];
@@ -470,7 +474,7 @@ export default async function AdminPage({
               إدارة الموظفين والصلاحيات
             </h2>
 
-            <PortalMetrics items={ownerSections[0]} />
+            <PortalMetrics items={ownerSections?.[0] ?? []} />
           </section>
 
           <section className="space-y-3">
@@ -478,7 +482,7 @@ export default async function AdminPage({
               الإحصائيات المالية
             </h2>
 
-            <PortalMetrics items={ownerSections[1]} />
+            <PortalMetrics items={ownerSections?.[1] ?? []} />
           </section>
         </>
       )}

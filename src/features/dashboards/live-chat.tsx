@@ -1,3 +1,4 @@
+import { conversationHref } from "@/features/messaging/conversation-link";
 import { redirect } from "next/navigation";
 import { isPreviewFixtureEnvironment } from "@/lib/environment";
 import { ChatWorkspace, type ChatData, type ChatRole, type ChatContact } from "./chat-workspace";
@@ -7,11 +8,10 @@ import { selectFixtureChat } from "./chat-safety";
 export async function LiveChat({ role, section, searchParams }: {
   role: ChatRole;
   section: "chat" | "admin-chat";
-  searchParams: Promise<{ contact?: string; user?: string }>;
+  searchParams: Promise<{ contact?: string; user?: string; thread?: string; ticket?: string }>;
 }) {
-  if (!isPreviewFixtureEnvironment()) redirect("/messages");
-
   const params = await searchParams;
+  if (!isPreviewFixtureEnvironment()) redirect(conversationHref(params));
   const requestedContact = params.contact ?? params.user;
   const path = `/${role}/${section}`;
   const accountId = previewStudentId;

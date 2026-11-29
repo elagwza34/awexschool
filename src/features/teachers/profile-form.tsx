@@ -22,6 +22,7 @@ export function TeacherProfileForm({ submitLabel, onSave }: {
   onSave: (profile: TeacherProfileDraft) => string | undefined;
 }) {
   const [stageIds, setStageIds] = useState<StageId[]>([]);
+  const [gradeIds, setGradeIds] = useState<string[]>([]);
   const [introVideo, setIntroVideo] = useState<File>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -32,7 +33,6 @@ export function TeacherProfileForm({ submitLabel, onSave }: {
       if (pending) return;
       const data = new FormData(event.currentTarget);
       const read = (key: string) => String(data.get(key) ?? "").trim();
-      const gradeIds = data.getAll("gradeIds").map(String);
       if (!stageIds.length || !gradeIds.length) {
         setError("اختار مرحلة وصف دراسي واحد على الأقل.");
         return;
@@ -44,7 +44,7 @@ export function TeacherProfileForm({ submitLabel, onSave }: {
       const failure = onSave({
         fullName: read("fullName"), displayName: read("displayName"),
         email: read("email").toLowerCase(), phone: read("phone"), governorate: read("governorate"),
-        qualification: read("qualification"), experienceYears: Number(read("experienceYears")),
+        qualification: read("qualification"), experienceYears: (() => { const v = Number(read("experienceYears")); return Number.isFinite(v) && v >= 0 ? v : 0; })(),
         bio: read("bio"), teachingApproach: read("teachingApproach"),
         specialization: read("specialization") as SubjectId,
         specialtyDetail: read("specialtyDetail"), curriculumId: read("curriculumId"),
@@ -106,7 +106,10 @@ export function TeacherProfileForm({ submitLabel, onSave }: {
           <legend className="mb-2 text-sm font-bold">الصفوف الدراسية</legend>
           {grades.filter((grade) => stageIds.includes(grade.stageId)).map(({ id, name }) => (
             <label key={id} className="flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm">
-              <input type="checkbox" className="size-4 accent-primary" name="gradeIds" value={id} />{name}
+              <input type="checkbox" className="size-4 accent-primary" name="gradeIds" value={id} checked={gradeIds.includes(id)} onChange={(event) => {
+                const checked = event.target.checked;
+                setGradeIds((current) => checked ? [...current, id] : current.filter((item) => item !== id));
+              }} />{name}
             </label>
           ))}
         </fieldset>

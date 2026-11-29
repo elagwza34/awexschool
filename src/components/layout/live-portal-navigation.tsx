@@ -1,9 +1,9 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { dashboardLinks, dashboardRoles, isAdminWorkspace, type DashboardRole } from "@/features/auth/dashboard-roles";
+import { dashboardLinks, dashboardRoles, isAdminWorkspace, messagesPath, type DashboardRole } from "@/features/auth/dashboard-roles";
 import { cn } from "@/lib/utils";
 
 export function LivePortalNavigation({ name, roles, accountRole }: { name: string; roles: readonly string[]; accountRole?: DashboardRole }) {
@@ -17,7 +17,10 @@ export function LivePortalNavigation({ name, roles, accountRole }: { name: strin
   }, [pathname]);
   const adminWorkspace = roles.some((role) => role === "admin" || role === "owner") && isAdminWorkspace(pathname);
   const segment = pathname.split("/")[1];
-  const activeRole = adminWorkspace ? "admin" : accountRole ?? (segment === "customer-service" ? "customer_service" : segment);
+  const inbox = pathname === messagesPath || pathname === "/notifications";
+  const primaryRole = dashboardRoles.find(({ role }) => roles.includes(role))?.role;
+  const activeRole = adminWorkspace ? "admin" : accountRole ??
+    (inbox ? primaryRole : segment === "customer-service" ? "customer_service" : segment);
   const current = dashboardRoles.find(({ role }) => role === activeRole && (adminWorkspace || roles.includes(role)));
   if (!current || pathname === "/owner") return null;
 

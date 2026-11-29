@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase";
 
 const Inbox = createContext<{ accountId: string; roles: string[]; revision: number; connected: boolean } | null>(null);
@@ -8,6 +8,17 @@ const Inbox = createContext<{ accountId: string; roles: string[]; revision: numb
 export function InboxProvider({ accountId, roles, children }: { accountId: string; roles: string[]; children: ReactNode }) {
   const [revision, setRevision] = useState(0);
   const [connected, setConnected] = useState(false);
+  const prevAccountIdRef = useRef(accountId);
+
+  // Reset messaging state when the account changes to prevent cross-account leakage.
+  useEffect(() => {
+    if (prevAccountIdRef.current !== accountId) {
+      prevAccountIdRef.current = accountId;
+      setRevision(0);
+      setConnected(false);
+    }
+  }, [accountId]);
+
   useEffect(() => {
     const client = createClient();
     let mounted = true;

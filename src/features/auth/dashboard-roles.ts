@@ -1,3 +1,4 @@
+import { messagesPath } from "@/features/messaging/conversation-link";
 import { parentSections } from "@/features/dashboards/parent-navigation";
 import { studentSections } from "@/features/dashboards/student-navigation";
 import { teacherSections } from "@/features/dashboards/teacher-navigation";
@@ -16,6 +17,13 @@ export const dashboardRoles = [
 
 export type DashboardRole = (typeof dashboardRoles)[number]["role"];
 
+export { messagesPath };
+const messagesLink = { href: messagesPath, label: "الرسائل" };
+const legacyChatPaths = [
+  "/admin/chat", "/teacher/chat", "/teacher/admin-chat",
+  "/student/chat", "/student/admin-chat", "/parent/admin-chat",
+] as const;
+
 type DashboardLink = { href: string; label: string };
 
 export const adminWorkspaceSections = [
@@ -23,7 +31,7 @@ export const adminWorkspaceSections = [
   { id: "content", href: "/admin/catalog", label: "المقررات" },
   { id: "teachers", href: "/admin/teachers", label: "المدرسين" },
   { id: "group-requests", href: "/admin/group-requests", label: "طلبات انضمام المجموعات" },
-  { id: "chat", href: "/admin/chat", label: "المحادثات" },
+  { id: "chat", ...messagesLink },
   { id: "schedule", href: "/admin/schedule", label: "الجدول الأسبوعي" },
   { id: "assignments", href: "/admin/assignments", label: "الواجبات والتكليفات" },
   { id: "users", href: "/account", label: "حسابي" },
@@ -32,18 +40,19 @@ export const adminWorkspaceSections = [
 const sections: Partial<Record<DashboardRole, readonly DashboardLink[]>> = {
   manager: staffSections("manager").filter(({ id }) => id === "requests"),
   support: staffSections("support").filter(({ id }) => id !== "overview"),
-  teacher: teacherSections.filter(({ id }) => ["profile", "courses", "groups", "sessions", "finance", "schedule", "attendance", "progress", "assignments", "reviews", "chat", "admin-chat"].includes(id)),
-  parent: parentSections.filter(({ id }) => ["courses", "schedule", "attendance", "progress", "assignments", "admin-chat"].includes(id)),
-  student: studentSections.filter(({ id }) => ["courses", "schedule", "attendance", "progress", "assignments", "chat", "admin-chat"].includes(id)),
+  teacher: teacherSections.filter(({ id }) => ["profile", "courses", "groups", "sessions", "finance", "schedule", "attendance", "progress", "assignments", "reviews"].includes(id)),
+  parent: parentSections.filter(({ id }) => ["courses", "schedule", "attendance", "progress", "assignments"].includes(id)),
+  student: studentSections.filter(({ id }) => ["courses", "schedule", "attendance", "progress", "assignments"].includes(id)),
 };
 
 export function dashboardLinks(role: DashboardRole) {
   if (role === "owner") return [{ href: "/owner", label: "لوحة المالك" }, ...adminWorkspaceSections];
   if (role === "admin") return adminWorkspaceSections;
-  if (role === "customer_service") return staffSections("customer-service");
+  if (role === "customer_service") return [...staffSections("customer-service"), messagesLink];
   return [
     { href: `/${role}`, label: "نظرة عامة" },
     ...(sections[role] ?? []),
+    messagesLink,
   ];
 }
 
@@ -52,7 +61,8 @@ export function isAdminWorkspace(path: string) {
 }
 
 export const liveDashboardPaths = new Set([
-  "/messages",
+  ...legacyChatPaths,
+  messagesPath,
   "/notifications",
   "/finance",
   "/reports",

@@ -10,6 +10,7 @@ export function FilePayment({ order,payer,methods }: { order: string; payer: str
   const [method,setMethod]=useState("");
   const [feedback,setFeedback]=useState("");
   const [pending,setPending]=useState(false);
+  const mountedRef = useRef(true);
   const retry=useRef<{ payload: string; id: string } | null>(null);
   const selected=methods.find(({id})=>id===method);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -26,18 +27,20 @@ export function FilePayment({ order,payer,methods }: { order: string; payer: str
     if (selected.kind!=="cash") {
       const file=data.get("receipt");
       if (!(file instanceof File) || !file.size || file.size>262144 || !["image/jpeg","image/png","application/pdf"].includes(file.type)) {
+        if (!mountedRef.current) return;
         setPending(false); setFeedback("أرفق إيصالًا صالحًا بحجم لا يتجاوز 256 كيلوبايت."); return;
       }
       receipt=`${payer}/${order}/receipt`;
       const upload=await client.storage.from("finance-receipts").upload(receipt,file,{ upsert:false,contentType:file.type });
       if (upload.error) {
         const existing=await client.storage.from("finance-receipts").info(receipt);
-        if (existing.error) { setPending(false); setFeedback("تعذّر حفظ الإيصال."); return; }
+        if (existing.error) { if (!mountedRef.current) return; setPending(false); setFeedback("تعذّر حفظ الإيصال."); return; }
       }
     }
     const result=await client.rpc("finance_submit_payment",{
       p_order:order,p_method:method,p_reference:reference,p_request:retry.current.id,p_receipt:receipt,
     });
+    if (!mountedRef.current) return;
     setPending(false);
     setFeedback(result.error?"تعذّر تسجيل الطلب. راجع المرجع وحالة الطلب.":"تم تسجيل الطلب للمراجعة.");
     if (!result.error) router.refresh();
@@ -57,7 +60,12 @@ export function FilePayment({ order,payer,methods }: { order: string; payer: str
 
 export function ReceiptDownload({ objectKey }: { objectKey: string }) {
   const [error,setError]=useState(false);
+  const revokeRef = useRef<number | null>(null);
   async function download() {
+    if (revokeRef.current) {
+      window.clearTimeout(revokeRef.current);
+      revokeRef.current = null;
+    }
     const result=await createClient().storage.from("finance-receipts").download(objectKey);
     setError(Boolean(result.error));
     if (!result.data) return;
@@ -66,7 +74,10 @@ export function ReceiptDownload({ objectKey }: { objectKey: string }) {
     anchor.href=url;
     anchor.download="receipt";
     anchor.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    revokeRef.current = window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+      revokeRef.current = null;
+    }, 5000);
   }
   return <><button type="button" className="min-h-11 text-primary underline" onClick={()=>void download()}>تنزيل الإيصال</button>
     {error && <p role="alert">تعذّر تنزيل الإيصال.</p>}</>;

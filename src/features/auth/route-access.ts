@@ -18,13 +18,13 @@ export function sessionVerificationMode(pathname: string): SessionVerificationMo
   return "none";
 }
 
-export function routeAccessRedirect(pathname: string, access: RouteAccess) {
+export function routeAccessRedirect(pathname: string, access: RouteAccess, search = "") {
   if (authRoute.test(pathname) && access.authenticated) return "/";
   if (pathname === "/owner") {
-    return !access.authenticated ? "/login?next=%2Fowner" : access.roles.includes("owner") ? null : "/?message=denied";
+    return !access.authenticated ? `/login?next=${encodeURIComponent(pathname + search)}` : access.roles.includes("owner") ? null : "/?message=denied";
   }
   if (!portalRoute.test(pathname)) return null;
-  if (!access.authenticated) return `/login?next=${encodeURIComponent(pathname)}`;
+  if (!access.authenticated) return `/login?next=${encodeURIComponent(pathname + search)}`;
   if (customerServiceRoute.test(pathname) && !access.roles.includes("customer_service")) {
     return "/?message=denied";
   }

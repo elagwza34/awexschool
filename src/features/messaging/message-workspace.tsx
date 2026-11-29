@@ -12,6 +12,7 @@ type Message = { id: string; body: string; created_at: string; mine: boolean; se
 type Case = { id: string; created_at: string; status: string };
 type Staff = { id: string; name: string };
 const pageSize = 40;
+const conversationPageSize = 25;
 const messagesHref = (key: "thread" | "ticket", id: string) => `/messages?${key}=${encodeURIComponent(id)}`;
 
 export function MessageWorkspace({ threadId, ticketId, roles }: {
@@ -31,6 +32,7 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
   const [filter, setFilter] = useState("");
+  const [visibleCount, setVisibleCount] = useState(conversationPageSize);
   const [pending, setPending] = useState(false);
   const [reload, setReload] = useState(0);
   const sendToken = useRef<{ body: string; id: string } | null>(null);
@@ -184,23 +186,34 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
 
   const search = filter.trim().toLocaleLowerCase("ar");
   const matches = (title: string) => title.toLocaleLowerCase("ar").includes(search);
+  const matchingThreads = threads?.filter(({ title }) => matches(title)) ?? [];
+  const matchingTickets = tickets.filter(({ title }) => matches(title));
+  const threadPage = matchingThreads.slice(0, visibleCount);
+  const ticketPage = matchingTickets.slice(0, Math.max(0, visibleCount - threadPage.length));
   const rows = [...new Map([...(messages ?? []), ...older].map((message) => [message.id, message])).values()].reverse();
   return <div dir="rtl" className="space-y-4">
     {error && <p role="alert">{error} <button type="button" className="text-primary underline" onClick={() => { setError(""); refresh(); }}>حاول مرة أخرى</button></p>}
     {inbox && !inbox.connected && <p role="status" className="text-sm text-muted-foreground">يتم تحديث المحادثات دوريًا.</p>}
     <div className="grid items-start gap-4 md:grid-cols-[minmax(15rem,1fr)_minmax(0,2fr)]">
       <aside className="soft-card space-y-3 p-4">
-        <label className="grid gap-1">البحث في المحادثات<input type="search" className="field" value={filter} onChange={(event) => setFilter(event.target.value)} /></label>
+        <label className="grid gap-1">البحث في المحادثات<input type="search" className="field" value={filter} onChange={(event) => { setFilter(event.target.value); setVisibleCount(conversationPageSize); }} /></label>
         {threads === null ? <p role="status">جاري تحميل المحادثات...</p> : !threads.length && !tickets.length && <p>لا توجد محادثات بعد.</p>}
-        <ul>{threads?.filter(({ title }) => matches(title)).map((item) => <li key={item.id}>
+        {search && threads !== null && !matchingThreads.length && !matchingTickets.length &&
+          <p role="status">لا توجد محادثات مطابقة.</p>}
+        <ul>{threadPage.map((item) => <li key={item.id}>
           <Link aria-current={item.id === threadId ? "page" : undefined} className="block min-h-11 py-2 text-primary underline" href={messagesHref("thread", item.id)}>
             {item.title}{item.unread > 0 ? ` (${item.unread} غير مقروء)` : ""}
           </Link></li>)}
-          {tickets.filter(({ title }) => matches(title)).map((ticket) => <li key={ticket.id}>
+          {ticketPage.map((ticket) => <li key={ticket.id}>
             <Link aria-current={ticket.id === ticketId ? "page" : undefined} className="block min-h-11 py-2 text-primary underline" href={messagesHref("ticket", ticket.id)}>
               {ticket.title}{ticket.unread > 0 ? ` (${ticket.unread} غير مقروء)` : ""}
             </Link>
           </li>)}</ul>
+        {matchingThreads.length + matchingTickets.length > visibleCount &&
+          <button type="button" className="min-h-11 text-primary underline"
+            onClick={() => setVisibleCount((count) => count + conversationPageSize)}>
+            عرض محادثات أخرى
+          </button>}
         {!!contacts.length && <details><summary className="cursor-pointer font-semibold">محادثة جديدة</summary>
           <ul>{contacts.filter(({ title }) => matches(title)).map((contact) => <li key={`${contact.scope}:${contact.counterpart}`}>
             <button type="button" className="min-h-11 text-start text-primary underline" disabled={pending} onClick={() => void open(contact)}>{contact.title}</button>

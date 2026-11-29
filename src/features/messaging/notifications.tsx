@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase";
+import { conversationHref } from "./conversation-link";
 import { useInbox } from "./inbox-provider";
 
 type Notice = { id: string; event_type: string; source_id: string | null; thread_id: string | null; detail: string | null; created_at: string; read_at: string | null };
@@ -22,8 +23,8 @@ const labels: Record<string, string> = {
   attendance_changed: "تحديث الحضور", teacher_application: "تحديث طلب التدريس", support_reply: "رد على طلب الدعم",
 };
 function destination(notice: Notice, roles: string[]) {
-  if (notice.thread_id) return `/messages?thread=${encodeURIComponent(notice.thread_id)}`;
-  if (notice.event_type === "support_reply" && notice.source_id) return `/messages?ticket=${encodeURIComponent(notice.source_id)}`;
+  if (notice.thread_id) return conversationHref({ thread: notice.thread_id });
+  if (notice.event_type === "support_reply" && notice.source_id) return conversationHref({ ticket: notice.source_id });
   if (notice.event_type === "teacher_application" && notice.source_id) return `/teachers/track?reference=${encodeURIComponent(notice.source_id)}`;
   if (notice.event_type.startsWith("finance_")) return "/finance";
   if (notice.event_type.startsWith("exam_")) return "/exams";

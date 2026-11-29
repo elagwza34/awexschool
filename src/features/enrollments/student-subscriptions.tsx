@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { previewStudentId } from "@/features/dashboards/chat-data";
@@ -14,11 +14,7 @@ const timeFormat = new Intl.DateTimeFormat("ar-EG", { timeStyle: "short", timeZo
 export function StudentSubscriptions() {
   const { groups, joinRequests, isEntityActive } = useEnrollmentPreview();
   const { can } = usePermissions();
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const [now] = useState(() => Date.now());
   const studentActive = isEntityActive("student", previewStudentId);
   const requests = joinRequests.filter((request) => request.studentId === previewStudentId).reverse();
   const memberships = groups.filter((group) => group.studentIds.includes(previewStudentId));
@@ -39,7 +35,7 @@ export function StudentSubscriptions() {
               <li key={group.id} className="space-y-2 rounded-lg border p-3">
                 <p className="font-semibold break-words">{group.name}</p>
                 <p className="text-sm text-muted-foreground">{group.active ? "العضوية مفعّلة" : "المجموعة متوقفة"}</p>
-                {group.day && <p className="text-sm">{groupDays[group.day as keyof typeof groupDays]} <bdi>{group.time}</bdi> · القاهرة</p>}
+                {group.day && <p className="text-sm">{groupDays[group.day as keyof typeof groupDays] ?? group.day} <bdi>{group.time}</bdi> · القاهرة</p>}
                 {studentActive && group.active && can("student", groupChatPermission) && (
                   <Button asChild variant="outline"><Link href={groupChatHref("student", group.id)}>افتح شات المجموعة</Link></Button>
                 )}

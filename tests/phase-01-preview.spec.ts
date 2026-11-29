@@ -33,3 +33,16 @@ test("guests cannot enter any supported live portal namespace", async ({ request
     expect(response.headers().location, path).toBe(`/login?next=${encodeURIComponent(path)}`);
   }
 });
+
+test("guest login redirects preserve protected conversation and customer-service deep links", async ({ request }) => {
+  for (const path of [
+    "/messages?thread=00000000-0000-4000-8000-000000000001",
+    "/customer-service/requests?status=open",
+  ]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(307);
+    const destination = new URL(response.headers().location!, response.url());
+    expect(destination.pathname).toBe("/login");
+    expect(destination.searchParams.get("next")).toBe(path);
+  }
+});
