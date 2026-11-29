@@ -41,8 +41,7 @@ const sections: Partial<Record<DashboardRole, readonly DashboardLink[]>> = {
 };
 
 export function dashboardLinks(role: DashboardRole) {
-  if (role === "owner") return [{ href: "/owner", label: "لوحة المالك" }, ...adminWorkspaceSections];
-  if (role === "admin") return adminWorkspaceSections;
+  if (role === "owner" || role === "admin") return adminWorkspaceSections;
   if (role === "customer_service") return [...staffSections("customer-service"), messagesLink];
   return [
     { href: `/${role}`, label: "نظرة عامة" },
@@ -51,11 +50,41 @@ export function dashboardLinks(role: DashboardRole) {
   ];
 }
 
+export function adminNavigationDomains(roles: readonly string[]) {
+  const links = Object.fromEntries(adminWorkspaceSections.map((section) => [section.id, section]));
+  return [
+    { label: "نظرة عامة", links: [links.overview] },
+    { label: "الطلبات والموافقات", links: [
+      { href: "/admin/teacher-applications", label: "طلبات المدرسين" },
+      links["group-requests"],
+    ] },
+    { label: "المستخدمون والتعليم", links: [links.teachers, links.content, links.users] },
+    { label: "العمليات الأكاديمية", links: [links.schedule, links.assignments,
+      { href: "/exams", label: "الاختبارات والنتائج" },
+      { href: "/exam-management", label: "إدارة الاختبارات" },
+    ] },
+    { label: "التواصل والتقارير", links: [links.chat,
+      { href: "/notifications", label: "الإشعارات" },
+      { href: "/reports", label: "التقارير والتحليلات" },
+    ] },
+    { label: "المالية", links: [
+      { href: "/finance", label: "الاشتراكات والمعاملات" },
+      { href: "/admin/finance", label: "مستحقات المدرسين" },
+    ] },
+    ...(roles.includes("owner") ? [{ label: "إدارة النظام", links: [
+      { href: "/admin/permissions", label: "الأدوار والصلاحيات" },
+      { href: "/admin/settings", label: "إعدادات المنصة" },
+      { href: "/admin/integrations", label: "التكاملات" },
+    ] }] : []),
+  ];
+}
+
 export function isAdminWorkspace(path: string) {
   return path === "/account" || path === "/admin" || path.startsWith("/admin/");
 }
 
 export const liveDashboardPaths = new Set([
+  "/owner",
   ...legacyChatPaths,
   messagesPath,
   "/notifications",
@@ -72,7 +101,7 @@ export const liveDashboardPaths = new Set([
 ]);
 
 export function dashboardFor(roles: readonly string[]) {
-  if (roles.includes("owner")) return "/owner";
+  if (roles.includes("owner") || roles.includes("admin")) return "/admin";
   const dashboard = dashboardRoles.find(({ role }) => roles.includes(role));
   return dashboard?.role === "customer_service" ? "/customer-service" : dashboard ? `/${dashboard.role}` : "/account";
 }

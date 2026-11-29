@@ -21,11 +21,11 @@ export async function updateManagedAccount(form: FormData) {
   const value = String(form.get("value") ?? "");
   const validStatus = kind === "status" && statuses.includes(expected) && (value === "active" || value === "disabled");
   const validRole = kind === "staff_role" && staffRoles.includes(expected) && staffRoles.includes(value);
-  if (!client || !uuid.test(account) || expected === value || (!validStatus && !validRole)) redirect("/owner?accountUpdate=failed#owner-accounts");
+  if (!client || !uuid.test(account) || expected === value || (!validStatus && !validRole)) redirect("/admin?accountUpdate=failed#admin-accounts");
   const result = await client.rpc("owner_change_managed_account", {
     p_account: account, p_kind: kind, p_expected: expected, p_value: value,
   });
-  redirect(result.data === true && !result.error ? "/owner?accountUpdate=saved#owner-accounts" : "/owner?accountUpdate=failed#owner-accounts");
+  redirect(result.data === true && !result.error ? "/admin?accountUpdate=saved#admin-accounts" : "/admin?accountUpdate=failed#admin-accounts");
 }
 
 export async function assignOwnerServiceTicket(form: FormData) {
