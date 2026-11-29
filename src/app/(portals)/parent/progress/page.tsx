@@ -2,6 +2,6 @@ import { LiveProgress } from "@/features/dashboards/live-progress";
 
 export const metadata = { title: "التقدّم والنشاط" };
 
-export default function Page() {
-  return <LiveProgress role="parent" />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ student?: string | string[] }> }) {
+  return <LiveProgress role="parent" requestedLearner={(await searchParams).student} />;
 }

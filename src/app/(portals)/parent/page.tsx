@@ -1,5 +1,5 @@
 import { MyCourses } from "@/features/catalog/my-courses";
 
-export default function Page() {
-  return <MyCourses role="parent" overview />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ student?: string | string[] }> }) {
+  return <MyCourses role="parent" overview requestedLearner={(await searchParams).student} />;
 }

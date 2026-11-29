@@ -48,6 +48,14 @@ export async function TeacherCourses({ overview = false }: { overview?: boolean 
         <p className="mt-1 text-sm text-muted-foreground">{profile?.qualification}</p>
       </div>
     </div>}
+    {overview && <nav aria-label="إجراءات التدريس" className="grid gap-2 sm:grid-cols-3">
+      {[
+        { href: "/teacher/sessions", label: "الحصص القادمة" },
+        { href: "/teacher/assignments", label: "الواجبات والتسليمات" },
+        { href: "/exam-management", label: "إدارة الاختبارات والتصحيح" },
+      ].map(({ href, label }) => <Link key={href} href={href}
+        className="soft-card flex min-h-11 items-center p-3 font-semibold text-primary focus-visible:outline-2">{label}</Link>)}
+    </nav>}
     {enrollmentCounts.some(({ error }) => error) && <p role="alert" className="soft-card p-4 text-destructive">تعذّر تحميل عدد التحاقات المقررات.</p>}
     {overview && <PortalMetrics items={[
       { label: "مقررات منشورة", value: courses.length },

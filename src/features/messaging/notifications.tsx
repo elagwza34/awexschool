@@ -31,7 +31,12 @@ function destination(notice: Notice, roles: string[]) {
   const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));
   if (academicRole && notice.event_type.startsWith("assignment_")) return `/${academicRole}/assignments`;
   if (academicRole && notice.event_type.startsWith("session_")) return `/${academicRole}/schedule`;
-  if (academicRole && notice.event_type === "attendance_changed") return `/${academicRole}/attendance`;
+  if (academicRole && notice.event_type === "attendance_changed") {
+    const route = `/${academicRole}/attendance`;
+    const source = notice.source_id;
+    return source && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(source)
+      ? `${route}?session=${encodeURIComponent(source)}` : route;
+  }
   if (academicRole && notice.event_type.startsWith("enrollment_")) return `/${academicRole}/courses`;
   return "/account";
 }

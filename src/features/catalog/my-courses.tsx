@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { PortalMetrics } from "@/components/layout/portal-metrics";
 import { getAccount } from "@/features/auth/supabase-server";
 import { isPreviewFixtureEnvironment } from "@/lib/environment";
-import { getCourseEnrollments } from "./enrollment-actions";
+import { getCourseEnrollments, getEnrollmentLearners } from "./enrollment-actions";
+import { LiveGuardianSelection } from "@/features/dashboards/live-guardian-selection";
+import { selectGuardianLearner } from "@/features/dashboards/guardian-context";
 import { listPublishedCourses } from "./live-catalog";
 import { getMockCourses, getMockEnrollments } from "./mock-data";
 
@@ -30,9 +32,11 @@ const enrollmentStatuses: Record<string, string> = {
 export async function MyCourses({
   role,
   overview = false,
+  requestedLearner,
 }: {
   role: "student" | "parent";
   overview?: boolean;
+  requestedLearner?: string | string[];
 }) {
   const account = await getAccount();
 
@@ -53,10 +57,11 @@ export async function MyCourses({
   let catalogError = false;
   let usingFixtures = false;
 
-  const [enrollmentResult, catalogResult] =
+  const [enrollmentResult, catalogResult, guardianResult] =
     await Promise.allSettled([
       getCourseEnrollments(),
       listPublishedCourses(),
+      role === "parent" ? getEnrollmentLearners() : null,
     ]);
 
   if (
@@ -79,17 +84,25 @@ export async function MyCourses({
 
   // Never mix live enrollments with fictional enrollments.
   // Fixtures are available only during explicit test previews.
-  if (preview && enrollmentError) {
+  if (role === "student" && preview && enrollmentError) {
     requests = getMockEnrollments();
     courses = getMockCourses();
     usingFixtures = true;
   }
 
+  const guardians = guardianResult.status === "fulfilled" && guardianResult.value?.state === "ready"
+    ? guardianResult.value.data : null;
+  const learner = selectGuardianLearner(guardians ?? [], requestedLearner);
+  if (role === "parent") requests = learner
+    ? requests.filter(({ student_id }) => student_id === learner.student_id) : [];
+
   const titles = new Map(
     courses.map(({ id, title }) => [id, title])
   );
 
-  const unavailable = enrollmentError && !usingFixtures;
+  const unavailable = (enrollmentError && !usingFixtures) || (role === "parent" && !learner);
+  const continueCourse = role === "student" && !usingFixtures
+    ? requests.find(({ status, course_id }) => status === "active" && titles.has(course_id)) : undefined;
 
   const metrics = [
     {
@@ -163,6 +176,12 @@ export async function MyCourses({
         </p>
       )}
 
+      {role === "parent" && (guardians
+        ? <LiveGuardianSelection learners={guardians} selected={learner} />
+        : <p role="alert">تعذّر تحميل الطلاب المرتبطين بحسابك.</p>)}
+
+      {overview && continueCourse && <Link className="soft-card flex min-h-11 items-center p-4 font-semibold text-primary"
+        href={`/courses/${encodeURIComponent(continueCourse.course_id)}/lessons`}>متابعة التعلّم: {titles.get(continueCourse.course_id)}</Link>}
       {overview && <PortalMetrics items={metrics} />}
 
       <Link

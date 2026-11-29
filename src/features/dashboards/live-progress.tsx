@@ -2,6 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/features/auth/supabase-server";
 import { progressPercentage } from "@/features/catalog/lesson-progress";
+import { loadEnrollmentLearners } from "@/features/catalog/catalog-data";
+import { selectGuardianLearner } from "./guardian-context";
+import { LiveGuardianSelection } from "./live-guardian-selection";
 
 type ProgressRole = "student" | "parent" | "teacher";
 
@@ -21,16 +24,28 @@ const activityDate = new Intl.DateTimeFormat("ar-EG", {
   timeZone: "Africa/Cairo",
 });
 
-export async function LiveProgress({ role }: { role: ProgressRole }) {
+export async function LiveProgress({ role, requestedLearner }: {
+  role: ProgressRole; requestedLearner?: string | string[];
+}) {
   const account = await getAccount();
   if (!account?.roles.includes(role)) redirect("/account");
   const client = await sessionClient();
-  const result = client ? await client.rpc("read_lesson_progress", { p_portal: role }) : null;
-  const rows = (result?.data ?? []) as ProgressRow[];
+  const [result, guardians] = await Promise.all([
+    client ? client.rpc("read_lesson_progress", { p_portal: role }) : null,
+    role === "parent" ? loadEnrollmentLearners(client, account.user.id) : null,
+  ]);
+  const linked = guardians?.state === "ready" ? guardians.data : null;
+  const learner = selectGuardianLearner(linked ?? [], requestedLearner);
+  const rows = ((result?.data ?? []) as ProgressRow[]).filter(
+    ({ student_id }) => role !== "parent" || student_id === learner?.student_id,
+  );
 
   return (
     <main id="main-content" className="dashboard-width space-y-4 py-5">
       <h1 className="text-2xl font-bold">التقدّم والنشاط</h1>
+      {role === "parent" && (linked
+        ? <LiveGuardianSelection learners={linked} selected={learner} progress />
+        : <p role="alert">تعذّر تحميل الطلاب المرتبطين بحسابك.</p>)}
       {!result || result.error ? (
         <p role="alert" className="soft-card p-4">تعذّر تحميل تقدّم الدروس حاليًا.</p>
       ) : !rows.length ? (

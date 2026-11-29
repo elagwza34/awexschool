@@ -81,6 +81,7 @@ export async function loadAttendanceData(client: SupabaseClient, {
   sessionId?: string;
   now: Date;
 }): Promise<AttendanceData> {
+  if (sessionId !== undefined && (typeof sessionId !== "string" || !isUuid(sessionId))) return { state: "error" };
   if (role === "teacher") {
     const { data, error } = await client.from("class_sessions").select("id,group_id,title,starts_at")
       .eq("teacher_id", userId).lte("starts_at", now.toISOString()).neq("status", "cancelled")
@@ -119,9 +120,11 @@ export async function loadAttendanceData(client: SupabaseClient, {
     studentIds = scope.ids;
   }
   if (!studentIds.length) return { state: "empty" };
-  const { data, error } = await client.from("session_attendance")
+  let attendance = client.from("session_attendance")
     .select("session_id,student_id,status,class_sessions(title,starts_at),profiles!session_attendance_student_id_fkey(display_name)")
-    .in("student_id", studentIds).order("marked_at", { ascending: false }).limit(50);
+    .in("student_id", studentIds);
+  if (sessionId) attendance = attendance.eq("session_id", sessionId);
+  const { data, error } = await attendance.order("marked_at", { ascending: false }).limit(50);
   if (error) return { state: "error" };
   const records = (data ?? []) as unknown as StudentAttendanceRecord[];
   return records.length ? { state: "ready", records } : { state: "empty" };

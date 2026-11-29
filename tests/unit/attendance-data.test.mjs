@@ -256,3 +256,13 @@ test("attendance writes fail closed unless the database confirms the transition"
   assert.equal(await applyAttendanceRecord({ rpc: async () => ({ data: false, error: null }) }, sessionId, studentId, "late"), "not_found");
   assert.equal(await applyAttendanceRecord({ rpc: async () => ({ data: null, error: { message: "offline" } }) }, sessionId, studentId, "late"), "failed");
 });
+
+test("attendance deep links filter only within authenticated learner scope", async () => {
+  const client = attendanceClient({ session_attendance: { data: records, error: null } });
+  await loadAttendanceData(client, { role: "parent", userId: teacherId, sessionId, now });
+  assert.ok(client.calls.find(({table}) => table === "session_attendance").filters.some(
+    ([op, field, value]) => op === "eq" && field === "session_id" && value === sessionId));
+  const invalid = attendanceClient();
+  await loadAttendanceData(invalid, { role: "student", userId: studentId, sessionId: "invalid", now });
+  assert.equal(invalid.calls.length, 0);
+});
