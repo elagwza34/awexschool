@@ -9,7 +9,7 @@ export const parentSections = [
     href: "/parent/assignments",
     label: "الواجبات والتكليفات",
   },
-  { id: "admin-chat", href: "/parent/admin-chat", label: "شات الإدارة" },
+  { id: "admin-chat", href: "/messages", label: "شات الإدارة" },
 ] as const;
 
 export type ParentSection = (typeof parentSections)[number]["id"];

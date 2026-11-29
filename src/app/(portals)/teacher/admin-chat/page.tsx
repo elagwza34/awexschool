@@ -1,5 +1,5 @@
-﻿import { LiveChat } from "@/features/dashboards/live-chat";
+﻿import { redirect } from "next/navigation";
 
-export default function Page({ searchParams }: { searchParams: Promise<{ contact?: string }> }) {
-  return <LiveChat role="teacher" section="admin-chat" searchParams={searchParams} />;
+export default function Page() {
+  redirect("/messages");
 }

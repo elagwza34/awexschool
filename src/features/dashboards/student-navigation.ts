@@ -11,8 +11,8 @@ export const studentSections = [
     label: "الواجبات والتكليفات",
   },
   { id: "profile", href: "/student/profile", label: "بروفايلي" },
-  { id: "chat", href: "/student/chat", label: "الشات" },
-  { id: "admin-chat", href: "/student/admin-chat", label: "شات الإدارة" },
+  { id: "chat", href: "/messages", label: "الشات" },
+  { id: "admin-chat", href: "/messages", label: "شات الإدارة" },
 ] as const;
 
 export type StudentSection = (typeof studentSections)[number]["id"];
