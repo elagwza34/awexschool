@@ -4,7 +4,9 @@ import { ownerClient, sessionClient } from "@/features/auth/supabase-server";
 export type AssignmentRole = "admin" | "teacher" | "student" | "parent";
 export const cairoDate = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", dateStyle: "short" }).format(new Date());
 
-export async function assignmentScope(client: NonNullable<ReturnType<typeof ownerClient>>, role: AssignmentRole, userId: string) {
+export async function assignmentScope(
+  client: NonNullable<ReturnType<typeof ownerClient>>, role: AssignmentRole, userId: string, selectedLearner?: unknown,
+) {
   if (role === "admin") return { ids: null, students: null, error: false };
   if (role === "teacher") {
     const [owned, groups] = await Promise.all([
@@ -35,6 +37,7 @@ export async function assignmentScope(client: NonNullable<ReturnType<typeof owne
       const currentStudents = new Set((roles.data ?? []).map(({ user_id }) => user_id));
       students = students.filter((studentId) => currentStudents.has(studentId));
     }
+    if (selectedLearner !== undefined) students = students.filter((studentId) => studentId === selectedLearner);
   }
   const result = students.length ? await client.from("course_enrollments")
     .select("course_id,courses!inner(status)").in("student_id", students)

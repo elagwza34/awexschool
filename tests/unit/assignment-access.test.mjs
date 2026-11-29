@@ -167,3 +167,15 @@ test("teacher assignment scope includes published courses from active group assi
   assert.ok(client.calls.some((call) => call[0] === "eq" && call[1] === "active" && call[2] === true));
   assert.ok(client.calls.some((call) => call[0] === "eq" && call[1] === "courses.status" && call[2] === "published"));
 });
+
+test("a parent assignment deep link cannot choose a learner outside the active scope", async () => {
+  const child = "22222222-2222-4222-8222-222222222222";
+  const client = tableClient({
+    guardian_links: { data: [{ student_id: child, profiles: { status: "active" } }], error: null },
+    account_roles: { data: [{ user_id: child }], error: null },
+  });
+  const scope = await assignmentScope(client, "parent", "11111111-1111-4111-8111-111111111111", "99999999-9999-4999-8999-999999999999");
+  assert.deepEqual(scope.students, []);
+  assert.deepEqual(scope.ids, []);
+  assert.ok(!client.calls.some(([, table]) => table === "course_enrollments"));
+});

@@ -33,6 +33,12 @@ registerHooks({
     return nextLoad(url, context);
   },
   resolve(specifier, context, nextResolve) {
+    if (specifier === "next/link") {
+      return { url: "data:text/javascript,export default function Link() { return null; }", shortCircuit: true };
+    }
+    if (specifier === "./assignment-selection") {
+      return { url: new URL("../../src/features/dashboards/assignment-selection.ts", import.meta.url).href, shortCircuit: true };
+    }
     if (specifier === "next/navigation") {
       return { url: "data:text/javascript,export function redirect() { throw new Error('unexpected redirect'); }", shortCircuit: true };
     }
@@ -82,7 +88,10 @@ function client() {
           if (table === "course_assignment_submissions") globalThis.__assignmentFilters.push([column, values]);
           return builder;
         },
-        eq() { return builder; },
+        eq(column, value) {
+          if (table === "course_assignments") globalThis.__assignmentFilters.push([column, value]);
+          return builder;
+        },
         then(resolve, reject) {
           globalThis.__assignmentExecutions.push(table);
           const data = table === "course_assignments"
@@ -96,12 +105,12 @@ function client() {
   };
 }
 
-async function render(students) {
+async function render(students, assignment) {
   globalThis.__assignmentStudents = students;
   globalThis.__assignmentExecutions = [];
   globalThis.__assignmentFilters = [];
   globalThis.__assignmentClient = client();
-  await LiveAssignments({ role: "parent", searchParams: Promise.resolve({}) });
+  await LiveAssignments({ role: "parent", searchParams: Promise.resolve({ assignment }) });
 }
 
 test("parent assignment views do not execute submission reads without linked children", async () => {
@@ -115,4 +124,16 @@ test("parent assignment views scope executed submission reads to linked children
   assert.ok(globalThis.__assignmentFilters.some(([column, values]) =>
     column === "student_id" && values.length === 1 && values[0] === childId
   ));
+});
+
+test("assignment links intersect the record filter with learner scope", async () => {
+  await render([childId], assignmentId);
+  assert.ok(globalThis.__assignmentFilters.some(([column, value]) => column === "id" && value === assignmentId));
+  assert.ok(globalThis.__assignmentFilters.some(([column, value]) =>
+    column === "student_id" && value.length === 1 && value[0] === childId));
+});
+
+test("a repeated assignment parameter does not fall back to loading all records", async () => {
+  await render([childId], [assignmentId, assignmentId]);
+  assert.deepEqual(globalThis.__assignmentExecutions, []);
 });

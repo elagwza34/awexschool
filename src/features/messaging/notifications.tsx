@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase";
 import { conversationHref } from "./conversation-link";
+import { assignmentNoticeHref } from "@/features/dashboards/assignment-selection";
 import { useInbox } from "./inbox-provider";
 
 type Notice = { id: string; event_type: string; source_id: string | null; thread_id: string | null; detail: string | null; created_at: string; read_at: string | null };
@@ -29,7 +30,10 @@ function destination(notice: Notice, roles: string[]) {
   if (notice.event_type.startsWith("finance_")) return "/finance";
   if (notice.event_type.startsWith("exam_")) return "/exams";
   const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));
-  if (academicRole && notice.event_type.startsWith("assignment_")) return `/${academicRole}/assignments`;
+  if (academicRole && notice.event_type.startsWith("assignment_")) {
+    const role = notice.event_type === "assignment_submitted" && roles.includes("teacher") ? "teacher" : academicRole;
+    return assignmentNoticeHref(role, notice.event_type, notice.source_id);
+  }
   if (academicRole && notice.event_type.startsWith("session_")) return `/${academicRole}/schedule`;
   if (academicRole && notice.event_type === "attendance_changed") {
     const route = `/${academicRole}/attendance`;

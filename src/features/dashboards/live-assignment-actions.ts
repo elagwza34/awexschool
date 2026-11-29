@@ -8,6 +8,12 @@ import { mutationOutcome } from "@/lib/mutation-result";
 const read = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
+function assignmentResult(path: string, form: FormData, assignment: string, status: "saved" | "failed") {
+  const query = new URLSearchParams({ message: status });
+  if (uuid.test(assignment) && form.get("selection") === assignment) query.set("assignment", assignment);
+  return `${path}?${query}`;
+}
+
 export async function publishPortalAssignment(form: FormData) {
   const account = await getAccount();
   const client = ownerClient();
@@ -35,10 +41,10 @@ export async function submitPortalAssignment(id: string, form: FormData) {
   ]);
   if (assignment.error || scope.error || !uuid.test(id) || !assignment.data ||
       !scope.ids?.includes(assignment.data.course_id) || (assignment.data.due_on && assignment.data.due_on < cairoDate()) ||
-      !response || response.length > 10000) redirect("/student/assignments?message=failed");
+      !response || response.length > 10000) redirect(assignmentResult("/student/assignments", form, id, "failed"));
   const result = await client.from("course_assignment_submissions")
     .insert({ assignment_id: id, student_id: account.user.id, response }).select("assignment_id,student_id").single();
-  redirect(`/student/assignments?message=${mutationOutcome(result) === "saved" ? "saved" : "failed"}`);
+  redirect(assignmentResult("/student/assignments", form, id, mutationOutcome(result) === "saved" ? "saved" : "failed"));
 }
 
 export async function reviewPortalAssignment(assignmentId: string, studentId: string, form: FormData) {
@@ -51,8 +57,8 @@ export async function reviewPortalAssignment(assignmentId: string, studentId: st
     assignmentScope(client, "teacher", account.user.id),
   ]);
   if (assignment.error || scope.error || !uuid.test(assignmentId) || !uuid.test(studentId) || !assignment.data ||
-      !scope.ids?.includes(assignment.data.course_id) || !feedback || feedback.length > 5000) redirect("/teacher/reviews?message=failed");
+      !scope.ids?.includes(assignment.data.course_id) || !feedback || feedback.length > 5000) redirect(assignmentResult("/teacher/reviews", form, assignmentId, "failed"));
   const result = await client.from("course_assignment_submissions").update({ feedback })
     .eq("assignment_id", assignmentId).eq("student_id", studentId).select("assignment_id,student_id").maybeSingle();
-  redirect(`/teacher/reviews?message=${mutationOutcome(result) === "saved" ? "saved" : "failed"}`);
+  redirect(assignmentResult("/teacher/reviews", form, assignmentId, mutationOutcome(result) === "saved" ? "saved" : "failed"));
 }

@@ -1,22 +1,28 @@
 ﻿import { redirect } from "next/navigation";
 import { AuthSubmit } from "@/features/auth/form-controls";
+import Link from "next/link";
+import { assignmentSelection } from "./assignment-selection";
 import { getAccount, ownerClient } from "@/features/auth/supabase-server";
 import { assignmentScope, cairoDate, type AssignmentRole } from "./live-assignment-access";
 import { publishPortalAssignment, reviewPortalAssignment, submitPortalAssignment } from "./live-assignment-actions";
 
 export async function LiveAssignments({ role, reviews = false, searchParams }: {
-  role: AssignmentRole; reviews?: boolean; searchParams: Promise<{ message?: string }>;
+  role: AssignmentRole; reviews?: boolean; searchParams: Promise<{ message?: string; assignment?: string | string[]; student?: string | string[] }>;
 }) {
-  const [account, { message }] = await Promise.all([getAccount(), searchParams]);
+  const [account, { message, assignment, student }] = await Promise.all([getAccount(), searchParams]);
+  const selected = assignmentSelection(assignment);
   const client = ownerClient();
   if (!client || !account?.roles.some((item) => item === role || (role === "admin" && item === "owner"))) redirect("/account");
 
-  const scope = await assignmentScope(client, role, account.user.id);
+  const scope = await assignmentScope(client, role, account.user.id, student);
+  const learner = role === "parent" && student !== undefined ? scope.students?.[0] : undefined;
+  const allAssignmentsPath = reviews ? "/teacher/reviews" : `/${role}/assignments`;
   let assignmentQuery = client.from("course_assignments").select("id,title,instructions,due_on")
     .order("created_at", { ascending: false }).limit(50);
   if (scope.ids?.length) assignmentQuery = assignmentQuery.in("course_id", scope.ids);
+  if (selected) assignmentQuery = assignmentQuery.eq("id", selected);
   const [assignmentResult, courseResult] = await Promise.all([
-    scope.ids?.length === 0 ? null : assignmentQuery,
+    selected === null || scope.error || scope.ids?.length === 0 ? null : assignmentQuery,
     role === "teacher" && !reviews && scope.ids?.length ? client.from("courses").select("id,title").in("id", scope.ids).order("title") : null,
   ]);
   const assignments = assignmentResult?.data ?? [];
@@ -33,6 +39,10 @@ export async function LiveAssignments({ role, reviews = false, searchParams }: {
 
   return <main id="main-content" className="dashboard-width space-y-5 py-5">
     <h1 className="text-2xl font-bold">{reviews ? "أعمال للمراجعة" : "الواجبات والتكليفات"}</h1>
+    {selected !== undefined && <Link href={learner ? `${allAssignmentsPath}?student=${encodeURIComponent(learner)}` : allAssignmentsPath}
+      className="inline-flex min-h-11 items-center text-primary underline">عرض جميع الواجبات</Link>}
+    {learner && <Link href={`/parent/progress?student=${encodeURIComponent(learner)}`}
+        className="inline-flex min-h-11 items-center text-primary underline">تقدّم الطالب</Link>}
     {failed && <p role="alert" className="soft-card p-4">تعذّر تحميل الواجبات.</p>}
     {message && <p role="status" className="soft-card p-4">{message === "saved" ? "تم الحفظ." : "تعذّر الحفظ. راجع البيانات والصلاحية."}</p>}
     {courseResult?.data?.length ? <form action={publishPortalAssignment} className="soft-card grid gap-4 p-5">
@@ -55,6 +65,7 @@ export async function LiveAssignments({ role, reviews = false, searchParams }: {
           {student?.display_name && <p className="text-sm text-muted-foreground">{student.display_name}</p>}
           <p className="whitespace-pre-line break-words">{submission.response}</p>
           <form action={reviewPortalAssignment.bind(null, submission.assignment_id, submission.student_id)} className="grid gap-3">
+            {selected && <input type="hidden" name="selection" value={selected} />}
             <label className="grid gap-2 text-sm font-semibold">ملاحظات المراجعة
               <textarea className="field min-h-24 py-2" name="feedback" defaultValue={submission.feedback ?? ""} maxLength={5000} required />
             </label>
@@ -78,6 +89,7 @@ export async function LiveAssignments({ role, reviews = false, searchParams }: {
             </div>;
           })}
           {role === "student" && !matching.length && (open ? <form action={submitPortalAssignment.bind(null, item.id)} className="grid gap-3">
+            {selected && <input type="hidden" name="selection" value={selected} />}
             <label className="grid gap-2 text-sm font-semibold">الإجابة<textarea className="field min-h-24 py-2" name="response" maxLength={10000} required /></label>
             <AuthSubmit>تسليم الواجب</AuthSubmit>
           </form> : <p className="text-sm">انتهى وقت التسليم.</p>)}
