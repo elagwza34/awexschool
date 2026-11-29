@@ -23,8 +23,9 @@ export async function generateMetadata({
 }) {
   const { gradeId } = await params;
   const hierarchy = await listEducationHierarchy();
+  if (hierarchy.state === "error") return { title: "الصفوف الدراسية" };
   return {
-    title: (hierarchy.state === "ready" ? hierarchy.data.grades : []).find((g) => g.id === gradeId)?.name ?? "صف غير موجود",
+    title: hierarchy.data.grades.find((g) => g.id === gradeId)?.name ?? "صف غير موجود",
   };
 }
 export default async function GradePage({
@@ -34,7 +35,10 @@ export default async function GradePage({
 }) {
   const { gradeId } = await params;
   const [hierarchy, catalog] = await Promise.all([listEducationHierarchy(), listPublishedCourses()]);
-  if (hierarchy.state === "error") return <div className="container-shell py-8"><p role="alert" className="soft-card p-4">تعذّر تحميل الصفوف حاليًا.</p></div>;
+  if (hierarchy.state === "error") return <div className="container-shell py-8">
+    <PageIntro title="الصفوف الدراسية" />
+    <p role="alert" className="soft-card p-4">تعذّر تحميل الصفوف حاليًا.</p>
+  </div>;
   const { stages, grades, subjects } = hierarchy.data;
   const grade = grades.find((g) => g.id === gradeId);
   if (!grade) notFound();

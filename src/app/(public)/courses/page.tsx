@@ -33,9 +33,9 @@ async function CoursesContent({ searchParams }: CoursesPageProps) {
       {enrollmentUnavailable && <p>تعذّر إرسال طلب الالتحاق حاليًا. حاول مرة أخرى.</p>}
       {unavailable && <p>تعذّر تحميل بيانات المقررات حاليًا.</p>}
     </div>}
-    <form className="soft-card mb-5 grid items-end gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
+    <form action="/courses" method="get" className="soft-card mb-5 grid items-end gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
       <label className="grid min-w-0 gap-2 text-sm font-semibold">ابحث عن مقرر
-        <input className="field" name="q" defaultValue={q} maxLength={100} type="search" />
+        <input className="field" name="q" defaultValue={q} maxLength={120} type="search" />
       </label>
       <label className="grid min-w-0 gap-2 text-sm font-semibold">الصف
         <select className="field" name="grade" defaultValue={grade ?? ""}>

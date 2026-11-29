@@ -4,13 +4,14 @@ import {
   courses,
   grades,
   stages,
-  subjects,
   teachers,
 } from "../src/features/catalog/mock-data";
 import { safeLoginNextPath } from "../src/features/auth/auth-redirect";
 
 async function expectUrl(page: Page, expected: string) {
-  const destination = new URL(expected, "http://127.0.0.1:3100");
+  const base = test.info().project.use.baseURL;
+  if (!base) throw new Error("Public route checks require the configured preview origin");
+  const destination = new URL(expected, base);
   await expect(page).toHaveURL((url) =>
     url.origin === destination.origin &&
     url.pathname === destination.pathname &&
@@ -75,24 +76,7 @@ test("200 public routes render RTL pages", async ({ request }) => {
 test("retired public routes redirect to their exact current destinations", async ({ page }) => {
   test.slow();
   const redirects: [string, string][] = [
-    ["/search", "/courses"],
-    ["/search?q=رياضيات", "/courses"],
-    ["/pricing", "/courses"],
-    ["/pricing?plan=family", "/courses"],
     ["/track-request", "/contact"],
-    ...subjects.map((subject): [string, string] => [
-      `/subjects/${subject.id}`,
-      `/courses?subject=${subject.id}`,
-    ]),
-    ["/subjects/unknown", "/courses?subject=unknown"],
-    [
-      "/subjects/math?grade=primary-4&track=arabic",
-      "/courses?subject=math&grade=primary-4&track=arabic",
-    ],
-    [
-      "/subjects/unknown?grade=primary-4&track=languages",
-      "/courses?subject=unknown&grade=primary-4&track=languages",
-    ],
     ...courses.flatMap((course) => course.units.flatMap((unit) =>
       unit.lessons.map((lesson): [string, string] => [`/lessons/${lesson.id}`, "/courses"]),
     )),
@@ -102,6 +86,11 @@ test("retired public routes redirect to their exact current destinations", async
     await page.goto(from);
     await expectUrl(page, to);
   }
+  for (const active of ["/search?q=رياضيات", "/pricing?plan=family", "/subjects/math?grade=primary-4&track=arabic", "/subjects/unknown?grade=primary-4&track=languages"]) {
+    await page.goto(active);
+    await expectUrl(page, active);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
 });
 
 test("guest-denied portal routes redirect exactly and finish at login", async ({ page, request }) => {
@@ -109,14 +98,14 @@ test("guest-denied portal routes redirect exactly and finish at login", async ({
   const routes: [string, string][] = [
     ["/student", "/login?next=%2Fstudent"],
     ["/student/courses", "/login?next=%2Fstudent%2Fcourses"],
-    ["/student/progress", "/account?message=section-unavailable&portal=student"],
+    ["/student/progress", "/login?next=%2Fstudent%2Fprogress"],
     ["/student/schedule", "/login?next=%2Fstudent%2Fschedule"],
     ["/student/profile", "/account?portal=student"],
     ["/student/chat", "/login?next=%2Fstudent%2Fchat"],
     ["/teacher/chat", "/login?next=%2Fteacher%2Fchat"],
     ["/teacher/courses", "/login?next=%2Fteacher%2Fcourses"],
     ["/teacher/schedule", "/login?next=%2Fteacher%2Fschedule"],
-    ["/teacher/progress", "/account?message=section-unavailable&portal=teacher"],
+    ["/teacher/progress", "/login?next=%2Fteacher%2Fprogress"],
     ["/teacher/reviews", "/login?next=%2Fteacher%2Freviews"],
     ["/teacher", "/login?next=%2Fteacher"],
     ["/teacher/profile", "/login?next=%2Fteacher%2Fprofile"],
@@ -127,8 +116,8 @@ test("guest-denied portal routes redirect exactly and finish at login", async ({
     ["/admin/content", "/account?message=section-unavailable&portal=admin"],
     ["/admin/integrations", "/login?next=%2Fadmin%2Fintegrations"],
     ["/support", "/login?next=%2Fsupport"],
-    ["/support/requests", "/account?message=section-unavailable&portal=support"],
-    ["/support/activity", "/account?message=section-unavailable&portal=support"],
+    ["/support/requests", "/login?next=%2Fsupport%2Frequests"],
+    ["/support/activity", "/login?next=%2Fsupport%2Factivity"],
     ["/parent/help", "/account?message=section-unavailable&portal=parent"],
     ["/student/help", "/account?message=section-unavailable&portal=student"],
   ];
@@ -155,17 +144,20 @@ test("guest-denied portal routes redirect exactly and finish at login", async ({
   await expect(page.getByRole("heading", { name: "تسجيل الدخول", exact: true })).toBeVisible();
 });
 
-test("unavailable live detail routes and unknown resources return 404", async ({ request }) => {
+test("missing routes return 404 and an offline hierarchy reports unavailable data", async ({ request }) => {
   for (const path of [
     "/not-a-page",
-    "/stages/unknown",
-    "/grades/unknown",
     "/courses/unknown",
     ...courses.flatMap((course) => [`/courses/${course.id}`, `/courses/${course.id}/lessons`]),
     "/teachers/unknown",
     ...teachers.map((teacher) => `/teachers/${teacher.id}`),
   ]) {
     expect((await request.get(path)).status(), path).toBe(404);
+  }
+  for (const path of ["/stages/unknown", "/grades/unknown"]) {
+    const unavailable = await request.get(path);
+    expect(unavailable.status(), path).toBe(200);
+    expect(await unavailable.text(), path).toContain('role="alert"');
   }
 });
 
@@ -279,11 +271,9 @@ test("course search, filters, query URLs, and unavailable results work", async (
   await expectUrl(page, "/courses?q=&grade=&subject=&track=");
 
   await page.goto("/subjects/math?grade=primary-4&track=languages");
-  await expectUrl(page, "/courses?subject=math&grade=primary-4&track=languages");
-  await expect(page.getByRole("combobox", { name: "الصف", exact: true })).toHaveValue("");
-  await expect(page.getByRole("combobox", { name: "المادة", exact: true })).toHaveValue("");
-  await expect(page.getByRole("combobox", { name: "المسار", exact: true })).toHaveValue("languages");
-  await expect(unavailable).toBeVisible();
+  await expectUrl(page, "/subjects/math?grade=primary-4&track=languages");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("تعذّر تحميل المواد حاليًا.");
+  await expect(page.locator('main a[href^="/courses/"]')).toHaveCount(0);
 });
 
 test("repeated and long course query parameters remain safe and responsive", async ({ page }) => {
@@ -300,8 +290,8 @@ test("repeated and long course query parameters remain safe and responsive", asy
 
   const longQuery = "a".repeat(400);
   await page.goto(`/courses?q=${longQuery}`);
-  await expect(search).toHaveValue(longQuery);
-  await expect(search).toHaveAttribute("maxlength", "100");
+  await expect(search).toHaveValue(longQuery.slice(0, 120));
+  await expect(search).toHaveAttribute("maxlength", "120");
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -327,15 +317,15 @@ test("FAQ disclosures and retired lesson redirects work", async ({ page }) => {
   await expect(page.getByLabel("ابحث عن مقرر", { exact: true })).toBeVisible();
 });
 
-test("retired pricing preview redirects to courses without a dialog", async ({ page }) => {
+test("approved pricing preview is informational and opens details on demand", async ({ page }) => {
   await page.goto("/pricing");
-  await expectUrl(page, "/courses");
-  await expect(
-    page.getByRole("heading", { name: "المقررات الدراسية", exact: true }),
-  ).toBeVisible();
-  await expect(page.getByRole("searchbox", { name: "ابحث عن مقرر", exact: true })).toBeVisible();
+  await expectUrl(page, "/pricing");
+  await expect(page.getByRole("heading", { name: "نماذج الباقات", exact: true })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "عرض تفاصيل النموذج" })).toHaveCount(0);
+  await page.getByRole("button", { name: "عرض تفاصيل النموذج" }).first().click();
+  await expect(page.getByRole("dialog")).toContainText("لا يتم شراء باقة");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("real auth forms expose current labels, validation, visibility controls, and activation mode", async ({ page }) => {

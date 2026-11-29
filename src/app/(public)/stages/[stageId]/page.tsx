@@ -13,8 +13,9 @@ export async function generateMetadata({
 }) {
   const { stageId } = await params;
   const hierarchy = await listEducationHierarchy();
+  if (hierarchy.state === "error") return { title: "المراحل الدراسية" };
   return {
-    title: (hierarchy.state === "ready" ? hierarchy.data.stages : []).find((s) => s.id === stageId)?.name ?? "مرحلة غير موجودة",
+    title: hierarchy.data.stages.find((s) => s.id === stageId)?.name ?? "مرحلة غير موجودة",
   };
 }
 export default async function StagePage({
@@ -24,7 +25,10 @@ export default async function StagePage({
 }) {
   const { stageId } = await params;
   const hierarchy = await listEducationHierarchy();
-  if (hierarchy.state === "error") return <div className="container-shell py-8"><p role="alert" className="soft-card p-4">تعذّر تحميل المراحل حاليًا.</p></div>;
+  if (hierarchy.state === "error") return <div className="container-shell py-8">
+    <PageIntro title="المراحل الدراسية" />
+    <p role="alert" className="soft-card p-4">تعذّر تحميل المراحل حاليًا.</p>
+  </div>;
   const { stages, grades } = hierarchy.data;
   const stage = stages.find((s) => s.id === stageId);
   if (!stage) notFound();

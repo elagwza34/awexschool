@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 async function expectUrl(page: import("@playwright/test").Page, expected: string) {
-  const destination = new URL(expected, "http://127.0.0.1:3100");
+  const base = test.info().project.use.baseURL;
+  if (!base) throw new Error("Support route checks require the configured preview origin");
+  const destination = new URL(expected, base);
   await expect(page).toHaveURL((url) =>
     url.origin === destination.origin &&
     url.pathname === destination.pathname &&
@@ -48,9 +50,17 @@ test("support and retired help sections contain guests and hide the preview queu
   await expect(page.getByRole("heading", { name: "تسجيل الدخول", exact: true })).toBeVisible();
   await expectNoPreviewIntake(page);
 
+  for (const path of ["/support/requests", "/support/activity"]) {
+    const login = `/login?next=${encodeURIComponent(path)}`;
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(307);
+    expect(new URL(response.headers().location!, response.url()).href).toBe(new URL(login, response.url()).href);
+    await page.goto(path);
+    await expectUrl(page, login);
+    await expectNoPreviewIntake(page);
+  }
+
   const disabled: [string, string][] = [
-    ["/support/requests", "/account?message=section-unavailable&portal=support"],
-    ["/support/activity", "/account?message=section-unavailable&portal=support"],
     ["/parent/help", "/account?message=section-unavailable&portal=parent"],
     ["/student/help", "/account?message=section-unavailable&portal=student"],
   ];
@@ -68,5 +78,8 @@ test("support and retired help sections contain guests and hide the preview queu
   await page.goto("/dashboards");
   await expectUrl(page, "/login");
   await expectNoPreviewIntake(page);
-  expect((await request.get("/customer-service/requests")).status()).toBe(404);
+  const customerRequests = await request.get("/customer-service/requests", { maxRedirects: 0 });
+  expect(customerRequests.status()).toBe(307);
+  const customerLogin = new URL(customerRequests.headers().location!, customerRequests.url());
+  expect(customerLogin.href).toBe(new URL("/login?next=%2Fcustomer-service%2Frequests", customerRequests.url()).href);
 });
