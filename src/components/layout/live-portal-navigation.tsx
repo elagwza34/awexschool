@@ -2,22 +2,35 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { adminNavigationDomains, dashboardLinks, dashboardRoles, isAdminWorkspace, messagesPath, type DashboardRole } from "@/features/auth/dashboard-roles";
 import { reportingDashboardHref } from "@/features/reporting/activity";
 import { cn } from "@/lib/utils";
+
+type NavigationLink = { href: string; label: string };
+
+function portalDomains(role: DashboardRole, links: NavigationLink[]) {
+  const home = role === "customer_service" ? "/customer-service" : "/" + role;
+  const staff = role === "manager" || role === "support" || role === "customer_service";
+  const groups = new Map<string, NavigationLink[]>();
+  for (const link of links) {
+    const path = link.href.split("?")[0];
+    let label = staff ? "الطلبات والنشاط" : "التعليم والمتابعة";
+    if (path === home) label = link.label;
+    else if (path === "/account" || path === "/teacher/profile") label = "الحساب";
+    else if (path === "/finance" || path === "/teacher/finance") label = "المالية";
+    else if ([messagesPath, "/reports", "/notifications"].includes(path)) label = "التواصل والتقارير";
+    const group = groups.get(label);
+    if (group) group.push(link);
+    else groups.set(label, [link]);
+  }
+  return Array.from(groups, ([label, links]) => ({ label, links }));
+}
 
 export function LivePortalNavigation({ name, roles, accountRole, children }: {
   name: string; roles: readonly string[]; accountRole?: DashboardRole; children?: ReactNode;
 }) {
   const pathname = usePathname();
-  const tabStrip = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const nav = tabStrip.current;
-    if (nav && nav.scrollWidth > nav.clientWidth) {
-      nav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-  }, [pathname]);
   const segment = pathname.split("/")[1];
   const primaryRole = dashboardRoles.find(({ role }) => roles.includes(role))?.role;
   const shared = [messagesPath, "/notifications", "/finance", "/reports", "/exam-management", "/exams"].some(
@@ -40,11 +53,14 @@ export function LivePortalNavigation({ name, roles, accountRole, children }: {
       { href: "/notifications", label: "الإشعارات" }] : []),
     { href: `/account?portal=${current.role}`, label: "حسابي" },
   ];
-  const activePath = pathname.startsWith("/exams/") ? "/exams" : pathname;
-  const adminDomains = adminWorkspace ? adminNavigationDomains(roles) : [];
-  const activeDomain = adminDomains.find(({ links }) => links.some(({ href }) => href === activePath))
-    ?? adminDomains.find(({ links }) => links.some(({ href }) => href !== "/admin" && activePath.startsWith(href + "/")))
-    ?? adminDomains[0];
+  const domains = adminWorkspace ? adminNavigationDomains(roles) : portalDomains(current.role, links);
+  const activeLink = domains.flatMap(({ links }) => links).reduce<NavigationLink | undefined>((best, link) => {
+    const path = link.href.split("?")[0];
+    return (pathname === path || pathname.startsWith(path + "/"))
+      && path.length > (best?.href.split("?")[0].length ?? 0) ? link : best;
+  }, undefined);
+  const activeDomain = domains.find(({ links }) => links.some((link) => link === activeLink)) ?? domains[0];
+
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
   return <div className="min-w-0 pt-24">
     <div className="border-b bg-white">
@@ -56,45 +72,29 @@ export function LivePortalNavigation({ name, roles, accountRole, children }: {
         </div>
       </div>
     </div>
-    {adminWorkspace ? <>
-      <div className="border-b bg-white">
-        <nav aria-label="أقسام الإدارة" className="dashboard-width flex flex-wrap items-start gap-2 py-3">
-          {adminDomains.map((domain) => (
-            <Link key={domain.label} href={domain.links[0].href}
-              aria-current={domain === activeDomain ? "location" : undefined}
-              className={cn("inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-secondary focus-visible:outline-2",
-                domain === activeDomain && "bg-accent text-primary")}>{domain.label}</Link>
-          ))}
-        </nav>
-      </div>
-      {activeDomain && activeDomain.links.length > 1 && (
-        <div className="border-b bg-white">
-          <nav aria-label={activeDomain.label} className="dashboard-width flex flex-wrap gap-x-2">
-            {activeDomain.links.map(({ href, label }) => {
-              const active = activePath === href || activePath.startsWith(href + "/");
-              return <Link key={href} href={href} aria-current={active ? "page" : undefined}
-                className={cn("inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
-                  active ? "border-primary text-primary" : "border-transparent text-muted-foreground")}>{label}</Link>;
-            })}
-          </nav>
-        </div>
-      )}
-      {children}
-    </> : <>
+
     <div className="border-b bg-white">
-      <nav ref={tabStrip} aria-label="أقسام لوحة التحكم" className="dashboard-width overflow-x-auto">
-        <div className="flex w-max min-w-full gap-2">
-        {links.map(({ href, label }) => {
-          const active = activePath === href.split("?")[0];
-          return <Link key={href} href={href} aria-current={active ? "page" : undefined}
-          className={cn("inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold first:ps-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
-            active ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:bg-secondary hover:text-primary")}>{label}</Link>;
-        })}
-        </div>
+      <nav aria-label={adminWorkspace ? "أقسام الإدارة" : "أقسام لوحة التحكم"} className="dashboard-width flex flex-wrap items-start gap-2 py-3">
+        {domains.map((domain) => (
+          <Link key={domain.label} href={domain.links[0].href}
+            aria-current={domain === activeDomain ? "location" : undefined}
+            className={cn("inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-secondary focus-visible:outline-2",
+              domain === activeDomain && "bg-accent text-primary")}>{domain.label}</Link>
+        ))}
       </nav>
     </div>
+    {activeDomain && activeDomain.links.length > 1 && (
+      <div className="border-b bg-white">
+        <nav aria-label={activeDomain.label} className="dashboard-width flex flex-wrap gap-x-2">
+          {activeDomain.links.map(({ href, label }) => {
+            const active = activeLink?.href === href;
+            return <Link key={href} href={href} aria-current={active ? "page" : undefined}
+              className={cn("inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
+                active ? "border-primary text-primary" : "border-transparent text-muted-foreground")}>{label}</Link>;
+          })}
+        </nav>
+      </div>
+    )}
     {children}
-    </>}
   </div>;
 }

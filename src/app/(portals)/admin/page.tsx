@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Settings } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { redirect } from "next/navigation";
 import { PortalMetrics } from "@/components/layout/portal-metrics";
 import { Button } from "@/components/ui/button";
@@ -124,7 +124,7 @@ export default async function AdminPage({
   }
 
   // Dashboard sections.
-  const sections = await Promise.all([
+  const dashboardSections = Promise.all([
     // Users
     Promise.all([
       metric("إجمالي الحسابات", "profiles"),
@@ -177,9 +177,6 @@ export default async function AdminPage({
       metric("الاشتراكات النشطة", "course_enrollments", {
         status: "active",
       }),
-      metric("الاشتراكات المعلقة", "course_enrollments", {
-        status: "pending",
-      }),
       metric("الاشتراكات المرفوضة", "course_enrollments", {
         status: "declined",
       }),
@@ -189,9 +186,6 @@ export default async function AdminPage({
     Promise.all([
       metric("ملفات المدرسين", "teacher_profiles"),
       metric("إجمالي طلبات المدرسين", "teacher_applications"),
-      metric("الطلبات المعلقة", "teacher_applications", {
-        status: "pending",
-      }),
       metric("الطلبات المقبولة", "teacher_applications", {
         status: "accepted",
       }),
@@ -329,19 +323,21 @@ export default async function AdminPage({
       ])
     : [];
 
-  // Named metric references — avoid fragile positional indexing.
-  const getMetric = (items: Metric[], label: string): Metric | undefined =>
-    items.find((item) => item.label === label);
+  const [sections, pendingEnrollments, pendingTeachers] = await Promise.all([
+    dashboardSections,
+    count("course_enrollments", { status: "pending" }),
+    count("teacher_applications", { status: "pending" }),
+  ]);
 
   const queues = [
     {
       label: "طلبات الالتحاق",
-      count: getMetric(sections[2], "الاشتراكات المعلقة")?.value ?? null,
+      count: pendingEnrollments,
       href: "/admin/catalog?tab=enrollments",
     },
     {
       label: "طلبات المدرسين",
-      count: getMetric(sections[3], "الطلبات المعلقة")?.value ?? null,
+      count: pendingTeachers,
       href: "/admin/teacher-applications?filter=pending",
     },
   ];
@@ -390,29 +386,13 @@ export default async function AdminPage({
       tabIndex={-1}
       className="dashboard-width space-y-8 pt-5 pb-10"
     >
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-2">
-          <h1 className="text-2xl font-bold sm:text-3xl">
-            نظرة عامة على المنصة
-          </h1>
-
-          <p className="text-sm text-muted-foreground">
-            إحصائيات منصة LiveSchool من قاعدة البيانات
-          </p>
-        </div>
-
-        {canManagePlatform && (
-          <Button
-            variant="outline"
-            className="min-h-11"
-            asChild
-          >
-            <Link href="/admin/settings">
-              <Settings aria-hidden="true" />
-              إعدادات المنصة
-            </Link>
-          </Button>
-        )}
+      <header className="space-y-2">
+        <h1 className="text-2xl font-bold sm:text-3xl">
+          نظرة عامة على المنصة
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          إحصائيات منصة LiveSchool من قاعدة البيانات
+        </p>
       </header>
 
       {/* Pending review requests */}
