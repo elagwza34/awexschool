@@ -1,0 +1,58 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { sessionClient } from "@/lib/supabase/server";
+
+const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const adminPaths = new Set(["/admin/remedial-classes", "/manager/remedial-classes", "/customer-service/remedial-classes", "/support/remedial-classes"]);
+
+export async function openRemedialConversation(path: string, form: FormData) {
+  if (path !== "/student/remedial-classes" && path !== "/teacher/remedial-classes") redirect("/account");
+  const id = String(form.get("class") ?? "");
+  if (!uuid.test(id)) redirect(path);
+  const client = await sessionClient(true);
+  const thread = await client?.rpc("open_remedial_thread", { p_class: id });
+  if (!thread?.error && typeof thread?.data === "string" && uuid.test(thread.data)) {
+    redirect("/messages?" + new URLSearchParams({ thread: thread.data }));
+  }
+  redirect(path + "?" + new URLSearchParams({ class: id, state: "conversation-unavailable" }));
+}
+
+export async function updateRemedialClass(path: string, form: FormData) {
+  if (!adminPaths.has(path)) redirect("/account");
+  const read = (name: string) => String(form.get(name) ?? "").trim();
+  const id = read("class");
+  const action = read("operation");
+  const client = await sessionClient(true);
+  let state = "failed";
+  let selected = uuid.test(id) ? id : "";
+  const subject = read("subject");
+  const grade = read("grade");
+  if (client && action === "save" && (!id || selected) && read("name").length >= 3 && read("name").length <= 120 &&
+      read("description").length <= 2000 && read("objectives").length <= 2000 && grade && subject &&
+      /^\d{4}-\d{2}-\d{2}$/.test(read("start")) && /^\d{4}-\d{2}-\d{2}$/.test(read("end")) &&
+      /^(?:[1-9][0-9]{0,2})$/.test(read("capacity")) && Number(read("capacity")) <= 500) {
+    const result = await client.rpc("remedial_save", {
+      p_id: selected || null, p_name: read("name"), p_description: read("description"), p_objectives: read("objectives"),
+      p_grade: grade, p_subject: subject, p_start: read("start"), p_end: read("end"), p_capacity: Number(read("capacity")),
+    });
+    if (!result.error && typeof result.data === "string" && uuid.test(result.data)) {
+      selected = result.data;
+      state = "saved";
+    }
+  } else if (client && selected && action === "status") {
+    const result = await client.rpc("remedial_transition", { p_class: selected, p_status: read("status") });
+    if (!result.error) state = "saved";
+  } else if (client && selected && uuid.test(read("user")) && (action === "assign" || action === "add" || action === "remove")) {
+    const result = action === "assign"
+      ? await client.rpc("remedial_assign", { p_class: selected, p_teacher: read("user") })
+      : await client.rpc("remedial_member", { p_class: selected, p_student: read("user"), p_enrolled: action === "add" });
+    if (!result.error) state = "saved";
+  } else if (client && action === "delegate" && uuid.test(read("user"))) {
+    const result = await client.rpc("remedial_delegate", {
+      p_user: read("user"), p_capability: read("capability"), p_granted: read("granted") === "1",
+    });
+    if (!result.error) state = "saved";
+  }
+  redirect(path + "?" + new URLSearchParams({ ...(selected ? { class: selected } : {}), state }));
+}

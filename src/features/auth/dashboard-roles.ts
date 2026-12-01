@@ -46,6 +46,8 @@ export function dashboardLinks(role: DashboardRole) {
   return [
     { href: `/${role}`, label: "نظرة عامة" },
     ...(sections[role] ?? []),
+    ...(["manager", "teacher", "student", "parent"].includes(role)
+      ? [{ href: `/${role}/remedial-classes`, label: "فصول التقوية" }] : []),
     messagesLink,
   ];
 }
@@ -60,6 +62,7 @@ const administrativeGroups = [
     { href: "/admin/structure", label: "الهيكل التعليمي" },
     { href: "/admin/catalog", label: "المقررات والمحتوى" },
     { href: "/admin/groups", label: "المجموعات التعليمية" },
+    { href: "/admin/remedial-classes", label: "فصول التقوية" },
     { href: "/admin/schedule", label: "الحصص والجداول" },
     { href: "/admin/attendance", label: "الحضور والغياب" },
     { href: "/admin/assignments", label: "الواجبات والتكليفات" },
@@ -114,6 +117,10 @@ export const liveDashboardPaths = new Set([
   ...dashboardRoles.flatMap(({ role }) => dashboardLinks(role).map(({ href }) => href)),
   ...administrativeGroups.flatMap(({ links }) => links.map(({ href }) => href)),
   "/admin/search",
+  "/customer-service/remedial-classes",
+  "/support/remedial-classes",
+  "/teacher/session-meeting",
+  "/student/session-meeting",
   "/admin/permissions",
   "/admin/settings",
   "/admin/integrations",

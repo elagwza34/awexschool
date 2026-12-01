@@ -28,6 +28,10 @@ export function SessionEditor({ groups, item }: { groups: GroupOption[]; item?: 
       <label>عنوان الحصة<input className="field" name="title" defaultValue={item?.title} minLength={2} maxLength={160} required /></label>
       <label>موعد الحصة (القاهرة)<input className="field" name="starts" type="datetime-local" defaultValue={item?.starts} required /></label>
       <label>المدة بالدقائق<input className="field" name="duration" type="number" min={15} max={480} defaultValue={item?.duration ?? 60} required /></label>
+      <label className="sm:col-span-2">رابط مشاركة الحصة (اختياري)
+        <input className="field" name="meeting" type="url" dir="ltr" maxLength={500} />
+        {item && <span className="text-sm text-muted-foreground">اتركه فارغًا للإبقاء على الرابط الحالي.</span>}
+      </label>
       <div className="flex flex-wrap items-end gap-2">
         <AuthSubmit>{item ? "حفظ التعديل" : "إنشاء الحصة"}</AuthSubmit>
         {item && <button className="field" type="submit" name="operation" value="cancel" formNoValidate>إلغاء الحصة</button>}

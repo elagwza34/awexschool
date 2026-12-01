@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2, Menu, LogOut } from "lucide-react";
 import { adminNavigationDomains, adminRelatedSections, dashboardLinks, dashboardRoles, isAdminWorkspace, messagesPath, type DashboardRole } from "@/features/auth/dashboard-roles";
 import { signOut } from "@/features/auth/account-actions";
+import { MessageShortcut } from "@/features/messaging/message-shortcut";
 import { reportingDashboardHref } from "@/features/reporting/activity";
 import { cn } from "@/shared/utils/class-names";
 
@@ -80,7 +81,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
               minLength={2} maxLength={80} required className="min-h-11 min-w-0 flex-1 rounded-md border px-3" />
             <button className="min-h-11 rounded-md bg-primary px-3 text-primary-foreground">بحث</button>
           </form>
-          <Link href="/messages" className="inline-flex min-h-11 items-center px-2">المحادثات</Link>
+          <MessageShortcut />
           {notifications}
           <Link href="/account" className="inline-flex min-h-11 items-center px-2">{name}</Link>
         </div>
@@ -155,7 +156,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
         </nav>
       </div>
     )}
-    {notifications && <div className="dashboard-width flex justify-end pt-2 print:hidden">{notifications}</div>}
+    {notifications && <div className="dashboard-width flex justify-end gap-2 pt-2 print:hidden"><MessageShortcut />{notifications}</div>}
     {children}
   </div>;
 }

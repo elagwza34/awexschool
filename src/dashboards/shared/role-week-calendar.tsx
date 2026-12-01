@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, GraduationCap } from "lucide-react";
 import { Badge } from "@/shared/components/shared";
 import { Button } from "@/shared/components/ui/button";
@@ -241,6 +242,10 @@ export function RoleWeekCalendar({
                 <dt className="mb-1 text-xs text-muted-foreground">الحالة</dt>
                 <dd>{selected.status === "cancelled" ? "ملغاة" : "مجدولة"}</dd>
               </div>
+              {selected.joinPath && <div>
+                <dt className="mb-1 text-xs text-muted-foreground">رابط الحصة</dt>
+                <dd><Link href={selected.joinPath} prefetch={false} className="inline-flex min-h-11 items-center underline">تحقّق من إمكانية الانضمام</Link></dd>
+              </div>}
             </dl>
           )}
         </DialogContent>

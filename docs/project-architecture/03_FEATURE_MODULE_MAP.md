@@ -21,3 +21,5 @@
 | Administrative directory and system read probe | src/dashboards/admin/pages/admin-module.tsx |
 
 The parent guardian read scope is shared by attendance, assignments and learning views. Its database relationship checks are in src/features/attendance/guardian-learner-scope.ts.
+
+فصول التقوية في src/features/remedial-classes، وواجهتها في src/dashboards/shared/remedial-classes-page.tsx. تكاملات الحصص في src/features/integrations/meetings. راجع [نموذج الفصل](../remedial-classes/README.md) و[تفويض اللقاء](../meeting-integrations/README.md).

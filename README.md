@@ -93,3 +93,9 @@ Older UI documents describe earlier frontend-only deliveries. Their statements a
 ## Development workspace
 
 Use `D:/Projects-code/liveschool` for development. Verify the root with `git rev-parse --show-toplevel` before making changes. Follow [the workspace rules](AGENTS.md) for migrations, tests, documentation, and external files.
+
+## فصول التقوية وتكاملات الحصص
+
+- [فصول التقوية والصلاحيات](docs/remedial-classes/README.md)
+- [روابط الحصص وإعداد مزودي الاجتماعات](docs/meeting-integrations/README.md)
+- [المحادثات والإشعارات](docs/messaging-activation/README.md)

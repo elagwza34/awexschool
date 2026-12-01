@@ -376,7 +376,7 @@ export async function LiveOperationsSection({
     scheduleToday = cairoSessionInput(now).slice(0, 10);
     const nextWeek = new Date(now.getTime() + 7 * 86400_000);
     query = query
-      .gte("starts_at", now.toISOString())
+      .gt("ends_at", now.toISOString())
       .lt("starts_at", nextWeek.toISOString());
 
     if (role === "teacher") {
@@ -460,6 +460,8 @@ export async function LiveOperationsSection({
             : "scheduled") as "scheduled" | "cancelled",
           groupName: r.learning_groups?.name,
           teacherId: role === "teacher" ? account.user.id : undefined,
+          joinPath: (role === "teacher" || role === "student") && r.status === "scheduled"
+            ? `/${role}/session-meeting?session=${r.id}` : undefined,
         };
       });
     }

@@ -54,6 +54,15 @@ try {
     Invoke-FixtureSql reporting024 @('-f', "tests/database/$contract.sql")
     Write-Output "$contract SQL contract PASS"
   }
+  foreach ($file in 'tests/database/remedial-baseline.sql',
+    'supabase/migrations/20261128105156_manage_class_sessions.sql',
+    'supabase/migrations/20261201120000_remedial_classes.sql',
+    'supabase/migrations/20261201121000_manual_session_meetings.sql',
+    'supabase/migrations/20261201122000_remedial_messaging.sql',
+    'tests/database/remedial-classes.sql') {
+    Invoke-FixtureSql reporting024 @('-f', $file)
+  }
+  Write-Output 'remedial classes, meetings and messaging SQL contract PASS'
 } finally {
   if ($started) {
     & "$PgBin/pg_ctl.exe" -D $data -m fast -w stop

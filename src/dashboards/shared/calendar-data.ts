@@ -18,6 +18,7 @@ export interface CalendarLesson {
   provider: MeetingProvider;
   source: "fixture" | "session-preview";
   meetingReference?: string;
+  joinPath?: string;
 }
 
 // The demonstration starts on the supplied client date; these are not live classes.

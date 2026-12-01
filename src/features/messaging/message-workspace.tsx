@@ -237,7 +237,8 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
             <ol className="grid gap-3">{rows.map((message) => {
               const own = message.mine;
               return <li key={message.id} className={`max-w-[90%] rounded-lg p-3 ${own ? "justify-self-end bg-accent" : "justify-self-start bg-secondary"}`}>
-                {!own && selectedThread?.kind === "group" && message.sender_name && <p className="text-xs font-semibold">{message.sender_name}</p>}
+                {!own && (selectedThread?.kind === "group" || selectedThread?.kind === "remedial") && message.sender_name &&
+                  <p className="text-xs font-semibold">{message.sender_name}</p>}
                 <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{message.body}</p>
                 <time className="text-xs text-muted-foreground" dateTime={message.created_at}>{new Date(message.created_at).toLocaleString("ar-EG")}</time>
               </li>;

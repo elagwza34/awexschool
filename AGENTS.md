@@ -15,3 +15,5 @@
 - Use descriptive kebab-case filenames, @/ for cross-module imports, and relative imports within a module. Preserve route metadata and server/client directives during moves.
 - Keep applied migration files byte-for-byte unchanged. Verify new migrations and behavior locally with the appropriate isolated database tests.
 - Update the developer guides for module or route ownership changes. Run TypeScript, ESLint, unit tests and applicable browser or database contracts before committing structural changes.
+
+ترجع وظائف فصول التقوية إلى src/features/remedial-classes، وتُستخدم قواعد العضوية في محادثة الفصل. أي رابط اجتماعات يمر عبر src/features/integrations/meetings، وتظل صلاحية الانضمام في قاعدة البيانات. تحقق من العزل قبل تغيير نطاق أي محادثة أو رابط مشاركة.

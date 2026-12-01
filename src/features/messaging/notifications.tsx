@@ -22,6 +22,7 @@ const labels: Record<string, string> = {
   finance_teacher_payout: "تم تسجيل صرف المستحقات",
   session_upcoming: "حصة قادمة", session_changed: "تم تعديل الحصة", session_cancelled: "تم إلغاء الحصة",
   attendance_changed: "تحديث الحضور", teacher_application: "تحديث طلب التدريس", support_reply: "رد على طلب الدعم",
+  remedial_teacher: "إسناد فصل تقوية", remedial_membership: "إضافة إلى فصل تقوية",
 };
 function destination(notice: Notice, roles: string[]) {
   if (notice.thread_id) return conversationHref({ thread: notice.thread_id });
@@ -30,6 +31,9 @@ function destination(notice: Notice, roles: string[]) {
   if (notice.event_type.startsWith("finance_")) return "/finance";
   if (notice.event_type.startsWith("exam_")) return "/exams";
   const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));
+  if (academicRole && notice.event_type.startsWith("remedial_") && notice.source_id) {
+    return `/${academicRole}/remedial-classes?class=${encodeURIComponent(notice.source_id)}`;
+  }
   if (academicRole && notice.event_type.startsWith("assignment_")) {
     const role = notice.event_type === "assignment_submitted" && roles.includes("teacher") ? "teacher" : academicRole;
     return assignmentNoticeHref(role, notice.event_type, notice.source_id);
