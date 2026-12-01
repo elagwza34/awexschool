@@ -1,6 +1,10 @@
 # LiveSchool
 
-Arabic-first Next.js education platform with public discovery pages, Supabase-backed account portals, and a limited set of intentionally retained previews. Phase 01 stabilizes the existing foundation; it does not approve new product scope, production deployment, or unresolved Phase 0.1 business decisions.
+Arabic-first Next.js education platform with public discovery pages, Supabase-backed account portals, and a limited set of intentionally retained previews.
+
+## Developer guides
+
+Start with the [architecture overview](docs/project-architecture/00_ARCHITECTURE_OVERVIEW.md), [directory tree](docs/project-architecture/01_PROJECT_STRUCTURE.md), [dashboard map](docs/project-architecture/02_DASHBOARD_FILE_MAP.md), and [feature ownership](docs/project-architecture/03_FEATURE_MODULE_MAP.md). See [development and tests](docs/project-architecture/11_TESTING_GUIDE.md) and the [cleanup report](docs/project-cleanup/07_FINAL_CLEANUP_REPORT.md).
 
 ## Current stack and boundaries
 
@@ -9,17 +13,17 @@ Arabic-first Next.js education platform with public discovery pages, Supabase-ba
 - `src/proxy.ts` implements the supported Next.js proxy convention: session refresh, live-portal authentication, admin/manager role checks, intentional preview restrictions, and independent site locks. The obsolete root middleware hook is absent.
 - Public courses, groups, enrollments, teacher profiles, attendance, assignments, and administrative readers use server-side Supabase queries when configured. Query failures are shown as errors, not fictional records or successful empty results.
 - `/login` and `/register` are real account flows. Learner registration accepts only `student` or `parent`; database triggers create the profile and corresponding account role. Teacher onboarding remains a separate administrative flow.
-- Supported live portal roots are `/student`, `/teacher`, `/parent`, `/admin`, `/manager`, and `/support`, plus the explicit paths in `src/features/auth/dashboard-roles.ts`. Other legacy portal previews, including removed admin report/activity pages, redirect to `/account`; retired owner routes return 404.
-- `/dashboards` is a public chooser, not an authentication bypass. Fixture-backed direct chat is read-only in the UI, and its server action denies every invocation until live chat is integrated. Group-chat preview state remains browser-local. Complete live chat integration is deferred.
-- NestJS, Prisma, payment processing, subscriptions, exams, video-provider integration, and production deployment are not implemented by this foundation.
+- The seven signed-in dashboard interfaces are /admin, /manager, /customer-service, /support, /teacher, /student and /parent. /owner redirects to /admin. The route registry is src/features/auth/dashboard-roles.ts.
+- Live messaging and notifications use authenticated sessions. Legacy fixture pages remain restricted to the explicit preview environment.
+- Finance and exams use the existing database workflows. Commercial launch and external integrations depend on their separately approved configurations.
 
 ## Local setup
 
-The installed Next.js release has a Node.js 20.9 runtime floor, but the current QA scripts and tests require Node.js 24.19 or newer because they execute TypeScript directly and use Node module hooks; this remediation was verified with Node.js 24.19.0. Supabase requires a separately approved local runtime. Docker and local Supabase were unavailable in the Phase 01 verification environment, so database-backed checks were not executed.
+The installed Next.js release has a Node.js 20.9 runtime floor, but the current QA scripts and tests require Node.js 24.19 or newer because they execute TypeScript directly and use Node module hooks; this remediation was verified with Node.js 24.19.0. Authenticated mutation tests require an approved disposable Supabase runtime. Native PostgreSQL tests cover the finance, examination and reporting contracts independently.
 
 ```powershell
 npm ci
-Copy-Item .env.example .env.local
+if (!(Test-Path -LiteralPath .env.local)) { Copy-Item .env.example .env.local }
 ```
 
 Edit `.env.local` and supply only local Supabase values. Never place production credentials, access tokens, database passwords, or hosted project metadata in this worktree.
@@ -74,7 +78,7 @@ The live project rebuilds the application because the public Supabase key is com
 - Management tokens and database credentials are prohibited in test mode. Supabase API keys must exactly match the explicit local-key allowlist, regardless of whether they use modern `sb_*` or legacy JWT formatting.
 - A local service-role key additionally requires `LIVESCHOOL_TEST_ALLOW_SERVICE_ROLE=1`; both the live test runner and the scoped local test server require that explicit opt-in.
 - Legitimate non-test environment configuration is preserved. Test guards do not silently rewrite production settings.
-- `.env.example` contains no hosted credentials. No production migration, deployment, RLS change, push, merge, or preview-route promotion is part of Phase 01.
+- `.env.example` contains no hosted credentials. Broad structural releases require separate deployment approval.
 
 ## Documentation
 
