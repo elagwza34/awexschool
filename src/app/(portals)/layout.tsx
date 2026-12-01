@@ -16,10 +16,7 @@ export default async function PortalsLayout({ children }: { children: ReactNode 
       <AssignmentProvider>
         <ContentProvider>
           {account ? <InboxProvider accountId={account.user.id} roles={account.roles}>
-            <LivePortalNavigation name={account.name} roles={account.roles}>
-              <div className="dashboard-width flex justify-end pt-2 print:hidden">
-                <Notifications compact />
-              </div>
+            <LivePortalNavigation name={account.name} roles={account.roles} notifications={<Notifications compact />}>
               {children}
             </LivePortalNavigation>
           </InboxProvider> : children}

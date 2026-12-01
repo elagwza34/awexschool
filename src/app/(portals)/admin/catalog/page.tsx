@@ -8,22 +8,26 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, Di
 import { PublishedCourseCard } from "@/components/published-course-card";
 import { cn } from "@/lib/utils";
 
-export default async function CatalogAdmin({ searchParams }: { searchParams: Promise<{ notice?: string; published?: string; tab?: string; track?: string }> }) {
+export default async function CatalogAdmin({ searchParams }: { searchParams: Promise<{ notice?: string; published?: string; tab?: string; track?: string; course?: string }> }) {
   const account = await getAccount();
   const client = ownerClient();
   if (!client || !account?.roles.some((role) => role === "owner" || role === "admin")) redirect("/account");
-  const { notice, published, tab, track } = await searchParams;
+  const { notice, published, tab, track, course } = await searchParams;
   const activeTrack = track === "languages" ? "languages" : "arabic";
+  const showAllTracks = track === "all";
   const showEnrollments = tab === "enrollments";
   const showArchive = tab === "archived";
   const showCourses = !showEnrollments && !showArchive;
+  const courseId = typeof course === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(course) ? course : undefined;
+  let publishedCourses = client.from("courses").select("id,title,description,grade_id,track").eq("status", "published");
+  if (!showAllTracks) publishedCourses = publishedCourses.eq("track", activeTrack);
   const [grades, subjects, requests, courses, archived] = await Promise.all([
     showCourses ? client.from("grades").select("id,name").order("stage_id").order("position") : null,
     showCourses ? client.from("subjects").select("id,name").order("name") : null,
     showEnrollments ? client.from("course_enrollments")
       .select("course_id, requester_id, student_id, learner_name, student:profiles!course_enrollments_student_id_fkey(display_name)")
       .eq("status", "pending").order("created_at").limit(50) : null,
-    showCourses ? client.from("courses").select("id,title,description,grade_id,track").eq("status", "published").eq("track", activeTrack).order("title") : null,
+    showCourses ? (courseId ? publishedCourses.eq("id", courseId) : publishedCourses).order("title") : null,
     showArchive ? client.from("courses").select("id,title,description,track").eq("status", "archived").order("title") : null,
   ]);
   return (
@@ -93,10 +97,10 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
         <section className="space-y-3" aria-labelledby="published-courses-title">
           <h2 id="published-courses-title" className="text-lg font-bold">المقررات المنشورة</h2>
           <nav aria-label="مسارات المقررات المنشورة" className="flex gap-2 border-b">
-            {([{ value: "arabic", label: "عربي" }, { value: "languages", label: "لغات" }] as const).map(({ value, label }) => (
-              <Link key={value} href={`/admin/catalog?track=${value}`} aria-current={activeTrack === value ? "page" : undefined}
+            {([{ value: "all", label: "كل المسارات" }, { value: "arabic", label: "عربي" }, { value: "languages", label: "لغات" }] as const).map(({ value, label }) => (
+              <Link key={value} href={`/admin/catalog?track=${value}`} aria-current={(showAllTracks ? "all" : activeTrack) === value ? "page" : undefined}
                 className={cn("inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold",
-                  activeTrack === value ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:bg-accent")}>
+                  (showAllTracks ? "all" : activeTrack) === value ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:bg-accent")}>
                 {label}
               </Link>
             ))}
@@ -115,7 +119,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
                           <DialogTitle>أرشفة المقرر</DialogTitle>
                           <DialogDescription>«{course.title}» هيتنقل للأرشيف ويختفي من المقررات المنشورة وصفحة التسجيل فيه.</DialogDescription>
                         </DialogHeader>
-                        <form action={archiveCourse.bind(null, course.id, activeTrack)} className="flex flex-wrap gap-2">
+                        <form action={archiveCourse.bind(null, course.id, course.track === "languages" ? "languages" : "arabic")} className="flex flex-wrap gap-2">
                           <div><AuthSubmit pending="جارٍ الأرشفة…">تأكيد الأرشفة</AuthSubmit></div>
                           <DialogClose asChild><Button type="button" variant="outline" className="min-h-11">إلغاء</Button></DialogClose>
                         </form>

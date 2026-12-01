@@ -28,7 +28,7 @@ test("administrative navigation and home preserve owner-only privileges", () => 
   const admin = hrefs("admin");
   const owner = hrefs("owner");
   assert.deepEqual(owner.filter((href) => !admin.includes(href)), [
-    "/admin/permissions", "/admin/settings", "/admin/integrations",
+    "/admin/permissions", "/admin/integrations", "/admin/settings",
   ]);
   for (const href of owner) {
     assert.ok(href === "/account" || liveDashboardPaths.has(href), href);
@@ -38,4 +38,15 @@ test("administrative navigation and home preserve owner-only privileges", () => 
   assert.match(nav, /adminNavigationDomains\(roles\)/);
   const home = source("src/app/(portals)/admin/page.tsx");
   assert.match(home, /const canManagePlatform =\s*account\.roles\.includes\("owner"\)/);
+});
+
+test("the administrative sidebar has five ordered groups and nineteen unique Owner destinations", () => {
+  const groups = adminNavigationDomains(["owner"]);
+  assert.deepEqual(groups.map(({ label, links }) => [label, links.length]), [
+    ["الإدارة العامة", 3], ["الإدارة التعليمية", 7], ["الإدارة المالية", 1],
+    ["التواصل والعمليات", 3], ["الرقابة والإدارة", 5],
+  ]);
+  const routes = groups.flatMap(({ links }) => links.map(({ href }) => href));
+  assert.equal(new Set(routes).size, 19);
+  assert.ok(routes.every((href) => liveDashboardPaths.has(href)));
 });

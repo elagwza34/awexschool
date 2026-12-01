@@ -28,6 +28,7 @@ export default async function AdminPage({
   searchParams: Promise<{
     social?: string;
     role?: string;
+    accountUpdate?: string;
   }>;
 }) {
   const account = await getAccount();
@@ -43,7 +44,7 @@ export default async function AdminPage({
   const canManagePlatform =
     account.roles.includes("owner");
 
-  const { social, role } = await searchParams;
+  const { social, role, accountUpdate } = await searchParams;
 
   if (social) {
     redirect(
@@ -137,14 +138,8 @@ export default async function AdminPage({
       metric("الحسابات المعلقة", "profiles", {
         status: "pending",
       }),
-      metric("الطلاب", "account_roles", {
-        role_code: "student",
-      }),
       metric("أولياء الأمور", "account_roles", {
         role_code: "parent",
-      }),
-      metric("المدرسون", "account_roles", {
-        role_code: "teacher",
       }),
       metric("روابط أولياء الأمور", "guardian_links"),
     ]),
@@ -154,10 +149,6 @@ export default async function AdminPage({
       metric("المراحل التعليمية", "stages"),
       metric("الصفوف الدراسية", "grades"),
       metric("المواد الدراسية", "subjects"),
-      metric("إجمالي المقررات", "courses"),
-      metric("المقررات المنشورة", "courses", {
-        status: "published",
-      }),
       metric("المسودات", "courses", {
         status: "draft",
       }),
@@ -197,17 +188,11 @@ export default async function AdminPage({
     // Learning groups
     Promise.all([
       metric("إجمالي المجموعات", "learning_groups"),
-      metric("المجموعات النشطة", "learning_groups", {
-        active: true,
-      }),
       metric("المجموعات المتوقفة", "learning_groups", {
         active: false,
       }),
       metric("عضويات المجموعات", "group_members"),
       metric("طلبات الانضمام", "group_join_requests"),
-      metric("الطلبات المحجوزة", "group_join_requests", {
-        status: "reserved",
-      }),
       metric("الطلبات المقبولة", "group_join_requests", {
         status: "approved",
       }),
@@ -323,11 +308,22 @@ export default async function AdminPage({
       ])
     : [];
 
-  const [sections, pendingEnrollments, pendingTeachers] = await Promise.all([
+  const [sections, pendingEnrollments, pendingTeachers, pendingGroups, students, teachers, courses, groups] = await Promise.all([
     dashboardSections,
     count("course_enrollments", { status: "pending" }),
     count("teacher_applications", { status: "pending" }),
+    count("group_join_requests", { status: "reserved" }),
+    count("account_roles", { role_code: "student" }),
+    count("account_roles", { role_code: "teacher" }),
+    count("courses", { status: "published" }),
+    count("learning_groups", { active: true }),
   ]);
+  const highlights = [
+    { label: "إجمالي الطلاب", count: students, href: "/admin/people?tab=student" },
+    { label: "إجمالي المدرسين", count: teachers, href: "/admin/people?tab=teacher" },
+    { label: "المقررات المنشورة", count: courses, href: "/admin/catalog?track=all" },
+    { label: "المجموعات النشطة", count: groups, href: "/admin/groups?active=1" },
+  ];
 
   const queues = [
     {
@@ -340,6 +336,7 @@ export default async function AdminPage({
       count: pendingTeachers,
       href: "/admin/teacher-applications?filter=pending",
     },
+    { label: "طلبات الانضمام للمجموعات", count: pendingGroups, href: "/admin/group-requests" },
   ];
 
   // ==========================================
@@ -361,11 +358,12 @@ export default async function AdminPage({
   let ownerUsers: { id: string; email?: string }[] = [];
   let ownerProfiles: { user_id: string; display_name: string | null; status: string | null }[] | null = null;
   let ownerAssignedRoles: { user_id: string; role_code: string }[] | null = null;
-  const ownerError = false;
+  let ownerError = false;
 
   if (canManagePlatform) {
     const admin = ownerClient();
     const directory = await admin?.auth.admin.listUsers({ page: 1, perPage: 50 });
+    ownerError = !directory || Boolean(directory.error);
 
     ownerUsers = directory?.data?.users ?? [];
     const ids = ownerUsers.map(({ id }) => id);
@@ -377,6 +375,7 @@ export default async function AdminPage({
       ]);
       ownerProfiles = profiles?.data ?? null;
       ownerAssignedRoles = assignedRoles?.data ?? null;
+      ownerError ||= Boolean(profiles.error || assignedRoles.error);
     }
   }
 
@@ -394,6 +393,18 @@ export default async function AdminPage({
           إحصائيات منصة LiveSchool من قاعدة البيانات
         </p>
       </header>
+
+      <section aria-labelledby="admin-highlight-title" className="space-y-3">
+        <h2 id="admin-highlight-title" className="text-lg font-bold">المؤشرات الرئيسية</h2>
+        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {highlights.map(({ label, count, href }) => <li key={href}>
+            <Link href={href} className="soft-card block h-full p-4 hover:border-primary">
+              <span className="block text-sm text-muted-foreground">{label}</span>
+              <span className="font-bold">{count === null ? "غير متاح" : count.toLocaleString("ar-EG")}</span>
+            </Link>
+          </li>)}
+        </ul>
+      </section>
 
       {/* Pending review requests */}
 
@@ -484,6 +495,9 @@ export default async function AdminPage({
         <>
           <section id="admin-accounts" className="space-y-3">
             <h2 className="text-lg font-bold">المستخدمون والفريق</h2>
+            {ownerError && <p role="alert">تعذّر تحميل دليل الحسابات.</p>}
+            {accountUpdate === "saved" && <p role="status">تم حفظ تحديث الحساب.</p>}
+            {accountUpdate === "failed" && <p role="alert">تعذّر تحديث الحساب. راجع الحالة الحالية وحاول مرة أخرى.</p>}
             {!ownerError && (
               <ul className="divide-y">
                 {ownerUsers.map((user) => {

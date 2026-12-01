@@ -50,34 +50,53 @@ export function dashboardLinks(role: DashboardRole) {
   ];
 }
 
+const administrativeGroups = [
+  { label: "الإدارة العامة", links: [
+    { href: "/admin", label: "نظرة عامة" },
+    { href: "/admin/approvals", label: "الطلبات والموافقات" },
+    { href: "/admin/people", label: "إدارة المستخدمين" },
+  ] },
+  { label: "الإدارة التعليمية", links: [
+    { href: "/admin/structure", label: "الهيكل التعليمي" },
+    { href: "/admin/catalog", label: "المقررات والمحتوى" },
+    { href: "/admin/groups", label: "المجموعات التعليمية" },
+    { href: "/admin/schedule", label: "الحصص والجداول" },
+    { href: "/admin/attendance", label: "الحضور والغياب" },
+    { href: "/admin/assignments", label: "الواجبات والتكليفات" },
+    { href: "/exam-management", label: "الامتحانات والنتائج" },
+  ] },
+  { label: "الإدارة المالية", links: [
+    { href: "/finance", label: "الاشتراكات والمالية" },
+  ] },
+  { label: "التواصل والعمليات", links: [
+    { href: "/messages", label: "المحادثات" },
+    { href: "/notifications", label: "الإشعارات" },
+    { href: "/admin/service", label: "خدمة العملاء والدعم" },
+  ] },
+  { label: "الرقابة والإدارة", links: [
+    { href: "/reports", label: "التقارير والإحصائيات" },
+    { href: "/admin/permissions", label: "الفريق والصلاحيات", ownerOnly: true },
+    { href: "/admin/integrations", label: "التكاملات", ownerOnly: true },
+    { href: "/admin/system", label: "حالة النظام" },
+    { href: "/admin/settings", label: "الإعدادات", ownerOnly: true },
+  ] },
+];
+
 export function adminNavigationDomains(roles: readonly string[]) {
-  const links = Object.fromEntries(adminWorkspaceSections.map((section) => [section.id, section]));
-  return [
-    { label: "نظرة عامة", links: [links.overview] },
-    { label: "الطلبات والموافقات", links: [
-      { href: "/admin/teacher-applications", label: "طلبات المدرسين" },
-      links["group-requests"],
-    ] },
-    { label: "المستخدمون والتعليم", links: [links.teachers, links.content, links.users] },
-    { label: "العمليات الأكاديمية", links: [links.schedule, links.assignments,
-      { href: "/exams", label: "الاختبارات والنتائج" },
-      { href: "/exam-management", label: "إدارة الاختبارات" },
-    ] },
-    { label: "التواصل والتقارير", links: [links.chat,
-      { href: "/notifications", label: "الإشعارات" },
-      { href: "/reports", label: "التقارير والتحليلات" },
-    ] },
-    { label: "المالية", links: [
-      { href: "/finance", label: "الاشتراكات والمعاملات" },
-      { href: "/admin/finance", label: "مستحقات المدرسين" },
-    ] },
-    ...(roles.includes("owner") ? [{ label: "إدارة النظام", links: [
-      { href: "/admin/permissions", label: "الأدوار والصلاحيات" },
-      { href: "/admin/settings", label: "إعدادات المنصة" },
-      { href: "/admin/integrations", label: "التكاملات" },
-    ] }] : []),
-  ];
+  return administrativeGroups.map(({ label, links }) => ({
+    label,
+    links: links.filter((link) => !("ownerOnly" in link) || roles.includes("owner")),
+  }));
 }
+
+export const adminRelatedSections: Record<string, string> = {
+  "/admin/teacher-applications": "/admin/approvals",
+  "/admin/group-requests": "/admin/approvals",
+  "/admin/teachers": "/admin/people",
+  "/admin/finance": "/finance",
+  "/exams": "/exam-management",
+  "/account": "/admin/people",
+};
 
 export function isAdminWorkspace(path: string) {
   return path === "/account" || path === "/admin" || path.startsWith("/admin/");
@@ -93,6 +112,8 @@ export const liveDashboardPaths = new Set([
   "/exams",
   "/exam-management",
   ...dashboardRoles.flatMap(({ role }) => dashboardLinks(role).map(({ href }) => href)),
+  ...administrativeGroups.flatMap(({ links }) => links.map(({ href }) => href)),
+  "/admin/search",
   "/admin/permissions",
   "/admin/settings",
   "/admin/integrations",
