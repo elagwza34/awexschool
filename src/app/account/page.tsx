@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { getAccount, ownerClient } from "@/features/auth/supabase-server";
+import { Button } from "@/shared/components/ui/button";
+import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { addUser, removeUser, signOut } from "@/features/auth/account-actions";
 import { dashboardFor, dashboardRoles } from "@/features/auth/dashboard-roles";
-import { LivePortalNavigation } from "@/components/layout/live-portal-navigation";
+import { LivePortalNavigation } from "@/shared/components/layout/live-portal-navigation";
 
 const labels: Record<string, string> = {
   owner: "المالك", admin: "الإدارة", manager: "مدير", support: "الدعم الفني",

@@ -1,5 +1,1 @@
-﻿import { OperationsOverview } from "@/features/dashboards/operations-overview";
-
-export default function PortalPage() {
-  return <OperationsOverview />;
-}
+export { default } from "@/dashboards/manager/pages/overview";

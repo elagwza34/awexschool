@@ -1,13 +1,13 @@
 "use client";
-import { TeacherAvatar } from "@/components/teacher-avatar";
+import { TeacherAvatar } from "@/shared/components/teacher-avatar";
 
 import Link from "next/link";
 import { BookOpen, Check, LockKeyhole, Play } from "lucide-react";
 import type { Course } from "./types";
 import { getTeacher } from "./mock-data";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/shared";
-import { DemoDialog } from "@/components/demo-dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import { Badge } from "@/shared/components/shared";
+import { DemoDialog } from "@/shared/components/demo-dialog";
 
 export function UnitList({ course }: { course: Course }) {
   return (

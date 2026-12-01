@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Breadcrumbs, PageIntro } from "@/components/shared";
+import { Breadcrumbs, PageIntro } from "@/shared/components/shared";
 import { publicFaqs } from "@/features/catalog/public-info-data";
 
 export const metadata: Metadata = { title: "الأسئلة الشائعة" };

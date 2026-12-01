@@ -1,8 +1,8 @@
 "use client";
-import { TeacherAvatar } from "@/components/teacher-avatar";
+import { TeacherAvatar } from "@/shared/components/teacher-avatar";
 import { useState } from "react";
-import { Badge, EmptyState } from "@/components/shared";
-import { Button } from "@/components/ui/button";
+import { Badge, EmptyState } from "@/shared/components/shared";
+import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,10 +10,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Panel } from "@/features/dashboards/dashboard-panels";
+} from "@/shared/components/ui/dialog";
+import { Panel } from "@/dashboards/shared/dashboard-panels";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
-import { usePermissions } from "@/features/dashboards/permissions-context";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
 import Link from "next/link";
 import { portalCourseHref } from "./routes";
 import { grades, getGrade, getSubject, stages, subjects } from "@/features/catalog/mock-data";

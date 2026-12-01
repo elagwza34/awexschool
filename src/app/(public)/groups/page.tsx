@@ -1,6 +1,6 @@
-﻿import Link from "next/link";
-import { PageIntro } from "@/components/shared";
-import { sessionClient } from "@/features/auth/supabase-server";
+import Link from "next/link";
+import { PageIntro } from "@/shared/components/shared";
+import { sessionClient } from "@/lib/supabase/server";
 import { loadPublicGroups } from "@/features/catalog/public-groups-data";
 
 export const metadata = { title: "المجموعات الدراسية" };

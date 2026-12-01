@@ -9,7 +9,7 @@ registerHooks({
   },
 });
 
-const { activeLinkedStudentIds } = await import("../../src/features/dashboards/guardian-learner-scope.ts");
+const { activeLinkedStudentIds } = await import("../../src/features/attendance/guardian-learner-scope.ts");
 
 const guardianId = "11111111-1111-4111-8111-111111111111";
 const activeChild = "22222222-2222-4222-8222-222222222222";

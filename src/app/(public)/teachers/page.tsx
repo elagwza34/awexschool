@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { sessionClient } from "@/features/auth/supabase-server";
-import { PageIntro } from "@/components/shared";
-import { LiveTeacherPhoto } from "@/components/live-teacher-photo";
+import { sessionClient } from "@/lib/supabase/server";
+import { PageIntro } from "@/shared/components/shared";
+import { LiveTeacherPhoto } from "@/shared/components/live-teacher-photo";
 
 export const metadata = { title: "المدرسين" };
 

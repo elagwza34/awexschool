@@ -1,5 +1,5 @@
 ﻿import { notFound, redirect } from "next/navigation";
-import { getAccount, sessionClient } from "@/features/auth/supabase-server";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { ExamAttempt, type Attempt } from "@/features/exams/attempt";
 
 export default async function ExamAttemptPage({ params }: { params: Promise<{ attempt: string }> }) {

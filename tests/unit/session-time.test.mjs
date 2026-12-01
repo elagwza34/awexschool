@@ -1,6 +1,6 @@
 ﻿import assert from "node:assert/strict";
 import test from "node:test";
-import { parseCairoSessionStart } from "../../src/features/dashboards/session-time.ts";
+import { parseCairoSessionStart } from "../../src/features/sessions/session-time.ts";
 
 test("session time uses Cairo wall time rather than the server timezone", () => {
   assert.equal(parseCairoSessionStart("2027-01-10T12:00"), "2027-01-10T10:00:00.000Z");

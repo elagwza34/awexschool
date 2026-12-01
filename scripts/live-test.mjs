@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { readSupabaseEnvironment } from "../src/lib/environment.ts";
+import { readSupabaseEnvironment } from "../src/config/environment.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 

@@ -1,8 +1,8 @@
 import { legacyChatPaths, messagesPath } from "@/features/messaging/conversation-link";
-import { parentSections } from "@/features/dashboards/parent-navigation";
-import { studentSections } from "@/features/dashboards/student-navigation";
-import { teacherSections } from "@/features/dashboards/teacher-navigation";
-import { staffSections } from "@/features/dashboards/staff-data";
+import { parentSections } from "@/dashboards/parent/components/parent-navigation";
+import { studentSections } from "@/dashboards/student/components/student-navigation";
+import { teacherSections } from "@/dashboards/teacher/components/teacher-navigation";
+import { staffSections } from "@/features/support/staff-data";
 
 export const dashboardRoles = [
   { role: "owner", label: "صلاحيات المالك" },

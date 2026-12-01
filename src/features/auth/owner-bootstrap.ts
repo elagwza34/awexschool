@@ -1,4 +1,4 @@
-import { authConfig, ownerClient } from "./supabase-server";
+import { authConfig, ownerClient } from "@/lib/supabase/server";
 
 type ConfirmableUser = {
   id: string;

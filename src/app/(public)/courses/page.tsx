@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { Breadcrumbs, PageIntro } from "@/components/shared";
-import LoadingState from "@/components/loading-state";
-import { PublishedCourseCard } from "@/components/published-course-card";
+import { Breadcrumbs, PageIntro } from "@/shared/components/shared";
+import LoadingState from "@/shared/components/loading-state";
+import { PublishedCourseCard } from "@/shared/components/published-course-card";
 import { listCatalogOptions, listPublishedCourses } from "@/features/catalog/live-catalog";
 import { filterPublishedCatalog } from "@/features/catalog/catalog-data";
 import { parseCatalogQuery } from "@/features/catalog/query";

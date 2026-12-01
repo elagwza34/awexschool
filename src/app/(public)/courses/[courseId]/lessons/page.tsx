@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getAccount, sessionClient } from "@/features/auth/supabase-server";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { completeLesson } from "@/features/catalog/lesson-progress-actions";
 import { summarizeLessonProgress } from "@/features/catalog/lesson-progress";
 import { AuthSubmit } from "@/features/auth/form-controls";

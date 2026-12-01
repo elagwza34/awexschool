@@ -1,8 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getAccount, sessionClient } from "@/features/auth/supabase-server";
-import { parseOperationTime } from "@/features/dashboards/session-time";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
+import { parseOperationTime } from "@/features/sessions/session-time";
 
 export async function beginExam(form: FormData) {
   const account = await getAccount();

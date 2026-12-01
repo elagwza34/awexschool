@@ -25,13 +25,13 @@ registerHooks({
         shortCircuit: true,
       };
     }
-    if (specifier === "@/lib/mutation-result") {
+    if (specifier === "@/shared/utils/mutation-result") {
       return {
         url: "data:text/javascript,export function mutationOutcome(result) { return result.error || !result.data ? 'failed' : 'saved'; }",
         shortCircuit: true,
       };
     }
-    if (specifier === "@/features/auth/supabase-server") {
+    if (specifier === "@/lib/supabase/server") {
       return {
         url: `data:text/javascript,
           export async function getAccount() { return globalThis.__teacherAccount; }

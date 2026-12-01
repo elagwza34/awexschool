@@ -1,4 +1,4 @@
-import type { SessionPreview } from "@/features/dashboards/management-types";
+import type { SessionPreview } from "@/dashboards/shared/management-types";
 import { sessionMinutes } from "@/features/sessions/logic";
 
 export interface SessionAccrual {

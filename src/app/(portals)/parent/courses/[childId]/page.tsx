@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { PortalShell } from "@/features/dashboards/portal-shell";
-import { DashboardView } from "@/features/dashboards/dashboard-view";
+import { PortalShell } from "@/dashboards/shared/portal-shell";
+import { DashboardView } from "@/dashboards/shared/dashboard-view";
 import { studentFixtures as children } from "@/features/enrollments/data";
 
 export const dynamicParams = false;

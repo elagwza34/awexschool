@@ -1,0 +1,161 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2, Menu, LogOut } from "lucide-react";
+import { adminNavigationDomains, adminRelatedSections, dashboardLinks, dashboardRoles, isAdminWorkspace, messagesPath, type DashboardRole } from "@/features/auth/dashboard-roles";
+import { signOut } from "@/features/auth/account-actions";
+import { reportingDashboardHref } from "@/features/reporting/activity";
+import { cn } from "@/shared/utils/class-names";
+
+type NavigationLink = { href: string; label: string };
+
+function portalDomains(role: DashboardRole, links: NavigationLink[]) {
+  const home = role === "customer_service" ? "/customer-service" : "/" + role;
+  const staff = role === "manager" || role === "support" || role === "customer_service";
+  const groups = new Map<string, NavigationLink[]>();
+  for (const link of links) {
+    const path = link.href.split("?")[0];
+    let label = staff ? "الطلبات والنشاط" : "التعليم والمتابعة";
+    if (path === home) label = link.label;
+    else if (path === "/account" || path === "/teacher/profile") label = "الحساب";
+    else if (path === "/finance" || path === "/teacher/finance") label = "المالية";
+    else if ([messagesPath, "/reports", "/notifications"].includes(path)) label = "التواصل والتقارير";
+    const group = groups.get(label);
+    if (group) group.push(link);
+    else groups.set(label, [link]);
+  }
+  return Array.from(groups, ([label, links]) => ({ label, links }));
+}
+
+export function LivePortalNavigation({ name, roles, accountRole, notifications, children }: {
+  name: string; roles: readonly string[]; accountRole?: DashboardRole; notifications?: ReactNode; children?: ReactNode;
+}) {
+  const pathname = usePathname();
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>();
+  const segment = pathname.split("/")[1];
+  const primaryRole = dashboardRoles.find(({ role }) => roles.includes(role))?.role;
+  const shared = [messagesPath, "/notifications", "/finance", "/reports", "/exam-management", "/exams"].some(
+    (path) => pathname === path || pathname.startsWith(path + "/"),
+  );
+  const adminWorkspace = (roles.includes("owner") || roles.includes("admin")) &&
+    (isAdminWorkspace(pathname) || (shared && (primaryRole === "owner" || primaryRole === "admin")));
+  const activeRole = adminWorkspace ? "admin" : accountRole ??
+    (shared ? primaryRole : segment === "customer-service" ? "customer_service" : segment);
+  const current = dashboardRoles.find(({ role }) => role === activeRole && (adminWorkspace || roles.includes(role)));
+  if (!current || pathname === "/owner") return children;
+
+  const sections = dashboardLinks(current.role);
+  const links = [...sections,
+    ...(children && roles.some((role) => ["student", "parent", "teacher", "admin", "owner", "manager"].includes(role))
+      ? [{ href: "/exams", label: "الاختبارات" }] : []),
+    ...(children && !roles.every((role) => role === "support")
+      ? [{ href: "/finance", label: "الاشتراكات والمالية" }] : []),
+    ...(children ? [{ href: reportingDashboardHref(roles), label: "التقارير" },
+      { href: "/notifications", label: "الإشعارات" }] : []),
+    { href: `/account?portal=${current.role}`, label: "حسابي" },
+  ];
+  const domains = adminWorkspace ? adminNavigationDomains(roles) : portalDomains(current.role, links);
+  const matchingPath = adminWorkspace ? adminRelatedSections[pathname] ?? pathname : pathname;
+  const activeLink = domains.flatMap(({ links }) => links).reduce<NavigationLink | undefined>((best, link) => {
+    const path = link.href.split("?")[0];
+    return (matchingPath === path || (path !== "/admin" && matchingPath.startsWith(path + "/")))
+      && path.length > (best?.href.split("?")[0].length ?? 0) ? link : best;
+  }, undefined);
+  const activeDomain = domains.find(({ links }) => links.some((link) => link === activeLink)) ?? domains[0];
+
+  if (adminWorkspace) {
+    const icons = [LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2];
+    return <div className="min-w-0 pt-24">
+      <header className="border-b bg-white print:hidden">
+        <div className="dashboard-width flex flex-wrap items-center gap-3 py-2">
+          <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-secondary"
+            aria-controls="admin-navigation" aria-expanded={sidebarOpen}
+            onClick={() => setSidebarOpen(!(sidebarOpen ?? window.matchMedia("(min-width: 1024px)").matches))}>
+            <Menu size={18} aria-hidden="true" /> القائمة
+          </button>
+          <form action="/admin/search" className="flex min-w-0 flex-1 basis-56 gap-2">
+            <input type="search" name="q" aria-label="البحث في الإدارة" placeholder="البحث في الإدارة"
+              minLength={2} maxLength={80} required className="min-h-11 min-w-0 flex-1 rounded-md border px-3" />
+            <button className="min-h-11 rounded-md bg-primary px-3 text-primary-foreground">بحث</button>
+          </form>
+          <Link href="/messages" className="inline-flex min-h-11 items-center px-2">المحادثات</Link>
+          {notifications}
+          <Link href="/account" className="inline-flex min-h-11 items-center px-2">{name}</Link>
+        </div>
+      </header>
+      <div className="dashboard-width flex flex-col items-stretch gap-4 lg:flex-row lg:items-start">
+        <aside id="admin-navigation" className={cn(
+          "min-w-0 shrink-0 flex-col rounded-lg border bg-white p-3 print:hidden lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:w-60 lg:overflow-y-auto",
+          sidebarOpen === undefined ? "hidden lg:flex" : sidebarOpen ? "flex" : "hidden",
+        )}>
+          <nav aria-label="أقسام الإدارة" className="space-y-3">
+            {domains.map(({ label, links }, index) => {
+              const Icon = icons[index];
+              return <section key={label} className="space-y-1">
+                <h2 className="flex items-center gap-2 px-2 text-sm font-bold text-muted-foreground">
+                  <Icon size={17} aria-hidden="true" />{label}
+                </h2>
+                {links.map(({ href, label }) => <Link key={href} href={href}
+                  aria-current={activeLink?.href === href ? "page" : undefined}
+                  className={cn("flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-secondary",
+                    activeLink?.href === href && "bg-accent font-bold text-primary")}>{label}</Link>)}
+              </section>;
+            })}
+          </nav>
+          <form action={signOut} className="mt-3 border-t pt-2">
+            <button className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm hover:bg-secondary">
+              <LogOut size={17} aria-hidden="true" /> تسجيل الخروج
+            </button>
+          </form>
+        </aside>
+        <div className="min-w-0 flex-1">
+          {pathname !== "/admin" && <nav aria-label="مسار الصفحة" className="flex flex-wrap gap-2 pt-4 text-sm print:hidden">
+            <Link href="/admin" className="underline">الإدارة</Link><span aria-hidden="true">/</span>
+            <span aria-current="page">{pathname === "/admin/search" ? "البحث" : activeLink?.label ?? "الإدارة"}</span>
+          </nav>}
+          {children}
+        </div>
+      </div>
+    </div>;
+  }
+
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
+  return <div className="min-w-0 pt-24">
+    <div className="border-b bg-white">
+      <div className="dashboard-width flex min-h-16 flex-wrap items-center justify-between gap-3 py-2">
+        <p className="min-w-0 break-words text-base font-bold">{current.label}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary" aria-hidden="true">{initials}</span>
+          <p className="break-words text-sm font-semibold">{name}</p>
+        </div>
+      </div>
+    </div>
+
+    <div className="border-b bg-white">
+      <nav aria-label="أقسام لوحة التحكم" className="dashboard-width flex flex-wrap items-start gap-2 py-3">
+        {domains.map((domain) => (
+          <Link key={domain.label} href={domain.links[0].href}
+            aria-current={domain === activeDomain ? "location" : undefined}
+            className={cn("inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-secondary focus-visible:outline-2",
+              domain === activeDomain && "bg-accent text-primary")}>{domain.label}</Link>
+        ))}
+      </nav>
+    </div>
+    {activeDomain && activeDomain.links.length > 1 && (
+      <div className="border-b bg-white">
+        <nav aria-label={activeDomain.label} className="dashboard-width flex flex-wrap gap-x-2">
+          {activeDomain.links.map(({ href, label }) => {
+            const active = activeLink?.href === href;
+            return <Link key={href} href={href} aria-current={active ? "page" : undefined}
+              className={cn("inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
+                active ? "border-primary text-primary" : "border-transparent text-muted-foreground")}>{label}</Link>;
+          })}
+        </nav>
+      </div>
+    )}
+    {notifications && <div className="dashboard-width flex justify-end pt-2 print:hidden">{notifications}</div>}
+    {children}
+  </div>;
+}

@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createClient } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/browser";
 import { conversationHref } from "./conversation-link";
-import { assignmentNoticeHref } from "@/features/dashboards/assignment-selection";
+import { assignmentNoticeHref } from "@/features/assignments/assignment-selection";
 import { useInbox } from "./inbox-provider";
 
 type Notice = { id: string; event_type: string; source_id: string | null; thread_id: string | null; detail: string | null; created_at: string; read_at: string | null };

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,10 +8,10 @@ import {
   DialogTitle,
   DialogDescription,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/shared/components/ui/dialog";
 import { useEnrollmentPreview } from "./context";
-import { usePermissions } from "@/features/dashboards/permissions-context";
-import type { DashboardRole } from "@/features/dashboards/types";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
+import type { DashboardRole } from "@/dashboards/shared/types";
 import type { PreviewAccount } from "./data";
 export function AccountEditor({ account, actor }: { account: PreviewAccount; actor: DashboardRole }) {
   const { updateAccount } = useEnrollmentPreview();

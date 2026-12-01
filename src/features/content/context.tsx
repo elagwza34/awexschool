@@ -2,7 +2,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { grades } from "@/features/catalog/mock-data";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
-import { usePermissions } from "@/features/dashboards/permissions-context";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
 import { validateContent } from "./logic";
 import type {
   ContentCourse,

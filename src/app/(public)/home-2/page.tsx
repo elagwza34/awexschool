@@ -10,12 +10,12 @@ import {
   HeartHandshake,
   Play,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SectionHeading } from "@/components/shared";
+import { Button } from "@/shared/components/ui/button";
+import { SectionHeading } from "@/shared/components/shared";
 import {
   StageCard,
   SubjectCard,
-} from "@/components/catalog-cards";
+} from "@/shared/components/catalog-cards";
 import {
   grades as previewGrades,
   stages as previewStages,
@@ -23,7 +23,7 @@ import {
 } from "@/features/catalog/mock-data";
 import { listEducationHierarchy } from "@/features/catalog/live-catalog";
 import { stagePresentation, subjectPresentation } from "@/features/catalog/catalog-presentation";
-import { isPreviewFixtureEnvironment } from "@/lib/environment";
+import { isPreviewFixtureEnvironment } from "@/config/environment";
 import { GradeFinder } from "@/features/home/grade-finder";
 
 export const metadata = { title: "الصفحة التعليمية" };

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { liveDashboardPaths } from "@/features/auth/dashboard-roles";
 import { routeAccessRedirect, sessionVerificationMode, type SessionVerificationMode } from "@/features/auth/route-access";
 import { redirectWithCookies } from "@/features/auth/proxy-response";
-import { readSupabaseEnvironment } from "@/lib/environment";
+import { readSupabaseEnvironment } from "@/config/environment";
 import {
   createSiteSession,
   getOwnerCode,
@@ -24,7 +24,7 @@ import {
   siteSessionSeconds,
   verifyLockAttempt,
   withLockVerification,
-} from "./lib/site-access";
+} from "./lib/security/site-access";
 
 const headers = {
   "Cache-Control": "private, no-store",

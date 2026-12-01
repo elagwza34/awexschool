@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-const path = new URL("../../06_PHASE_01_7_REMEDIATION_PROPOSAL.sql", import.meta.url);
+const path = new URL("../../docs/database-history/06_PHASE_01_7_REMEDIATION_PROPOSAL.sql", import.meta.url);
 const proposal = existsSync(path) ? readFileSync(path, "utf8") : "";
 
 const functionBody = (schema, name) => {

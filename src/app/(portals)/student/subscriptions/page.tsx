@@ -1,4 +1,4 @@
-import { PortalShell } from "@/features/dashboards/portal-shell";
+import { PortalShell } from "@/dashboards/shared/portal-shell";
 import { StudentSubscriptions } from "@/features/enrollments/student-subscriptions";
 
 export const metadata = { title: "اشتراكاتي" };

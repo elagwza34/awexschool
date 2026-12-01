@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LiveTeacherPhoto } from "@/components/live-teacher-photo";
-import { PortalMetrics } from "@/components/layout/portal-metrics";
-import { getAccount, ownerClient } from "@/features/auth/supabase-server";
+import { LiveTeacherPhoto } from "@/shared/components/live-teacher-photo";
+import { PortalMetrics } from "@/shared/components/layout/portal-metrics";
+import { getAccount, ownerClient } from "@/lib/supabase/server";
 
 export async function TeacherCourses({ overview = false }: { overview?: boolean }) {
   const account = await getAccount();

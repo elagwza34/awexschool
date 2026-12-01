@@ -11,7 +11,7 @@ globalThis.__proxyLockAuth = { session: null, user: null, roles: [] };
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "next/server") return nextResolve("next/server.js", context);
-    if (specifier === "@/lib/environment") {
+    if (specifier === "@/config/environment") {
       return {
         url: "data:text/javascript,export function readSupabaseEnvironment(){return {url:'http://127.0.0.1:54321',key:'local-test-key',secretKey:'local-secret-key'}}",
         shortCircuit: true,
@@ -143,7 +143,7 @@ test("login return paths preserve supported deep links and reject redirect bypas
 test("a global lock admits authenticated portals without bypassing role checks", async () => {
   const directory = mkdtempSync(join(tmpdir(), "awex-proxy-lock-test-"));
   process.env.SITE_LOCK_STORE_DIR = directory;
-  const { saveLock, removeLock } = await import("../../src/lib/site-access.ts");
+  const { saveLock, removeLock } = await import("../../src/lib/security/site-access.ts");
   const { proxy } = await import("../../src/proxy.ts");
   try {
     await saveLock("*", "local-global-lock-code");

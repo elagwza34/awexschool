@@ -1,4 +1,4 @@
-import { PortalBoundary } from "@/components/layout/portal-boundary";
+import { PortalBoundary } from "@/shared/components/layout/portal-boundary";
 export default function TeacherLayout({
   children,
 }: {

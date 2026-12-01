@@ -1,6 +1,6 @@
 import { grades, stages, getSubject } from "@/features/catalog/mock-data";
-import { curriculumOptions } from "@/features/dashboards/management-fixtures";
-import type { TeacherProfileDraft } from "@/features/dashboards/management-types";
+import { curriculumOptions } from "@/dashboards/shared/management-fixtures";
+import type { TeacherProfileDraft } from "@/dashboards/shared/management-types";
 import { IntroVideo } from "./intro-video";
 
 export function TeacherProfileDetails({ profile }: { profile: TeacherProfileDraft }) {

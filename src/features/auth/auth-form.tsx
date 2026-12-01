@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { createClient } from "@/lib/supabase";
+} from "@/shared/components/ui/dialog";
+import { createClient } from "@/lib/supabase/browser";
 import { useRouter } from "next/navigation";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {

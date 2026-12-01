@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getAccount, sessionClient } from "@/features/auth/supabase-server";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { PrintReport } from "@/features/reporting/print-report";
 import { activityTotals, reportingCsv, reportingPeriod, reportingRate, type ActivityRow } from "@/features/reporting/activity";
 

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getAccount } from "@/features/auth/supabase-server";
+import { getAccount } from "@/lib/supabase/server";
 
 export const metadata = { title: "ربط Meet وZoom | لوحة الإدارة" };
 

@@ -1,5 +1,1 @@
-import { CustomerServiceWorkspace } from "@/features/dashboards/customer-service-workspace";
-
-export default function StaffPage() {
-  return <CustomerServiceWorkspace section="overview" technical />;
-}
+export { default } from "@/dashboards/support/pages/overview";

@@ -1,13 +1,13 @@
 "use client";
-import { TeacherAvatar } from "@/components/teacher-avatar";
+import { TeacherAvatar } from "@/shared/components/teacher-avatar";
 import { useState } from "react";
-import { Panel } from "@/features/dashboards/dashboard-panels";
-import { Badge } from "@/components/shared";
-import { usePortalPreview } from "@/features/dashboards/preview-context";
+import { Panel } from "@/dashboards/shared/dashboard-panels";
+import { Badge } from "@/shared/components/shared";
+import { usePortalPreview } from "@/dashboards/shared/preview-context";
 import {
   previewTeacherId,
   previewStudentId,
-} from "@/features/dashboards/chat-data";
+} from "@/features/chat/chat-data";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
 import { AttendanceDialog } from "./controls";
 import { attendanceLabels } from "./logic";

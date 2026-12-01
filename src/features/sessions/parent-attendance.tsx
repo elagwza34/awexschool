@@ -1,8 +1,8 @@
 "use client";
-import { EmptyState } from "@/components/shared";
+import { EmptyState } from "@/shared/components/shared";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
-import { useParentSelection } from "@/features/dashboards/interactive-workspaces";
-import { ParentChildPicker } from "@/features/dashboards/parent-child-picker";
+import { useParentSelection } from "@/dashboards/shared/interactive-workspaces";
+import { ParentChildPicker } from "@/dashboards/parent/components/parent-child-picker";
 import { SessionRecords } from "./views";
 export function ParentAttendance() {
   const { getParentChildren } = useEnrollmentPreview();

@@ -1,13 +1,13 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/components/shared";
-import { Button } from "@/components/ui/button";
-import { getAccount } from "@/features/auth/supabase-server";
+import { Breadcrumbs } from "@/shared/components/shared";
+import { Button } from "@/shared/components/ui/button";
+import { getAccount } from "@/lib/supabase/server";
 import { AuthSubmit } from "@/features/auth/form-controls";
 import { enrollInCourse, getCourseEnrollments, getEnrollmentLearners } from "@/features/catalog/enrollment-actions";
 import { readPublishedCourse } from "@/features/catalog/live-catalog";
 import { resolveCourseEnrollment } from "@/features/catalog/catalog-data";
-import { LiveTeacherPhoto } from "@/components/live-teacher-photo";
+import { LiveTeacherPhoto } from "@/shared/components/live-teacher-photo";
 
 export async function generateMetadata({ params }: { params: Promise<{ courseId: string }> }) {
   const result = await readPublishedCourse((await params).courseId);

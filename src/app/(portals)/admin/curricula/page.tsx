@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PortalShell } from "@/features/dashboards/portal-shell";
+import { PortalShell } from "@/dashboards/shared/portal-shell";
 import { ContentWorkspace } from "@/features/content/workspace";
 
 export const metadata: Metadata = { title: "إدارة المناهج" };

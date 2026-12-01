@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { PortalShell } from "@/features/dashboards/portal-shell";
-import { ManagementHeader } from "@/features/dashboards/management-header";
-import { AdminUsersWorkspace } from "@/features/dashboards/admin-users-workspace";
+import { PortalShell } from "@/dashboards/shared/portal-shell";
+import { ManagementHeader } from "@/dashboards/shared/management-header";
+import { AdminUsersWorkspace } from "@/dashboards/admin/components/admin-users-workspace";
 
 export const metadata: Metadata = { title: "إدارة المستخدمين والأدوار" };
 export default function AdminUsersPage() {

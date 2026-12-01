@@ -1,5 +1,5 @@
 ﻿import { redirect } from "next/navigation";
-import { getAccount } from "@/features/auth/supabase-server";
+import { getAccount } from "@/lib/supabase/server";
 import { Notifications } from "@/features/messaging/notifications";
 
 export default async function NotificationsPage() {

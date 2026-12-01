@@ -1,6 +1,6 @@
-import { PortalShell } from "@/features/dashboards/portal-shell";
-import { ManagementHeader } from "@/features/dashboards/management-header";
-import { TeamManagement } from "@/features/dashboards/team-management";
+import { PortalShell } from "@/dashboards/shared/portal-shell";
+import { ManagementHeader } from "@/dashboards/shared/management-header";
+import { TeamManagement } from "@/dashboards/admin/components/team-management";
 
 export default function AdminTeamPage() {
   return (

@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getAccount, ownerClient } from "@/features/auth/supabase-server";
+import { getAccount, ownerClient } from "@/lib/supabase/server";
 
 const destination = "/admin/teachers?view=assignments";
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;

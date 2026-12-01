@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import test from "node:test";
@@ -33,10 +33,10 @@ test("administrative navigation and home preserve owner-only privileges", () => 
   for (const href of owner) {
     assert.ok(href === "/account" || liveDashboardPaths.has(href), href);
   }
-  const nav = source("src/components/layout/live-portal-navigation.tsx");
+  const nav = source("src/shared/components/layout/live-portal-navigation.tsx");
   assert.match(nav, /roles\.includes\("owner"\)/);
   assert.match(nav, /adminNavigationDomains\(roles\)/);
-  const home = source("src/app/(portals)/admin/page.tsx");
+  const home = source("src/dashboards/admin/pages/overview.tsx");
   assert.match(home, /const canManagePlatform =\s*account\.roles\.includes\("owner"\)/);
 });
 

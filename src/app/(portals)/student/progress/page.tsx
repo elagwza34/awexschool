@@ -1,4 +1,4 @@
-import { LiveProgress } from "@/features/dashboards/live-progress";
+import { LiveProgress } from "@/dashboards/shared/live-progress";
 
 export const metadata = { title: "التقدّم والنشاط" };
 

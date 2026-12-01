@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import type { TeacherProfileDraft } from "@/features/dashboards/management-types";
+import type { TeacherProfileDraft } from "@/dashboards/shared/management-types";
 
 type Application = {
   id: string;

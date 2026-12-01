@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { defaultPermission, permissionSections } from "../src/features/dashboards/permissions";
+import { defaultPermission, permissionSections } from "../src/dashboards/shared/permissions";
 
 const studentSections = permissionSections("student").filter(({ id }) => defaultPermission("student", `page:${id}`));
 

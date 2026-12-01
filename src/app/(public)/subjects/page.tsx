@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Breadcrumbs, PageIntro } from "@/components/shared";
-import { SubjectCard } from "@/components/catalog-cards";
+import { Breadcrumbs, PageIntro } from "@/shared/components/shared";
+import { SubjectCard } from "@/shared/components/catalog-cards";
 import { listEducationHierarchy } from "@/features/catalog/live-catalog";
 import { subjectPresentation } from "@/features/catalog/catalog-presentation";
 

@@ -4,7 +4,7 @@ import test from "node:test";
 import {
   canInvokeLiveChatAction,
   validateDirectChatMessage,
-} from "../../src/features/dashboards/chat-safety.ts";
+} from "../../src/features/chat/chat-safety.ts";
 
 test("direct server-action gate stays unavailable until live chat is integrated", () => {
   const validLiveMessage = validateDirectChatMessage({

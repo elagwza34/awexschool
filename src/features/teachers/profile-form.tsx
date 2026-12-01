@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import { grades, stages, subjects } from "@/features/catalog/mock-data";
 import type { StageId, SubjectId } from "@/features/catalog/types";
-import { curriculumOptions } from "@/features/dashboards/management-fixtures";
-import type { TeacherProfileDraft } from "@/features/dashboards/management-types";
+import { curriculumOptions } from "@/dashboards/shared/management-fixtures";
+import type { TeacherProfileDraft } from "@/dashboards/shared/management-types";
 import { IntroVideoField } from "./intro-video";
 
 const identityFields = [

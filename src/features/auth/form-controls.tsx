@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Eye, EyeOff } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 
 export function PasswordField({ name = "password", label = "كلمة المرور", fresh = false, describedBy }: {
   name?: string; label?: string; fresh?: boolean; describedBy?: string;

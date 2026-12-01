@@ -1,7 +1,7 @@
-﻿import { notFound } from "next/navigation";
-import { sessionClient } from "@/features/auth/supabase-server";
-import { Breadcrumbs } from "@/components/shared";
-import { LiveTeacherPhoto } from "@/components/live-teacher-photo";
+import { notFound } from "next/navigation";
+import { sessionClient } from "@/lib/supabase/server";
+import { Breadcrumbs } from "@/shared/components/shared";
+import { LiveTeacherPhoto } from "@/shared/components/live-teacher-photo";
 
 export default async function TeacherProfile({ params }: { params: Promise<{ teacherId: string }> }) {
   const { teacherId } = await params;

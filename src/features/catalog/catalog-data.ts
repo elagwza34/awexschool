@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { configurationFailure, dataFailure, dataReady } from "../../lib/data-result.ts";
+import { configurationFailure, dataFailure, dataReady } from "../../shared/utils/data-result.ts";
 
 export interface EnrollmentLearner {
   student_id: string;

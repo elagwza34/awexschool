@@ -7,9 +7,9 @@ import {
   EmptyState,
   PageIntro,
   SectionHeading,
-} from "@/components/shared";
-import { SubjectCard } from "@/components/catalog-cards";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "@/shared/components/shared";
+import { SubjectCard } from "@/shared/components/catalog-cards";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 
 const tracks = [
   { id: "arabic", label: "عربي" },

@@ -1,11 +1,11 @@
 "use client";
-import { TeacherAvatar } from "@/components/teacher-avatar";
+import { TeacherAvatar } from "@/shared/components/teacher-avatar";
 import { portalCourseHref } from "@/features/content/routes";
 import { useState } from "react";
 import Link from "next/link";
 import { teachers, getTeacher, getGrade } from "@/features/catalog/mock-data";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/shared/components/ui/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -13,17 +13,17 @@ import {
   DialogTitle,
   DialogDescription,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Panel } from "@/features/dashboards/dashboard-panels";
+} from "@/shared/components/ui/dialog";
+import { Panel } from "@/dashboards/shared/dashboard-panels";
 import {
   previewStudentId,
   previewTeacherId,
-} from "@/features/dashboards/chat-data";
+} from "@/features/chat/chat-data";
 import { useEnrollmentPreview } from "./context";
 import { studentFixtures, type LearningGroup } from "./data";
 import { groupChatHref, groupChatPermission } from "@/features/chat/groups";
-import { usePermissions } from "@/features/dashboards/permissions-context";
-import type { DashboardRole } from "@/features/dashboards/types";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
+import type { DashboardRole } from "@/dashboards/shared/types";
 import { formatGroupFee, groupDays } from "./registration";
 
 function GroupChatLink({ role, groupId }: { role: DashboardRole; groupId: string }) {

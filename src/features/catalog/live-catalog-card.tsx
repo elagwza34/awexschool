@@ -1,4 +1,4 @@
-import { CatalogCourseCard } from "@/components/catalog-cards";
+import { CatalogCourseCard } from "@/shared/components/catalog-cards";
 import { catalogCardDetails } from "./catalog-data";
 import type { listPublishedCourses } from "./live-catalog";
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Breadcrumbs, DemoNotice, PageIntro } from "@/components/shared";
-import { DemoDialog } from "@/components/demo-dialog";
+import { Breadcrumbs, DemoNotice, PageIntro } from "@/shared/components/shared";
+import { DemoDialog } from "@/shared/components/demo-dialog";
 import { pricingPreviews } from "@/features/catalog/public-info-data";
 
 export const metadata: Metadata = { title: "نماذج الباقات التوضيحية" };

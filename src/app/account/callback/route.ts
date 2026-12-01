@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { authConfig, sessionClient } from "@/features/auth/supabase-server";
+import { authConfig, sessionClient } from "@/lib/supabase/server";
 import { bootstrapOwner } from "@/features/auth/owner-bootstrap";
 
 export async function GET(request: Request) {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { createClient } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/browser";
 import { useInbox } from "./inbox-provider";
 
 type Thread = { id: string; title: string; kind: string; unread: number };

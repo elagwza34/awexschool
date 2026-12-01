@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { dashboardRoles } from "@/features/auth/dashboard-roles";
-import { getAccount } from "@/features/auth/supabase-server";
-import { AdminPermissions } from "@/features/dashboards/admin-permissions";
+import { getAccount } from "@/lib/supabase/server";
+import { AdminPermissions } from "@/dashboards/admin/components/admin-permissions";
 
 export const metadata = { title: "إدارة صلاحيات الأدوار | لوحة الإدارة" };
 

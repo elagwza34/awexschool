@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { MutationOutcome } from "../../lib/mutation-result.ts";
+import type { MutationOutcome } from "../../shared/utils/mutation-result.ts";
 
 const catalogId = /^[a-z0-9-]{1,120}$/i;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;

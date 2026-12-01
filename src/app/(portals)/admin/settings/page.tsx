@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import { saveSocialLinks } from "@/features/auth/account-actions";
-import { getAccount, getSocialLinks } from "@/features/auth/supabase-server";
+import { getAccount, getSocialLinks } from "@/lib/supabase/server";
 import { SocialLinksSettings } from "@/features/auth/social-links-settings";
 
 export const metadata = { title: "إعدادات المنصة | لوحة الإدارة" };

@@ -1,5 +1,5 @@
 import { BookOpen, Check } from "lucide-react";
-import { Breadcrumbs } from "@/components/shared";
+import { Breadcrumbs } from "@/shared/components/shared";
 import { AuthForm } from "./auth-form";
 import Link from "next/link";
 

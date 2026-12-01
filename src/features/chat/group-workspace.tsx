@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { usePortalPreview } from "@/features/dashboards/preview-context";
-import { previewStudentId, previewTeacherId } from "@/features/dashboards/chat-data";
-import type { DashboardRole } from "@/features/dashboards/types";
+import { Button } from "@/shared/components/ui/button";
+import { usePortalPreview } from "@/dashboards/shared/preview-context";
+import { previewStudentId, previewTeacherId } from "@/features/chat/chat-data";
+import type { DashboardRole } from "@/dashboards/shared/types";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
 import type { LearningGroup } from "@/features/enrollments/data";
 import { ChatAttachment, ChatAttachmentField } from "./attachment";

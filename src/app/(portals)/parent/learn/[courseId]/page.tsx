@@ -1,4 +1,4 @@
-import { PortalShell } from "@/features/dashboards/portal-shell";
+import { PortalShell } from "@/dashboards/shared/portal-shell";
 import { PortalCourseReader } from "@/features/content/reader";
 export const metadata = { title: "المحتوى التعليمي" };
 

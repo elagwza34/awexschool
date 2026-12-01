@@ -4,7 +4,7 @@ import {
   sessionConflict,
   validateSessionDraft,
 } from "../src/features/sessions/logic";
-import type { SessionPreview } from "../src/features/dashboards/management-types";
+import type { SessionPreview } from "../src/dashboards/shared/management-types";
 
 async function changeRole(page: Page, role: string, path: string) {
   await page.getByLabel("تبديل اللوحة", { exact: true }).selectOption(role);

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { notFound,redirect } from "next/navigation";
-import { getAccount,sessionClient } from "@/features/auth/supabase-server";
+import { getAccount,sessionClient } from "@/lib/supabase/server";
 import { financialOperations } from "@/features/finance/operations";
 import { FinanceOperationForm } from "@/features/finance/operation-form";
 import { egpMinor } from "@/features/finance/money";

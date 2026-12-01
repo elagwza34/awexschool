@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Breadcrumbs, PageIntro } from "@/components/shared";
+import { Breadcrumbs, PageIntro } from "@/shared/components/shared";
 import { LiveCatalogCourseCard } from "@/features/catalog/live-catalog-card";
 import { filterPublishedCatalog } from "@/features/catalog/catalog-data";
 import { listCatalogOptions, listPublishedCourses } from "@/features/catalog/live-catalog";

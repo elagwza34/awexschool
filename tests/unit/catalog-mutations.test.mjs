@@ -117,7 +117,7 @@ test("enrollment review reports unresolved legacy identity separately", async ()
 });
 
 test("the enrollment RPC locks authorized state before activation", () => {
-  const sql = readFileSync(new URL("../../01_FULL_DATABASE_MIGRATION.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../../docs/database-history/01_FULL_DATABASE_MIGRATION.sql", import.meta.url), "utf8");
   assert.match(sql, /create or replace function public\.review_course_enrollment_as_admin/i);
   assert.match(sql, /actor_id uuid := \(select auth\.uid\(\)\)/i);
   assert.match(sql, /from public\.courses(?:\s+c)?\s+where\s+(?:c\.)?id = p_course\s+for update/i);

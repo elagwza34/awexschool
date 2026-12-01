@@ -1,6 +1,6 @@
 import { courses, teachers, getGrade } from "@/features/catalog/mock-data";
-import { children, demoUsers } from "@/features/dashboards/mock-data";
-import type { DemoUser } from "@/features/dashboards/types";
+import { children, demoUsers } from "@/dashboards/shared/mock-data";
+import type { DemoUser } from "@/dashboards/shared/types";
 
 export interface PreviewAccount extends DemoUser {
   entityId: string;

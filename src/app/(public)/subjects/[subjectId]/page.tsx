@@ -3,8 +3,8 @@ import { listEducationHierarchy, listPublicTeacherCards, listPublishedCourses, t
 import { subjectPresentation } from "@/features/catalog/catalog-presentation";
 import { filterPublishedCatalog } from "@/features/catalog/catalog-data";
 import { LiveCatalogCourseCard } from "@/features/catalog/live-catalog-card";
-import { Breadcrumbs, PageIntro, SectionHeading } from "@/components/shared";
-import { TeacherCard } from "@/components/catalog-cards";
+import { Breadcrumbs, PageIntro, SectionHeading } from "@/shared/components/shared";
+import { TeacherCard } from "@/shared/components/catalog-cards";
 import { CatalogBrowser } from "@/features/catalog/catalog-browser";
 import {
   parseCatalogQuery,

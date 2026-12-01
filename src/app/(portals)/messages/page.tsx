@@ -1,5 +1,5 @@
 ﻿import { redirect } from "next/navigation";
-import { getAccount } from "@/features/auth/supabase-server";
+import { getAccount } from "@/lib/supabase/server";
 import { conversationSelection } from "@/features/messaging/conversation-link";
 import { MessageWorkspace } from "@/features/messaging/message-workspace";
 

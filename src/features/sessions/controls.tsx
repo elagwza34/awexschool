@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,15 +8,15 @@ import {
   DialogTitle,
   DialogDescription,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { usePortalPreview } from "@/features/dashboards/preview-context";
+} from "@/shared/components/ui/dialog";
+import { usePortalPreview } from "@/dashboards/shared/preview-context";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
-import { previewTeacherId } from "@/features/dashboards/chat-data";
+import { previewTeacherId } from "@/features/chat/chat-data";
 import type {
   SessionDraft,
   SessionPreview,
   AttendanceInput,
-} from "@/features/dashboards/management-types";
+} from "@/dashboards/shared/management-types";
 import { attendanceLabels } from "./logic";
 
 export function AttendanceDialog({

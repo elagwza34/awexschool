@@ -1,7 +1,7 @@
 ﻿import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { requestedServiceStatus, serviceActivityCursor } from "../../src/features/dashboards/service-status.ts";
+import { requestedServiceStatus, serviceActivityCursor } from "../../src/features/support/service-status.ts";
 
 test("a queue deep link selects only a known status", () => {
   for (const status of ["new", "in-progress", "resolved"]) assert.equal(requestedServiceStatus(status), status);
@@ -9,7 +9,7 @@ test("a queue deep link selects only a known status", () => {
 });
 
 test("Manager homepage metrics use the session and match the escalated queue scope", () => {
-  const overview = readFileSync(new URL("../../src/features/dashboards/operations-overview.tsx", import.meta.url), "utf8");
+  const overview = readFileSync(new URL("../../src/dashboards/shared/operations-overview.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(overview, /ownerClient/);
   assert.match(overview, /eq\("escalated_manager_id", account\.user\.id\)/);
   assert.match(overview, /\/manager\/requests\?status=/);

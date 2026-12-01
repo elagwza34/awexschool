@@ -5,7 +5,7 @@ import {
   configurationFailure,
   dataFailure,
   dataReady,
-} from "../../src/lib/data-result.ts";
+} from "../../src/shared/utils/data-result.ts";
 
 test("ready data preserves populated and empty results without an error state", () => {
   assert.deepEqual(dataReady([{ id: "real" }]), { state: "ready", data: [{ id: "real" }] });

@@ -50,7 +50,7 @@ registerHooks({
         shortCircuit: true,
       };
     }
-    if (specifier === "@/features/auth/supabase-server") {
+    if (specifier === "@/lib/supabase/server") {
       return {
         url: `data:text/javascript,
           export async function getAccount() { return globalThis.__groupAccount; }
@@ -66,10 +66,10 @@ registerHooks({
         shortCircuit: true,
       };
     }
-    if (specifier === "@/components/ui/button") {
+    if (specifier === "@/shared/components/ui/button") {
       return { url: "data:text/javascript,export function Button({ children }) { return children; }", shortCircuit: true };
     }
-    if (specifier === "@/components/ui/dialog") {
+    if (specifier === "@/shared/components/ui/dialog") {
       return {
         url: "data:text/javascript,export function Dialog({ children }) { return children; } export function DialogContent({ children }) { return children; } export function DialogDescription({ children }) { return children; } export function DialogHeader({ children }) { return children; } export function DialogTitle({ children }) { return children; } export function DialogTrigger({ children }) { return children; }",
         shortCircuit: true,

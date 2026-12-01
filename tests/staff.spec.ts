@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import {
   staffRoles,
   staffSections,
-} from "../src/features/dashboards/staff-data";
+} from "../src/features/support/staff-data";
 
 test("admin adds all staff roles, rejects duplicates and shares temporary team state", async ({
   page,

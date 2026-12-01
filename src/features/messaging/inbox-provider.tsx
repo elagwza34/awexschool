@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { createClient } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/browser";
 
 const Inbox = createContext<{ accountId: string; roles: string[]; revision: number; connected: boolean } | null>(null);
 

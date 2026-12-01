@@ -14,7 +14,7 @@ const {
   isAttendanceStatus,
   isUuid,
   loadAttendanceData,
-} = await import("../../src/features/dashboards/attendance-data.ts");
+} = await import("../../src/features/attendance/attendance-data.ts");
 
 const teacherId = "11111111-1111-4111-8111-111111111111";
 const studentId = "22222222-2222-4222-8222-222222222222";

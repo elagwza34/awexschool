@@ -12,12 +12,12 @@ import {
   Star,
   Trophy,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SectionHeading } from "@/components/shared";
+import { Button } from "@/shared/components/ui/button";
+import { SectionHeading } from "@/shared/components/shared";
 import {
   StageCard,
   SubjectCard,
-} from "@/components/catalog-cards";
+} from "@/shared/components/catalog-cards";
 import { LiveCatalogCourseCard } from "@/features/catalog/live-catalog-card";
 import { listEducationHierarchy, listPublicTeacherCards, listPublishedCourses, teacherPresentation } from "@/features/catalog/live-catalog";
 import { stagePresentation, subjectPresentation } from "@/features/catalog/catalog-presentation";

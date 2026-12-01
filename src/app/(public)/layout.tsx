@@ -1,4 +1,4 @@
-import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteFooter } from "@/shared/components/layout/site-footer";
 
 export const dynamic = "force-dynamic";
 

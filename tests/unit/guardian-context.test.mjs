@@ -1,6 +1,6 @@
 ﻿import assert from "node:assert/strict";
 import test from "node:test";
-import { selectGuardianLearner } from "../../src/features/dashboards/guardian-context.ts";
+import { selectGuardianLearner } from "../../src/dashboards/shared/guardian-context.ts";
 const first={student_id:"first",profiles:{display_name:"First"}};
 const second={student_id:"second",profiles:{display_name:"Second"}};
 

@@ -2,10 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
-import { authConfig, getAccount, ownerClient, sessionClient } from "./supabase-server";
+import { authConfig, getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { socialChannels, type SocialLinksConfig } from "./social-links";
 import { readRegistration, signupMetadata } from "./registration";
-import { mutationOutcome } from "@/lib/mutation-result";
+import { mutationOutcome } from "@/shared/utils/mutation-result";
 import { safeLoginNextPath } from "./auth-redirect";
 import { bootstrapOwner } from "./owner-bootstrap";
 

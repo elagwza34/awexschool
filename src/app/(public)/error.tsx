@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,11 +8,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/shared/components/ui/dialog";
 import { grades, getSubject } from "@/features/catalog/mock-data";
 import { courseTrackLabels, type CourseTrack } from "@/features/catalog/types";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
-import { usePermissions } from "@/features/dashboards/permissions-context";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
 import { useContent } from "./context";
 import { ContentField, moveContent } from "./fields";
 import type {

@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
-import { PortalBoundary } from "@/components/layout/portal-boundary";
+import { PortalBoundary } from "@/shared/components/layout/portal-boundary";
 import { ContentWorkspace } from "@/features/content/workspace";
-import { AdminUsersWorkspace } from "@/features/dashboards/admin-users-workspace";
-import { dashboardProfiles } from "@/features/dashboards/mock-data";
-import { permissionSections } from "@/features/dashboards/permissions";
+import { AdminUsersWorkspace } from "@/dashboards/admin/components/admin-users-workspace";
+import { dashboardProfiles } from "@/dashboards/shared/mock-data";
+import { permissionSections } from "@/dashboards/shared/permissions";
 import { GroupChatWorkspace } from "@/features/chat/group-workspace";
 import { GroupRequestsWorkspace } from "@/features/enrollments/join-requests";
 

@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/shared/components/ui/dialog";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
-import { usePortalPreview } from "@/features/dashboards/preview-context";
-import { usePermissions } from "@/features/dashboards/permissions-context";
-import { previewTeacherId } from "@/features/dashboards/chat-data";
+import { usePortalPreview } from "@/dashboards/shared/preview-context";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
+import { previewTeacherId } from "@/features/chat/chat-data";
 import { classHasEnded, teacherTotals } from "./logic";
 
 const currency = new Intl.NumberFormat("ar-EG", { style: "currency", currency: "EGP" });

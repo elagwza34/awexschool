@@ -1,7 +1,7 @@
 "use client";
-import { usePermissions } from "@/features/dashboards/permissions-context";
-import type { DashboardRole } from "@/features/dashboards/types";
-import type { TeacherProfileDraft } from "@/features/dashboards/management-types";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
+import type { DashboardRole } from "@/dashboards/shared/types";
+import type { TeacherProfileDraft } from "@/dashboards/shared/management-types";
 import {
   createContext,
   useContext,
@@ -16,19 +16,19 @@ import {
   getTeacher,
   getGrade,
 } from "@/features/catalog/mock-data";
-import { children, weeklyActivity } from "@/features/dashboards/mock-data";
+import { children, weeklyActivity } from "@/dashboards/shared/mock-data";
 import {
   staffMemberFixtures,
   isStaffRole,
   type StaffMember,
-} from "@/features/dashboards/staff-data";
-import type { DemoChild, LearningCourse } from "@/features/dashboards/types";
+} from "@/features/support/staff-data";
+import type { DemoChild, LearningCourse } from "@/dashboards/shared/types";
 import {
   previewStudentId,
   previewTeacherId,
   type ChatThread,
   type ChatRole,
-} from "@/features/dashboards/chat-data";
+} from "@/features/chat/chat-data";
 import {
   accountFixtures,
   courseAssignmentFixtures,

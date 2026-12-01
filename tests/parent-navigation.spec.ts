@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { parentSections } from "../src/features/dashboards/parent-navigation";
+import { parentSections } from "../src/dashboards/parent/components/parent-navigation";
 
 for (const width of [375, 768, 1440]) {
   test(`parent sections use separate pages and horizontal navigation at ${width}px`, async ({

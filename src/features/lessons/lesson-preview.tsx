@@ -8,9 +8,9 @@ import {
   Check,
   RotateCcw,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import type { LessonStep } from "@/features/catalog/types";
-import { EmptyState } from "@/components/shared";
+import { EmptyState } from "@/shared/components/shared";
 
 export function LessonPreview({
   title,

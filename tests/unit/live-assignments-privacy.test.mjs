@@ -37,7 +37,7 @@ registerHooks({
       return { url: "data:text/javascript,export default function Link() { return null; }", shortCircuit: true };
     }
     if (specifier === "./assignment-selection") {
-      return { url: new URL("../../src/features/dashboards/assignment-selection.ts", import.meta.url).href, shortCircuit: true };
+      return { url: new URL("../../src/features/assignments/assignment-selection.ts", import.meta.url).href, shortCircuit: true };
     }
     if (specifier === "next/navigation") {
       return { url: "data:text/javascript,export function redirect() { throw new Error('unexpected redirect'); }", shortCircuit: true };
@@ -45,7 +45,7 @@ registerHooks({
     if (specifier === "@/features/auth/form-controls") {
       return { url: "data:text/javascript,export function AuthSubmit() { return null; }", shortCircuit: true };
     }
-    if (specifier === "@/features/auth/supabase-server") {
+    if (specifier === "@/lib/supabase/server") {
       return {
         url: `data:text/javascript,
           export async function getAccount() { return { roles: ['parent'], user: { id: '${parentId}' } }; }
@@ -75,7 +75,7 @@ registerHooks({
   },
 });
 
-const { LiveAssignments } = await import("../../src/features/dashboards/live-assignments.tsx");
+const { LiveAssignments } = await import("../../src/features/assignments/live-assignments.tsx");
 
 function client() {
   return {

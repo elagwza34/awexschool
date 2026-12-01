@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import { getAccount, sessionClient } from "@/features/auth/supabase-server";
-import { StaffWorkspaceView } from "@/features/dashboards/staff-workspace";
-import { readServiceTickets } from "@/features/dashboards/service-ticket-reads";
-import { requestedServiceStatus } from "@/features/dashboards/service-status";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
+import { StaffWorkspaceView } from "@/dashboards/shared/staff-workspace";
+import { readServiceTickets } from "@/features/support/service-ticket-reads";
+import { requestedServiceStatus } from "@/features/support/service-status";
 
 export default async function ManagerRequestsPage({ searchParams }: {
   searchParams: Promise<{ status?: string | string[] }>;

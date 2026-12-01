@@ -16,7 +16,7 @@ registerHooks({
     if (specifier === "next/navigation") {
       return { url: "data:text/javascript,export function redirect(url) { throw new Error(`redirect:${url}`); }", shortCircuit: true };
     }
-    if (specifier === "@/features/auth/supabase-server") {
+    if (specifier === "@/lib/supabase/server") {
       return {
         url: `data:text/javascript,
           export async function getAccount() { return { roles: ['admin'], user: { id: '22222222-2222-4222-8222-222222222222' } }; }
@@ -48,7 +48,7 @@ registerHooks({
         shortCircuit: true,
       };
     }
-    if (specifier === "@/lib/mutation-result") {
+    if (specifier === "@/shared/utils/mutation-result") {
       return { url: "data:text/javascript,export function mutationOutcome(result) { return result.error || !result.data ? 'failed' : 'saved'; }", shortCircuit: true };
     }
     if (specifier.startsWith(".") && context.parentURL?.endsWith(".ts") && !/\.[a-z]+$/i.test(specifier)) {

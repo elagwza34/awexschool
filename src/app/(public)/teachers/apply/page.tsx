@@ -1,6 +1,6 @@
 ﻿import Link from "next/link";
 import { FormMessage } from "@/features/auth/auth-card";
-import { sessionClient } from "@/features/auth/supabase-server";
+import { sessionClient } from "@/lib/supabase/server";
 import { LiveApplicationForm } from "@/features/teachers/live-application-form";
 import { readTeacherCaptchaPublicConfig } from "@/features/teachers/teacher-intake-security";
 import { readTeacherSessionAccount } from "@/features/teachers/teacher-session";

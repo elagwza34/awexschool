@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { ownerClient, sessionClient } from "@/features/auth/supabase-server";
+import { ownerClient, sessionClient } from "@/lib/supabase/server";
 import { readTeacherSessionAccount } from "./teacher-session";
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;

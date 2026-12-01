@@ -26,7 +26,7 @@ registerHooks({
         shortCircuit: true,
       };
     }
-    if (specifier === "./supabase-server") {
+    if (specifier === "@/lib/supabase/server") {
       return {
         url: `data:text/javascript,
           export function authConfig() { return globalThis.__phase02AuthState.authConfig; }
@@ -40,7 +40,7 @@ registerHooks({
         shortCircuit: true,
       };
     }
-    if (specifier === "@/lib/mutation-result") {
+    if (specifier === "@/shared/utils/mutation-result") {
       return {
         url: "data:text/javascript,export function mutationOutcome(result) { return result.error || !result.data ? 'failed' : 'saved'; }",
         shortCircuit: true,

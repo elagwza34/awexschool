@@ -1,6 +1,6 @@
-﻿import { redirect } from "next/navigation";
-import { LiveTeacherPhoto } from "@/components/live-teacher-photo";
-import { getAccount, ownerClient } from "@/features/auth/supabase-server";
+import { redirect } from "next/navigation";
+import { LiveTeacherPhoto } from "@/shared/components/live-teacher-photo";
+import { getAccount, ownerClient } from "@/lib/supabase/server";
 
 export default async function TeacherProfilePage() {
   const account = await getAccount();

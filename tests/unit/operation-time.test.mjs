@@ -1,6 +1,6 @@
 ﻿import assert from "node:assert/strict";
 import test from "node:test";
-import { cairoOperationInput, parseOperationTime } from "../../src/features/dashboards/session-time.ts";
+import { cairoOperationInput, parseOperationTime } from "../../src/features/sessions/session-time.ts";
 
 test("business form timestamps use Cairo time and accept legacy explicit offsets", () => {
   assert.equal(parseOperationTime("2026-12-01T12:05"), "2026-12-01T10:05:00.000Z");

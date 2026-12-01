@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getAccount, ownerClient } from "@/features/auth/supabase-server";
+import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { AuthSubmit } from "@/features/auth/form-controls";
 import { archiveCourse, publishCourse, reviewEnrollment } from "@/features/catalog/catalog-admin-actions";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { PublishedCourseCard } from "@/components/published-course-card";
-import { cn } from "@/lib/utils";
+import { Button } from "@/shared/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
+import { PublishedCourseCard } from "@/shared/components/published-course-card";
+import { cn } from "@/shared/utils/class-names";
 
 export default async function CatalogAdmin({ searchParams }: { searchParams: Promise<{ notice?: string; published?: string; tab?: string; track?: string; course?: string }> }) {
   const account = await getAccount();

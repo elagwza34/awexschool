@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { getAccount, ownerClient } from "@/features/auth/supabase-server";
+import { Button } from "@/shared/components/ui/button";
+import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { LiveGroupEditor, type EditableGroup, type StudentOption } from "./live-group-editor";
 
 type GroupRow = EditableGroup & {

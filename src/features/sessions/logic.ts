@@ -2,7 +2,7 @@ import type {
   SessionDraft,
   SessionPreview,
   AttendanceInput,
-} from "@/features/dashboards/management-types";
+} from "@/dashboards/shared/management-types";
 
 export const attendanceLabels: Record<AttendanceInput, string> = {
   present: "حاضر",

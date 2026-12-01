@@ -2,8 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getAccount, sessionClient } from "@/features/auth/supabase-server";
-import { parseOperationTime } from "@/features/dashboards/session-time";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
+import { parseOperationTime } from "@/features/sessions/session-time";
 import { financialOperations } from "./operations";
 
 export type FinanceFeedback = { ok: true; id?: string } | { ok: false; unchanged?: boolean } | null;

@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   readSupabaseEnvironment,
   UnsafeTestEnvironmentError,
-} from "../../src/lib/environment.ts";
+} from "../../src/config/environment.ts";
 
 const localUrl = "http://127.0.0.1:54321";
 const localKey = "local-test-publishable-key";

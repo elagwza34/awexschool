@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getAccount, sessionClient } from "@/features/auth/supabase-server";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { manageExam } from "@/features/exams/actions";
 import { QuestionEditor } from "@/features/exams/question-editor";
-import { cairoOperationInput } from "@/features/dashboards/session-time";
+import { cairoOperationInput } from "@/features/sessions/session-time";
 
 type Scope = { course: string; group_id: string | null; title: string };
 type Version = { exam: string; version: string; title: string; state: string; revision: number };

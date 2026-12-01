@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { TeacherCard } from "@/components/catalog-cards";
-import { Button } from "@/components/ui/button";
+import { TeacherCard } from "@/shared/components/catalog-cards";
+import { Button } from "@/shared/components/ui/button";
 import type { ComponentProps } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/shared/utils/class-names";
 
 export function TeachersCarousel({ teachers }: { teachers: ComponentProps<typeof TeacherCard>["teacher"][] }) {
   const ref = useRef<HTMLDivElement>(null);

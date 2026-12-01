@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { mutationOutcome } from "../../src/lib/mutation-result.ts";
+import { mutationOutcome } from "../../src/shared/utils/mutation-result.ts";
 
 test("a mutation with an error cannot report success even when data is present", () => {
   assert.equal(mutationOutcome({ data: { id: "course-1" }, error: new Error("failed") }), "failed");

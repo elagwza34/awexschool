@@ -1,4 +1,4 @@
-import { LiveOperationsSection } from "@/features/dashboards/live-operations-section";
+import { LiveOperationsSection } from "@/dashboards/shared/live-operations-section";
 import { AdminTeachersNav } from "@/features/teachers/admin-teachers-nav";
 
 export default function Page() {

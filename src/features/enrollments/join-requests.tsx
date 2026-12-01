@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { usePermissions } from "@/features/dashboards/permissions-context";
-import type { DashboardRole } from "@/features/dashboards/types";
+import { Button } from "@/shared/components/ui/button";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
+import type { DashboardRole } from "@/dashboards/shared/types";
 import { useEnrollmentPreview } from "./context";
 import { formatGroupFee } from "./registration";
 import { GroupEditor } from "./workspace";

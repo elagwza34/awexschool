@@ -1,5 +1,5 @@
-import { PortalShell } from "@/features/dashboards/portal-shell";
-import { ManagementHeader } from "@/features/dashboards/management-header";
+import { PortalShell } from "@/dashboards/shared/portal-shell";
+import { ManagementHeader } from "@/dashboards/shared/management-header";
 import { AdminEnrollments } from "@/features/enrollments/workspace";
 
 export default function EnrollmentsPage() {

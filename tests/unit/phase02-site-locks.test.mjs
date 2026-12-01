@@ -15,7 +15,7 @@ import {
   saveLock,
   verifyLockAttempt,
   withLockVerification,
-} from "../../src/lib/site-access.ts";
+} from "../../src/lib/security/site-access.ts";
 
 const code = "isolated-lock-test-code";
 
@@ -70,7 +70,7 @@ test("concurrent stale global guard takeovers are safe across processes", { time
     await createStaleGlobalGuard(directory);
 
     await t.test("takeover completes within the contention deadline", { timeout: 30_000 }, async () => {
-      const moduleUrl = new URL("../../src/lib/site-access.ts", import.meta.url).href;
+      const moduleUrl = new URL("../../src/lib/security/site-access.ts", import.meta.url).href;
       const script = `
         import { getRequestLock } from ${JSON.stringify(moduleUrl)};
         process.send("ready");

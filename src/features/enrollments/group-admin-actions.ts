@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getAccount, sessionClient } from "@/features/auth/supabase-server";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const errors: Record<string, string> = {

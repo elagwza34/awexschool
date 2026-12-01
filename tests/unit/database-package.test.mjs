@@ -5,10 +5,10 @@ import test from "node:test";
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 
-const migration = read("01_FULL_DATABASE_MIGRATION.sql");
-const verification = read("02_DATABASE_VERIFICATION.sql");
-const rollback = read("03_DATABASE_ROLLBACK.sql");
-const report = read("04_DATABASE_IMPLEMENTATION_REPORT.md");
+const migration = read("docs/database-history/01_FULL_DATABASE_MIGRATION.sql");
+const verification = read("docs/database-history/02_DATABASE_VERIFICATION.sql");
+const rollback = read("docs/database-history/03_DATABASE_ROLLBACK.sql");
+const report = read("docs/database-history/04_DATABASE_IMPLEMENTATION_REPORT.md");
 
 test("the unified migration is transactional and guarded before and after changes", () => {
   assert.match(migration, /^begin;/im);
@@ -387,7 +387,7 @@ test("verification enforces the reconciled migration history instead of always p
 });
 
 test("migration history reconciliation is fingerprint-guarded and metadata-only", () => {
-  const path = new URL("05_MIGRATION_HISTORY_RECONCILIATION.sql", root);
+  const path = new URL("docs/database-history/05_MIGRATION_HISTORY_RECONCILIATION.sql", root);
   assert.ok(existsSync(path), "the manual history reconciliation script must exist");
   const sql = readFileSync(path, "utf8");
   assert.match(sql, /^begin;/im);

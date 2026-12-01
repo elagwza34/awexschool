@@ -13,14 +13,14 @@ registerHooks({
     if (specifier === "server-only") {
       return { url: "data:text/javascript,export {}", shortCircuit: true };
     }
-    if (specifier === "@/features/auth/supabase-server") {
+    if (specifier === "@/lib/supabase/server") {
       return { url: "data:text/javascript,export function ownerClient() { return null; } export async function sessionClient() { return { rpc: globalThis.assignmentAccessRpc }; }", shortCircuit: true };
     }
     return nextResolve(specifier, context);
   },
 });
 
-const { assignmentScope } = await import("../../src/features/dashboards/live-assignment-access.ts");
+const { assignmentScope } = await import("../../src/features/assignments/live-assignment-access.ts");
 
 test("student assignment scope excludes enrollments for unpublished courses", async () => {
   const calls = [];

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { previewStudentId } from "@/features/dashboards/chat-data";
+import { Button } from "@/shared/components/ui/button";
+import { previewStudentId } from "@/features/chat/chat-data";
 import { groupChatHref, groupChatPermission } from "@/features/chat/groups";
-import { usePermissions } from "@/features/dashboards/permissions-context";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
 import { useEnrollmentPreview } from "./context";
 import { formatGroupFee, groupDays } from "./registration";
 

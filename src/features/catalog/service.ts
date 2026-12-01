@@ -1,4 +1,4 @@
-import { createClient, readPublicSupabaseEnvironment } from "@/lib/supabase";
+import { createClient, readPublicSupabaseEnvironment } from "@/lib/supabase/browser";
 import { getGrade, getSubject, getTeacher } from "./mock-data";
 import { languageCourses } from "./language-courses";
 import type { CatalogQuery, Course, Grade, Stage, Subject, Teacher } from "./types";

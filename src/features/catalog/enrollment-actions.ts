@@ -1,7 +1,7 @@
 ﻿"use server";
 
 import { redirect } from "next/navigation";
-import { getAccount, sessionClient } from "@/features/auth/supabase-server";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { readPublishedCourse } from "./live-catalog";
 import { loadCourseEnrollments, loadEnrollmentLearners } from "./catalog-data";
 

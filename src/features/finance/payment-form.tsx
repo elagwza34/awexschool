@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef,useState,type FormEvent } from "react";
-import { createClient } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/browser";
 
 type Method = { id: string; kind: string; label: string; instructions: string };
 export function FilePayment({ order,payer,methods }: { order: string; payer: string; methods: Method[] }) {

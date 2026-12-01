@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/shared/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 import { grades, stages, subjects } from "@/features/catalog/mock-data";
 import { courseTrackLabels } from "@/features/catalog/types";
-import { previewStudentId } from "@/features/dashboards/chat-data";
+import { previewStudentId } from "@/features/chat/chat-data";
 import { useEnrollmentPreview } from "./context";
 import { availableSeats, formatGroupFee, groupDays, holdsSeat } from "./registration";
 

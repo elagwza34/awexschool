@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import { listEducationHierarchy } from "@/features/catalog/live-catalog";
 import { stagePresentation } from "@/features/catalog/catalog-presentation";
-import { Breadcrumbs, PageIntro, tones } from "@/components/shared";
-import { cn } from "@/lib/utils";
+import { Breadcrumbs, PageIntro, tones } from "@/shared/components/shared";
+import { cn } from "@/shared/utils/class-names";
 
 export async function generateMetadata({
   params,

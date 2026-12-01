@@ -6,10 +6,10 @@ const root = new URL("../../", import.meta.url);
 const read = (name) => readFileSync(new URL(name, root), "utf8");
 const optional = (name) => (existsSync(new URL(name, root)) ? read(name) : "");
 
-const proposal = read("06_PHASE_01_7_REMEDIATION_PROPOSAL.sql");
-const migration = optional("06_PHASE_01_7_MIGRATION.sql");
-const verification = optional("07_PHASE_01_7_VERIFICATION.sql");
-const rollback = optional("08_PHASE_01_7_ROLLBACK.sql");
+const proposal = read("docs/database-history/06_PHASE_01_7_REMEDIATION_PROPOSAL.sql");
+const migration = optional("docs/database-history/06_PHASE_01_7_MIGRATION.sql");
+const verification = optional("docs/database-history/07_PHASE_01_7_VERIFICATION.sql");
+const rollback = optional("docs/database-history/08_PHASE_01_7_ROLLBACK.sql");
 
 const sqlBody = (sql) => sql.slice(sql.search(/^begin;/im));
 const verifierCheck = (id) => {

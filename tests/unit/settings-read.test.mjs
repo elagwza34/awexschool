@@ -18,7 +18,7 @@ registerHooks({
     if (specifier === "react") {
       return { url: "data:text/javascript,export const cache=(fn)=>fn", shortCircuit: true };
     }
-    if (specifier === "@/lib/environment") {
+    if (specifier === "@/config/environment") {
       return {
         url: "data:text/javascript,export function readSupabaseEnvironment(){return {url:'http://127.0.0.1:54321',key:'local-test-key',secretKey:'local-secret-key'}}",
         shortCircuit: true,
@@ -50,7 +50,7 @@ registerHooks({
   },
 });
 
-const { getSocialLinks, isDemoEnabled } = await import("../../src/features/auth/supabase-server.ts");
+const { getSocialLinks, isDemoEnabled } = await import("../../src/lib/supabase/server.ts");
 
 test("public settings reads never filter on the ungranted id column", async () => {
   globalThis.__settingsReadCalls = [];

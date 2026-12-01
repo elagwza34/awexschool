@@ -32,12 +32,12 @@ registerHooks({
 
   resolve(specifier, context, nextResolve) {
     const guardianModules = {
-      "@/features/dashboards/guardian-context": "guardian-context.ts",
-      "@/features/dashboards/live-guardian-selection": "live-guardian-selection.tsx",
+      "@/dashboards/shared/guardian-context": "guardian-context.ts",
+      "@/dashboards/shared/live-guardian-selection": "live-guardian-selection.tsx",
     };
     if (Object.hasOwn(guardianModules, specifier)) {
       return {
-        url: new URL("../../src/features/dashboards/" + guardianModules[specifier], import.meta.url).href,
+        url: new URL("../../src/dashboards/shared/" + guardianModules[specifier], import.meta.url).href,
         shortCircuit: true,
       };
     }
@@ -63,10 +63,10 @@ registerHooks({
       };
     }
 
-    if (specifier === "@/lib/environment") {
+    if (specifier === "@/config/environment") {
       return {
         url: new URL(
-          "../../src/lib/environment.ts",
+          "../../src/config/environment.ts",
           import.meta.url
         ).href,
         shortCircuit: true,
@@ -74,7 +74,7 @@ registerHooks({
     }
 
     if (
-      specifier === "@/components/layout/portal-metrics"
+      specifier === "@/shared/components/layout/portal-metrics"
     ) {
       return {
         url: "data:text/javascript,export function PortalMetrics() { return null; }",
@@ -90,7 +90,7 @@ registerHooks({
     }
 
     if (
-      specifier === "@/features/auth/supabase-server"
+      specifier === "@/lib/supabase/server"
     ) {
       return {
         url: `data:text/javascript,
@@ -276,7 +276,7 @@ const { MyCourses } = await import(
 );
 
 const { LiveAttendance } = await import(
-  "../../src/features/dashboards/live-attendance.tsx"
+  "../../src/features/attendance/live-attendance.tsx"
 );
 
 function textOf(value) {
@@ -361,7 +361,7 @@ test(
   "preview fixtures require an explicit test environment",
   async () => {
     const { isPreviewFixtureEnvironment } =
-      await import("../../src/lib/environment.ts");
+      await import("../../src/config/environment.ts");
 
     assert.equal(
       isPreviewFixtureEnvironment({

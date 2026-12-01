@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/browser";
 
 type Response = string | number[];
 type Question = { number: number; kind: string; prompt: string; options: string[]; points: number; response: Response | null; sequence: number | null };

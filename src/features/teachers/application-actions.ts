@@ -1,7 +1,7 @@
 ﻿"use server";
 
 import { redirect } from "next/navigation";
-import { ownerClient, sessionClient } from "@/features/auth/supabase-server";
+import { ownerClient, sessionClient } from "@/lib/supabase/server";
 import { readTeacherSessionAccount } from "./teacher-session";
 import { buildTeacherIntakeChallenge, readTrustedRequestIp, verifyTeacherCaptcha } from "./teacher-intake-security";
 

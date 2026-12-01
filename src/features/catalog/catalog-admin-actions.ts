@@ -3,8 +3,8 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getAccount, ownerClient, sessionClient } from "@/features/auth/supabase-server";
-import { mutationOutcome } from "@/lib/mutation-result";
+import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
+import { mutationOutcome } from "@/shared/utils/mutation-result";
 import { applyEnrollmentReview, readCoursePublication, readEnrollmentReview } from "./catalog-mutations";
 
 async function requireCatalogAdmin() {

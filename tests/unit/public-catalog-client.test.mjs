@@ -16,7 +16,7 @@ registerHooks({
     if (specifier === "react") {
       return { url: "data:text/javascript,export const cache=(fn)=>fn", shortCircuit: true };
     }
-    if (specifier === "@/features/auth/supabase-server") {
+    if (specifier === "@/lib/supabase/server") {
       return {
         url: `data:text/javascript,
           const client = {
@@ -77,7 +77,7 @@ test("public groups and teacher application references avoid service-role reads"
 
 test("teacher course views include active group teaching assignments", async () => {
   for (const path of [
-    "src/features/dashboards/live-assignment-access.ts",
+    "src/features/assignments/live-assignment-access.ts",
     "src/features/catalog/teacher-courses.tsx",
   ]) {
     const source = await read(path);

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PortalMetrics } from "@/components/layout/portal-metrics";
-import { getAccount } from "@/features/auth/supabase-server";
-import { isPreviewFixtureEnvironment } from "@/lib/environment";
+import { PortalMetrics } from "@/shared/components/layout/portal-metrics";
+import { getAccount } from "@/lib/supabase/server";
+import { isPreviewFixtureEnvironment } from "@/config/environment";
 import { getCourseEnrollments, getEnrollmentLearners } from "./enrollment-actions";
-import { LiveGuardianSelection } from "@/features/dashboards/live-guardian-selection";
-import { selectGuardianLearner } from "@/features/dashboards/guardian-context";
+import { LiveGuardianSelection } from "@/dashboards/shared/live-guardian-selection";
+import { selectGuardianLearner } from "@/dashboards/shared/guardian-context";
 import { listPublishedCourses } from "./live-catalog";
 import { getMockCourses, getMockEnrollments } from "./mock-data";
 

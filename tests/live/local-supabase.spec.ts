@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { readSupabaseEnvironment } from "../../src/lib/environment";
+import { readSupabaseEnvironment } from "../../src/config/environment";
 import { adminNavigationDomains } from "../../src/features/auth/dashboard-roles";
 
 let localEnvironment: ReturnType<typeof readSupabaseEnvironment> = null;

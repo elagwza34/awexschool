@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getAccount, sessionClient } from "./supabase-server";
+import { getAccount, sessionClient } from "../../lib/supabase/server";
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const staffRoles = ["admin", "manager", "support", "customer_service"];

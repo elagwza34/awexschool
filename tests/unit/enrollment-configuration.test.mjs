@@ -33,19 +33,19 @@ registerHooks({
     if (specifier === "next/cache") {
       return { url: "data:text/javascript,export function revalidatePath() {}", shortCircuit: true };
     }
-    if (specifier === "@/lib/mutation-result") {
-      return { url: new URL("../../src/lib/mutation-result.ts", import.meta.url).href, shortCircuit: true };
+    if (specifier === "@/shared/utils/mutation-result") {
+      return { url: new URL("../../src/shared/utils/mutation-result.ts", import.meta.url).href, shortCircuit: true };
     }
     if (specifier === "next/link") {
       return { url: "data:text/javascript,export default function Link() { return null; }", shortCircuit: true };
     }
-    if (specifier === "@/components/shared") {
+    if (specifier === "@/shared/components/shared") {
       return { url: "data:text/javascript,export function Breadcrumbs() { return null; }", shortCircuit: true };
     }
-    if (specifier === "@/components/ui/button") {
+    if (specifier === "@/shared/components/ui/button") {
       return { url: "data:text/javascript,export function Button() { return null; }", shortCircuit: true };
     }
-    if (specifier === "@/components/live-teacher-photo") {
+    if (specifier === "@/shared/components/live-teacher-photo") {
       return { url: "data:text/javascript,export function LiveTeacherPhoto() { return null; }", shortCircuit: true };
     }
     if (specifier === "@/features/auth/form-controls") {
@@ -67,7 +67,7 @@ registerHooks({
         shortCircuit: true,
       };
     }
-    if (specifier === "@/features/auth/supabase-server") {
+    if (specifier === "@/lib/supabase/server") {
       return {
         url: `data:text/javascript,
           export async function getAccount() { return globalThis.__enrollmentAccount; }

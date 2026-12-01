@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 import { useState, useTransition } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { EmptyState } from "@/components/shared";
-import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/shared/components/shared";
+import { Button } from "@/shared/components/ui/button";
 import type { CourseTrack } from "./types";
 
 export function CatalogBrowser({

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
-import { usePermissions } from "@/features/dashboards/permissions-context";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
 import { applicationStatuses as statuses, useTeacherApplications } from "./applications-context";
 import { TeacherProfileDetails } from "./profile-details";
 

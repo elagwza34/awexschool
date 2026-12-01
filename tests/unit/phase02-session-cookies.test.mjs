@@ -40,7 +40,7 @@ registerHooks({
     if (specifier === "react") {
       return { url: "data:text/javascript,export function cache(fn) { return fn; }", shortCircuit: true };
     }
-    if (specifier === "@/lib/environment") {
+    if (specifier === "@/config/environment") {
       return {
         url: "data:text/javascript,export function readSupabaseEnvironment() { return { url: 'http://127.0.0.1:54321', key: 'test-key' }; }",
         shortCircuit: true,
@@ -53,7 +53,7 @@ registerHooks({
   },
 });
 
-const { sessionClient } = await import("../../src/features/auth/supabase-server.ts");
+const { sessionClient } = await import("../../src/lib/supabase/server.ts");
 const previousNodeEnv = process.env.NODE_ENV;
 
 test.after(() => {

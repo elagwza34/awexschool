@@ -44,7 +44,7 @@ registerHooks({
         shortCircuit: true,
       };
     }
-    if (specifier === "@/features/auth/supabase-server") {
+    if (specifier === "@/lib/supabase/server") {
       return {
         url: `data:text/javascript,
           export async function getAccount() { return globalThis.__lessonAccount; }

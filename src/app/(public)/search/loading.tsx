@@ -1,1 +1,1 @@
-export { default } from "@/components/loading-state";
+export { default } from "@/shared/components/loading-state";

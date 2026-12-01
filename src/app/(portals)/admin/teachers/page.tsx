@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { LiveTeacherPhoto } from "@/components/live-teacher-photo";
-import { getAccount, ownerClient } from "@/features/auth/supabase-server";
+import { Button } from "@/shared/components/ui/button";
+import { LiveTeacherPhoto } from "@/shared/components/live-teacher-photo";
+import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { assignCourseTeacher } from "@/features/teachers/admin-teacher-actions";
 import { AdminTeachersNav } from "@/features/teachers/admin-teachers-nav";
 import { TeacherOnboardingDialog, type TeacherApplicationDraft } from "@/features/teachers/teacher-onboarding-dialog";

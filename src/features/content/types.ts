@@ -39,5 +39,5 @@ export interface ContentRecord {
   status: ContentStatus;
   reviewNote: string;
 }
-export type { DashboardRole as ContentRole } from "@/features/dashboards/types";
+export type { DashboardRole as ContentRole } from "@/dashboards/shared/types";
 export type ContentResult = { ok: true } | { ok: false; error: string };

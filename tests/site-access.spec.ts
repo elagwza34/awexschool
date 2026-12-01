@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { createSiteSession, hasSiteSession, lockCookie } from "../src/lib/site-access";
+import { createSiteSession, hasSiteSession, lockCookie } from "../src/lib/security/site-access";
 
 const settingsPath = "/admin/site-locks";
 const ownerCode = "local-playwright-owner-code";

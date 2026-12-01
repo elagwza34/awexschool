@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { readSupabaseEnvironment } from "../src/lib/environment.ts";
+import { readSupabaseEnvironment } from "../src/config/environment.ts";
 
 if (process.env.NEXT_PUBLIC_LIVESCHOOL_ENV !== "test") {
   console.error("Test builds require NEXT_PUBLIC_LIVESCHOOL_ENV=test.");

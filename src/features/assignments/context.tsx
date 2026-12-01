@@ -1,12 +1,12 @@
 "use client";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
-import { usePortalPreview } from "@/features/dashboards/preview-context";
-import { usePermissions } from "@/features/dashboards/permissions-context";
+import { usePortalPreview } from "@/dashboards/shared/preview-context";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
 import {
   previewStudentId,
   previewTeacherId,
-} from "@/features/dashboards/chat-data";
+} from "@/features/chat/chat-data";
 import { validateAssignment } from "./logic";
 import type { Assignment, AssignmentDraft, Submission, Result } from "./types";
 interface Value {

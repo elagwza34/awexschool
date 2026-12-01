@@ -1,5 +1,5 @@
 "use client";
-import { Badge } from "@/components/shared";
+import { Badge } from "@/shared/components/shared";
 import { getGrade, getSubject } from "@/features/catalog/mock-data";
 import { courseTrackLabels } from "@/features/catalog/types";
 import type { ContentCourse } from "./types";

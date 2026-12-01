@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { EmptyState, Badge } from "@/components/shared";
-import { Panel } from "@/features/dashboards/dashboard-panels";
+import { EmptyState, Badge } from "@/shared/components/shared";
+import { Panel } from "@/dashboards/shared/dashboard-panels";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
 import { useContent } from "./context";
 import { CourseContentPreview } from "./preview";

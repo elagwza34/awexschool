@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/layout/site-header";
-import { getAccount, getSocialLinks } from "@/features/auth/supabase-server";
+import { SiteHeader } from "@/shared/components/layout/site-header";
+import { getAccount, getSocialLinks } from "@/lib/supabase/server";
 import { dashboardFor } from "@/features/auth/dashboard-roles";
 import { TeacherApplicationsProvider } from "@/features/teachers/applications-context";
-import { PermissionPreviewProvider } from "@/features/dashboards/permissions-context";
+import { PermissionPreviewProvider } from "@/dashboards/shared/permissions-context";
 import { EnrollmentPreviewProvider } from "@/features/enrollments/context";
-import { StaffPreviewProvider } from "@/features/dashboards/staff-context";
+import { StaffPreviewProvider } from "@/features/support/staff-context";
 import "@fontsource-variable/cairo";
-import "./globals.css";
+import "../styles/globals.css";
 
 export const dynamic = "force-dynamic";
 

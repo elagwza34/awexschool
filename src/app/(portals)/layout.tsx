@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { InboxProvider } from "@/features/messaging/inbox-provider";
 import { Notifications } from "@/features/messaging/notifications";
-import { LivePortalNavigation } from "@/components/layout/live-portal-navigation";
-import { getAccount } from "@/features/auth/supabase-server";
-import { PortalPreviewProvider } from "@/features/dashboards/preview-context";
+import { LivePortalNavigation } from "@/shared/components/layout/live-portal-navigation";
+import { getAccount } from "@/lib/supabase/server";
+import { PortalPreviewProvider } from "@/dashboards/shared/preview-context";
 import { AssignmentProvider } from "@/features/assignments/context";
 import { ContentProvider } from "@/features/content/context";
 

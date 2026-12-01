@@ -1,7 +1,7 @@
 ﻿import "server-only";
 import { cache } from "react";
-import { sessionClient } from "@/features/auth/supabase-server";
-import { configurationFailure, dataFailure, dataReady } from "../../lib/data-result.ts";
+import { sessionClient } from "@/lib/supabase/server";
+import { configurationFailure, dataFailure, dataReady } from "../../shared/utils/data-result.ts";
 import { loadCatalogOptions, loadPublishedCourse, loadPublishedCourses } from "./catalog-data";
 
 export async function listCatalogOptions() {

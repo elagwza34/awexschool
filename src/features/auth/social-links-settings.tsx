@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import { socialChannels, type SocialLinksConfig } from "./social-links";
 
 export function SocialLinksSettings({ action, links, message }: {

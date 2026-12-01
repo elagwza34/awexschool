@@ -1,6 +1,6 @@
-import { previewStudentId, previewTeacherId } from "@/features/dashboards/chat-data";
-import { isStaffRole } from "@/features/dashboards/staff-data";
-import type { DashboardRole } from "@/features/dashboards/types";
+import { previewStudentId, previewTeacherId } from "@/features/chat/chat-data";
+import { isStaffRole } from "@/features/support/staff-data";
+import type { DashboardRole } from "@/dashboards/shared/types";
 import type { LearningGroup } from "@/features/enrollments/data";
 
 export const groupChatPermission = "page:group-chat";

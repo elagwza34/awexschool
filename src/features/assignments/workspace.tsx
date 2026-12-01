@@ -1,18 +1,18 @@
 "use client";
-import { TeacherAvatar } from "@/components/teacher-avatar";
-import { usePermissions } from "@/features/dashboards/permissions-context";
+import { TeacherAvatar } from "@/shared/components/teacher-avatar";
+import { usePermissions } from "@/dashboards/shared/permissions-context";
 import { cloneElement, useId, useState, type ReactElement } from "react";
-import { Button } from "@/components/ui/button";
-import { Badge, EmptyState } from "@/components/shared";
-import { Panel } from "@/features/dashboards/dashboard-panels";
+import { Button } from "@/shared/components/ui/button";
+import { Badge, EmptyState } from "@/shared/components/shared";
+import { Panel } from "@/dashboards/shared/dashboard-panels";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
-import { usePortalPreview } from "@/features/dashboards/preview-context";
+import { usePortalPreview } from "@/dashboards/shared/preview-context";
 import {
   previewStudentId,
   previewTeacherId,
-} from "@/features/dashboards/chat-data";
-import { ParentChildPicker } from "@/features/dashboards/parent-child-picker";
-import { useParentSelection } from "@/features/dashboards/interactive-workspaces";
+} from "@/features/chat/chat-data";
+import { ParentChildPicker } from "@/dashboards/parent/components/parent-child-picker";
+import { useParentSelection } from "@/dashboards/shared/interactive-workspaces";
 import { useAssignments } from "./context";
 import { cairoDate, submissionState } from "./logic";
 import type { Assignment, Submission, Result } from "./types";

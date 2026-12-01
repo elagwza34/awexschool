@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getAccount, ownerClient } from "@/features/auth/supabase-server";
+import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { reviewTeacherApplication } from "@/features/teachers/application-actions";
 import { AdminTeachersNav } from "@/features/teachers/admin-teachers-nav";
 
