@@ -13,6 +13,28 @@ test("guest boundary preserves Site Lock and dashboard protection", async ({ req
   expect(new URL(dashboard.headers().location, baseURL).pathname).toBe("/login");
 });
 
+test("production guest applicant signup fits at 375, 768 and 1440 pixels", async ({ page, baseURL }) => {
+  test.skip(baseURL !== "https://liveschool.awexen.com", "Requires the deployed public intake configuration");
+  await page.route("**/*", (route) => {
+    const request = route.request();
+    return isReadOnlyRequest(baseURL, request.url(), request.method())
+      ? route.continue() : route.abort();
+  });
+
+  for (const width of [375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const response = await page.goto("/teachers/apply");
+    expect(response?.status(), `HTTP response at ${width}px`).toBe(200);
+    await expect(page).toHaveURL(new URL("/teachers/apply", baseURL).href);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    const signup = page.locator("main form").filter({ has: page.locator("input[type=email]") });
+    await expect(signup.locator("input[type=email]")).toBeVisible();
+    await expect(signup.locator("input[name=confirmPassword]")).toBeVisible();
+    await expect(signup.locator("iframe, input[name=cf-turnstile-response]")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
 for (const [role, dashboard] of Object.entries(acceptanceRoutes)) {
   test(`${role} can open its protected dashboard and Messages using a dedicated QA session`, async ({ browser, baseURL }) => {
     const directory = process.env.LIVESCHOOL_QA_STATE_DIR;
@@ -32,12 +54,30 @@ for (const [role, dashboard] of Object.entries(acceptanceRoutes)) {
           ? route.continue() : route.abort();
       });
       const page = await context.newPage();
-      for (const path of [dashboard, "/messages"]) {
+      const remedialPath = dashboard + "/remedial-classes";
+      for (const path of [dashboard, "/messages", remedialPath]) {
         const response = await page.goto(path);
         expect(response?.status(), path).toBe(200);
         expect(new URL(page.url()).href, path).toBe(new URL(path, baseURL).href);
         await expect(page.getByRole("main").getByRole("heading", { level: 1 }).first()).toBeVisible();
         await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+      }
+      const remedial = page.getByRole("main");
+      await expect(remedial.getByRole("heading", { name: "فصول التقوية", exact: true })).toBeVisible();
+      await expect(remedial.getByRole("alert")).toHaveCount(0);
+      if (["teacher", "student", "parent"].includes(role)) {
+        await expect(remedial.getByRole("heading", { name: "إنشاء فصل تقوية", exact: true })).toHaveCount(0);
+        await expect(remedial.getByRole("button", { name: "حفظ الفصل", exact: true })).toHaveCount(0);
+        await expect(remedial.getByText("جدولة حصة", { exact: true })).toHaveCount(0);
+      }
+      const approvedClass = process.env.LIVESCHOOL_QA_REMEDIAL_CLASS_ID;
+      if (approvedClass && ["owner", "teacher", "student", "parent"].includes(role)) {
+        expect(approvedClass).toMatch(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
+        const response = await page.goto(remedialPath + "?" + new URLSearchParams({ class: approvedClass }));
+        expect(response?.status()).toBe(200);
+        const details = remedial.getByRole("region", { name: "تفاصيل الفصل" });
+        await expect(details).toBeVisible();
+        if (role === "parent") await expect(details.getByRole("button", { name: "محادثة الفصل" })).toHaveCount(0);
       }
       if (role === "owner" || role === "admin") {
         await page.goto("/admin/settings");
