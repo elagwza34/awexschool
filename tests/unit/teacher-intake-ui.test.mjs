@@ -9,7 +9,7 @@ test("apply page offers applicant signup to guests and uses confirmed account em
   assert.match(page, /sessionClient\(\)/);
   assert.match(page, /readTeacherSessionAccount/);
   assert.match(page, /role === "student" \|\| role === "parent"/);
-  assert.match(page, /readTeacherCaptchaPublicConfig/);
+  assert.doesNotMatch(page, /Captcha|captcha/);
   assert.match(page, /TeacherApplicantSignupForm/);
   assert.match(page, /readTeacherSessionAccount\(client, true\)/);
   assert.doesNotMatch(page, /name="email"/);
@@ -22,16 +22,16 @@ test("tracking page performs no application SELECT and delegates submission to t
   assert.doesNotMatch(page, /ownerClient|from\("teacher_applications"\)|\.select\("status"\)/);
 });
 
-test("both live forms submit a CAPTCHA token rather than a client boolean", () => {
+test("signup and application omit CAPTCHA while tracking retains its token", () => {
   const apply = read("src/features/teachers/live-application-form.tsx");
   const trackPath = "src/features/teachers/live-tracking-form.tsx";
   assert.equal(existsSync(new URL(`../../${trackPath}`, import.meta.url)), true);
   const track = read(trackPath);
   const captcha = read("src/features/teachers/teacher-captcha.tsx");
-  for (const source of [apply, track]) {
-    assert.match(source, /TeacherCaptcha/);
-    assert.doesNotMatch(source, /name="captcha"|captchaVerified|verified/);
-  }
+  const signup = read("src/features/teachers/teacher-applicant-signup-form.tsx");
+  assert.doesNotMatch(apply + signup, /Captcha|captcha/);
+  assert.match(track, /TeacherCaptcha/);
+  assert.doesNotMatch(track, /name="captcha"|captchaVerified/);
   assert.match(captcha, /name="captchaToken"/);
   assert.match(captcha, /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/);
   assert.match(captcha, /"expired-callback": clearToken/);

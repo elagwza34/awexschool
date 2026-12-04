@@ -106,33 +106,44 @@ $function$;
 revoke all on function public.is_current_teacher_applicant() from public, anon, service_role;
 grant execute on function public.is_current_teacher_applicant() to authenticated;
 
-create function public.submit_verified_teacher_applicant(p_actor uuid, p_subject_id text, p_profile jsonb)
+create function public.submit_verified_teacher_application(p_actor uuid, p_subject_id text, p_profile jsonb)
 returns uuid
 language plpgsql security definer set search_path = ''
 as $function$
 declare
   verified_email text;
   application_id uuid;
+  linked_account boolean;
 begin
   perform 1 from public.profiles where user_id = p_actor for update;
-  if not liveschool_internal.is_verified_teacher_applicant(p_actor) then return null; end if;
+  if not found then return null; end if;
+  linked_account := coalesce(liveschool_internal.has_active_role(p_actor, array['student','parent']), false);
+  if not linked_account and not liveschool_internal.is_verified_teacher_applicant(p_actor) then return null; end if;
   select email into verified_email from auth.users where id = p_actor and email_confirmed_at is not null for share;
   if verified_email is null then return null; end if;
-  -- Preserve the existing per-email and global submission limits without trusting request headers.
+  if not liveschool_internal.consume_teacher_intake_limit('submit', 'user:' || p_actor::text, 5, interval '24 hours') then
+    return null;
+  end if;
+  -- Fixed cohort keys keep the existing email and aggregate limits independent of request headers.
   application_id := public.submit_public_teacher_application(verified_email, p_subject_id, p_profile,
-    encode(sha256(convert_to('verified teacher applicant submissions', 'UTF8')), 'hex'));
+    encode(sha256(convert_to(case when linked_account then 'verified linked teacher applications'
+      else 'verified teacher applicant submissions' end, 'UTF8')), 'hex'));
   if application_id is not null then
-    -- Existing tracking verifies the reference and email for unlinked applications.
-    -- The private account marker and the confirmed email bind later administrative onboarding.
-    update public.teacher_applications set email_verified_at = clock_timestamp(),
-      details = details || jsonb_build_object('verified_applicant', p_actor)
-    where id = application_id;
+    if linked_account then
+      update public.teacher_applications set requester_id = p_actor, email_verified_at = clock_timestamp()
+      where id = application_id;
+    else
+      -- Existing tracking verifies the reference and email for unlinked applications.
+      update public.teacher_applications set email_verified_at = clock_timestamp(),
+        details = details || jsonb_build_object('verified_applicant', p_actor)
+      where id = application_id;
+    end if;
   end if;
   return application_id;
 end;
 $function$;
-revoke all on function public.submit_verified_teacher_applicant(uuid,text,jsonb) from public, anon, authenticated;
-grant execute on function public.submit_verified_teacher_applicant(uuid,text,jsonb) to service_role;
+revoke all on function public.submit_verified_teacher_application(uuid,text,jsonb) from public, anon, authenticated;
+grant execute on function public.submit_verified_teacher_application(uuid,text,jsonb) to service_role;
 
 create function public.complete_verified_teacher_applicant(p_application uuid, p_email text, p_profile jsonb)
 returns uuid

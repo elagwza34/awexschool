@@ -51,60 +51,25 @@ export async function submitTeacherApplication(_previous: string, form: FormData
     return "راجع البيانات المطلوبة واختر صف واحد على الأقل. رابط الفيديو لازم يبدأ بـ HTTPS.";
   }
 
-  if (!await verifyTeacherCaptcha(form.get("captchaToken"), "teacher_apply")) return captchaRequired;
   const owner = ownerClient();
   if (!owner) return applicationUnavailable;
   const profile = {
     fullName: full_name, phone, qualification, governorate, experience: Number(experience),
     bio, approach, grades: gradeIds, video,
   };
-  if (!linkedAccount) {
-    let reference;
-    try {
-      const { data, error } = await owner.rpc("submit_verified_teacher_applicant", {
-        p_actor: account.user.id, p_subject_id: subject_id, p_profile: profile,
-      });
-      if (error || typeof data !== "string" || !uuid.test(data)) {
-        return "تعذّر إرسال الطلب. راجع البيانات أو تابع طلبك إذا كنت قد أرسلته من قبل.";
-      }
-      reference = data;
-    } catch {
-      return applicationUnavailable;
-    }
-    redirect(`/teachers/track?reference=${reference}`);
-  }
-  let challenge;
+  let reference: string;
   try {
-    challenge = buildTeacherIntakeChallenge({
-      purpose: "submit", actorId: linkedAccount.user.id, applicationId: null, email: null, ip: await readTrustedRequestIp(),
+    const { data, error } = await owner.rpc("submit_verified_teacher_application", {
+      p_actor: account.user.id, p_subject_id: subject_id, p_profile: profile,
     });
+    if (error || typeof data !== "string" || !uuid.test(data)) {
+      return "تعذّر إرسال الطلب. راجع البيانات أو تابع طلبك إذا كنت قد أرسلته من قبل.";
+    }
+    reference = data;
   } catch {
-    return captchaRequired;
-  }
-  let inserted;
-  try {
-    inserted = await owner.from("teacher_intake_challenges").insert(challenge).select("id").single();
-  } catch {
-    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
     return applicationUnavailable;
   }
-  if (inserted.error || !inserted.data?.id) {
-    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
-    return applicationUnavailable;
-  }
-
-  try {
-    const { data, error } = await client.rpc("submit_teacher_application", {
-      p_challenge: challenge.id, p_subject_id: subject_id, p_profile: profile,
-    });
-    if (error || !data) {
-      if (error?.code === "23505") return "فيه طلب قيد المراجعة للبريد والمادة دول بالفعل.";
-      return error?.message === "teacher_intake_challenge_invalid" ? captchaRequired : "تعذّر إرسال الطلب. جرّب مرة تانية.";
-    }
-    redirect(`/teachers/track?reference=${data}`);
-  } finally {
-    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
-  }
+  redirect(`/teachers/track?reference=${reference}`);
 }
 
 export async function trackTeacherApplication(_previous: string, form: FormData) {

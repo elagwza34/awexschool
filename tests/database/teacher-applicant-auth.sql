@@ -10,7 +10,7 @@ $$;
 
 select pg_temp.assert_applicant(
   not has_function_privilege('anon', 'public.reserve_teacher_applicant_signup(text,text)', 'execute')
-  and not has_function_privilege('authenticated', 'public.submit_verified_teacher_applicant(uuid,text,jsonb)', 'execute')
+  and not has_function_privilege('authenticated', 'public.submit_verified_teacher_application(uuid,text,jsonb)', 'execute')
   and not has_table_privilege('anon', 'liveschool_internal.teacher_applicant_signups', 'insert'),
   'browser cannot mint admissions, submit directly, or write private tables'
 );
@@ -24,6 +24,8 @@ declare
   token text := gen_random_uuid()::text;
   digest text := encode(sha256(convert_to(token, 'UTF8')), 'hex');
   application_id uuid;
+  student_application uuid;
+  parent_application uuid;
   metadata jsonb := jsonb_build_object('account_kind','teacher_applicant','teacher_applicant_admission',token);
   details jsonb := '{"fullName":"Fixture Applicant","displayName":"Fixture Teacher","subject":"math","phone":"01000000000","qualification":"Education Degree","governorate":"Cairo","experience":5,"bio":"Classroom experience in multiple schools.","approach":"Guided practice with feedback.","grades":["primary-1"],"video":""}';
 begin
@@ -54,7 +56,10 @@ begin
   perform pg_temp.assert_applicant(not exists (select 1 from public.account_roles where user_id = applicant_id), 'unconfirmed applicant has no role');
   perform pg_temp.assert_applicant(not exists (select 1 from liveschool_internal.teacher_applicant_signups where teacher_applicant_signups.digest = encode(sha256(convert_to(token,'UTF8')),'hex')), 'admission consumed');
   set local role service_role;
-  perform pg_temp.assert_applicant(public.submit_verified_teacher_applicant(applicant_id,'math',details) is null, 'unconfirmed applicant cannot submit');
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(applicant_id,'math',details) is null, 'unconfirmed applicant cannot submit');
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(student_id,'math',details) is null, 'unconfirmed student cannot submit');
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(parent_id,'math',details) is null, 'unconfirmed parent cannot submit');
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(admin_id,'math',details) is null, 'unrelated roles cannot submit');
   reset role;
   update auth.users set email_confirmed_at = now() where id = applicant_id;
   perform set_config('request.jwt.claim.sub', applicant_id::text, true);
@@ -62,13 +67,38 @@ begin
   perform pg_temp.assert_applicant(public.is_current_teacher_applicant(), 'confirmed applicant recognized by session identity');
   reset role;
   set local role service_role;
-  application_id := public.submit_verified_teacher_applicant(applicant_id,'math',details);
+  application_id := public.submit_verified_teacher_application(applicant_id,'math',details);
   perform pg_temp.assert_applicant(application_id is not null, 'application can now submit');
-  perform pg_temp.assert_applicant(public.submit_verified_teacher_applicant(applicant_id,'math',details) is null, 'duplicate pending blocked');
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(applicant_id,'math',details) is null, 'duplicate pending blocked');
   reset role;
   perform pg_temp.assert_applicant((select status = 'pending' and teacher_user_id is null and email_verified_at is not null
     and requester_id is null and email = 'candidate@example.test' from public.teacher_applications where id = application_id), 'verified pending application and legacy tracking');
   perform pg_temp.assert_applicant(not exists (select 1 from public.account_roles where user_id = applicant_id), 'submission grants no role');
+
+  update auth.users set email_confirmed_at = now() where id in (student_id, parent_id);
+  set local role service_role;
+  student_application := public.submit_verified_teacher_application(student_id,'math',details);
+  parent_application := public.submit_verified_teacher_application(parent_id,'math',details);
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(student_id,'math',details) is null, 'linked duplicate pending blocked');
+  reset role;
+  perform pg_temp.assert_applicant((select requester_id = student_id and status = 'pending' and teacher_user_id is null
+    from public.teacher_applications where id = student_application), 'student requester linkage preserved');
+  perform pg_temp.assert_applicant((select requester_id = parent_id and status = 'pending' and teacher_user_id is null
+    from public.teacher_applications where id = parent_application), 'parent requester linkage preserved');
+  update public.teacher_intake_rate_limits set attempt_count = 5 where scope = 'submit' and subject_key = 'user:' || student_id;
+  set local role service_role;
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(student_id,'science',details) is null, 'per-account limit applies across subjects');
+  reset role;
+  update public.teacher_intake_rate_limits set attempt_count = 20 where scope = 'submit'
+    and subject_key = 'ip:' || encode(sha256(convert_to('verified linked teacher applications', 'UTF8')), 'hex');
+  set local role service_role;
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(parent_id,'science',details) is null, 'linked cohort cap applies across accounts');
+  reset role;
+  update public.teacher_intake_rate_limits set attempt_count = 20 where scope = 'submit' and subject_key = 'ip:teacher-applicant-signup-global-hour';
+  set local role service_role;
+  perform pg_temp.assert_applicant(not public.reserve_teacher_applicant_signup('fresh@example.test', repeat('b',64)), 'signup cap applies across emails');
+  reset role;
+  perform pg_temp.assert_applicant(not exists (select 1 from liveschool_internal.teacher_applicant_signups where teacher_applicant_signups.digest = repeat('b',64)), 'global denial does not mint an admission');
 
   set local role authenticated;
   begin

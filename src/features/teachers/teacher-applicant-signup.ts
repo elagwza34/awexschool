@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { requestEmailSignup, validRegistrationEmail, validRegistrationPassword } from "@/features/auth/registration";
 import { rememberApplicantSignup } from "@/features/auth/signup-continuation";
 import { authConfig, ownerClient, sessionClient } from "@/lib/supabase/server";
-import { verifyTeacherCaptcha } from "./teacher-intake-security";
 
 export async function signUpTeacherApplicant(_previous: string, form: FormData) {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
@@ -21,17 +20,16 @@ export async function signUpTeacherApplicant(_previous: string, form: FormData) 
   const owner = ownerClient();
   const origin = process.env.LIVESCHOOL_WEB_ORIGIN;
   if (!client || !config || !owner || !origin) return "تسجيل المتقدمين غير متاح حاليًا.";
-  if (!await verifyTeacherCaptcha(form.get("captchaToken"), "teacher_apply")) return "تعذّر التحقق الأمني. حاول مرة تانية.";
-
-  const settings = await fetch(new URL("/auth/v1/settings", config.url), {
-    headers: { apikey: config.key }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000),
-  }).then((response) => response.ok ? response.json() : null).catch(() => null);
-  if (settings?.mailer_autoconfirm !== false) return "تأكيد البريد الإلكتروني غير متاح حاليًا.";
 
   const admission = randomUUID();
   const digest = createHash("sha256").update(admission).digest("hex");
   const reserved = await owner.rpc("reserve_teacher_applicant_signup", { p_email: email, p_digest: digest });
   if (reserved.error || reserved.data !== true) return "تعذّر بدء التسجيل. جرّب مرة تانية بعد قليل.";
+
+  const settings = await fetch(new URL("/auth/v1/settings", config.url), {
+    headers: { apikey: config.key }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000),
+  }).then((response) => response.ok ? response.json() : null).catch(() => null);
+  if (settings?.mailer_autoconfirm !== false) return "تأكيد البريد الإلكتروني غير متاح حاليًا.";
 
   await requestEmailSignup(client, email, password, origin, {
     display_name: name, account_kind: "teacher_applicant", teacher_applicant_admission: admission,

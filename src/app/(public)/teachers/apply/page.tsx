@@ -2,7 +2,6 @@
 import { FormMessage } from "@/features/auth/auth-card";
 import { sessionClient } from "@/lib/supabase/server";
 import { LiveApplicationForm } from "@/features/teachers/live-application-form";
-import { readTeacherCaptchaPublicConfig } from "@/features/teachers/teacher-intake-security";
 import { readTeacherSessionAccount } from "@/features/teachers/teacher-session";
 import { TeacherApplicantSignupForm } from "@/features/teachers/teacher-applicant-signup-form";
 import { signOut } from "@/features/auth/account-actions";
@@ -23,8 +22,7 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
   const account = client ? await readTeacherSessionAccount(client, true) : null;
   const linkedAccount = account?.roles.some((role) => role === "student" || role === "parent");
   const applicant = account?.applicant === true;
-  const captchaSiteKey = readTeacherCaptchaPublicConfig();
-  const [subjects, grades] = captchaSiteKey && client && (linkedAccount || applicant) ? await Promise.all([
+  const [subjects, grades] = client && (linkedAccount || applicant) ? await Promise.all([
     client.from("subjects").select("id,name").order("name"),
     client.from("grades").select("id,name,stage_id,position").order("stage_id").order("position"),
   ]) : [];
@@ -33,17 +31,17 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
     <h1 className="text-3xl font-bold">انضم كمدرس</h1>
     <p className="mt-3 text-sm leading-7 text-muted-foreground">عرّفنا بتخصصك وخبرتك. بعد الإرسال هتستلم رقم متابعة للطلب.</p>
     <section className="soft-card mt-6 p-5 sm:p-8">
-      {!captchaSiteKey || !client ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
+      {!client ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
         : !account ? <div className="grid gap-4">
           {message === "confirm" && <FormMessage>لو التسجيل متاح لهذا البريد، افتح رابط التأكيد في نفس المتصفح. لو وصل لك كود، أدخله في صفحة تفعيل البريد.</FormMessage>}
           <h2 className="text-xl font-bold">ابدأ طلب التدريس</h2>
-          <TeacherApplicantSignupForm captchaSiteKey={captchaSiteKey} />
+          <TeacherApplicantSignupForm />
           {message === "confirm" && <Link className="font-semibold text-primary underline" href="/register?message=code">تفعيل البريد بالكود</Link>}
           <Link className="font-semibold text-primary underline" href="/login?next=%2Fteachers%2Fapply">تسجيل الدخول</Link>
         </div>
         : !linkedAccount && !applicant ? <FormMessage error>لا يمكن إرسال طلب تدريس من هذا الحساب.</FormMessage>
         : !available ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
-        : <LiveApplicationForm captchaSiteKey={captchaSiteKey}>
+        : <LiveApplicationForm>
         <p className="rounded-lg border p-3 text-sm leading-7">سيتم تسجيل الطلب بالبريد الإلكتروني المؤكد لحسابك.</p>
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-3 font-bold">بيانات التواصل والخبرة</legend>

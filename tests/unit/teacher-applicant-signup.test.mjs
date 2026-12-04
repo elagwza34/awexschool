@@ -17,7 +17,7 @@ registerHooks({
       url: "data:text/javascript,export function redirect(path){throw new Error('redirect:'+path)}", shortCircuit: true,
     };
     if (specifier === "./teacher-intake-security") return {
-      url: "data:text/javascript,export async function verifyTeacherCaptcha(){return globalThis.__applicantSignup.captcha}",
+      url: "data:text/javascript,export async function verifyTeacherCaptcha(){throw Error('Signup must not call CAPTCHA')}",
       shortCircuit: true,
     };
     if (specifier === "@/lib/supabase/server") return {
@@ -36,7 +36,7 @@ const { signUpTeacherApplicant } = await import("../../src/features/teachers/tea
 const originalOrigin = process.env.LIVESCHOOL_WEB_ORIGIN;
 const originalFetch = globalThis.fetch;
 test.beforeEach(() => {
-  Object.assign(state, { calls: [], captcha: true, admitted: true, cookie: false, autoconfirm: false, signupError: null });
+  Object.assign(state, { calls: [], admitted: true, cookie: false, autoconfirm: false, signupError: null });
   process.env.LIVESCHOOL_WEB_ORIGIN = "http://127.0.0.1:3100";
   globalThis.fetch = async () => Response.json({ mailer_autoconfirm: state.autoconfirm });
 });
@@ -72,18 +72,21 @@ test("admitted signup uses Supabase signup and the existing callback without exp
   }
 });
 
-test("failed CAPTCHA, auto-confirmation, and denied signup admission prevent Auth signup", async () => {
-  state.captcha = false;
-  await signUpTeacherApplicant("", form());
-  assert.deepEqual(state.calls, []);
-  state.captcha = true;
+test("auto-confirmation and denied signup admission prevent Auth signup", async () => {
   state.autoconfirm = true;
   await signUpTeacherApplicant("", form());
-  assert.deepEqual(state.calls, []);
+  assert.deepEqual(state.calls.map(([name]) => name), ["reserve_teacher_applicant_signup"]);
+  state.calls = [];
   state.autoconfirm = false;
   state.admitted = false;
+  let providerCalls = 0;
+  globalThis.fetch = async () => {
+    providerCalls += 1;
+    return Response.json({ mailer_autoconfirm: false });
+  };
   await signUpTeacherApplicant("", form());
   assert.equal(state.calls.length, 1);
   assert.equal(state.calls[0][0], "reserve_teacher_applicant_signup");
+  assert.equal(providerCalls, 0);
   assert.equal(state.cookie, false);
 });

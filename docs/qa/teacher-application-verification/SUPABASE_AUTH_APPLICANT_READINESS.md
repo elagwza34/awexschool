@@ -1,5 +1,7 @@
 # Teacher applicant onboarding with Supabase Auth
 
+This records the earlier Turnstile-based candidate. The [final CAPTCHA-free readiness report](FINAL_AUTH_APPLICANT_READINESS.md) supersedes it.
+
 **Production decision — NO-GO pending live confirmation and release approval.** This replaces the unreleased teacher-specific OTP candidate. The separate OTP migration, private OTP module, Resend settings, and OTP-only tests were removed from the release branch. Version `20261204123000` must stay unapplied.
 
 ## Flow and preserved behavior

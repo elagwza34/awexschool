@@ -46,20 +46,8 @@ test.afterAll(async () => {
 });
 
 for (const width of [375, 768, 1440]) {
-  test(`guest applicant signup renders with the Turnstile integration at ${width}px`, async ({ page }) => {
+  test(`guest applicant signup renders without CAPTCHA at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", (route) =>
-      route.fulfill({
-        contentType: "application/javascript",
-        body: `window.turnstile = {
-          render(container, options) {
-            container.dataset.widgetAction = options.action;
-            container.dataset.widgetSiteKey = options.sitekey;
-            return "preview-widget";
-          },
-          remove() {}
-        };`,
-      }));
     const response = await page.goto("/teachers/apply");
     expect(response?.status()).toBe(200);
     await expect(page).toHaveURL(/\/teachers\/apply$/);
@@ -69,8 +57,7 @@ for (const width of [375, 768, 1440]) {
     await expect(page.getByRole("button", { name: "إنشاء حساب متقدم وتأكيد البريد" })).toBeVisible();
     await expect(page.getByRole("button", { name: "إرسال طلب الانضمام" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "تسجيل الدخول", exact: true }).last()).toHaveAttribute("href", "/login?next=%2Fteachers%2Fapply");
-    await expect(page.locator('[data-widget-action="teacher_apply"]')).toHaveAttribute("data-widget-site-key", "local-preview-site-key");
-    await expect(page.locator('input[name="captchaToken"]')).toHaveValue("");
+    await expect(page.locator('input[name="captchaToken"], script[src*="turnstile"]')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
@@ -84,10 +71,27 @@ test("confirmed roleless applicants reach the application even when profile RLS 
     value: `base64-${encode({ access_token: token, refresh_token: "fixture", expires_at: expires, user: applicant })}`,
     url: baseURL!, httpOnly: true,
   }]);
-  await page.route("https://challenges.cloudflare.com/turnstile/**", (route) => route.abort());
   await page.goto("/teachers/apply");
   await expect(page.getByRole("button", { name: "إرسال طلب الانضمام" })).toBeVisible();
   await expect(page.getByRole("button", { name: "إنشاء حساب متقدم وتأكيد البريد" })).toHaveCount(0);
   await expect(page.locator("main input[name=email]")).toHaveCount(0);
+  await expect(page.locator('input[name="captchaToken"], script[src*="turnstile"]')).toHaveCount(0);
   await expect(page.getByRole("button", { name: "تسجيل الخروج" })).toBeVisible();
+});
+
+test("teacher application tracking retains its Turnstile action", async ({ page }) => {
+  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: `window.turnstile = {
+        render(container, options) {
+          container.dataset.fixtureAction = options.action;
+          return "tracking-widget";
+        },
+        remove() {}
+      };`,
+    }));
+  await page.goto("/teachers/track");
+  await expect(page.locator('[data-fixture-action="teacher_track"]')).toHaveCount(1);
+  await expect(page.locator('input[name="captchaToken"]')).toHaveValue("");
 });
