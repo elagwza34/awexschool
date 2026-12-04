@@ -1,16 +1,4 @@
 create schema liveschool_internal;
-create schema auth;
-create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
-create table public.profiles (user_id uuid primary key references auth.users(id));
-create function liveschool_internal.has_active_role(p_actor uuid, p_roles text[]) returns boolean
-language sql stable as $$ select p_actor = '11111111-1111-4111-8111-111111111111'::uuid and 'student' = any(p_roles) $$;
-
--- Record the production schedule in the fixture without running a background worker.
-create schema cron;
-create table cron.fixture_jobs (name text, schedule text, command text);
-create function cron.schedule(text,text,text) returns bigint language sql as $$
-  insert into cron.fixture_jobs values ($1,$2,$3) returning 1::bigint
-$$;
 
 create table public.subjects (id text primary key);
 create table public.grades (id text primary key);

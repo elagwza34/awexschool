@@ -1,14 +1,9 @@
 ﻿"use server";
 
 import { redirect } from "next/navigation";
-import { randomUUID } from "node:crypto";
 import { ownerClient, sessionClient } from "@/lib/supabase/server";
 import { readTeacherSessionAccount } from "./teacher-session";
-import { buildTeacherIntakeChallenge, readTrustedRequestIp, verifyTeacherCaptcha } from "./teacher-intake-security";
-import {
-  clearTeacherOtpChallenge, createTeacherOtp, readTeacherOtpChallenge, rememberTeacherOtpChallenge,
-  sendTeacherOtp, teacherOtpConfig, teacherOtpDigest,
-} from "./teacher-application-otp";
+import { buildTeacherIntakeChallenge, readTrustedRequestIp, teacherIntakeIpHash, verifyTeacherCaptcha } from "./teacher-intake-security";
 
 const field = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -53,61 +48,61 @@ export async function submitTeacherApplication(_previous: string, form: FormData
     return "راجع البيانات المطلوبة واختر صف واحد على الأقل. رابط الفيديو لازم يبدأ بـ HTTPS.";
   }
 
-  const config = teacherOtpConfig();
+  if (!await verifyTeacherCaptcha(form.get("captchaToken"), "teacher_apply")) return captchaRequired;
   const owner = ownerClient();
-  if (!owner || !config) return applicationUnavailable;
+  if (!owner) return applicationUnavailable;
   const profile = {
     fullName: full_name, phone, qualification, governorate, experience: Number(experience),
     bio, approach, grades: gradeIds, video,
   };
-  const id = randomUUID();
-  const { code, digest } = createTeacherOtp(config.secret, id);
-  const { data, error } = await owner.rpc("reserve_teacher_application_otp", {
-    p_challenge: id, p_digest: digest, p_email: email, p_subject_id: subject_id,
-    p_profile: profile, p_actor: linkedAccount?.user.id ?? null,
-  });
-  if (error || data !== email) return "تعذّر إرسال الكود. راجع البيانات أو حاول مرة تانية بعد قليل.";
-  await rememberTeacherOtpChallenge(id);
-  const sent = await sendTeacherOtp(config, email, code, randomUUID());
-  redirect(`/teachers/apply?verify=${sent ? "1" : "delivery"}`);
-}
-
-export async function resendTeacherApplicationOtp() {
-  const id = await readTeacherOtpChallenge();
-  const config = teacherOtpConfig();
-  const owner = ownerClient();
-  if (!id || !config || !owner) return applicationUnavailable;
-  const { code, digest } = createTeacherOtp(config.secret, id);
-  const { data, error } = await owner.rpc("reserve_teacher_application_otp", { p_challenge: id, p_digest: digest });
-  if (error || typeof data !== "string") return "انتظر دقيقة أو ابدأ طلبًا جديدًا إذا انتهت المحاولات.";
-  return await sendTeacherOtp(config, data, code, randomUUID())
-    ? "تم إرسال كود جديد. استخدم آخر كود وصلك."
-    : "تعذّر إرسال الكود. حاول مرة تانية بعد قليل.";
-}
-
-type TeacherOtpResult = { message: string; reference?: string };
-
-export async function verifyTeacherApplicationOtp(_previous: TeacherOtpResult, form: FormData): Promise<TeacherOtpResult> {
-  const invalid = { message: "الكود غير صحيح أو انتهت صلاحيته. اطلب كودًا جديدًا أو ابدأ طلبًا جديدًا." };
-  const id = await readTeacherOtpChallenge();
-  const code = field(form, "code");
-  const config = teacherOtpConfig();
-  const owner = ownerClient();
-  if (!id || !config || !owner || !/^\d{6}$/.test(code)) return invalid;
-  const client = await sessionClient(true);
-  if (!client) return invalid;
-  const account = await readTeacherSessionAccount(client);
-  const { data, error } = await owner.rpc("verify_teacher_application_otp", {
-    p_challenge: id, p_digest: teacherOtpDigest(config.secret, id, code), p_actor: account?.user.id ?? null,
-  });
-  if (error || typeof data !== "string") return invalid;
-  if (data === "duplicate") {
-    await clearTeacherOtpChallenge();
-    return { message: "يوجد بالفعل طلب قيد المراجعة لهذا البريد والمادة." };
+  const ip = await readTrustedRequestIp();
+  if (!linkedAccount) {
+    let reference;
+    try {
+      const { data, error } = await owner.rpc("submit_public_teacher_application", {
+        p_email: email, p_subject_id: subject_id, p_profile: profile, p_ip_hash: teacherIntakeIpHash(ip),
+      });
+      if (error || typeof data !== "string" || !uuid.test(data)) {
+        return "تعذّر إرسال الطلب. راجع البيانات أو تابع طلبك إذا كنت قد أرسلته من قبل.";
+      }
+      reference = data;
+    } catch {
+      return applicationUnavailable;
+    }
+    redirect(`/teachers/track?reference=${reference}`);
   }
-  if (!uuid.test(data)) return invalid;
-  await clearTeacherOtpChallenge();
-  return { message: "تم إرسال طلبك للمراجعة.", reference: data };
+  let challenge;
+  try {
+    challenge = buildTeacherIntakeChallenge({
+      purpose: "submit", actorId: linkedAccount.user.id, applicationId: null, email: null, ip,
+    });
+  } catch {
+    return captchaRequired;
+  }
+  let inserted;
+  try {
+    inserted = await owner.from("teacher_intake_challenges").insert(challenge).select("id").single();
+  } catch {
+    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
+    return applicationUnavailable;
+  }
+  if (inserted.error || !inserted.data?.id) {
+    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
+    return applicationUnavailable;
+  }
+
+  try {
+    const { data, error } = await client.rpc("submit_teacher_application", {
+      p_challenge: challenge.id, p_subject_id: subject_id, p_profile: profile,
+    });
+    if (error || !data) {
+      if (error?.code === "23505") return "فيه طلب قيد المراجعة للبريد والمادة دول بالفعل.";
+      return error?.message === "teacher_intake_challenge_invalid" ? captchaRequired : "تعذّر إرسال الطلب. جرّب مرة تانية.";
+    }
+    redirect(`/teachers/track?reference=${data}`);
+  } finally {
+    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
+  }
 }
 
 export async function trackTeacherApplication(_previous: string, form: FormData) {

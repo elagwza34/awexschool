@@ -32,8 +32,20 @@ test.afterAll(async () => {
 });
 
 for (const width of [375, 768, 1440]) {
-  test(`guest application and code step render at ${width}px`, async ({ page, baseURL }) => {
+  test(`guest application renders with the Turnstile integration at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
+    await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: `window.turnstile = {
+          render(container, options) {
+            container.dataset.widgetAction = options.action;
+            container.dataset.widgetSiteKey = options.sitekey;
+            return "preview-widget";
+          },
+          remove() {}
+        };`,
+      }));
     const response = await page.goto("/teachers/apply");
     expect(response?.status()).toBe(200);
     await expect(page).toHaveURL(/\/teachers\/apply$/);
@@ -42,21 +54,9 @@ for (const width of [375, 768, 1440]) {
     await expect(page.getByLabel("البريد الإلكتروني")).toHaveJSProperty("required", true);
     await expect(page.getByRole("combobox").locator('option[value="math"]')).toHaveText("الرياضيات");
     await expect(page.getByRole("checkbox", { name: "الصف الأول" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "إرسال كود التحقق" })).toBeVisible();
-    await expect(page.locator('input[name="captchaToken"], script[src*="turnstile"]')).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-
-    await page.goto("/teachers/apply?verify=1");
-    await expect(page.getByRole("link", { name: "بدء طلب جديد" })).toBeVisible();
-    await expect(page.getByLabel("كود التحقق")).toHaveCount(0);
-    await page.context().addCookies([{
-      name: "liveschool-teacher-application", value: "11111111-1111-4111-8111-111111111111",
-      url: baseURL!, httpOnly: true,
-    }]);
-    await page.reload();
-    await expect(page.getByLabel("كود التحقق")).toHaveAttribute("autocomplete", "one-time-code");
-    await expect(page.getByRole("button", { name: "إعادة إرسال الكود" })).toBeVisible();
-    await expect(page.locator('input[name="email"], input[name="challenge"]')).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "إرسال طلب الانضمام" })).toBeVisible();
+    await expect(page.locator('[data-widget-action="teacher_apply"]')).toHaveAttribute("data-widget-site-key", "local-preview-site-key");
+    await expect(page.locator('input[name="captchaToken"]')).toHaveValue("");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }

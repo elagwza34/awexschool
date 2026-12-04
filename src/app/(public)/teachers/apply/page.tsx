@@ -1,8 +1,8 @@
 ﻿import Link from "next/link";
 import { FormMessage } from "@/features/auth/auth-card";
 import { sessionClient } from "@/lib/supabase/server";
-import { LiveApplicationForm, TeacherApplicationOtpForm } from "@/features/teachers/live-application-form";
-import { readTeacherOtpChallenge, teacherOtpConfig } from "@/features/teachers/teacher-application-otp";
+import { LiveApplicationForm } from "@/features/teachers/live-application-form";
+import { readTeacherCaptchaPublicConfig } from "@/features/teachers/teacher-intake-security";
 import { readTeacherSessionAccount } from "@/features/teachers/teacher-session";
 
 export const metadata = { title: "انضم كمدرس" };
@@ -14,24 +14,12 @@ const fields = [
   ["qualification", "المؤهل", "text", "off", 160],
 ] as const;
 
-export default async function TeacherApplicationPage({ searchParams }: { searchParams: Promise<{ verify?: string }> }) {
-  const { verify } = await searchParams;
-  const otpEnabled = !!teacherOtpConfig();
-  if (otpEnabled && (verify === "1" || verify === "delivery")) {
-    const challenge = await readTeacherOtpChallenge();
-    return <div className="container-shell max-w-3xl py-10">
-      <h1 className="text-3xl font-bold">تأكيد البريد الإلكتروني</h1>
-      <section className="soft-card mt-6 p-5 sm:p-8">
-        {challenge ? <TeacherApplicationOtpForm deliveryFailed={verify === "delivery"} />
-          : <FormMessage error>انتهت جلسة التحقق. ابدأ طلبًا جديدًا.</FormMessage>}
-        <Link className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary underline" href="/teachers/apply">بدء طلب جديد</Link>
-      </section>
-    </div>;
-  }
+export default async function TeacherApplicationPage() {
   const client = await sessionClient();
   const account = client ? await readTeacherSessionAccount(client) : null;
   const linkedAccount = account?.roles.some((role) => role === "student" || role === "parent");
-  const [subjects, grades] = otpEnabled && client ? await Promise.all([
+  const captchaSiteKey = readTeacherCaptchaPublicConfig();
+  const [subjects, grades] = captchaSiteKey && client ? await Promise.all([
     client.from("subjects").select("id,name").order("name"),
     client.from("grades").select("id,name,stage_id,position").order("stage_id").order("position"),
   ]) : [];
@@ -40,9 +28,9 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
     <h1 className="text-3xl font-bold">انضم كمدرس</h1>
     <p className="mt-3 text-sm leading-7 text-muted-foreground">عرّفنا بتخصصك وخبرتك. بعد الإرسال هتستلم رقم متابعة للطلب.</p>
     <section className="soft-card mt-6 p-5 sm:p-8">
-      {!otpEnabled || !available ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
-        : <LiveApplicationForm>
-        {linkedAccount && <p className="rounded-lg border p-3 text-sm leading-7">هنرسل كود التحقق إلى بريد حسابك.</p>}
+      {!captchaSiteKey || !available ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
+        : <LiveApplicationForm captchaSiteKey={captchaSiteKey}>
+        {linkedAccount && <p className="rounded-lg border p-3 text-sm leading-7">سيتم تسجيل الطلب بالبريد الإلكتروني المؤكد لحسابك.</p>}
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-3 font-bold">بيانات التواصل والخبرة</legend>
           {!linkedAccount && <label className="grid gap-2 text-sm font-semibold">البريد الإلكتروني
