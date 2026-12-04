@@ -2,6 +2,7 @@
 import { signIn } from "@/features/auth/account-actions";
 import { AuthCard, EmailField, FormMessage, authLink } from "@/features/auth/auth-card";
 import { AuthSubmit, PasswordField } from "@/features/auth/form-controls";
+import { TeacherApplicationCta } from "@/features/auth/teacher-application-cta";
 
 export const metadata = { title: "تسجيل الدخول" };
 
@@ -23,5 +24,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       ليس لدي حساب <Link href="/register" className={authLink}>تسجيل جديد</Link>
     </p>
     <p className="text-center text-sm"><Link href="/register?message=code" className={authLink}>تفعيل البريد أو إعادة إرسال الكود</Link></p>
+    <TeacherApplicationCta />
   </AuthCard>;
 }

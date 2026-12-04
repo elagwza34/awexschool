@@ -1,0 +1,37 @@
+.public-bottom-actions {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  padding-block: .625rem calc(.625rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: var(--background);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / .08);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s;
+}
+
+.public-bottom-actions-space {
+  height: calc(4rem + env(safe-area-inset-bottom, 0px));
+}
+
+.public-bottom-actions-hidden,
+body:has([role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], dialog[open]) .public-bottom-actions {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+@media (width < 96rem) {
+  body:has(#mobile-navigation) .public-bottom-actions {
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-bottom-actions {
+    transition: none;
+  }
+}

@@ -23,6 +23,7 @@ export default defineConfig({
     timeout: 180_000,
     env: {
       LIVESCHOOL_ENV: "test",
+      LIVESCHOOL_SIGNUP_VERIFICATION_SECRET: "local-playwright-signup-verification-secret",
       NEXT_PUBLIC_LIVESCHOOL_ENV: "test",
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "",

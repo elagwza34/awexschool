@@ -43,7 +43,7 @@ export default async function HomeTwoPage() {
 
   return (
     <div id="school-platform" className={styles.home}>
-      <section className={styles.hero} aria-labelledby="home-title">
+      <section id="public-hero" className={styles.hero} aria-labelledby="home-title">
         <div className={styles.heroPhoto} aria-hidden="true">
           <PlatformHeroImage priority />
         </div>

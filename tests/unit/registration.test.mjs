@@ -32,10 +32,10 @@ test("registration rejects unsupported roles, invalid fields and password mismat
   ]) assert.equal(readRegistration(form(values)), null);
 });
 
-test("optional phone is omitted from signup metadata", () => {
-  assert.deepEqual(signupMetadata(readRegistration(form({ kind: "parent" }))), {
-    display_name: "Test Learner", account_kind: "parent",
-  });
+test("registration requires a phone number with digits", () => {
+  for (const phone of ["", "   ", "--------", "1234567"]) {
+    assert.equal(readRegistration(form({ phone })), null);
+  }
 });
 
 test("the final account-profile trigger maps parent metadata and defaults to student", () => {

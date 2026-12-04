@@ -4,7 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { defaultSocialLinks, type SocialLinksConfig } from "../../features/auth/social-links.ts";
+import { socialChannels, validSocialUrl, type SocialLinksConfig } from "../../features/auth/social-links.ts";
 import { readSupabaseEnvironment } from "@/config/environment";
 
 export function authConfig() {
@@ -63,11 +63,16 @@ export const isDemoEnabled = cache(async function () {
 
 export const getSocialLinks = cache(async function (): Promise<SocialLinksConfig> {
   const config = authConfig();
-  if (!config) return defaultSocialLinks;
+  if (!config) return {};
   const client = createClient(config.url, config.key, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
   });
   const { data } = await client.from("site_settings").select("social_links").maybeSingle();
-  return { ...defaultSocialLinks, ...data?.social_links };
+  const links: SocialLinksConfig = {};
+  for (const { id } of socialChannels) {
+    const href = validSocialUrl(id, data?.social_links?.[id]);
+    if (href) links[id] = href;
+  }
+  return links;
 });

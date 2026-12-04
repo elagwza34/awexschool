@@ -239,37 +239,45 @@ window.mountSchoolHome = function mountSchoolHome(root) {
   function films() {
     const pickSrc = v => { const w = innerWidth * Math.min(devicePixelRatio || 1, 2);
       return innerWidth < 700 && v.dataset.portrait ? v.dataset.portrait : w > 1500 && v.dataset.hd ? v.dataset.hd : v.dataset.sd || v.dataset.hd; };
-    const start = v => { if (!v.src) v.src = pickSrc(v); v.play().catch(() => {}); };
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const start = v => {
+      if (motion.matches) return;
+      v.autoplay = true;
+      if (!v.src) v.src = pickSrc(v);
+      v.play().catch(() => {});
+    };
     const videos = $$('video[data-film]');
-    const toggles = new Map();
+    const preferences = new Map();
     videos.forEach(v => {
-      const toggle = $('[data-film-toggle]', v.closest('section') ?? root);
-      const settings = { autoplay: !saveData && !calm };
-      toggles.set(v, settings);
+      const toggle = v.dataset.film === 'now' ? $('[data-film-motion]') : null;
+      const settings = { autoplay: !saveData && !motion.matches, paused: false };
+      preferences.set(v, settings);
       v.muted = true; v.playsInline = true;
       listen(v, 'playing', () => v.classList.add('on'));
+      const update = () => {
+        settings.autoplay = !motion.matches && !saveData && !settings.paused;
+        if (toggle) {
+          toggle.hidden = motion.matches || saveData;
+          toggle.setAttribute('aria-pressed', String(settings.paused));
+        }
+        if (!settings.autoplay) {
+          v.autoplay = false;
+          v.pause();
+          v.classList.remove('on');
+        } else if (v.getBoundingClientRect().bottom > 0 && v.getBoundingClientRect().top < innerHeight) {
+          start(v);
+        }
+      };
+      listen(motion, 'change', update);
       if (toggle) {
-        const update = () => {
-          toggle.toggleAttribute('data-playing', !v.paused);
-          const label = v.paused ? 'تشغيل فيديو الخلفية' : 'إيقاف فيديو الخلفية';
-          toggle.setAttribute('aria-label', label);
-          toggle.title = label;
-        };
-        listen(v, 'play', update);
-        listen(v, 'pause', update);
-        listen(v, 'error', update);
         listen(toggle, 'click', () => {
-          settings.autoplay = v.paused;
-          if (settings.autoplay) start(v);
-          else v.pause();
+          settings.paused = !settings.paused;
+          update();
         });
-        update();
-        toggle.hidden = false;
       }
       if (v.dataset.film === 'now') {
-        const autoplay = () => { if (settings.autoplay) start(v); };
-        if (document.readyState === 'complete') autoplay();
-        else listen(window, 'load', autoplay, { once: true });
+        if (document.readyState === 'complete') update();
+        else listen(window, 'load', update, { once: true });
       }
       cleanup.push(() => {
         v.pause();
@@ -280,7 +288,7 @@ window.mountSchoolHome = function mountSchoolHome(root) {
     if (!('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(es => es.forEach(e => {
       const v = e.target;
-      if (e.isIntersecting && toggles.get(v).autoplay) start(v);
+      if (e.isIntersecting && preferences.get(v).autoplay) start(v);
       else if (!e.isIntersecting && v.src) v.pause();
     }), { threshold: 0.15 });
     videos.forEach(v => io.observe(v));

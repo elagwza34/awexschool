@@ -7,11 +7,6 @@ globalThis.__phase02AuthState = state;
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier === "server-only") return { url: "data:text/javascript,", shortCircuit: true };
-    if (specifier === "next/headers") return {
-      url: "data:text/javascript,export async function cookies(){return {has:()=>false}}",
-      shortCircuit: true,
-    };
     if (specifier === "next/navigation") {
       return {
         url: `data:text/javascript,
@@ -22,6 +17,17 @@ registerHooks({
             throw error;
           }
         `,
+        shortCircuit: true,
+      };
+    }
+    if (specifier === "server-only") return { url: "data:text/javascript,", shortCircuit: true };
+    if (specifier === "next/headers") {
+      return {
+        url: `data:text/javascript,export async function cookies() {
+          const jar = globalThis.__phase02AuthState.cookies;
+          return { has: name => jar.has(name), get: name => jar.has(name) ? { value: jar.get(name) } : undefined,
+            set: (name, value) => jar.set(name, value), delete: name => jar.delete(name) };
+        }`,
         shortCircuit: true,
       };
     }
@@ -58,7 +64,8 @@ registerHooks({
   },
 });
 
-const { addUser, resetPassword, signOut, verifySignupCode } = await import("../../src/features/auth/account-actions.ts");
+const { addUser, resendSignupCode, resetPassword, saveSocialLinks, signIn, signOut, signUp, verifySignupCode } = await import("../../src/features/auth/account-actions.ts");
+const { writeSignupVerification } = await import("../../src/features/auth/signup-verification.ts");
 const previousOwnerEmail = process.env.LIVESCHOOL_OWNER_EMAIL;
 const previousFetch = globalThis.fetch;
 
@@ -110,7 +117,9 @@ test.beforeEach(() => {
     admin: null,
     account: { roles: ["owner"] },
     ownerClientCalls: 0,
+    cookies: new Map(),
   });
+  process.env.LIVESCHOOL_SIGNUP_VERIFICATION_SECRET = "test-only-verification-secret";
   delete process.env.LIVESCHOOL_OWNER_EMAIL;
 });
 
@@ -205,12 +214,14 @@ test("ordinary sign-out retains its successful account redirect", async () => {
 });
 
 test("OTP confirmation bootstraps the configured owner through the guarded RPC", async () => {
+  await writeSignupVerification("owner@example.com", Date.now());
   process.env.LIVESCHOOL_OWNER_EMAIL = " Owner@Example.com ";
   const admin = ownerAdmin();
   state.authConfig = { url: "http://127.0.0.1:54321", key: "test-key" };
   state.sessionClient = {
     auth: {
-      async verifyOtp() {
+      async verifyOtp(input) {
+        assert.deepEqual(input, { email: "owner@example.com", token: "123456", type: "email" });
         return {
           data: { user: {
             id: "11111111-1111-4111-8111-111111111111",
@@ -227,15 +238,17 @@ test("OTP confirmation bootstraps the configured owner through the guarded RPC",
     async json() { return { mailer_autoconfirm: false }; },
   });
 
-  const location = await redirected(verifySignupCode, { email: "owner@example.com", code: "123456" });
+  const location = await redirected(verifySignupCode, { email: "unrelated@example.com", code: "123456" });
 
   assert.equal(location, "/account");
+  assert.equal(state.cookies.size, 0);
   assert.deepEqual(admin.calls, [["rpc", "assign_owner_role", {
     account_id: "11111111-1111-4111-8111-111111111111",
   }]]);
 });
 
 test("OTP confirmation does not bootstrap an unconfigured or non-owner account", async () => {
+  await writeSignupVerification("student@example.test", Date.now());
   const admin = ownerAdmin();
   state.sessionClient = {
     auth: {
@@ -254,4 +267,103 @@ test("OTP confirmation does not bootstrap an unconfigured or non-owner account",
   assert.equal(location, "/account");
   assert.deepEqual(admin.calls, []);
   assert.equal(state.ownerClientCalls, 0);
+});
+
+test("OTP ignores posted email when the cookie is missing or altered", async () => {
+  state.sessionClient = { auth: { verifyOtp() { assert.fail("Auth must not be called"); } } };
+  const values = { email: "unrelated@example.com", code: "123456" };
+  assert.equal(await redirected(verifySignupCode, values), "/register?message=code");
+  await writeSignupVerification("student@example.test", Date.now());
+  const [name] = state.cookies.keys();
+  state.cookies.set(name, "tampered");
+  assert.equal(await redirected(verifySignupCode, values), "/register?message=code");
+});
+
+test("unconfirmed or reused OTP preserves context for a safe retry", async () => {
+  await writeSignupVerification("student@example.test", Date.now());
+  state.sessionClient = { auth: { async verifyOtp() { return { error: { code: "otp_expired" } }; } } };
+  assert.equal(await redirected(verifySignupCode, { code: "123456" }), "/register?message=code-invalid");
+  assert.equal(state.cookies.size, 1);
+});
+
+test("resend uses the trusted email and enforces a cooldown", async () => {
+  process.env.LIVESCHOOL_WEB_ORIGIN = "http://127.0.0.1:3000";
+  await writeSignupVerification("student@example.test", Date.now() - 1);
+  let calls = 0;
+  state.sessionClient = { auth: { async resend(input) {
+    calls += 1;
+    assert.equal(input.email, "student@example.test");
+    return { error: null };
+  } } };
+  assert.equal(await redirected(resendSignupCode, { email: "unrelated@example.com" }), "/register?message=resent");
+  assert.equal(await redirected(resendSignupCode), "/register?message=code-wait");
+  assert.equal(calls, 1);
+});
+
+test("signup rejects bogus phone values before calling Auth", async () => {
+  state.sessionClient = { auth: { signUp() { assert.fail("Auth must not be called"); } } };
+  for (const phone of ["", "   ", "--------"]) {
+    assert.equal(await redirected(signUp, { phone }), "/register?message=phone");
+  }
+});
+
+test("signup persists the required contact phone and starts an encrypted OTP context", async () => {
+  process.env.LIVESCHOOL_WEB_ORIGIN = "http://127.0.0.1:3000";
+  const email = "learner@example.test";
+  const phone = "01000000000";
+  state.sessionClient = { auth: { async signUp(input) {
+    assert.equal(input.email, email);
+    assert.equal(input.options.data.contact_phone, phone);
+    assert.equal("phone" in input, false);
+    return { data: { session: null }, error: null };
+  } } };
+  assert.equal(await redirected(signUp, {
+    name: "Test Learner", email, phone, kind: "student",
+    password: "local-test-password", confirmPassword: "local-test-password",
+  }), "/register?message=confirm");
+  assert.equal(state.cookies.size, 1);
+  assert.equal([...state.cookies.values()][0].includes(email), false);
+});
+
+test("existing confirmed users still sign in without providing a phone", async () => {
+  state.sessionClient = { auth: { async signInWithPassword(input) {
+    assert.deepEqual(input, { email: "learner@example.test", password: "local-test-password" });
+    return { error: null };
+  } } };
+  assert.equal(await redirected(signIn, {
+    email: "Learner@Example.Test", password: "local-test-password", next: "/student",
+  }), "/student");
+  assert.equal(state.cookies.size, 0);
+});
+
+test("non-owners cannot write platform social settings", async () => {
+  state.admin = { from() { assert.fail("settings must not be updated"); } };
+  for (const role of ["student", "parent", "admin"]) {
+    state.account = { roles: [role] };
+    assert.equal(await redirected(saveSocialLinks, { facebook: "https://facebook.com/liveschool" }), "/account?message=denied");
+  }
+});
+
+test("owner social settings save HTTPS platform URLs and omit cleared fields", async () => {
+  let stored;
+  const query = {
+    eq(key, value) { assert.deepEqual([key, value], ["id", true]); return query; },
+    select() { return query; },
+    async maybeSingle() { return { data: { id: true }, error: null }; },
+  };
+  state.admin = { from(table) {
+    assert.equal(table, "site_settings");
+    return { update(value) { stored = value; return query; } };
+  } };
+  assert.equal(await redirected(saveSocialLinks, {
+    facebook: "https://www.facebook.com/liveschool", whatsapp: "", instagram: "https://instagram.com/liveschool",
+    tiktok: "https://www.tiktok.com/@liveschool", youtube: "https://www.youtube.com/@liveschool",
+  }), "/admin/settings?social=saved#social-links");
+  assert.deepEqual(stored, { social_links: {
+    facebook: "https://www.facebook.com/liveschool", instagram: "https://instagram.com/liveschool",
+    tiktok: "https://www.tiktok.com/@liveschool", youtube: "https://www.youtube.com/@liveschool",
+  } });
+  for (const facebook of ["javascript:alert(1)", "https://facebook.com.example.com/liveschool"]) {
+    assert.equal(await redirected(saveSocialLinks, { facebook }), "/admin/settings?social=invalid#social-links");
+  }
 });

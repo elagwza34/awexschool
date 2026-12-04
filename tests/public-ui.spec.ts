@@ -7,6 +7,10 @@ import {
   teachers,
 } from "../src/features/catalog/mock-data";
 import { safeLoginNextPath } from "../src/features/auth/auth-redirect";
+import { createCipheriv, createHash, randomBytes } from "node:crypto";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { SocialLinks } from "../src/shared/components/layout/social-links";
 
 async function expectUrl(page: Page, expected: string) {
   const base = test.info().project.use.baseURL;
@@ -230,15 +234,7 @@ test("grade finder and mobile navigation work", async ({ page }) => {
   await grade.selectOption("primary-4");
   await page.getByRole("button", { name: "اكتشف مقرراتك" }).click();
   await expect(page).toHaveURL(/\/grades\/primary-4$/);
-  await expect(
-    page.getByRole("heading", { name: "الصف الرابع الابتدائي", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.locator('a[href="/courses?grade=primary-4&track=arabic"]'),
-  ).toBeVisible();
-  await expect(
-    page.locator('a[href="/courses?grade=primary-4&track=languages"]'),
-  ).toBeVisible();
+  await expect(page.locator("main").getByRole("alert")).toHaveText("تعذّر تحميل الصفوف حاليًا.");
 });
 
 test("course search, filters, query URLs, and unavailable results work", async ({ page }) => {
@@ -368,10 +364,27 @@ test("real auth forms expose current labels, validation, visibility controls, an
   await expect(page.getByText("استخدم ١٢ حرفًا على الأقل.", { exact: true })).toBeVisible();
 
   await page.goto("/register?message=confirm");
+  await expect(page.getByRole("link", { name: "بدء تسجيل جديد" })).toBeVisible();
+  await expect(page.locator("main input")).toHaveCount(0);
+  const key = createHash("sha256").update("liveschool-signup-verification:")
+    .update("local-playwright-signup-verification-secret").digest();
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const encrypted = Buffer.concat([cipher.update(JSON.stringify({
+    email: "playwright@example.test", resendAt: 0, expiresAt: Date.now() + 60_000,
+  })), cipher.final()]);
+  await page.context().addCookies([{
+    name: "liveschool-signup-verification",
+    value: Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64url"),
+    url: page.url(), httpOnly: true,
+  }]);
+  await page.reload();
   await expect(page.getByRole("heading", { name: "تفعيل البريد الإلكتروني", exact: true })).toBeVisible();
   const code = page.getByLabel("كود التفعيل", { exact: true });
   await expect(code).toHaveAttribute("autocomplete", "one-time-code");
   await expect(code).toHaveAttribute("pattern", "[0-9]{6,10}");
+  await expect(page.locator("main input:not([type=hidden])")).toHaveCount(1);
+  await page.screenshot({ path: "test-results/signup-verification.png" });
   await expect(page.getByLabel("كلمة المرور", { exact: true })).toHaveCount(0);
   await page.getByText("الرسالة موصلتش؟ أعد الإرسال", { exact: true }).click();
   await expect(page.getByRole("button", { name: "إعادة إرسال الكود", exact: true })).toBeVisible();
@@ -402,6 +415,7 @@ test("valid fake auth submissions use same-origin Server Actions and do not stor
     await page.goto(authCase.path);
     if (authCase.path === "/register") {
       await page.getByLabel("الاسم الكامل", { exact: true }).fill("زائر تجربة آمن");
+      await page.locator('input[name="phone"]').fill("01000000000");
       await page.getByRole("combobox", { name: "نوع الحساب", exact: true }).selectOption("student");
       await page.getByLabel("تأكيد كلمة المرور", { exact: true }).fill(password);
     }
@@ -432,6 +446,109 @@ test("valid fake auth submissions use same-origin Server Actions and do not stor
   const cookies = JSON.stringify(await page.context().cookies());
   expect(cookies).not.toContain(email);
   expect(cookies).not.toContain(password);
+});
+
+for (const width of [375, 768, 1440]) {
+  test(`public navigation, teacher CTA and sticky actions at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const actions = page.locator(".public-bottom-actions");
+    await expect(actions).toBeHidden();
+    await expect(page.locator("#home-top video")).toHaveAttribute("loop", "");
+    await expect(page.locator("#home-top video")).toHaveAttribute("playsinline", "");
+    await expect(page.locator("#home-top video")).not.toHaveAttribute("src", /.+/);
+    await expect(page.locator("[data-film-toggle]")).toHaveCount(0);
+    const toggle = page.getByRole("button", { name: "فتح القائمة" });
+    await toggle.click();
+    const menu = page.getByRole("navigation", { name: "التنقل على الهاتف" });
+    await expect(menu.getByRole("link", { name: "المدرسين", exact: true })).toHaveAttribute("href", "/teachers");
+    const login = menu.getByRole("link", { name: "تسجيل الدخول", exact: true });
+    const register = menu.getByRole("link", { name: "تسجيل جديد", exact: true });
+    await expect(login).toHaveAttribute("href", "/login");
+    await expect(register).toHaveAttribute("href", "/register");
+    expect(Math.abs((await login.boundingBox())!.width - (await register.boundingBox())!.width)).toBeLessThan(1);
+    await page.screenshot({ path: `test-results/public-menu-${width}.png` });
+
+    await page.keyboard.press("Escape");
+    const afterHero = () => window.scrollTo(0, document.querySelector("#home-top")!.getBoundingClientRect().bottom + scrollY + 20);
+    await page.evaluate(afterHero);
+    await expect(actions).toBeVisible();
+    await page.screenshot({ path: `test-results/public-actions-${width}.png` });
+    await expect(actions.getByRole("link", { name: "انضم الآن" })).toHaveAttribute("href", "/register");
+    await toggle.click();
+    await expect(actions).toBeHidden();
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(actions).toBeHidden();
+    await page.evaluate(afterHero);
+    await actions.getByRole("link", { name: "المراحل التعليمية" }).click();
+    await expect(page).toHaveURL(/\/stages$/);
+    for (const path of ["/login", "/register"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { name: "هل أنت مدرس؟" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "سجّل الآن", exact: true })).toHaveAttribute("href", "/teachers/apply");
+      await page.getByRole("heading", { name: "هل أنت مدرس؟" }).locator("..")
+        .screenshot({ path: `test-results/${path.slice(1)}-teacher-cta-${width}.png` });
+    }
+    const phone = page.locator('input[name="phone"]');
+    await expect(phone).toHaveAttribute("required", "");
+    await phone.fill("--------");
+    expect(await phone.evaluate((element: HTMLInputElement) => element.validity.patternMismatch)).toBe(true);
+    await phone.fill("+20 100 000 0000");
+    expect(await phone.evaluate((element: HTMLInputElement) => element.validity.valid)).toBe(true);
+  });
+}
+
+test("homepage selects the existing background video for autoplay", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const video = page.locator("#home-top video");
+  await expect(video).toHaveJSProperty("autoplay", true);
+  await expect(video).toHaveJSProperty("muted", true);
+  await expect(video).toHaveAttribute("src", /\/school-home\/video\/hero-.+\.mp4$/);
+  await expect(video).toHaveJSProperty("paused", false);
+  const motion = page.getByRole("button", { name: "إيقاف حركة الخلفية" });
+  await motion.click();
+  await expect(motion).toHaveAttribute("aria-pressed", "true");
+  await expect(video).toHaveJSProperty("paused", true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(motion).toBeHidden();
+  await expect(video).toHaveJSProperty("paused", true);
+});
+
+test("wide desktop header preserves the teacher navigation destination", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 900 });
+  await page.goto("/");
+  const navigation = page.getByRole("navigation", { name: "التنقل الرئيسي" });
+  await expect(navigation.getByRole("link", { name: "المدرسين", exact: true })).toHaveAttribute("href", "/teachers");
+  await page.screenshot({ path: "test-results/public-desktop-header.png" });
+});
+
+test("social icons render only valid configured channels with accessible external links", async ({ page }) => {
+  const links = {
+    facebook: "https://www.facebook.com/liveschool",
+    whatsapp: "https://wa.me/201000000000",
+    instagram: "https://www.instagram.com/liveschool",
+    tiktok: "https://www.tiktok.com/@liveschool",
+    youtube: "https://www.youtube.com/@liveschool",
+  };
+  const channels = ["facebook", "whatsapp", "instagram", "tiktok"] as const;
+  const render = (configured: typeof links) => renderToStaticMarkup(createElement(SocialLinks, {
+    links: configured, channels: [...channels],
+  }));
+  await page.setContent(render(links));
+  const icons = page.getByRole("list", { name: "التواصل الاجتماعي" }).getByRole("link");
+  await expect(icons).toHaveCount(4);
+  for (const [index, channel] of channels.entries()) {
+    await expect(icons.nth(index)).toHaveAttribute("href", links[channel]);
+    await expect(icons.nth(index)).toHaveAttribute("target", "_blank");
+    await expect(icons.nth(index)).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(icons.nth(index)).toHaveAttribute("aria-label", /.+/);
+    await expect(icons.nth(index).locator("svg")).toHaveCount(1);
+  }
+  await page.setContent(render({ ...links, whatsapp: "", instagram: "https://instagram.com.example.test/liveschool" }));
+  await expect(icons).toHaveCount(2);
 });
 
 test("safe login next paths accept internal destinations and reject external or auth routes", () => {

@@ -20,6 +20,15 @@ export function requestEmailSignup(
   });
 }
 
+export const registrationPhoneError = "اكتب رقم هاتف صحيح يحتوي على ٨ إلى ١٥ رقمًا.";
+export const registrationPhonePattern = String.raw`\+?\d(?:[\s\-\(\)]*\d){7,14}`;
+const phonePattern = new RegExp(`^(?:${registrationPhonePattern})$`);
+
+export function validRegistrationPhone(value: string) {
+  const phone = value.trim();
+  return phone.length <= 25 && phonePattern.test(phone);
+}
+
 export function readRegistration(form: FormData): Registration | null {
   const field = (name: string) => String(form.get(name) ?? "").trim();
   const displayName = field("name");
@@ -29,7 +38,7 @@ export function readRegistration(form: FormData): Registration | null {
   const phone = field("phone");
   if (displayName.length < 2 || displayName.length > 100 || !validRegistrationEmail(email) ||
       !validRegistrationPassword(password) || password !== String(form.get("confirmPassword") ?? "") ||
-      (phone && !/^\+?[\d ()-]{8,25}$/.test(phone)) || (kind !== "student" && kind !== "parent")) return null;
+      !validRegistrationPhone(phone) || (kind !== "student" && kind !== "parent")) return null;
   return { displayName, email, password, kind, phone };
 }
 
@@ -37,6 +46,6 @@ export function signupMetadata(registration: Registration) {
   return {
     display_name: registration.displayName,
     account_kind: registration.kind,
-    ...(registration.phone && { contact_phone: registration.phone }),
+    contact_phone: registration.phone,
   };
 }

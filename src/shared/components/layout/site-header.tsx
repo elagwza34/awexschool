@@ -17,7 +17,7 @@ const navigation = [
   { href: "/subjects", title: "المواد التعليمية" },
   { href: "/courses", title: "المقررات" },
   { href: "/groups", title: "المجموعات الدراسية" },
-  { href: "/teachers", title: "مدرسونا" },
+  { href: "/teachers", title: "المدرسين" },
   { href: "/faq", title: "الأسئلة الشائعة" },
 ];
 
@@ -119,10 +119,7 @@ export function SiteHeader({ socialLinks, dashboardHref }: { socialLinks: Social
                     { href: dashboardHref, title: "لوحة التحكم" },
                     { href: "/account", title: "تسجيل الخروج", logout: true },
                   ]
-                : [
-                    { href: "/login", title: "تسجيل الدخول" },
-                    { href: "/register", title: "ابدأ رحلتك" },
-                  ]),
+                : []),
           ].map((item) => {
             const { href, title } = item;
             const logout = "logout" in item && item.logout;
@@ -144,7 +141,15 @@ export function SiteHeader({ socialLinks, dashboardHref }: { socialLinks: Social
               </Link>
             )
           })}
-          <SocialLinks links={socialLinks} className="mt-3 border-t pt-4" showLabels />
+          {!dashboardHref && <div className="mt-3 grid grid-cols-2 gap-2 border-t pt-4">
+            <Button asChild variant="outline" className="min-h-11">
+              <Link href="/login" onClick={() => setOpen(false)}>تسجيل الدخول</Link>
+            </Button>
+            <Button asChild className="min-h-11">
+              <Link href="/register" onClick={() => setOpen(false)}>تسجيل جديد</Link>
+            </Button>
+          </div>}
+          <SocialLinks links={socialLinks} className="mt-3 justify-center" channels={["facebook", "whatsapp", "instagram", "tiktok"]} />
         </nav>
       )}
       {isHome && (

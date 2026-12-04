@@ -1,6 +1,11 @@
-import { MessageCircle, ArrowUpLeft } from "lucide-react";
 import { cn } from "@/shared/utils/class-names";
-import { socialChannels, type SocialLinksConfig } from "@/features/auth/social-links";
+import { socialChannels, validSocialUrl, type SocialLinksConfig } from "@/features/auth/social-links";
+
+const WhatsAppIcon = () => (
+  <svg aria-hidden="true" className="size-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2a10 10 0 0 0-8.7 15L2 22l5.1-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.6 15l-2.9.8.8-2.8A8.2 8.2 0 0 1 12 3.8ZM8.4 7.5c-.5 0-1.4.6-1.4 1.8 0 2.3 2.6 5.4 5.7 6.6 1.5.6 2.6.3 3.3-.2.5-.4.7-1.3.6-1.5-.1-.2-2-1.2-2.4-1.3-.3-.1-.4 0-.6.3l-.7.8c-.2.2-.4.1-.6 0-1.3-.6-2.3-1.5-3-2.8-.1-.2 0-.3.1-.4l.6-.7c.1-.2.1-.4 0-.6L9.2 8c-.2-.4-.4-.5-.8-.5Z" />
+  </svg>
+);
 
 const FacebookIcon = () => (
   <svg
@@ -52,26 +57,31 @@ const TiktokIcon = () => (
   </svg>
 );
 
-const platformIcons: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
-  whatsapp: MessageCircle,
+const platformIcons: Record<keyof SocialLinksConfig, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
+  whatsapp: WhatsAppIcon,
   facebook: FacebookIcon,
   instagram: InstagramIcon,
   youtube: YoutubeIcon,
   tiktok: TiktokIcon,
 };
 
-export function SocialLinks({ links, className, inverse = false, showLabels = false }: {
+export function SocialLinks({ links, className, inverse = false, showLabels = false, channels }: {
   links: SocialLinksConfig;
   className?: string;
   inverse?: boolean;
   showLabels?: boolean;
+  channels?: (keyof SocialLinksConfig)[];
 }) {
+  const items = (channels ?? socialChannels.map(({ id }) => id)).flatMap((id) => {
+    const href = validSocialUrl(id, links[id]);
+    const label = socialChannels.find((channel) => channel.id === id)?.label;
+    return href && label ? [{ id, href, label }] : [];
+  });
+  if (!items.length) return null;
   return (
     <ul aria-label="التواصل الاجتماعي" className={cn("flex flex-wrap items-center gap-2", className)}>
-      {socialChannels.map(({ id, label }) => {
-        const href = links[id];
-        if (!href?.startsWith("https://")) return null;
-        const Icon = platformIcons[id] ?? ArrowUpLeft;
+      {items.map(({ id, label, href }) => {
+        const Icon = platformIcons[id];
         return (
           <li key={id}>
             <a

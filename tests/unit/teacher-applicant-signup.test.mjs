@@ -13,6 +13,10 @@ registerHooks({
       url: "data:text/javascript,export async function rememberApplicantSignup(){globalThis.__applicantSignup.cookie=true}",
       shortCircuit: true,
     };
+    if (specifier === "@/features/auth/signup-verification") return {
+      url: "data:text/javascript,export const signupResendCooldown=60000; export async function writeSignupVerification(email){globalThis.__applicantSignup.verificationEmail=email}",
+      shortCircuit: true,
+    };
     if (specifier === "next/navigation") return {
       url: "data:text/javascript,export function redirect(path){throw new Error('redirect:'+path)}", shortCircuit: true,
     };
@@ -69,6 +73,7 @@ test("admitted signup uses Supabase signup and the existing callback without exp
     assert.equal(input.options.data.account_kind, "teacher_applicant");
     assert.equal(input.options.data.teacher_applicant_admission === admission.p_digest, false);
     assert.equal(state.cookie, true);
+    assert.equal(state.verificationEmail, "applicant@example.test");
   }
 });
 

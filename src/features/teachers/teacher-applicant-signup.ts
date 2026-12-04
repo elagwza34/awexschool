@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { requestEmailSignup, validRegistrationEmail, validRegistrationPassword } from "@/features/auth/registration";
 import { rememberApplicantSignup } from "@/features/auth/signup-continuation";
+import { signupResendCooldown, writeSignupVerification } from "@/features/auth/signup-verification";
 import { authConfig, ownerClient, sessionClient } from "@/lib/supabase/server";
 
 export async function signUpTeacherApplicant(_previous: string, form: FormData) {
@@ -35,6 +36,7 @@ export async function signUpTeacherApplicant(_previous: string, form: FormData) 
     display_name: name, account_kind: "teacher_applicant", teacher_applicant_admission: admission,
   });
   // Existing accounts and newly requested confirmations get the same response.
+  await writeSignupVerification(email, Date.now() + signupResendCooldown);
   await rememberApplicantSignup();
   redirect("/teachers/apply?message=confirm");
 }

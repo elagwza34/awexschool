@@ -1,4 +1,5 @@
 import { SiteFooter } from "@/shared/components/layout/site-footer";
+import { PublicBottomActions } from "@/features/home/public-bottom-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default function PublicLayout({
         {children}
       </main>
       <SiteFooter />
+      <PublicBottomActions />
     </div>
   );
 }

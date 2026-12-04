@@ -35,7 +35,7 @@ registerHooks({
               select(...args) { globalThis.__settingsReadCalls.push(['select', ...args]); return builder; },
               eq(...args) { globalThis.__settingsReadCalls.push(['eq', ...args]); return builder; },
               single() { globalThis.__settingsReadCalls.push(['single']); return Promise.resolve({ data: { demo_enabled: true }, error: null }); },
-              maybeSingle() { globalThis.__settingsReadCalls.push(['maybeSingle']); return Promise.resolve({ data: { social_links: { docs: 'https://example.test' } }, error: null }); },
+              maybeSingle() { globalThis.__settingsReadCalls.push(['maybeSingle']); return Promise.resolve({ data: { social_links: { facebook: 'https://facebook.com/school', instagram: 'https://instagram.com.example.test/school', whatsapp: '' } }, error: null }); },
             };
             return { from(table) { globalThis.__settingsReadCalls.push(['from', table]); return builder; } };
           }
@@ -57,7 +57,7 @@ test("public settings reads never filter on the ungranted id column", async () =
   const links = await getSocialLinks();
   const demo = await isDemoEnabled();
 
-  assert.equal(links.docs, "https://example.test");
+  assert.deepEqual(links, { facebook: "https://facebook.com/school" });
   assert.equal(demo, true);
   assert.deepEqual(globalThis.__settingsReadCalls, [
     ["from", "site_settings"],

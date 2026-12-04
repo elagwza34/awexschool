@@ -3,12 +3,13 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { authConfig, getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
-import { socialChannels, type SocialLinksConfig } from "./social-links";
-import { readRegistration, requestEmailSignup, signupMetadata } from "./registration";
+import { socialChannels, validSocialUrl, type SocialLinksConfig } from "./social-links";
+import { readRegistration, requestEmailSignup, signupMetadata, validRegistrationPhone } from "./registration";
 import { mutationOutcome } from "@/shared/utils/mutation-result";
 import { safeLoginNextPath } from "./auth-redirect";
 import { bootstrapOwner } from "./owner-bootstrap";
 import { confirmedSignupDestination } from "./signup-continuation";
+import { clearSignupVerification, readSignupVerification, signupResendCooldown, writeSignupVerification } from "./signup-verification";
 
 const managedRoles = new Set(["student", "parent", "teacher", "support", "manager", "admin"]);
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -20,33 +21,43 @@ export async function signIn(form: FormData) {
   if (!client) redirect("/login?message=unavailable");
   const requested = text(form, "next");
   const next = safeLoginNextPath(requested);
-  const result = await client.auth.signInWithPassword({
-    email: text(form, "email").toLowerCase(), password: String(form.get("password") ?? ""),
-  });
-  if (result.error?.code === "email_not_confirmed") redirect("/register?message=code");
+  const email = text(form, "email").toLowerCase();
+  const result = await client.auth.signInWithPassword({ email, password: String(form.get("password") ?? "") });
+  if (result.error?.code === "email_not_confirmed" && validEmail(email)) {
+    const context = await readSignupVerification();
+    if (context?.email !== email) await writeSignupVerification(email, Date.now() + signupResendCooldown);
+    redirect("/register?message=code");
+  }
   redirect(result.error ? `/login?message=login&next=${encodeURIComponent(next)}` : next);
 }
 
 export async function signUp(form: FormData) {
+  if (!validRegistrationPhone(text(form, "phone"))) redirect("/register?message=phone");
   const client = await sessionClient(true);
   const origin = process.env.LIVESCHOOL_WEB_ORIGIN;
   if (!client || !origin) redirect("/register?message=unavailable");
   const registration = readRegistration(form);
   if (!registration) redirect("/register?message=invalid");
   const { email, password } = registration;
-  const { error } = await requestEmailSignup(client, email, password, origin, signupMetadata(registration));
+  const { data, error } = await requestEmailSignup(client, email, password, origin, signupMetadata(registration));
   if (error) {
     console.warn("Signup request failed", { code: error.code, status: error.status });
     redirect(error.status === 429 ? "/register?message=wait" : "/register?message=signup");
   }
+  if (data.session) redirect("/account");
+  await writeSignupVerification(email, Date.now() + signupResendCooldown);
   redirect("/register?message=confirm");
 }
 
-export async function resendSignupCode(form: FormData) {
+export async function resendSignupCode() {
   const client = await sessionClient(true);
   const origin = process.env.LIVESCHOOL_WEB_ORIGIN;
-  const email = text(form, "email").toLowerCase();
-  if (!client || !origin || !validEmail(email)) redirect("/register?message=code-invalid");
+  const context = await readSignupVerification();
+  if (!context) redirect("/register?message=code");
+  if (!client || !origin) redirect("/register?message=code-failed");
+  if (context.resendAt > Date.now()) redirect("/register?message=code-wait");
+  const { email } = context;
+  await writeSignupVerification(email, Date.now() + signupResendCooldown);
   const { error } = await client.auth.resend({
     type: "signup", email,
     options: { emailRedirectTo: new URL("/account/callback", origin).toString() },
@@ -60,11 +71,13 @@ export async function resendSignupCode(form: FormData) {
 
 export async function verifySignupCode(form: FormData) {
   const client = await sessionClient(true);
-  const email = text(form, "email").toLowerCase();
+  const context = await readSignupVerification();
+  if (!context) redirect("/register?message=code");
   const token = text(form, "code");
-  if (!client || !validEmail(email) || !/^\d{6,10}$/.test(token)) redirect("/register?message=code-invalid");
-  const { data, error } = await client.auth.verifyOtp({ email, token, type: "email" });
+  if (!client || !/^\d{6,10}$/.test(token)) redirect("/register?message=code-invalid");
+  const { data, error } = await client.auth.verifyOtp({ email: context.email, token, type: "email" });
   if (error) redirect("/register?message=code-invalid");
+  await clearSignupVerification();
   const owner = await bootstrapOwner(data.user);
   redirect(owner === "failed" ? "/account?message=owner" : await confirmedSignupDestination());
 }
@@ -151,20 +164,12 @@ export async function changeDemoVisibility(form: FormData) {
 async function persistSocialLinks(form: FormData, destination: "/owner" | "/admin/settings") {
   const admin = await requireOwner();
   const links: SocialLinksConfig = {};
-  for (const { id, hosts } of socialChannels) {
+  for (const { id } of socialChannels) {
     const value = text(form, id);
     if (!value) continue;
-    let url: URL;
-    try {
-      url = new URL(value);
-    } catch {
-      redirect(`${destination}?social=invalid#social-links`);
-    }
-    if (value.length > 2048 || url.protocol !== "https:" || url.username || url.password || url.port ||
-      !hosts.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`))) {
-      redirect(`${destination}?social=invalid#social-links`);
-    }
-    links[id] = url.href;
+    const href = validSocialUrl(id, value);
+    if (!href) redirect(`${destination}?social=invalid#social-links`);
+    links[id] = href;
   }
   const result = await admin.from("site_settings").update({ social_links: links }).eq("id", true)
     .select("id").maybeSingle();

@@ -4,6 +4,19 @@ import { useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
+import { registrationPhoneError, registrationPhonePattern } from "./registration";
+
+export function RegistrationPhoneField() {
+  const id = useId();
+  return <div className="grid gap-2 text-sm">
+    <label className="font-semibold" htmlFor={id}>رقم الهاتف</label>
+    <input id={id} className="field" name="phone" dir="ltr" type="tel" autoComplete="tel" maxLength={25}
+      pattern={registrationPhonePattern} aria-describedby={`${id}-hint`} required
+      onInvalid={(event) => event.currentTarget.setCustomValidity(registrationPhoneError)}
+      onInput={(event) => event.currentTarget.setCustomValidity("")} />
+    <p id={`${id}-hint`} className="text-muted-foreground">{registrationPhoneError}</p>
+  </div>;
+}
 
 export function PasswordField({ name = "password", label = "كلمة المرور", fresh = false, describedBy }: {
   name?: string; label?: string; fresh?: boolean; describedBy?: string;

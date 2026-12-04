@@ -8,4 +8,11 @@ export const socialChannels = [
 
 export type SocialLinksConfig = Partial<Record<(typeof socialChannels)[number]["id"], string>>;
 
-export const defaultSocialLinks: SocialLinksConfig = { whatsapp: "https://wa.me/201033150405" };
+export function validSocialUrl(id: keyof SocialLinksConfig, value: unknown) {
+  if (typeof value !== "string" || value.length > 2048 || !URL.canParse(value)) return undefined;
+  const url = new URL(value);
+  const hosts = socialChannels.find((channel) => channel.id === id)?.hosts;
+  if (url.protocol !== "https:" || url.username || url.password || url.port ||
+      !hosts?.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`))) return undefined;
+  return url.href;
+}
