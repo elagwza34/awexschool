@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { authConfig, getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { socialChannels, type SocialLinksConfig } from "./social-links";
-import { readRegistration, signupMetadata } from "./registration";
+import { readRegistration, requestEmailSignup, signupMetadata } from "./registration";
 import { mutationOutcome } from "@/shared/utils/mutation-result";
 import { safeLoginNextPath } from "./auth-redirect";
 import { bootstrapOwner } from "./owner-bootstrap";
+import { confirmedSignupDestination } from "./signup-continuation";
 
 const managedRoles = new Set(["student", "parent", "teacher", "support", "manager", "admin"]);
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -33,10 +34,7 @@ export async function signUp(form: FormData) {
   const registration = readRegistration(form);
   if (!registration) redirect("/register?message=invalid");
   const { email, password } = registration;
-  const { error } = await client.auth.signUp({
-    email, password,
-    options: { emailRedirectTo: new URL("/account/callback", origin).toString(), data: signupMetadata(registration) },
-  });
+  const { error } = await requestEmailSignup(client, email, password, origin, signupMetadata(registration));
   if (error) {
     console.warn("Signup request failed", { code: error.code, status: error.status });
     redirect(error.status === 429 ? "/register?message=wait" : "/register?message=signup");
@@ -68,7 +66,7 @@ export async function verifySignupCode(form: FormData) {
   const { data, error } = await client.auth.verifyOtp({ email, token, type: "email" });
   if (error) redirect("/register?message=code-invalid");
   const owner = await bootstrapOwner(data.user);
-  redirect(owner === "failed" ? "/account?message=owner" : "/account");
+  redirect(owner === "failed" ? "/account?message=owner" : await confirmedSignupDestination());
 }
 
 function recoveryClient() {

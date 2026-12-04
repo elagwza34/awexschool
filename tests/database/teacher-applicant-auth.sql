@@ -1,0 +1,123 @@
+begin;
+
+create trigger applicant_fixture_profile after insert on auth.users
+  for each row execute function liveschool_internal.create_account_profile();
+create function pg_temp.assert_applicant(ok boolean, label text) returns void language plpgsql as $$
+begin
+  if ok is distinct from true then raise exception 'Applicant contract failed: %', label; end if;
+end;
+$$;
+
+select pg_temp.assert_applicant(
+  not has_function_privilege('anon', 'public.reserve_teacher_applicant_signup(text,text)', 'execute')
+  and not has_function_privilege('authenticated', 'public.submit_verified_teacher_application(uuid,text,jsonb)', 'execute')
+  and not has_table_privilege('anon', 'liveschool_internal.teacher_applicant_signups', 'insert'),
+  'browser cannot mint admissions, submit directly, or write private tables'
+);
+
+do $$
+declare
+  applicant_id uuid := gen_random_uuid();
+  admin_id uuid := gen_random_uuid();
+  student_id uuid := gen_random_uuid();
+  parent_id uuid := gen_random_uuid();
+  token text := gen_random_uuid()::text;
+  digest text := encode(sha256(convert_to(token, 'UTF8')), 'hex');
+  application_id uuid;
+  student_application uuid;
+  parent_application uuid;
+  metadata jsonb := jsonb_build_object('account_kind','teacher_applicant','teacher_applicant_admission',token);
+  details jsonb := '{"fullName":"Fixture Applicant","displayName":"Fixture Teacher","subject":"math","phone":"01000000000","qualification":"Education Degree","governorate":"Cairo","experience":5,"bio":"Classroom experience in multiple schools.","approach":"Guided practice with feedback.","grades":["primary-1"],"video":""}';
+begin
+  insert into auth.users (id,email,email_confirmed_at,raw_app_meta_data)
+    values (admin_id,'admin@example.test',now(),'{"liveschool_role":"admin"}');
+  insert into auth.users (id,email,raw_user_meta_data) values
+    (student_id,'student@example.test','{"account_kind":"student"}'),
+    (parent_id,'parent@example.test','{"account_kind":"parent"}');
+  perform pg_temp.assert_applicant((select role_code = 'student' from public.account_roles where user_id = student_id), 'student default preserved');
+  perform pg_temp.assert_applicant((select role_code = 'parent' from public.account_roles where user_id = parent_id), 'parent role preserved');
+
+  set local role service_role;
+  perform pg_temp.assert_applicant(public.reserve_teacher_applicant_signup('candidate@example.test', digest), 'server reserves signup');
+  perform pg_temp.assert_applicant(not public.reserve_teacher_applicant_signup(' CANDIDATE@example.test ', repeat('a',64)), 'normalized email cooldown');
+  reset role;
+  begin
+    insert into auth.users (id,email,raw_user_meta_data) values (gen_random_uuid(),'other@example.test',metadata);
+    raise exception 'Admission reused for different email';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into auth.users (id,email,email_confirmed_at,raw_user_meta_data)
+      values (gen_random_uuid(),'candidate@example.test',now(),metadata);
+    raise exception 'Applicant auto-confirmation was accepted';
+  exception when insufficient_privilege then null;
+  end;
+  insert into auth.users (id,email,raw_user_meta_data) values (applicant_id,'candidate@example.test',metadata);
+  perform pg_temp.assert_applicant(not exists (select 1 from public.account_roles where user_id = applicant_id), 'unconfirmed applicant has no role');
+  perform pg_temp.assert_applicant(not exists (select 1 from liveschool_internal.teacher_applicant_signups where teacher_applicant_signups.digest = encode(sha256(convert_to(token,'UTF8')),'hex')), 'admission consumed');
+  set local role service_role;
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(applicant_id,'math',details) is null, 'unconfirmed applicant cannot submit');
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(student_id,'math',details) is null, 'unconfirmed student cannot submit');
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(parent_id,'math',details) is null, 'unconfirmed parent cannot submit');
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(admin_id,'math',details) is null, 'unrelated roles cannot submit');
+  reset role;
+  update auth.users set email_confirmed_at = now() where id = applicant_id;
+  perform set_config('request.jwt.claim.sub', applicant_id::text, true);
+  set local role authenticated;
+  perform pg_temp.assert_applicant(public.is_current_teacher_applicant(), 'confirmed applicant recognized by session identity');
+  reset role;
+  set local role service_role;
+  application_id := public.submit_verified_teacher_application(applicant_id,'math',details);
+  perform pg_temp.assert_applicant(application_id is not null, 'application can now submit');
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(applicant_id,'math',details) is null, 'duplicate pending blocked');
+  reset role;
+  perform pg_temp.assert_applicant((select status = 'pending' and teacher_user_id is null and email_verified_at is not null
+    and requester_id is null and email = 'candidate@example.test' from public.teacher_applications where id = application_id), 'verified pending application and legacy tracking');
+  perform pg_temp.assert_applicant(not exists (select 1 from public.account_roles where user_id = applicant_id), 'submission grants no role');
+
+  update auth.users set email_confirmed_at = now() where id in (student_id, parent_id);
+  set local role service_role;
+  student_application := public.submit_verified_teacher_application(student_id,'math',details);
+  parent_application := public.submit_verified_teacher_application(parent_id,'math',details);
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(student_id,'math',details) is null, 'linked duplicate pending blocked');
+  reset role;
+  perform pg_temp.assert_applicant((select requester_id = student_id and status = 'pending' and teacher_user_id is null
+    from public.teacher_applications where id = student_application), 'student requester linkage preserved');
+  perform pg_temp.assert_applicant((select requester_id = parent_id and status = 'pending' and teacher_user_id is null
+    from public.teacher_applications where id = parent_application), 'parent requester linkage preserved');
+  update public.teacher_intake_rate_limits set attempt_count = 5 where scope = 'submit' and subject_key = 'user:' || student_id;
+  set local role service_role;
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(student_id,'science',details) is null, 'per-account limit applies across subjects');
+  reset role;
+  update public.teacher_intake_rate_limits set attempt_count = 20 where scope = 'submit'
+    and subject_key = 'ip:' || encode(sha256(convert_to('verified linked teacher applications', 'UTF8')), 'hex');
+  set local role service_role;
+  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(parent_id,'science',details) is null, 'linked cohort cap applies across accounts');
+  reset role;
+  update public.teacher_intake_rate_limits set attempt_count = 20 where scope = 'submit' and subject_key = 'ip:teacher-applicant-signup-global-hour';
+  set local role service_role;
+  perform pg_temp.assert_applicant(not public.reserve_teacher_applicant_signup('fresh@example.test', repeat('b',64)), 'signup cap applies across emails');
+  reset role;
+  perform pg_temp.assert_applicant(not exists (select 1 from liveschool_internal.teacher_applicant_signups where teacher_applicant_signups.digest = repeat('b',64)), 'global denial does not mint an admission');
+
+  set local role authenticated;
+  begin
+    perform public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details);
+    raise exception 'Applicant completed own onboarding';
+  exception when insufficient_privilege then null;
+  end;
+  perform set_config('request.jwt.claim.sub', admin_id::text, true);
+  perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details) is null, 'administrator cannot onboard pending applicant');
+  reset role;
+  update public.teacher_applications set status = 'accepted' where id = application_id;
+  set local role authenticated;
+  perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,null,details) is null, 'activation requires the verified email');
+  perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details) = applicant_id, 'administrator onboards accepted applicant');
+  perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details) is null, 'onboarding cannot replay');
+  reset role;
+  perform pg_temp.assert_applicant((select count(*) = 4 from auth.users), 'no duplicate Auth account created');
+  perform pg_temp.assert_applicant((select role_code = 'teacher' from public.account_roles where user_id = applicant_id), 'teacher role granted only during admin onboarding');
+end;
+$$;
+
+rollback;

@@ -7,6 +7,11 @@ globalThis.__phase02AuthState = state;
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "server-only") return { url: "data:text/javascript,", shortCircuit: true };
+    if (specifier === "next/headers") return {
+      url: "data:text/javascript,export async function cookies(){return {has:()=>false}}",
+      shortCircuit: true,
+    };
     if (specifier === "next/navigation") {
       return {
         url: `data:text/javascript,

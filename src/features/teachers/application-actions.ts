@@ -8,7 +8,6 @@ import { buildTeacherIntakeChallenge, readTrustedRequestIp, verifyTeacherCaptcha
 const field = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const applicationUnavailable = "تقديم المدرسين غير متاح حاليًا.";
-const accountRequired = "سجّل الدخول بحساب طالب أو ولي أمر نشط لإرسال طلب الانضمام.";
 const captchaRequired = "تعذّر التحقق الأمني. حاول مرة تانية.";
 const trackingUnavailable = "متابعة الطلبات غير متاحة حاليًا.";
 const trackingMissing = "الطلب غير موجود أو رقم المتابعة غير صحيح.";
@@ -23,8 +22,12 @@ const bestEffort = async (operation: () => PromiseLike<unknown>) => {
 export async function submitTeacherApplication(_previous: string, form: FormData) {
   const client = await sessionClient(true);
   if (!client) return applicationUnavailable;
-  const account = await readTeacherSessionAccount(client);
-  if (!account || !account.roles.some((role) => role === "student" || role === "parent")) return accountRequired;
+  const account = await readTeacherSessionAccount(client, true);
+  const linkedAccount = account?.roles.some((role) => role === "student" || role === "parent") ? account : null;
+  if (!account || (!linkedAccount && !account.applicant)) {
+    return "أكّد بريدك الإلكتروني وسجّل الدخول لإرسال الطلب.";
+  }
+  const email = account.user.email!.toLowerCase();
 
   const full_name = field(form, "fullName");
   const subject_id = field(form, "subject");
@@ -37,54 +40,36 @@ export async function submitTeacherApplication(_previous: string, form: FormData
   const video = field(form, "video");
   const gradeIds = [...new Set(form.getAll("grades").map(String))];
   const videoUrl = URL.canParse(video) ? new URL(video) : null;
-  if (full_name.length < 2 || full_name.length > 160 || !subject_id ||
-      !/^\+?[\d ()-]{8,25}$/.test(phone) || qualification.length < 2 || qualification.length > 160 ||
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "اكتب بريد إلكتروني صحيح.";
+  if (full_name.length < 2 || full_name.length > 160 || !subject_id || subject_id.length > 160 ||
+      !/^\+?[\d ()-]{8,25}$/.test(phone) || phone.replace(/\D/g, "").length < 8 ||
+      qualification.length < 2 || qualification.length > 160 ||
       governorate.length < 2 || governorate.length > 80 || !/^\d{1,2}$/.test(experience) || Number(experience) > 70 ||
       bio.length < 20 || bio.length > 1500 || approach.length < 10 || approach.length > 1000 ||
-      !gradeIds.length || gradeIds.length > 20 || (video && (video.length > 2048 || videoUrl?.protocol !== "https:" || videoUrl.username || videoUrl.password))) {
+      !gradeIds.length || gradeIds.length > 20 || gradeIds.some((id) => !id || id.length > 160) ||
+      (video && (video.length > 2048 || videoUrl?.protocol !== "https:" || videoUrl.username || videoUrl.password))) {
     return "راجع البيانات المطلوبة واختر صف واحد على الأقل. رابط الفيديو لازم يبدأ بـ HTTPS.";
   }
 
-  if (!await verifyTeacherCaptcha(form.get("captchaToken"), "teacher_apply")) return captchaRequired;
   const owner = ownerClient();
   if (!owner) return applicationUnavailable;
-  let challenge;
-  try {
-    challenge = buildTeacherIntakeChallenge({
-      purpose: "submit", actorId: account.user.id, applicationId: null, email: null,
-      ip: await readTrustedRequestIp(),
-    });
-  } catch {
-    return captchaRequired;
-  }
-  let inserted;
-  try {
-    inserted = await owner.from("teacher_intake_challenges").insert(challenge).select("id").single();
-  } catch {
-    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
-    return applicationUnavailable;
-  }
-  if (inserted.error || !inserted.data?.id) {
-    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
-    return applicationUnavailable;
-  }
-
   const profile = {
     fullName: full_name, phone, qualification, governorate, experience: Number(experience),
     bio, approach, grades: gradeIds, video,
   };
+  let reference: string;
   try {
-    const { data, error } = await client.rpc("submit_teacher_application", {
-      p_challenge: challenge.id, p_subject_id: subject_id, p_profile: profile,
+    const { data, error } = await owner.rpc("submit_verified_teacher_application", {
+      p_actor: account.user.id, p_subject_id: subject_id, p_profile: profile,
     });
-    if (error || !data) {
-      if (error?.code === "23505") return "فيه طلب قيد المراجعة للبريد والمادة دول بالفعل.";
-      return error?.message === "teacher_intake_challenge_invalid" ? captchaRequired : "تعذّر إرسال الطلب. جرّب مرة تانية.";
+    if (error || typeof data !== "string" || !uuid.test(data)) {
+      return "تعذّر إرسال الطلب. راجع البيانات أو تابع طلبك إذا كنت قد أرسلته من قبل.";
     }
-    redirect(`/teachers/track?reference=${data}`);
-  } finally {
-    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
+    reference = data;
+  } catch {
+    return applicationUnavailable;
   }
+  redirect(`/teachers/track?reference=${reference}`);
 }
 
 export async function trackTeacherApplication(_previous: string, form: FormData) {

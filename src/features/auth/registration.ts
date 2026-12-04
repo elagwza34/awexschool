@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 export type Registration = {
   displayName: string;
   email: string;
@@ -6,8 +8,17 @@ export type Registration = {
   phone: string;
 };
 
-const validEmail = (email: string) => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-const validPassword = (password: string) => password.length >= 12 && Buffer.byteLength(password) <= 72;
+export const validRegistrationEmail = (email: string) => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+export const validRegistrationPassword = (password: string) => password.length >= 12 && Buffer.byteLength(password) <= 72;
+
+export function requestEmailSignup(
+  client: SupabaseClient, email: string, password: string, origin: string, data: Record<string, string>,
+) {
+  return client.auth.signUp({
+    email, password,
+    options: { emailRedirectTo: new URL("/account/callback", origin).toString(), data },
+  });
+}
 
 export function readRegistration(form: FormData): Registration | null {
   const field = (name: string) => String(form.get(name) ?? "").trim();
@@ -16,8 +27,8 @@ export function readRegistration(form: FormData): Registration | null {
   const password = String(form.get("password") ?? "");
   const kind = field("kind");
   const phone = field("phone");
-  if (displayName.length < 2 || displayName.length > 100 || !validEmail(email) ||
-      !validPassword(password) || password !== String(form.get("confirmPassword") ?? "") ||
+  if (displayName.length < 2 || displayName.length > 100 || !validRegistrationEmail(email) ||
+      !validRegistrationPassword(password) || password !== String(form.get("confirmPassword") ?? "") ||
       (phone && !/^\+?[\d ()-]{8,25}$/.test(phone)) || (kind !== "student" && kind !== "parent")) return null;
   return { displayName, email, password, kind, phone };
 }

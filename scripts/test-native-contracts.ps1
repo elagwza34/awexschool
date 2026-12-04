@@ -63,6 +63,20 @@ try {
     Invoke-FixtureSql reporting024 @('-f', $file)
   }
   Write-Output 'remedial classes, meetings and messaging SQL contract PASS'
+
+  Invoke-FixtureSql postgres @('-c', 'create database public_teacher_intake')
+  Invoke-FixtureSql public_teacher_intake @('-f', 'tests/database/public-teacher-intake-baseline.sql')
+  $authorization = Get-Content -Raw 'supabase/migrations/20261126170000_phase02_authorization_isolation.sql'
+  $limiter = [regex]::Match($authorization, '(?s)create or replace function liveschool_internal\.consume_teacher_intake_limit\(.*?\$function\$;')
+  if (!$limiter.Success) { throw 'Could not load the canonical teacher intake limiter' }
+  Invoke-FixtureSql public_teacher_intake @('-c', $limiter.Value)
+  foreach ($file in 'supabase/migrations/20261204120000_public_teacher_applications.sql',
+    'tests/database/public-teacher-intake.sql',
+    'supabase/migrations/20261204124500_teacher_applicant_auth.sql',
+    'tests/database/teacher-applicant-auth.sql') {
+    Invoke-FixtureSql public_teacher_intake @('-f', $file)
+  }
+  Write-Output 'public teacher intake and applicant Auth SQL contracts PASS'
 } finally {
   if ($started) {
     & "$PgBin/pg_ctl.exe" -D $data -m fast -w stop
