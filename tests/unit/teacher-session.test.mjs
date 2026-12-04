@@ -48,7 +48,18 @@ test("teacher session identity returns only active account roles for authorized 
     user: { id: userId, email: "user@example.com", email_confirmed_at: "2026-11-25T00:00:00Z" },
     name: "User",
     roles: ["student", "parent"],
+    applicant: false,
   });
   assert.equal(session.calls.some(([name, table]) => name === "from" && table === "profiles"), true);
   assert.equal(session.calls.some(([name, table]) => name === "from" && table === "account_roles"), true);
+});
+
+test("roleless verified applicants use the private identity RPC when profile RLS hides their row", async () => {
+  const session = client({ profile: { data: null, error: null }, roles: { data: [], error: null } });
+  session.rpc = async (name) => {
+    assert.equal(name, "is_current_teacher_applicant");
+    return { data: true, error: null };
+  };
+  assert.equal(await readTeacherSessionAccount(session), null);
+  assert.equal((await readTeacherSessionAccount(session, true)).applicant, true);
 });

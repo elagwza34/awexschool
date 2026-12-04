@@ -14,6 +14,7 @@ export async function onboardTeacher(applicationId: string | null, _previous: st
   const field = (name: string) => String(form.get(name) ?? "").trim();
   const email = field("email").toLowerCase();
   const password = String(form.get("password") ?? "");
+  const reuseApplicantAccount = !!applicationId && password === "";
   const grades = [...new Set(form.getAll("grades").map(String))];
   const profile = {
     fullName: field("fullName"), displayName: field("displayName"), phone: field("phone"),
@@ -23,7 +24,8 @@ export async function onboardTeacher(applicationId: string | null, _previous: st
   };
   const video = URL.canParse(profile.video) ? new URL(profile.video) : null;
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      email === process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase() || password.length < 12 || Buffer.byteLength(password) > 72 ||
+      email === process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase() ||
+      (!reuseApplicantAccount && (password.length < 12 || Buffer.byteLength(password) > 72)) ||
       profile.displayName.length < 2 || profile.displayName.length > 100 || profile.fullName.length < 2 || profile.fullName.length > 160 ||
       !/^\+?[\d ()-]{8,25}$/.test(profile.phone) || profile.governorate.length < 2 || profile.governorate.length > 80 ||
       profile.qualification.length < 2 || profile.qualification.length > 160 || !/^\d{1,2}$/.test(profile.experience) || Number(profile.experience) > 70 ||
@@ -39,6 +41,14 @@ export async function onboardTeacher(applicationId: string | null, _previous: st
     client.from("grades").select("id").in("id", grades),
   ]);
   if (!subject.data || validGrades.data?.length !== grades.length) return "اختار مادة وصفوف موجودة في القائمة.";
+
+  if (reuseApplicantAccount) {
+    const { data, error } = await client.rpc("complete_verified_teacher_applicant", {
+      p_application: applicationId, p_email: email, p_profile: profile,
+    });
+    if (error || typeof data !== "string" || !uuid.test(data)) return "يتعذّر تفعيل حساب المتقدم. راجع حالة الطلب والحساب.";
+    redirect(`/admin/teachers?message=added&created=${data}`);
+  }
 
   const owner = ownerClient();
   if (!owner) return "إنشاء حساب المدرس غير متاح حاليًا.";

@@ -25,6 +25,7 @@ function decodePath(value: string) {
 export function safeLoginNextPath(value: unknown, fallback = "/account?from=login") {
   if (typeof value !== "string" || hasUnsafePathSyntax(value)) return fallback;
   const decoded = decodePath(value);
+  if (decoded === "/teachers/apply") return value;
   if (!decoded || !loginDestinations.test(decoded) || authenticationRoutes.test(decoded)) return fallback;
   return value;
 }

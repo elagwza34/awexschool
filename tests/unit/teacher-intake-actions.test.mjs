@@ -49,7 +49,7 @@ registerHooks({
     }
     if (specifier === "@/features/teachers/teacher-session" || specifier === "./teacher-session") {
       return {
-        url: "data:text/javascript,export async function readTeacherSessionAccount() { const account = globalThis.__teacherAccount; return account?.user?.email && account.user.email_confirmed_at ? account : null; }",
+        url: "data:text/javascript,export async function readTeacherSessionAccount() { const account = globalThis.__teacherAccount; return account?.user?.email && account.user.email_confirmed_at ? { ...account, applicant: globalThis.__teacherApplicant === true } : null; }",
         shortCircuit: true,
       };
     }
@@ -166,6 +166,7 @@ function account(roles = ["student"], overrides = {}) {
 }
 
 function reset({ session, owner, captcha = true, currentAccount = account() } = {}) {
+  globalThis.__teacherApplicant = false;
   globalThis.__teacherAccount = currentAccount;
   globalThis.__teacherCaptcha = captcha;
   globalThis.__teacherSessionClient = session ?? fakeClient();
@@ -247,22 +248,23 @@ test("application submission discards its challenge when insertion fails or is a
   }
 });
 
-test("applications without a linked confirmed account require a contact email before CAPTCHA", async () => {
+test("application submission rejects guests and unconfirmed or unauthorized accounts before CAPTCHA", async () => {
   for (const currentAccount of [null, account(["teacher"]), account(["student"], {
     user: { id: userId, email: "student@example.com", email_confirmed_at: null },
   })]) {
     reset({ currentAccount });
     const result = await actions.submitTeacherApplication("", applicationForm({ email: "" }));
-    assert.match(result, /بريد إلكتروني صحيح/);
+    assert.match(result, /أكّد بريدك الإلكتروني/);
     assert.equal(globalThis.__teacherCaptchaCalls.length, 0);
     assert.equal(globalThis.__teacherOwnerCalls, 0);
   }
 });
 
-test("guest intake sends validated data only to the server-only submission RPC", async () => {
+test("native-confirmed applicants submit by session identity via the server-only RPC", async () => {
   const session = fakeClient({ user: null });
   const owner = fakeClient({ rpcResult: { data: applicationId, error: null } });
-  reset({ currentAccount: null, session, owner });
+  reset({ currentAccount: account([]), session, owner });
+  globalThis.__teacherApplicant = true;
 
   await assert.rejects(actions.submitTeacherApplication("", applicationForm({ email: " Guest@Example.com " })),
     new RegExp(`redirect:/teachers/track\\?reference=${applicationId}`));
@@ -271,10 +273,11 @@ test("guest intake sends validated data only to the server-only submission RPC",
   assert.equal(owner.calls.length, 1);
   const [[method, name, input]] = owner.calls;
   assert.equal(method, "rpc");
-  assert.equal(name, "submit_public_teacher_application");
-  assert.equal(input.p_email, "guest@example.com");
+  assert.equal(name, "submit_verified_teacher_applicant");
+  assert.equal(input.p_actor, userId);
+  assert.equal("p_email" in input, false);
   assert.equal(input.p_subject_id, "math");
-  assert.match(input.p_ip_hash, /^[a-f0-9]{64}$/);
+  assert.equal("p_ip_hash" in input, false);
   assert.equal("requester_id" in input.p_profile, false);
 });
 
@@ -443,6 +446,23 @@ test("onboarding delegates active-role verification to the canonical RPC and use
       user_metadata: { display_name: "مدرس تجريبي" }, app_metadata: { liveschool_role: "student" },
     },
   ]]);
+});
+
+test("administrator onboarding reuses an accepted applicant account without calling Auth Admin", async () => {
+  const session = fakeClient({
+    results: { subjects: { data: { id: "math" } }, grades: { data: [{ id: "primary-1" }] } },
+    rpcResult: { data: userId, error: null },
+  });
+  reset({ session, currentAccount: account(["admin"]) });
+  await assert.rejects(
+    () => onboardTeacher(applicationId, "", applicationForm({ email: "applicant@example.test", password: "", grades: ["primary-1"] })),
+    /redirect:\/admin\/teachers\?message=added&created=/,
+  );
+  const [, rpc, payload] = session.calls.find(([name]) => name === "rpc");
+  assert.equal(rpc, "complete_verified_teacher_applicant");
+  assert.equal(payload.p_application, applicationId);
+  assert.equal(payload.p_email, "applicant@example.test");
+  assert.equal(globalThis.__teacherOwnerCalls, 0);
 });
 
 test("onboarding compensates when the canonical RPC rejects the target role", async () => {

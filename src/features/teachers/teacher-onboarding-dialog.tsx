@@ -14,7 +14,7 @@ export type TeacherApplicationDraft = {
   subject_id: string;
   details: {
     phone?: string; governorate?: string; qualification?: string; experience?: number;
-    bio?: string; approach?: string; video?: string; grades?: string[];
+    bio?: string; approach?: string; video?: string; grades?: string[]; verified_applicant?: string;
   } | null;
 };
 
@@ -26,6 +26,7 @@ export function TeacherOnboardingDialog({ application, subjects, grades }: {
   const [error, submit, pending] = useActionState(onboardTeacher.bind(null, application?.id ?? null), "");
   const router = useRouter();
   const details = application?.details;
+  const usesApplicantAccount = !!details?.verified_applicant;
   const label = application ? "استكمال قبول المدرس" : "إنشاء حساب مدرس";
   return (
     <Dialog defaultOpen={!!application} onOpenChange={(open) => {
@@ -35,7 +36,9 @@ export function TeacherOnboardingDialog({ application, subjects, grades }: {
       <DialogContent dir="rtl" className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:max-w-2xl sm:p-6">
         <DialogHeader className="pe-12 text-start">
           <DialogTitle>{label}</DialogTitle>
-          <DialogDescription>{application ? "راجع بيانات الطلب وحدّد كلمة مرور للحساب قبل الحفظ." : "احفظ بيانات الحساب والملف الشخصي للمدرس في خطوة واحدة."}</DialogDescription>
+          <DialogDescription>{usesApplicantAccount ? "راجع بيانات الطلب لتفعيل حساب المتقدم الحالي كمدرس."
+            : application ? "راجع بيانات الطلب وحدّد كلمة مرور للحساب قبل الحفظ."
+            : "احفظ بيانات الحساب والملف الشخصي للمدرس في خطوة واحدة."}</DialogDescription>
         </DialogHeader>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <form className="grid gap-4" onSubmit={(event) => {
@@ -57,7 +60,7 @@ export function TeacherOnboardingDialog({ application, subjects, grades }: {
                   dir={type === "email" || type === "tel" ? "ltr" : undefined} readOnly={name === "email" && !!application} required />
               </label>
             ))}
-            <PasswordField fresh />
+            {!usesApplicantAccount && <PasswordField fresh />}
             <label className="grid gap-2 text-sm font-semibold">سنوات الخبرة
               <input className="field" name="experience" type="number" min={0} max={70} defaultValue={details?.experience} required />
             </label>

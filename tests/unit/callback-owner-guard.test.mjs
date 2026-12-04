@@ -9,6 +9,14 @@ globalThis.__callbackAutoConfirm = false;
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "server-only") return { url: "data:text/javascript,", shortCircuit: true };
+    if (specifier === "@/features/auth/signup-continuation") {
+      return { url: new URL("../../src/features/auth/signup-continuation.ts", import.meta.url).href, shortCircuit: true };
+    }
+    if (specifier === "next/headers") return {
+      url: "data:text/javascript,export async function cookies(){return {has:()=>globalThis.__applicantReturn,delete:()=>{globalThis.__applicantReturn=false}}}",
+      shortCircuit: true,
+    };
     if (specifier === "next/server") {
       return {
         url: "data:text/javascript,export class NextResponse { static redirect(url) { return { location: url.href }; } }",
@@ -49,6 +57,14 @@ process.env.LIVESCHOOL_WEB_ORIGIN = "http://localhost:3000";
 globalThis.fetch = async () => ({
   ok: true,
   async json() { return { mailer_autoconfirm: globalThis.__callbackAutoConfirm }; },
+});
+
+test("applicant confirmation returns only to the fixed application route", async () => {
+  globalThis.__callbackEmail = "applicant@example.test";
+  globalThis.__applicantReturn = true;
+  const response = await GET(new Request("http://localhost:3000/account/callback?code=test&next=https://example.test"));
+  assert.equal(response.location, "http://localhost:3000/teachers/apply");
+  assert.equal(globalThis.__applicantReturn, false);
 });
 
 test.after(() => {

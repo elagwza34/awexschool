@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { ownerClient, sessionClient } from "@/lib/supabase/server";
 import { readTeacherSessionAccount } from "./teacher-session";
-import { buildTeacherIntakeChallenge, readTrustedRequestIp, teacherIntakeIpHash, verifyTeacherCaptcha } from "./teacher-intake-security";
+import { buildTeacherIntakeChallenge, readTrustedRequestIp, verifyTeacherCaptcha } from "./teacher-intake-security";
 
 const field = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -22,9 +22,12 @@ const bestEffort = async (operation: () => PromiseLike<unknown>) => {
 export async function submitTeacherApplication(_previous: string, form: FormData) {
   const client = await sessionClient(true);
   if (!client) return applicationUnavailable;
-  const account = await readTeacherSessionAccount(client);
+  const account = await readTeacherSessionAccount(client, true);
   const linkedAccount = account?.roles.some((role) => role === "student" || role === "parent") ? account : null;
-  const email = (linkedAccount?.user.email ?? field(form, "email")).toLowerCase();
+  if (!account || (!linkedAccount && !account.applicant)) {
+    return "أكّد بريدك الإلكتروني وسجّل الدخول لإرسال الطلب.";
+  }
+  const email = account.user.email!.toLowerCase();
 
   const full_name = field(form, "fullName");
   const subject_id = field(form, "subject");
@@ -55,12 +58,11 @@ export async function submitTeacherApplication(_previous: string, form: FormData
     fullName: full_name, phone, qualification, governorate, experience: Number(experience),
     bio, approach, grades: gradeIds, video,
   };
-  const ip = await readTrustedRequestIp();
   if (!linkedAccount) {
     let reference;
     try {
-      const { data, error } = await owner.rpc("submit_public_teacher_application", {
-        p_email: email, p_subject_id: subject_id, p_profile: profile, p_ip_hash: teacherIntakeIpHash(ip),
+      const { data, error } = await owner.rpc("submit_verified_teacher_applicant", {
+        p_actor: account.user.id, p_subject_id: subject_id, p_profile: profile,
       });
       if (error || typeof data !== "string" || !uuid.test(data)) {
         return "تعذّر إرسال الطلب. راجع البيانات أو تابع طلبك إذا كنت قد أرسلته من قبل.";
@@ -74,7 +76,7 @@ export async function submitTeacherApplication(_previous: string, form: FormData
   let challenge;
   try {
     challenge = buildTeacherIntakeChallenge({
-      purpose: "submit", actorId: linkedAccount.user.id, applicationId: null, email: null, ip,
+      purpose: "submit", actorId: linkedAccount.user.id, applicationId: null, email: null, ip: await readTrustedRequestIp(),
     });
   } catch {
     return captchaRequired;
