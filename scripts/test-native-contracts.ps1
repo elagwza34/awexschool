@@ -62,10 +62,12 @@ try {
   if (!$limiter.Success) { throw 'Could not load the canonical teacher intake limiter' }
   Invoke-FixtureSql public_teacher_intake @('-c', $limiter.Value)
   foreach ($file in 'supabase/migrations/20261204120000_public_teacher_applications.sql',
-    'tests/database/public-teacher-intake.sql') {
+    'tests/database/public-teacher-intake.sql',
+    'supabase/migrations/20261204123000_teacher_application_email_otp.sql',
+    'tests/database/teacher-application-email-otp.sql') {
     Invoke-FixtureSql public_teacher_intake @('-f', $file)
   }
-  Write-Output 'public teacher intake SQL contract PASS'
+  Write-Output 'public teacher intake and email OTP SQL contracts PASS'
 } finally {
   if ($started) {
     & "$PgBin/pg_ctl.exe" -D $data -m fast -w stop

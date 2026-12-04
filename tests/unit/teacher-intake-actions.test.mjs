@@ -53,6 +53,19 @@ registerHooks({
         shortCircuit: true,
       };
     }
+    if (specifier === "./teacher-application-otp") {
+      return {
+        url: `data:text/javascript,
+          export function teacherOtpConfig() { return { secret: 'isolated-fixture' }; }
+          export function createTeacherOtp() { return { code: '123456', digest: 'a'.repeat(64) }; }
+          export function teacherOtpDigest(_, id, code) { return id + ':' + code; }
+          export async function rememberTeacherOtpChallenge(id) { globalThis.__teacherOtpId = id; }
+          export async function readTeacherOtpChallenge() { return globalThis.__teacherOtpId; }
+          export async function clearTeacherOtpChallenge() { globalThis.__teacherOtpId = null; }
+          export async function sendTeacherOtp(_, email) { globalThis.__teacherOtpEmails.push(email); return true; }`,
+        shortCircuit: true,
+      };
+    }
     if (specifier === "@/features/teachers/teacher-intake-security" || specifier === "./teacher-intake-security") {
       return {
         url: `data:text/javascript,
@@ -179,6 +192,8 @@ function reset({ session, owner, captcha = true, currentAccount = account() } = 
   globalThis.__teacherOwnerCalls = 0;
   globalThis.__teacherCaptchaCalls = [];
   globalThis.__teacherChallenges = [];
+  globalThis.__teacherOtpId = null;
+  globalThis.__teacherOtpEmails = [];
 }
 
 const savedEnvironment = { ...process.env };
@@ -189,101 +204,65 @@ test.after(() => {
   Object.assign(process.env, savedEnvironment);
 });
 
-test("application submission uses the confirmed session identity and a server-created challenge", async () => {
-  const session = fakeClient({ user: account().user, rpcResult: { data: applicationId, error: null } });
-  const owner = fakeClient({ results: {
-    subjects: { data: [{ id: "math" }], error: null },
-    grades: { data: [{ id: "primary-1" }, { id: "primary-2" }], error: null },
-    teacher_applications: { data: { id: applicationId }, error: null },
-    teacher_intake_challenges: { data: { id: challengeId }, error: null },
-  } });
-  reset({ session, owner });
-
-  await assert.rejects(() => actions.submitTeacherApplication("", applicationForm()), /redirect:\/teachers\/track\?reference=/);
-
-  assert.deepEqual(globalThis.__teacherSessionCalls, [true]);
-  assert.equal(globalThis.__teacherOwnerCalls, 1);
-  assert.deepEqual(globalThis.__teacherCaptchaCalls, [["verified-token", "teacher_apply"]]);
-  assert.deepEqual(globalThis.__teacherChallenges, [{
-    purpose: "submit", actorId: userId, applicationId: null, email: null, ip: "203.0.113.9",
-  }]);
-  const rpc = session.calls.find(([name]) => name === "rpc");
-  assert.equal(rpc[1], "submit_teacher_application");
-  assert.equal(rpc[2].p_challenge, challengeId);
-  assert.equal(rpc[2].p_subject_id, "math");
-  assert.equal("email" in rpc[2].p_profile, false);
-  assert.equal("p_actor" in rpc[2], false);
-  assert.equal(owner.calls.some(([name, table]) => name === "from" && table === "teacher_applications"), false);
-  assert.deepEqual(owner.calls.filter(([name]) => name === "rpc"), [[
-    "rpc", "discard_teacher_intake_challenge", { p_challenge: challengeId },
-  ]]);
-});
-
-test("application submission discards its challenge when the database rejects the request", async () => {
-  const session = fakeClient({ user: account().user, rpcResult: { data: null, error: { message: "teacher_intake_invalid" } } });
-  const owner = fakeClient({ results: { teacher_intake_challenges: { data: { id: challengeId }, error: null } } });
-  reset({ session, owner });
-
-  assert.match(await actions.submitTeacherApplication("", applicationForm()), /تعذّر إرسال الطلب/);
-  assert.deepEqual(owner.calls.filter(([name]) => name === "rpc"), [[
-    "rpc", "discard_teacher_intake_challenge", { p_challenge: challengeId },
-  ]]);
-});
-
-test("application submission discards its challenge when insertion fails or is ambiguous", async () => {
-  for (const insertThrows of [false, true]) {
-    const session = fakeClient({ user: account().user, rpcResult: { data: applicationId, error: null } });
-    const owner = fakeClient({
-      insertThrows,
-      results: { teacher_intake_challenges: { data: null, error: { code: "08006", message: "transport failed" } } },
-    });
-    reset({ session, owner });
-
-    assert.equal(await actions.submitTeacherApplication("", applicationForm()), "تقديم المدرسين غير متاح حاليًا.");
-    assert.equal(session.calls.filter(([name]) => name === "rpc").length, 0);
-    assert.deepEqual(owner.calls.filter(([name]) => name === "rpc"), [[
-      "rpc", "discard_teacher_intake_challenge", { p_challenge: challengeId },
-    ]]);
-  }
-});
-
-test("applications without a linked confirmed account require a contact email before CAPTCHA", async () => {
-  for (const currentAccount of [null, account(["teacher"]), account(["student"], {
-    user: { id: userId, email: "student@example.com", email_confirmed_at: null },
-  })]) {
-    reset({ currentAccount });
-    const result = await actions.submitTeacherApplication("", applicationForm({ email: "" }));
-    assert.match(result, /بريد إلكتروني صحيح/);
-    assert.equal(globalThis.__teacherCaptchaCalls.length, 0);
-    assert.equal(globalThis.__teacherOwnerCalls, 0);
-  }
-});
-
-test("guest intake sends validated data only to the server-only submission RPC", async () => {
-  const session = fakeClient({ user: null });
-  const owner = fakeClient({ rpcResult: { data: applicationId, error: null } });
-  reset({ currentAccount: null, session, owner });
-
-  await assert.rejects(actions.submitTeacherApplication("", applicationForm({ email: " Guest@Example.com " })),
-    new RegExp(`redirect:/teachers/track\\?reference=${applicationId}`));
-  assert.deepEqual(globalThis.__teacherCaptchaCalls, [[applicationForm().get("captchaToken"), "teacher_apply"]]);
-  assert.equal(session.calls.some(([name]) => name === "rpc"), false);
+test("guest intake reserves a draft before sending without creating an Auth account", async () => {
+  const owner = fakeClient({ rpcResult: { data: "guest@example.test", error: null } });
+  reset({ owner, currentAccount: null });
+  await assert.rejects(actions.submitTeacherApplication("", applicationForm({ email: " Guest@Example.Test " })), /redirect:/);
+  const [[operation, rpc, payload]] = owner.calls;
   assert.equal(owner.calls.length, 1);
-  const [[method, name, input]] = owner.calls;
-  assert.equal(method, "rpc");
-  assert.equal(name, "submit_public_teacher_application");
-  assert.equal(input.p_email, "guest@example.com");
-  assert.equal(input.p_subject_id, "math");
-  assert.match(input.p_ip_hash, /^[a-f0-9]{64}$/);
-  assert.equal("requester_id" in input.p_profile, false);
+  assert.equal(operation, "rpc");
+  assert.equal(rpc, "reserve_teacher_application_otp");
+  assert.equal(payload.p_email, "guest@example.test");
+  assert.equal(payload.p_actor, null);
+  assert.equal(payload.p_challenge, globalThis.__teacherOtpId);
+  assert.equal(payload.p_digest, "a".repeat(64));
+  assert.deepEqual(globalThis.__teacherOtpEmails, ["guest@example.test"]);
+  assert.equal(globalThis.__teacherCaptchaCalls.length, 0);
 });
 
-test("application submission fails closed when CAPTCHA is not verified", async () => {
-  reset({ captcha: false });
-  const result = await actions.submitTeacherApplication("", applicationForm({ captchaToken: "true" }));
-  assert.match(result, /التحقق الأمني/);
-  assert.equal(globalThis.__teacherOwnerCalls, 0);
-  assert.equal(globalThis.__teacherSessionClient.calls.some(([name]) => name === "rpc"), false);
+test("confirmed students and parents use their session email and retain requester linkage", async () => {
+  for (const role of ["student", "parent"]) {
+    const owner = fakeClient({ rpcResult: { data: "student@example.com", error: null } });
+    reset({ owner, currentAccount: account([role]) });
+    await assert.rejects(actions.submitTeacherApplication("", applicationForm()), /redirect:/);
+    assert.equal(owner.calls[0][2].p_email, "student@example.com");
+    assert.equal(owner.calls[0][2].p_actor, userId);
+  }
+});
+
+test("invalid guest input and durable issuance denial send no email", async () => {
+  const owner = fakeClient({ rpcResult: { data: null, error: null } });
+  reset({ owner, currentAccount: null });
+  await actions.submitTeacherApplication("", applicationForm({ email: "invalid" }));
+  assert.equal(owner.calls.length, 0);
+  await actions.submitTeacherApplication("", applicationForm({ email: "guest@example.test" }));
+  assert.equal(owner.calls.length, 1);
+  assert.deepEqual(globalThis.__teacherOtpEmails, []);
+});
+
+test("verification uses only the cookie and submitted code, then clears a consumed challenge", async () => {
+  const owner = fakeClient({ rpcResult: { data: applicationId, error: null } });
+  reset({ owner, currentAccount: null });
+  const values = form({ code: "123456", email: "another@example.test", challenge: applicationId, verified: "true" });
+  assert.equal((await actions.verifyTeacherApplicationOtp({ message: "" }, values)).reference, undefined);
+  assert.equal(owner.calls.length, 0);
+  globalThis.__teacherOtpId = challengeId;
+  assert.equal((await actions.verifyTeacherApplicationOtp({ message: "" }, values)).reference, applicationId);
+  assert.deepEqual(owner.calls, [["rpc", "verify_teacher_application_otp", {
+    p_challenge: challengeId, p_digest: challengeId + ":123456", p_actor: null,
+  }]]);
+  assert.equal(globalThis.__teacherOtpId, null);
+});
+
+test("resend uses the stored destination and sends only after reservation", async () => {
+  const owner = fakeClient({ rpcResult: { data: "guest@example.test", error: null } });
+  reset({ owner, currentAccount: null });
+  globalThis.__teacherOtpId = challengeId;
+  await actions.resendTeacherApplicationOtp();
+  assert.deepEqual(owner.calls, [["rpc", "reserve_teacher_application_otp", {
+    p_challenge: challengeId, p_digest: "a".repeat(64),
+  }]]);
+  assert.deepEqual(globalThis.__teacherOtpEmails, ["guest@example.test"]);
 });
 
 test("tracking creates a purpose-bound email challenge and calls only the generic RPC", async () => {

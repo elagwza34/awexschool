@@ -9,7 +9,7 @@ test("apply page collects a contact email only when there is no linked account",
   assert.match(page, /sessionClient\(\)/);
   assert.match(page, /readTeacherSessionAccount/);
   assert.match(page, /role === "student" \|\| role === "parent"/);
-  assert.match(page, /readTeacherCaptchaPublicConfig/);
+  assert.match(page, /readTeacherOtpChallenge/);
   assert.match(page, /!linkedAccount[\s\S]*name="email"/);
 });
 
@@ -20,16 +20,16 @@ test("tracking page performs no application SELECT and delegates submission to t
   assert.doesNotMatch(page, /ownerClient|from\("teacher_applications"\)|\.select\("status"\)/);
 });
 
-test("both live forms submit a CAPTCHA token rather than a client boolean", () => {
+test("application uses the server OTP action and tracking retains its existing CAPTCHA", () => {
   const apply = read("src/features/teachers/live-application-form.tsx");
   const trackPath = "src/features/teachers/live-tracking-form.tsx";
   assert.equal(existsSync(new URL(`../../${trackPath}`, import.meta.url)), true);
   const track = read(trackPath);
   const captcha = read("src/features/teachers/teacher-captcha.tsx");
-  for (const source of [apply, track]) {
-    assert.match(source, /TeacherCaptcha/);
-    assert.doesNotMatch(source, /name="captcha"|captchaVerified|verified/);
-  }
+  assert.match(apply, /verifyTeacherApplicationOtp/);
+  assert.match(apply, /autoComplete="one-time-code"/);
+  assert.doesNotMatch(apply, /TeacherCaptcha|name="verified"/);
+  assert.match(track, /TeacherCaptcha/);
   assert.match(captcha, /name="captchaToken"/);
   assert.match(captcha, /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/);
   assert.match(captcha, /"expired-callback": clearToken/);
