@@ -68,12 +68,10 @@ export function ChatWorkspace({
 }) {
   const router = useRouter();
   const { contacts, selectedId, messages } = data;
-  const [roleFilter, setRoleFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
   const [attachment, setAttachment] = useState<File>();
   const [recording, setRecording] = useState(false);
-  const [contactCleared, setContactCleared] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -85,13 +83,12 @@ export function ChatWorkspace({
   const logRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
-  const matchesRole = (contact: ChatContact) => roleFilter === "all" || contact.role === roleFilter;
   const filteredContacts = contacts.filter((contact) =>
-    matchesRole(contact) && normalizeArabic(
+    normalizeArabic(
       `${contact.name} ${contact.description} ${contact.course_labels}`,
     ).includes(normalizeArabic(query)),
   );
-  const selected = contactCleared ? undefined : contacts.find((contact) => contact.id === selectedId && matchesRole(contact));
+  const selected = contacts.find((contact) => contact.id === selectedId);
 
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
@@ -149,37 +146,6 @@ export function ChatWorkspace({
           )}
         >
           <div className="border-b p-4">
-            {administration && role === "admin" && (
-              <div className="mb-4">
-                <label
-                  htmlFor="admin-chat-role"
-                  className="mb-2 block text-xs font-bold"
-                >
-                  نوع المستخدم
-                </label>
-                <select
-                  id="admin-chat-role"
-                  className="field"
-                  value={roleFilter}
-                  disabled={sending || changingContact}
-                  onChange={(event) => {
-                    setRoleFilter(event.target.value);
-                    setContactCleared(true);
-                    setDraft("");
-                    setAttachment(undefined);
-                    setRecording(false);
-                    setError("");
-                    setStatus("");
-                    setMobileOpen(false);
-                  }}
-                >
-                  <option value="all">الكل</option>
-                  <option value="teacher">المدرسون</option>
-                  <option value="student">الطلاب</option>
-                  <option value="parent">أولياء الأمور</option>
-                </select>
-              </div>
-            )}
             <h2 className="mb-1 font-semibold">
               {administration
                 ? "المحادثات"
@@ -238,7 +204,6 @@ export function ChatWorkspace({
                         setStatus("");
                         changeContact(() => router.replace(`${path}?contact=${contact.id}`, { scroll: false }));
                       }
-                      setContactCleared(false);
                       setMobileOpen(true);
                     }}
                     className={cn(
