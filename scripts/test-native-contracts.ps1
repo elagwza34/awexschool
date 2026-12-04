@@ -63,6 +63,12 @@ try {
     Invoke-FixtureSql reporting024 @('-f', $file)
   }
   Write-Output 'remedial classes, meetings and messaging SQL contract PASS'
+  foreach ($file in 'tests/database/remedial-session-baseline.sql',
+    'supabase/migrations/20261205120000_remedial_sessions.sql',
+    'tests/database/remedial-sessions.sql') {
+    Invoke-FixtureSql reporting024 @('-f', $file)
+  }
+  Write-Output 'remedial sessions SQL contract PASS'
 
   Invoke-FixtureSql postgres @('-c', 'create database public_teacher_intake')
   Invoke-FixtureSql public_teacher_intake @('-f', 'tests/database/public-teacher-intake-baseline.sql')

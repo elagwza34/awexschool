@@ -17,6 +17,17 @@ insert into public.teacher_profiles values ('00000000-0000-0000-0000-00000000001
 insert into public.guardian_links values ('00000000-0000-0000-0000-000000000016','00000000-0000-0000-0000-000000000014');
 insert into public.learning_groups(id,name,teacher_id,active) values ('00000000-0000-0000-0000-000000000021','Fixture group','00000000-0000-0000-0000-000000000013',true);
 insert into public.group_members values ('00000000-0000-0000-0000-000000000021','00000000-0000-0000-0000-000000000014');
+insert into public.courses (id,title,status) values ('00000000-0000-0000-0000-000000000024','Finance-managed course','published');
+insert into public.learning_groups (id,name,teacher_id,active,course_id) values
+ ('00000000-0000-0000-0000-000000000025','Finance-managed group','00000000-0000-0000-0000-000000000013',true,'00000000-0000-0000-0000-000000000024');
+insert into public.group_members values
+ ('00000000-0000-0000-0000-000000000025','00000000-0000-0000-0000-000000000014'),
+ ('00000000-0000-0000-0000-000000000025','00000000-0000-0000-0000-000000000015');
+insert into finance.managed_courses values ('00000000-0000-0000-0000-000000000024',now(),'00000000-0000-0000-0000-000000000011');
+insert into finance.legacy_access (course,student,group_id) values
+ ('00000000-0000-0000-0000-000000000024','00000000-0000-0000-0000-000000000014','00000000-0000-0000-0000-000000000025');
+insert into public.chat_threads (id,kind,group_id) values
+ ('00000000-0000-0000-0000-000000000026','group','00000000-0000-0000-0000-000000000025');
 insert into public.class_sessions(id,teacher_id,title,starts_at,ends_at,status,group_id) values
  ('00000000-0000-0000-0000-000000000022','00000000-0000-0000-0000-000000000013','Fixture meeting',now()-interval '1 minute',now()+interval '10 minute','scheduled','00000000-0000-0000-0000-000000000021'),
  ('00000000-0000-0000-0000-000000000023','00000000-0000-0000-0000-000000000013','Future meeting',now()+interval '2 hours',now()+interval '3 hours','scheduled','00000000-0000-0000-0000-000000000021');
@@ -30,8 +41,21 @@ declare owner uuid:='00000000-0000-0000-0000-000000000011'; manager uuid:='00000
   outsider uuid:='00000000-0000-0000-0000-000000000015'; guardian uuid:='00000000-0000-0000-0000-000000000016';
   replacement uuid:='00000000-0000-0000-0000-000000000017'; meeting uuid:='00000000-0000-0000-0000-000000000022';
   future uuid:='00000000-0000-0000-0000-000000000023'; cohort uuid:='00000000-0000-0000-0000-000000000021';
+  paid_thread uuid:='00000000-0000-0000-0000-000000000026';
   fixture uuid; thread uuid; message uuid; request uuid:=gen_random_uuid();
 begin
+  perform set_config('request.jwt.claim.sub',outsider::text,true);
+  if exists(select 1 from public.messaging_thread_list() where id=paid_thread) then
+    raise exception 'Group member without finance access can list the thread';
+  end if;
+  begin
+    perform public.send_message(paid_thread,gen_random_uuid(),'Fixture group message');
+    raise exception 'Group member without finance access can send a message';
+  exception when insufficient_privilege then null; end;
+  perform set_config('request.jwt.claim.sub',learner::text,true);
+  if not exists(select 1 from public.messaging_thread_list() where id=paid_thread) then
+    raise exception 'Group member with finance access lost the thread';
+  end if;
   perform set_config('request.jwt.claim.sub',manager::text,true);
   begin
     perform public.remedial_save(null,'Fixture class','','','fixture-grade','fixture-subject',current_date,current_date,1);
@@ -101,8 +125,25 @@ begin
     or not exists(select 1 from public.chat_participants where thread_id=thread and user_id=learner and last_read_message=message) then
     raise exception 'Read state was not persisted';
   end if;
+  if public.open_remedial_thread(fixture) is distinct from thread then
+    raise exception 'Enrolled student did not open the existing thread';
+  end if;
+  message := public.send_message(thread,gen_random_uuid(),'Fixture student reply');
+  perform set_config('request.jwt.claim.sub',teacher::text,true);
+  if not exists(select 1 from public.chat_messages where id=message and sender_id=learner)
+    or not exists(select 1 from public.messaging_thread_list() t where t.id=thread and t.unread=1) then
+    raise exception 'Student reply or teacher unread state was not persisted';
+  end if;
   perform set_config('request.jwt.claim.sub',guardian::text,true);
   if exists(select 1 from public.chat_messages where thread_id=thread) then raise exception 'Guardian entered conversation'; end if;
+  begin
+    perform public.open_remedial_thread(fixture);
+    raise exception 'Guardian opened private class chat';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.send_message(thread,gen_random_uuid(),'Guardian fixture message');
+    raise exception 'Guardian could send to private class chat';
+  exception when insufficient_privilege then null; end;
   perform set_config('request.jwt.claim.sub',owner::text,true);
   perform public.remedial_assign(fixture,replacement);
   perform public.remedial_member(fixture,learner,false);
@@ -124,6 +165,10 @@ begin
   exception when insufficient_privilege then null; end;
   perform set_config('request.jwt.claim.sub',manager::text,true);
   if exists(select 1 from public.remedial_classes where id=fixture) then raise exception 'Revoked manager access'; end if;
+  perform set_config('request.jwt.claim.sub',replacement::text,true);
+  if public.open_remedial_thread(fixture) is distinct from thread then
+    raise exception 'Newly assigned teacher did not inherit the class conversation';
+  end if;
 end $$;
 reset role;
 do $$

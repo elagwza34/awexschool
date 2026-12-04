@@ -2,9 +2,36 @@
 
 import { redirect } from "next/navigation";
 import { sessionClient } from "@/lib/supabase/server";
+import { parseCairoSessionStart } from "@/features/sessions/session-time";
+import { manualMeetingUrl } from "@/features/integrations/meetings/manual";
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const adminPaths = new Set(["/admin/remedial-classes", "/manager/remedial-classes", "/customer-service/remedial-classes", "/support/remedial-classes"]);
+
+export async function updateRemedialSession(path: string, classId: string, form: FormData) {
+  if (!adminPaths.has(path) || !uuid.test(classId)) redirect("/account");
+  const operation = String(form.get("operation") ?? "");
+  const session = String(form.get("session") ?? "");
+  const title = String(form.get("title") ?? "").trim();
+  const starts = parseCairoSessionStart(String(form.get("starts") ?? ""));
+  const duration = Number(form.get("duration"));
+  const meeting = String(form.get("meeting") ?? "").trim();
+  const link = meeting ? manualMeetingUrl(meeting) : null;
+  const destination = (state: string) => path + "?" + new URLSearchParams({ class: classId, state });
+  if ((session && !uuid.test(session)) ||
+      (operation !== "save" && (!session || !["cancel", "complete"].includes(operation))) ||
+      (operation === "save" && (!starts || title.length < 2 || title.length > 160 ||
+        !Number.isInteger(duration) || duration < 15 || duration > 480 || (meeting && !link)))) {
+    redirect(destination("session-invalid"));
+  }
+  const client = await sessionClient(true);
+  const result = await client?.rpc("manage_remedial_session", {
+    p_class: classId, p_session: session || null, p_title: title, p_starts_at: starts,
+    p_duration: operation === "save" ? duration : null, p_operation: operation, p_join_url: link,
+  });
+  redirect(destination(result?.data && !result.error ? "saved"
+    : result?.error?.message === "session_conflict" ? "session-conflict" : "session-failed"));
+}
 
 export async function openRemedialConversation(path: string, form: FormData) {
   if (path !== "/student/remedial-classes" && path !== "/teacher/remedial-classes") redirect("/account");

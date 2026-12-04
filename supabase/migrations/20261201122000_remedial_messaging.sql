@@ -47,7 +47,8 @@ returns boolean language sql stable security definer set search_path = '' as $$
       when 'group' then exists (
         select 1 from public.learning_groups g where g.id = t.group_id and g.active and (
           (g.teacher_id = p_user and liveschool_internal.messaging_active(p_user,array['teacher']))
-          or (liveschool_internal.messaging_active(p_user,array['student']) and exists (
+          or (liveschool_internal.messaging_active(p_user,array['student'])
+            and finance.access_allowed(p_user,g.course_id,g.id) and exists (
             select 1 from public.group_members m where m.group_id = g.id and m.student_id = p_user
           ))
         )

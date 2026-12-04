@@ -369,6 +369,7 @@ export async function LiveOperationsSection({
         teacher_profiles(full_name)
         `
       )
+      .not("group_id", "is", null)
       .order("starts_at")
       .limit(50);
 

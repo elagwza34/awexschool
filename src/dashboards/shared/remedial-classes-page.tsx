@@ -2,11 +2,15 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { openRemedialConversation, updateRemedialClass } from "@/features/remedial-classes/actions";
+import { RemedialSessionSchedule } from "@/features/remedial-classes/session-schedule";
 
 export type RemedialQuery = { class?: string; state?: string; q?: string; edit?: string; name?: string; status?: string; page?: string };
 type ClassRow = {
   id: string; name: string; description: string; objectives: string; grade_id: string; subject_id: string;
   teacher_id: string | null; starts_on: string; ends_on: string; capacity: number; status: Status;
+  grades: { name: string; stages: { name: string } | null } | null;
+  subjects: { name: string } | null;
+  teacher_profiles: { full_name: string } | null;
 };
 type Status = keyof typeof labels;
 const labels = { draft: "مسودة", scheduled: "مجدول", active: "نشط", completed: "مكتمل", archived: "مؤرشف", cancelled: "ملغي" };
@@ -42,9 +46,13 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   if (statusFilter) listQuery = listQuery.eq("status", statusFilter);
   const [listing, record] = await Promise.all([
     !managing || allowed("view") ? listQuery : null,
-    id && (!managing || allowed("view")) ? client.from("remedial_classes").select(fields).eq("id", id).maybeSingle() : null,
+    id && (!managing || allowed("view"))
+      ? client.from("remedial_classes")
+        .select(`${fields},grades(name,stages(name)),subjects(name),teacher_profiles(full_name)`)
+        .eq("id", id).maybeSingle()
+      : null,
   ]);
-  const selected = record?.data as ClassRow | null;
+  const selected = (record?.data ?? null) as unknown as ClassRow | null;
   const canEdit = selected?.status === "draft" && allowed("edit") && query.edit === "1";
   const showForm = Boolean(canEdit || (!id && allowed("create")));
   const working = selected && ["draft", "scheduled", "active"].includes(selected.status);
@@ -62,6 +70,7 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   const date = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" });
   return <main id="main-content" className="dashboard-width space-y-5 py-5">
     <h1 className="text-2xl font-bold">فصول التقوية</h1>
+    {id && allowed("create") && <Link href={path} className="inline-flex min-h-11 items-center underline">إنشاء فصل تقوية</Link>}
     {query.state === "saved" && <p role="status">تم الحفظ.</p>}
     {query.state === "failed" && <p role="alert">تعذّر الحفظ. راجع البيانات والصلاحيات والسعة وحالة الفصل.</p>}
     {query.state === "conversation-unavailable" && <p role="alert">محادثة الفصل غير متاحة لحسابك الآن.</p>}
@@ -97,7 +106,19 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
       </div>
       <p className="whitespace-pre-wrap break-words">{selected.description}</p>
       {selected.objectives && <p className="whitespace-pre-wrap break-words">{selected.objectives}</p>}
+      <dl className="grid gap-2 text-sm sm:grid-cols-2">
+        {[
+          ["المرحلة", selected.grades?.stages?.name],
+          ["الصف", selected.grades?.name],
+          ["المادة", selected.subjects?.name],
+          ["المدرس", selected.teacher_profiles?.full_name ?? (!selected.teacher_id ? "لم يتم الإسناد بعد" : null)],
+        ].map(([label, value]) => value && <div key={label} className="break-words">
+          <dt className="font-semibold">{label}</dt><dd>{value}</dd>
+        </div>)}
+      </dl>
       <p>السعة {selected.capacity} · <bdi>{selected.starts_on}</bdi> – <bdi>{selected.ends_on}</bdi></p>
+      <RemedialSessionSchedule client={client} classId={selected.id} path={path} role={role}
+        canSchedule={Boolean(allowed("schedule"))} classStatus={selected.status} state={query.state} />
       {selected.status === "active" && (role === "teacher" || role === "student") && (
         <form action={openRemedialConversation.bind(null, path)}>
           <input type="hidden" name="class" value={selected.id} />

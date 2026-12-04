@@ -7,7 +7,7 @@ export type AttendanceStatus = "present" | "absent" | "late";
 
 type AttendanceSession = {
   id: string;
-  group_id: string;
+  group_id: string | null;
   title: string;
   starts_at: string;
 };
