@@ -15,11 +15,11 @@ const fields = [
 ] as const;
 
 export default async function TeacherApplicationPage() {
-  const client = await sessionClient(true);
+  const client = await sessionClient();
   const account = client ? await readTeacherSessionAccount(client) : null;
-  const eligible = !!account?.roles.some((role) => role === "student" || role === "parent");
+  const linkedAccount = account?.roles.some((role) => role === "student" || role === "parent");
   const captchaSiteKey = readTeacherCaptchaPublicConfig();
-  const [subjects, grades] = eligible && client ? await Promise.all([
+  const [subjects, grades] = captchaSiteKey && client ? await Promise.all([
     client.from("subjects").select("id,name").order("name"),
     client.from("grades").select("id,name,stage_id,position").order("stage_id").order("position"),
   ]) : [];
@@ -28,13 +28,14 @@ export default async function TeacherApplicationPage() {
     <h1 className="text-3xl font-bold">انضم كمدرس</h1>
     <p className="mt-3 text-sm leading-7 text-muted-foreground">عرّفنا بتخصصك وخبرتك. بعد الإرسال هتستلم رقم متابعة للطلب.</p>
     <section className="soft-card mt-6 p-5 sm:p-8">
-      {!eligible ? <FormMessage error>سجّل الدخول بحساب طالب أو ولي أمر نشط لإرسال طلب الانضمام.</FormMessage>
-        : !captchaSiteKey ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
-          : !available ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
-            : <LiveApplicationForm captchaSiteKey={captchaSiteKey}>
-        <p className="rounded-lg border p-3 text-sm leading-7">سيتم تسجيل الطلب بالبريد الإلكتروني المؤكد لحسابك.</p>
+      {!captchaSiteKey || !available ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
+        : <LiveApplicationForm captchaSiteKey={captchaSiteKey}>
+        {linkedAccount && <p className="rounded-lg border p-3 text-sm leading-7">سيتم تسجيل الطلب بالبريد الإلكتروني المؤكد لحسابك.</p>}
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-3 font-bold">بيانات التواصل والخبرة</legend>
+          {!linkedAccount && <label className="grid gap-2 text-sm font-semibold">البريد الإلكتروني
+            <input name="email" type="email" autoComplete="email" dir="ltr" maxLength={254} className="field" required />
+          </label>}
           {fields.map(([name, label, type, autoComplete, maxLength]) => <label key={name} className="grid gap-2 text-sm font-semibold">
             {label}<input name={name} type={type} autoComplete={autoComplete} dir={type === "tel" ? "ltr" : undefined}
               maxLength={maxLength} className="field" required />

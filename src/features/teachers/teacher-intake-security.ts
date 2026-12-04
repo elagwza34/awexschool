@@ -103,6 +103,13 @@ export async function verifyTeacherCaptcha(token: unknown, action: CaptchaAction
   }
 }
 
+export function teacherIntakeIpHash(ip: string | null) {
+  const config = readTeacherCaptchaConfig();
+  if (!config) throw new Error("teacher_captcha_unconfigured");
+  const address = (ip && normalizedIp(ip)) || "unknown";
+  return createHmac("sha256", config.secret).update(`teacher-intake-ip:${address}`).digest("hex");
+}
+
 export function buildTeacherIntakeChallenge(input: {
   purpose: "submit" | "track";
   actorId: string | null;
@@ -111,8 +118,7 @@ export function buildTeacherIntakeChallenge(input: {
   ip: string | null;
   now?: Date;
 }) {
-  const config = readTeacherCaptchaConfig();
-  if (!config) throw new Error("teacher_captcha_unconfigured");
+  const ipHash = teacherIntakeIpHash(input.ip);
   if (!["submit", "track"].includes(input.purpose)) throw new Error("teacher_intake_challenge_invalid");
   if (input.actorId != null && !uuid.test(input.actorId)) throw new Error("teacher_intake_challenge_invalid");
   if (input.applicationId != null && !uuid.test(input.applicationId)) throw new Error("teacher_intake_challenge_invalid");
@@ -125,12 +131,11 @@ export function buildTeacherIntakeChallenge(input: {
 
   const now = input.now ?? new Date();
   if (!Number.isFinite(now.getTime())) throw new Error("teacher_intake_challenge_invalid");
-  const ip = input.ip ? normalizedIp(input.ip) ?? "unknown" : "unknown";
   return {
     id: randomUUID(),
     purpose: input.purpose,
     actor_id: input.actorId ?? null,
-    ip_hash: createHmac("sha256", config.secret).update(`teacher-intake-ip:${ip}`).digest("hex"),
+    ip_hash: ipHash,
     application_id: input.applicationId ?? null,
     email_hash: input.email ? createHash("sha256").update(input.email.trim().toLowerCase()).digest("hex") : null,
     expires_at: new Date(now.getTime() + challengeLifetimeMs),

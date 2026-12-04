@@ -62,6 +62,7 @@ registerHooks({
             return globalThis.__teacherCaptcha;
           }
           export async function readTrustedRequestIp() { return '203.0.113.9'; }
+          export function teacherIntakeIpHash(ip) { return createHash('sha256').update(ip).digest('hex'); }
           export function buildTeacherIntakeChallenge(input) {
             globalThis.__teacherChallenges.push(input);
             return {
@@ -246,16 +247,35 @@ test("application submission discards its challenge when insertion fails or is a
   }
 });
 
-test("application submission rejects inactive roles and unconfirmed Auth email before CAPTCHA", async () => {
+test("applications without a linked confirmed account require a contact email before CAPTCHA", async () => {
   for (const currentAccount of [null, account(["teacher"]), account(["student"], {
     user: { id: userId, email: "student@example.com", email_confirmed_at: null },
   })]) {
     reset({ currentAccount });
-    const result = await actions.submitTeacherApplication("", applicationForm());
-    assert.match(result, /حساب طالب أو ولي أمر/);
+    const result = await actions.submitTeacherApplication("", applicationForm({ email: "" }));
+    assert.match(result, /بريد إلكتروني صحيح/);
     assert.equal(globalThis.__teacherCaptchaCalls.length, 0);
     assert.equal(globalThis.__teacherOwnerCalls, 0);
   }
+});
+
+test("guest intake sends validated data only to the server-only submission RPC", async () => {
+  const session = fakeClient({ user: null });
+  const owner = fakeClient({ rpcResult: { data: applicationId, error: null } });
+  reset({ currentAccount: null, session, owner });
+
+  await assert.rejects(actions.submitTeacherApplication("", applicationForm({ email: " Guest@Example.com " })),
+    new RegExp(`redirect:/teachers/track\\?reference=${applicationId}`));
+  assert.deepEqual(globalThis.__teacherCaptchaCalls, [[applicationForm().get("captchaToken"), "teacher_apply"]]);
+  assert.equal(session.calls.some(([name]) => name === "rpc"), false);
+  assert.equal(owner.calls.length, 1);
+  const [[method, name, input]] = owner.calls;
+  assert.equal(method, "rpc");
+  assert.equal(name, "submit_public_teacher_application");
+  assert.equal(input.p_email, "guest@example.com");
+  assert.equal(input.p_subject_id, "math");
+  assert.match(input.p_ip_hash, /^[a-f0-9]{64}$/);
+  assert.equal("requester_id" in input.p_profile, false);
 });
 
 test("application submission fails closed when CAPTCHA is not verified", async () => {

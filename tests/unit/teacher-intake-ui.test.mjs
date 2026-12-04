@@ -4,13 +4,13 @@ import test from "node:test";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-test("apply page gates active student or parent sessions and never renders an email input", () => {
+test("apply page collects a contact email only when there is no linked account", () => {
   const page = read("src/app/(public)/teachers/apply/page.tsx");
-  assert.match(page, /sessionClient\(true\)/);
+  assert.match(page, /sessionClient\(\)/);
   assert.match(page, /readTeacherSessionAccount/);
   assert.match(page, /role === "student" \|\| role === "parent"/);
   assert.match(page, /readTeacherCaptchaPublicConfig/);
-  assert.doesNotMatch(page, /\["email"|name=\{?"?email|name="email"/);
+  assert.match(page, /!linkedAccount[\s\S]*name="email"/);
 });
 
 test("tracking page performs no application SELECT and delegates submission to the CAPTCHA form", () => {
