@@ -1,0 +1,1868 @@
+diff --git a/docs/qa/teacher-application-verification/DEPLOYMENT_PREPARATION.md b/docs/qa/teacher-application-verification/DEPLOYMENT_PREPARATION.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c4702f686a6181c50940f10afbfba7988427f54
+--- /dev/null
++++ b/docs/qa/teacher-application-verification/DEPLOYMENT_PREPARATION.md
+@@ -0,0 +1,52 @@
++# Public teacher intake deployment preparation
++
++## Root cause and release scope
++
++Hostinger reports completed build `01a23102-6c70-70d4-8aee-f1e0ff453c7b`, from `elagwza34/awexschool` branch `main` at `0f37a5f5984630ef8757462cb397a9a9fc8369f1`. Its `/teachers/apply` route renders HTTP 200 but requires an active student or parent session before it queries the catalog or renders the form. Both remote `main` and the local `ed171bc` checkpoint originally lacked the guest implementation, which was in the working tree.
++
++The local `release/public-teacher-intake` branch starts at the deployed commit. Its candidate renders the existing form for guests when the public catalog and CAPTCHA configuration are available, with a required contact email for unlinked applicants. The server action validates input and verifies Turnstile before invoking `submit_public_teacher_application` through the server-only client. Confirmed active students and parents continue through the linked-account RPC. Teacher accounts, tracking, administrator review, and chat behavior are outside the release change. The already-applied migration is recorded in source for auditability.
++
++## Configuration readback and prerequisites
++
++| Setting | Hostinger readback and required configuration |
++| --- | --- |
++| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | All three names present. Confirm the values belong to project `ttldhvtrhsaiqxddcdwa` through the authorized configuration channel. Keep the secret server-side. |
++| `NEXT_PUBLIC_TEACHER_INTAKE_CAPTCHA_SITE_KEY`, `TEACHER_INTAKE_CAPTCHA_SECRET`, `TEACHER_INTAKE_CAPTCHA_HOSTNAMES` | All three names present, values masked. Confirm the key pair belongs to the production Turnstile widget, the widget permits `liveschool.awexen.com`, and the hostname expectation includes that host. Build with the public site key available. Siteverify must accept action `teacher_apply` for guest intake. |
++| `TEACHER_INTAKE_CAPTCHA_VERIFY_URL` | Absent. The application defaults to Cloudflare's HTTPS Siteverify endpoint. |
++| `LIVESCHOOL_TRUSTED_PROXY_SECRET`, `TEACHER_INTAKE_TRUSTED_PROXY_IPS` | Both absent from Hostinger's visible environment list. Verify the ingress topology before setting them. A trusted ingress must overwrite the forwarded client chain, strip externally supplied proxy-authentication headers, and inject the matching `x-liveschool-proxy-secret` itself. List only the actual trusted proxy hops. Without verified forwarding, the code derives one shared IP bucket from `unknown`, with 20 submission attempts per 24 hours across affected callers. The separate normalized-email limit remains active. |
++
++The production tracking page loaded the Turnstile script in the browser. That observation does not establish successful token issuance or verification for the guest application action. [Cloudflare Turnstile server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
++
++## Migration ledger reconciliation
++
++Read-only production SQL confirmed the guest RPC body matches the source after whitespace normalization, the rate-limit constraint accepts email-hash keys, and the pending unique index exists. RLS and guest RPC execution grants also matched the application contract. Production has zero ledger rows for `20261204120000`. Applying the SQL manually changes database objects without inserting the Supabase CLI history entry.
++
++After matching the linked project and verifying the full migration effect, the database owner can separately approve this ledger-only reconciliation with the installed CLI. It records the version and does not execute the migration SQL.
++
++```powershell
++supabase migration repair --linked --project-ref ttldhvtrhsaiqxddcdwa --status applied 20261204120000
++```
++
++Read back the one version afterward. A repair against the wrong project or an incomplete manual apply could hide missing schema from subsequent tooling. Re-running the migration could fail on the existing function or touch the limiter constraint unnecessarily. Keep the app release free of database migration commands. [Supabase migration history repair](https://supabase.com/docs/guides/deployment/database-migrations)
++
++## Deployment and rollback
++
++1. Keep the candidate local until the owner explicitly approves production deployment. Confirm the release SHA with `git rev-parse release/public-teacher-intake` and review its diff against the currently deployed SHA.
++2. Confirm the production Supabase and Turnstile settings through authorized readback. Verify trusted ingress forwarding or obtain an explicit decision on operating with the shared fallback bucket.
++3. Recheck the remote `main` tip and Hostinger configuration. Hostinger auto-deploys `main`, so a push or merge into that branch is the deployment trigger. After approval, fast-forward `main` to the reviewed candidate through the normal repository workflow. Do not force-push. Do not run database migrations as part of the build.
++4. Verify the new Hostinger build completed for the exact candidate SHA. Open `/teachers/apply` in a clean production browser, confirm the CAPTCHA widget renders, and verify the normal guest flow with one approved synthetic application and authorized admin readback.
++5. If the candidate regresses the application, restore the previous completed Hostinger artifact or revert the candidate on `main` through the normal release workflow. Verify the rollback build SHA and public route. Leave the existing database objects and application records in place.
++
++## Local verification commands
++
++```powershell
++npm run typecheck
++npm run lint
++npm test
++npm run test:qa:sql
++npx playwright test --config=playwright.teacher-guest.config.ts
++```
++
++The dedicated Chromium preview uses a production Next.js build, a loopback catalog fixture, and a mocked browser Turnstile adapter at 375, 768, and 1440 px. The isolated PostgreSQL contract exercises privilege boundaries, pending insertion, duplicates, and both rate limits. Neither test creates production records or substitutes for production Siteverify.
++
++TypeScript, ESLint, the production Next.js build, 367 unit tests, and the isolated PostgreSQL contracts passed on the release branch. Chromium passed all three guest viewport cases and four additional offline intake, tracking, and protected-route cases. Local verification used Node.js 24. Hostinger is configured for Node.js 22.
+diff --git a/docs/qa/teacher-application-verification/FINAL_AUTH_APPLICANT_READINESS.md b/docs/qa/teacher-application-verification/FINAL_AUTH_APPLICANT_READINESS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9af34af4629aac49b39e0db4b21634e929fef0a4
+--- /dev/null
++++ b/docs/qa/teacher-application-verification/FINAL_AUTH_APPLICANT_READINESS.md
+@@ -0,0 +1,80 @@
++# Final Auth teacher application readiness
++
++**Production decision — NO-GO pending live email verification and explicit approval.** The release uses the existing Supabase Auth email confirmation, PKCE callback, and optional native confirmation-code screen. It uses the existing SMTP settings and introduces no email provider, OTP service, or new email secret. No migration, production data change, push, or deployment occurred.
++
++## Behavior and security
++
++- Guests can start applicant signup at `/teachers/apply` without Turnstile or a prior student or parent account. Auth confirms the email through the existing delivery flow. Applicants have a private account marker and no role. The short-lived admission token authorizes the Auth signup transaction; Supabase Auth still performs email confirmation.
++- Teacher submission has no Turnstile or request-IP dependency. A verified roleless applicant or an active, email-confirmed student or parent must supply a valid session. The service-only RPC independently checks the database identity and derives the email from Auth. Browser roles cannot execute it. The pending row stores the existing requester for student and parent submissions. Roleless applicants continue to use the reference-and-email tracking flow.
++- Signup reserves durable limits **before contacting Auth**. The limits are one reservation per normalized email per minute, three per email per day, and global budgets of 20 per hour and 80 per day. A denied reservation cannot allocate email counter rows or send mail. Auth still enforces its existing confirmation and resend limits. No application decision uses forwarded IP headers. [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
++- Submission uses five attempts per Auth account per day, the existing five-per-email daily budget, and a fixed 20-per-day cap for each cohort of roleless versus linked accounts. The old limiter uses an `ip:` key namespace for these fixed cohort keys. They are independent of request addresses. Hitting a cohort cap can temporarily block legitimate submissions. The existing unique pending index prevents duplicate applications. Existing application RLS stays unchanged.
++- An accepted application does not add a role. An authorized administrator must separately activate the accepted applicant through the existing onboarding UI. The activation RPC checks the administrator, accepted application, and confirmed account before granting the teacher role. Tracking retains `teacher_track` Turnstile verification, and student and parent registration settings stay unchanged.
++
++## SQL Editor migration instructions
++
++The only release migration to run is `supabase/migrations/20261204124500_teacher_applicant_auth.sql` **from the final approved commit**. The earlier `20261204120000` guest migration is an installed prerequisite. The canceled `20261204123000` OTP migration is absent and must stay unapplied.
++
++1. Obtain explicit approval for the exact migration and project. Open **Supabase Dashboard → liveschool → SQL Editor → New query** and verify the project ref is `ttldhvtrhsaiqxddcdwa`. Before changing anything, save the existing `pg_get_functiondef('liveschool_internal.create_account_profile()'::regprocedure)` in the authorized change record for recovery.
++2. Run the following preflight as a read-only query. Expect the required routines and pending index, application RLS enabled, and both new state objects and the canceled OTP table absent. Compare the existing Auth trigger and guest RPC body to the reviewed baseline if production has changed since this report.
++
++```sql
++begin read only;
++select
++  to_regprocedure('public.submit_public_teacher_application(text,text,jsonb,text)') as installed_guest_rpc,
++  to_regprocedure('liveschool_internal.consume_teacher_intake_limit(text,text,integer,interval)') as limiter,
++  to_regprocedure('liveschool_internal.create_account_profile()') as signup_trigger_function,
++  to_regclass('public.teacher_applications_one_pending_per_subject') as pending_unique_index,
++  to_regclass('liveschool_internal.teacher_applicant_accounts') as applicant_marker,
++  to_regprocedure('public.submit_verified_teacher_application(uuid,text,jsonb)') as verified_submit,
++  to_regclass('liveschool_internal.teacher_application_otp') as cancelled_otp_table,
++  (select relrowsecurity from pg_class where oid = 'public.teacher_applications'::regclass) as application_rls;
++commit;
++```
++
++3. In a new SQL Editor query, paste and execute the **whole reviewed file once**, including its transaction boundaries. It installs private signup and applicant state, updates the existing Auth trigger for admitted applicants, and adds narrowed RPCs. Existing users and applications are left in place. Do not use a broad migration push. Running SQL in the Editor does not create a CLI migration ledger entry; record the approved execution and leave any ledger reconciliation to a separate decision.
++4. Recheck production grants and RLS before authorizing deployment. Expect both client execution flags to be false, the service execution flag true, and all RLS flags true.
++
++```sql
++begin read only;
++select
++  has_function_privilege('anon','public.submit_verified_teacher_application(uuid,text,jsonb)','execute') as anon_submit,
++  has_function_privilege('authenticated','public.submit_verified_teacher_application(uuid,text,jsonb)','execute') as authenticated_submit,
++  has_function_privilege('service_role','public.submit_verified_teacher_application(uuid,text,jsonb)','execute') as service_submit;
++select relname, relrowsecurity from pg_class where oid in (
++  'public.teacher_applications'::regclass,
++  'liveschool_internal.teacher_applicant_accounts'::regclass,
++  'liveschool_internal.teacher_applicant_signups'::regclass
++);
++commit;
++```
++
++Read-only production preflight confirmed that the old guest RPC and Auth profile trigger match their source baselines, the pending unique index and RLS exist, and the replacement and canceled OTP objects are absent. Auth email signup is enabled and auto-confirmation is disabled. Those facts do not confirm mail delivery, template contents, or operational SMTP limits.
++
++## Local verification
++
++TypeScript, ESLint, the production build, 369 unit tests, 12 targeted Chromium tests, and the isolated PostgreSQL contracts passed. Browser coverage included guest signup at 375, 768, and 1440 px, the verified roleless form, preserved Turnstile tracking, existing registration and verification controls, and portal authorization. The PostgreSQL fixture proved that an unconfirmed applicant, student, or parent cannot submit, confirmed applicants create only pending applications, linked requests retain ownership, duplicates are denied, and approval alone grants no role. It also exercised durable signup and submission bounds. Browser Auth and Turnstile fixtures used loopback or mocked services. No live email was delivered.
++
++## Deployment and rollback
++
++Confirm a controlled test inbox and approval for native email delivery. Verify the existing SMTP sender, Auth confirmation template and callback allowlist, and provider throttling without changing them as part of this release. Test signup, verify that attempting submission before confirmation fails, redeem the native confirmation, and verify one pending application with no new role. Confirm explicit administrator activation separately using an approved fixture. Test the existing student/parent route and tracking behavior. No production email or application was created during local verification.
++
++Remote `main` was `0f37a5f5984630ef8757462cb397a9a9fc8369f1`. Hostinger auto-deploys `main`. Confirm the last completed build and merge or fast-forward only the exact reviewed commit after separate authorization. The exact release review is `git diff --full-index --binary 0f37a5f5984630ef8757462cb397a9a9fc8369f1 <approved-candidate-sha>`.
++
++For an approved application rollback, restore the previous completed Hostinger build at `0f37a5f5984630ef8757462cb397a9a9fc8369f1` or revert the release range on a clean authorized checkout. Before pushing a revert, confirm that remote `main` and the checkout are the exact candidate and that the staged tree matches the prior baseline. This rebuilds the prior application without rewriting branch history. Keep all existing accounts, roles, applications, and private applicant state. If the changed Auth trigger itself needs rollback, restore the saved preflight trigger definition in a separately authorized SQL Editor transaction. Application rollback alone leaves the applicant branch of that trigger installed.
++
++For the Git route, use the following locally in the approved rollback window. Set `$Candidate` to the exact deployed SHA from the release record. A conflict or a changed remote tip requires a new rollback review. Push the resulting revert commit to `main` only with rollback authorization.
++
++```powershell
++$Baseline = '0f37a5f5984630ef8757462cb397a9a9fc8369f1'
++$Candidate = '<exact deployed SHA from the release record>'
++git fetch origin main
++if ($LASTEXITCODE -or (git rev-parse HEAD) -ne $Candidate -or
++    (git rev-parse origin/main) -ne $Candidate -or (git status --porcelain)) {
++  throw 'Rollback requires a clean checkout of the exact deployed candidate'
++}
++git revert --no-commit "$($Baseline)..$($Candidate)"
++if ($LASTEXITCODE) { throw 'Rollback conflict. Stop for review.' }
++git diff --cached --exit-code $Baseline --
++if ($LASTEXITCODE) { throw 'Rollback tree differs from the prior live tree' }
++git commit -m "Roll back teacher applicant release"
++```
+diff --git a/docs/qa/teacher-application-verification/SUPABASE_AUTH_APPLICANT_READINESS.md b/docs/qa/teacher-application-verification/SUPABASE_AUTH_APPLICANT_READINESS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..cfd6b84a3d0e88a412bef6efdf4d65930af27e2b
+--- /dev/null
++++ b/docs/qa/teacher-application-verification/SUPABASE_AUTH_APPLICANT_READINESS.md
+@@ -0,0 +1,29 @@
++# Teacher applicant onboarding with Supabase Auth
++
++This records the earlier Turnstile-based candidate. The [final CAPTCHA-free readiness report](FINAL_AUTH_APPLICANT_READINESS.md) supersedes it.
++
++**Production decision — NO-GO pending live confirmation and release approval.** This replaces the unreleased teacher-specific OTP candidate. The separate OTP migration, private OTP module, Resend settings, and OTP-only tests were removed from the release branch. Version `20261204123000` must stay unapplied.
++
++## Flow and preserved behavior
++
++Guests start at `/teachers/apply` and can create a roleless applicant account. They use the existing Supabase Auth signup, SMTP, confirmation link, and PKCE callback. If their normal signup message contains a code, they can use the existing registration verification screen. Both paths return the applicant to the application route. Existing student and parent registration keeps its Auth request, role assignment, and default confirmation destination. Existing linked student and parent teacher applications keep the existing submission RPC.
++
++The server checks that Auth email confirmation is enabled, verifies the existing CAPTCHA, and obtains a single-use signup admission bound to the normalized email before calling Auth. This admission is generated server-side and consumed by the profile trigger. It is not a user-entered code and no new email sender is involved. Signup sends use durable per-email cooldown and daily limits and global hourly and daily limits. Applicant signup and submission do not rely on client forwarding headers. Turnstile remains for signup, application submission, and the existing separate tracking flow.
++
++A confirmed roleless applicant is recognized through a narrow session RPC even when existing profile RLS hides the row. Only the server submission RPC can accept this account, using its verified Auth email. The existing pending duplicate index and submission budgets apply. The pending row grants no role. An administrator must accept the application before explicitly activating the existing account as a teacher. Activation is transactional and preserves the applicant's password and Auth account. Existing applications keep their existing visibility and review paths.
++
++## Database and production checks
++
++The replacement migration is [20261204124500_teacher_applicant_auth.sql](../../../supabase/migrations/20261204124500_teacher_applicant_auth.sql). It adds private applicant state, extends the existing signup trigger for the admitted applicant type, and installs narrowly granted identity, submission, and activation RPCs. It does not edit existing RLS policies or backfill existing users, applications, or roles. It requires the existing guest submission RPC, the intake limiter, and the active-role helper. Do not reapply the earlier manually installed guest submission migration.
++
++Read-only production Auth settings returned email enabled, signup enabled, and auto-confirmation disabled. The production profile trigger is enabled and matches the repository baseline after whitespace normalization. The canceled OTP migration has no production ledger entry or draft table. These checks do not verify SMTP delivery, the confirmation template, code redemption, configured Auth throttles, or real Turnstile validation. No email was sent and production was not changed. [Supabase Auth signup](https://supabase.com/docs/reference/javascript/auth-signup) · [Confirmation templates](https://supabase.com/docs/guides/auth/auth-email-templates)
++
++## Release and rollback
++
++1. Obtain approval to verify the replacement migration on a designated non-production environment or run a separately approved controlled production pilot. Confirm the previous trigger body, prior guest RPC, and RLS before applying only the new migration.
++2. Verify existing SMTP delivery, the current confirmation template and callback allowlist, native signup and resend throttles, and Turnstile hostname and action validation. Use an approved inbox. Verify that no applicant can submit before Auth confirmation, that a pending application confers no role, and that explicit admin activation works after acceptance. Repeat existing student and parent confirmation and submission paths.
++3. Production migration and deployment require separate approval. Do not push to the auto-deploy branch while these checks are open. Roll back the application to the last live build if needed. Preserve existing applications, roles, and account records. If rolling back the Auth trigger itself is necessary, use a separately approved migration restoring the exact previous trigger body. Keep the private applicant tables and existing roleless accounts for review. Reverting the app alone leaves the applicant trigger branch installed.
++
++## Verification
++
++TypeScript, ESLint, the production build, 372 unit tests, eight targeted Playwright cases, and the isolated PostgreSQL contracts passed. Browser checks covered guest signup at 375, 768, and 1440 px, the verified roleless form with a simulated Auth session and RLS-hidden profile, legacy tracking, and protected route redirects. The database fixture verified signup admission, unchanged student and parent role assignment, no applicant roles before review, confirmed-only pending insertion, duplicate denial, and activation only after admin acceptance. Supabase SMTP delivery and production CAPTCHA were outside the local test boundary.
+diff --git a/playwright.teacher-guest.config.ts b/playwright.teacher-guest.config.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d859e20fa69f6b64178de896741cb67d52376573
+--- /dev/null
++++ b/playwright.teacher-guest.config.ts
+@@ -0,0 +1,36 @@
++import { defineConfig } from "@playwright/test";
++
++const localKey = "liveschool-teacher-guest-preview";
++
++export default defineConfig({
++  testDir: "./tests",
++  testMatch: "teacher-guest-preview.spec.ts",
++  workers: 1,
++  use: { baseURL: "http://127.0.0.1:3101", browserName: "chromium" },
++  webServer: {
++    command: "npm run build:test && npm run start -- --port 3101",
++    url: "http://127.0.0.1:3101/teachers/apply",
++    timeout: 300_000,
++    env: {
++      LIVESCHOOL_ENV: "test",
++      NEXT_PUBLIC_LIVESCHOOL_ENV: "test",
++      LIVESCHOOL_WEB_ORIGIN: "http://127.0.0.1:3101",
++      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
++      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: localKey,
++      NEXT_PUBLIC_LIVESCHOOL_TEST_ALLOWED_PUBLISHABLE_KEY: localKey,
++      SUPABASE_SECRET_KEY: "",
++      SUPABASE_SERVICE_ROLE_KEY: "",
++      SUPABASE_ACCESS_TOKEN: "",
++      SUPABASE_DB_PASSWORD: "",
++      DATABASE_URL: "",
++      POSTGRES_URL: "",
++      POSTGRES_PASSWORD: "",
++      POSTGRES_USER: "",
++      PGPASSWORD: "",
++      NEXT_PUBLIC_TEACHER_INTAKE_CAPTCHA_SITE_KEY: "local-preview-site-key",
++      TEACHER_INTAKE_CAPTCHA_SECRET: "local-preview-secret",
++      TEACHER_INTAKE_CAPTCHA_VERIFY_URL: "",
++      TEACHER_INTAKE_CAPTCHA_HOSTNAMES: "",
++    },
++  },
++});
+diff --git a/scripts/test-native-contracts.ps1 b/scripts/test-native-contracts.ps1
+index 3dc0ed439741656d406dd572288f8b9235d32c8f..c8bbf54dfb0bffc8dc1987c512d3c1483005e655 100644
+--- a/scripts/test-native-contracts.ps1
++++ b/scripts/test-native-contracts.ps1
+@@ -54,6 +54,20 @@ try {
+     Invoke-FixtureSql reporting024 @('-f', "tests/database/$contract.sql")
+     Write-Output "$contract SQL contract PASS"
+   }
++
++  Invoke-FixtureSql postgres @('-c', 'create database public_teacher_intake')
++  Invoke-FixtureSql public_teacher_intake @('-f', 'tests/database/public-teacher-intake-baseline.sql')
++  $authorization = Get-Content -Raw 'supabase/migrations/20261126170000_phase02_authorization_isolation.sql'
++  $limiter = [regex]::Match($authorization, '(?s)create or replace function liveschool_internal\.consume_teacher_intake_limit\(.*?\$function\$;')
++  if (!$limiter.Success) { throw 'Could not load the canonical teacher intake limiter' }
++  Invoke-FixtureSql public_teacher_intake @('-c', $limiter.Value)
++  foreach ($file in 'supabase/migrations/20261204120000_public_teacher_applications.sql',
++    'tests/database/public-teacher-intake.sql',
++    'supabase/migrations/20261204124500_teacher_applicant_auth.sql',
++    'tests/database/teacher-applicant-auth.sql') {
++    Invoke-FixtureSql public_teacher_intake @('-f', $file)
++  }
++  Write-Output 'public teacher intake and applicant Auth SQL contracts PASS'
+ } finally {
+   if ($started) {
+     & "$PgBin/pg_ctl.exe" -D $data -m fast -w stop
+diff --git a/src/app/(public)/teachers/apply/page.tsx b/src/app/(public)/teachers/apply/page.tsx
+index daa09164f252a9612ad99421d740dc0a334a346d..8295519f2082c60675f71f61f53f4d5dd5ccb381 100644
+--- a/src/app/(public)/teachers/apply/page.tsx
++++ b/src/app/(public)/teachers/apply/page.tsx
+@@ -2,8 +2,10 @@
+ import { FormMessage } from "@/features/auth/auth-card";
+ import { sessionClient } from "@/lib/supabase/server";
+ import { LiveApplicationForm } from "@/features/teachers/live-application-form";
+-import { readTeacherCaptchaPublicConfig } from "@/features/teachers/teacher-intake-security";
+ import { readTeacherSessionAccount } from "@/features/teachers/teacher-session";
++import { TeacherApplicantSignupForm } from "@/features/teachers/teacher-applicant-signup-form";
++import { signOut } from "@/features/auth/account-actions";
++import { Button } from "@/shared/components/ui/button";
+ 
+ export const metadata = { title: "انضم كمدرس" };
+ 
+@@ -14,12 +16,13 @@ const fields = [
+   ["qualification", "المؤهل", "text", "off", 160],
+ ] as const;
+ 
+-export default async function TeacherApplicationPage() {
+-  const client = await sessionClient(true);
+-  const account = client ? await readTeacherSessionAccount(client) : null;
+-  const eligible = !!account?.roles.some((role) => role === "student" || role === "parent");
+-  const captchaSiteKey = readTeacherCaptchaPublicConfig();
+-  const [subjects, grades] = eligible && client ? await Promise.all([
++export default async function TeacherApplicationPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
++  const { message } = await searchParams;
++  const client = await sessionClient();
++  const account = client ? await readTeacherSessionAccount(client, true) : null;
++  const linkedAccount = account?.roles.some((role) => role === "student" || role === "parent");
++  const applicant = account?.applicant === true;
++  const [subjects, grades] = client && (linkedAccount || applicant) ? await Promise.all([
+     client.from("subjects").select("id,name").order("name"),
+     client.from("grades").select("id,name,stage_id,position").order("stage_id").order("position"),
+   ]) : [];
+@@ -28,10 +31,17 @@ export default async function TeacherApplicationPage() {
+     <h1 className="text-3xl font-bold">انضم كمدرس</h1>
+     <p className="mt-3 text-sm leading-7 text-muted-foreground">عرّفنا بتخصصك وخبرتك. بعد الإرسال هتستلم رقم متابعة للطلب.</p>
+     <section className="soft-card mt-6 p-5 sm:p-8">
+-      {!eligible ? <FormMessage error>سجّل الدخول بحساب طالب أو ولي أمر نشط لإرسال طلب الانضمام.</FormMessage>
+-        : !captchaSiteKey ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
+-          : !available ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
+-            : <LiveApplicationForm captchaSiteKey={captchaSiteKey}>
++      {!client ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
++        : !account ? <div className="grid gap-4">
++          {message === "confirm" && <FormMessage>لو التسجيل متاح لهذا البريد، افتح رابط التأكيد في نفس المتصفح. لو وصل لك كود، أدخله في صفحة تفعيل البريد.</FormMessage>}
++          <h2 className="text-xl font-bold">ابدأ طلب التدريس</h2>
++          <TeacherApplicantSignupForm />
++          {message === "confirm" && <Link className="font-semibold text-primary underline" href="/register?message=code">تفعيل البريد بالكود</Link>}
++          <Link className="font-semibold text-primary underline" href="/login?next=%2Fteachers%2Fapply">تسجيل الدخول</Link>
++        </div>
++        : !linkedAccount && !applicant ? <FormMessage error>لا يمكن إرسال طلب تدريس من هذا الحساب.</FormMessage>
++        : !available ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
++        : <LiveApplicationForm>
+         <p className="rounded-lg border p-3 text-sm leading-7">سيتم تسجيل الطلب بالبريد الإلكتروني المؤكد لحسابك.</p>
+         <fieldset className="grid gap-4 sm:grid-cols-2">
+           <legend className="mb-3 font-bold">بيانات التواصل والخبرة</legend>
+@@ -69,6 +79,7 @@ export default async function TeacherApplicationPage() {
+         </label>
+       </LiveApplicationForm>}
+       <Link className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary underline" href="/teachers/track">متابعة طلب تقديم</Link>
++      {applicant && <form action={signOut} className="mt-3"><Button variant="outline">تسجيل الخروج</Button></form>}
+     </section>
+   </div>;
+ }
+diff --git a/src/app/account/callback/route.ts b/src/app/account/callback/route.ts
+index 2af507ee52c7073722372758dca3faff3bf480e2..4e57277c08f17c8bd3e2df625baf30fb56a239da 100644
+--- a/src/app/account/callback/route.ts
++++ b/src/app/account/callback/route.ts
+@@ -1,6 +1,7 @@
+ import { NextResponse } from "next/server";
+ import { authConfig, sessionClient } from "@/lib/supabase/server";
+ import { bootstrapOwner } from "@/features/auth/owner-bootstrap";
++import { confirmedSignupDestination } from "@/features/auth/signup-continuation";
+ 
+ export async function GET(request: Request) {
+   const incoming = new URL(request.url);
+@@ -15,5 +16,6 @@ export async function GET(request: Request) {
+   const { data, error } = await client.auth.exchangeCodeForSession(code);
+   if (error) destination.searchParams.set("message", "callback");
+   else if (await bootstrapOwner(data.user) === "failed") destination.searchParams.set("message", "owner");
++  else destination.pathname = await confirmedSignupDestination();
+   return NextResponse.redirect(destination);
+ }
+diff --git a/src/app/account/page.tsx b/src/app/account/page.tsx
+index bd5b64f31b779c8614de7cece13b51f7dfd17f0a..643a752f9bd7f3adbd18a413bf54f12055e13d45 100644
+--- a/src/app/account/page.tsx
++++ b/src/app/account/page.tsx
+@@ -1,10 +1,11 @@
+ import Link from "next/link";
+ import { redirect } from "next/navigation";
+ import { Button } from "@/shared/components/ui/button";
+-import { getAccount, ownerClient } from "@/lib/supabase/server";
++import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
+ import { addUser, removeUser, signOut } from "@/features/auth/account-actions";
+ import { dashboardFor, dashboardRoles } from "@/features/auth/dashboard-roles";
+ import { LivePortalNavigation } from "@/shared/components/layout/live-portal-navigation";
++import { isTeacherApplicant } from "@/features/teachers/teacher-session";
+ 
+ const labels: Record<string, string> = {
+   owner: "المالك", admin: "الإدارة", manager: "مدير", support: "الدعم الفني",
+@@ -52,7 +53,11 @@ export default async function AccountPage({
+ }) {
+   const { message, page, from, portal } = await searchParams;
+   const account = await getAccount();
+-  if (!account) redirect("/login");
++  if (!account) {
++    const client = await sessionClient();
++    if (client && await isTeacherApplicant(client)) redirect("/teachers/apply");
++    redirect("/login");
++  }
+   const dashboard = dashboardFor(account.roles);
+   if (from === "login" && dashboard !== "/account") redirect(dashboard);
+   const isOwner = account.roles.includes("owner");
+diff --git a/src/features/auth/account-actions.ts b/src/features/auth/account-actions.ts
+index 4e128f0feea5106379a55143bd092b1366223545..2058b2a2de2f3050c63549ab09b8a83367a5bd90 100644
+--- a/src/features/auth/account-actions.ts
++++ b/src/features/auth/account-actions.ts
+@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
+ import { createClient } from "@supabase/supabase-js";
+ import { authConfig, getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
+ import { socialChannels, type SocialLinksConfig } from "./social-links";
+-import { readRegistration, signupMetadata } from "./registration";
++import { readRegistration, requestEmailSignup, signupMetadata } from "./registration";
+ import { mutationOutcome } from "@/shared/utils/mutation-result";
+ import { safeLoginNextPath } from "./auth-redirect";
+ import { bootstrapOwner } from "./owner-bootstrap";
++import { confirmedSignupDestination } from "./signup-continuation";
+ 
+ const managedRoles = new Set(["student", "parent", "teacher", "support", "manager", "admin"]);
+ const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+@@ -33,10 +34,7 @@ export async function signUp(form: FormData) {
+   const registration = readRegistration(form);
+   if (!registration) redirect("/register?message=invalid");
+   const { email, password } = registration;
+-  const { error } = await client.auth.signUp({
+-    email, password,
+-    options: { emailRedirectTo: new URL("/account/callback", origin).toString(), data: signupMetadata(registration) },
+-  });
++  const { error } = await requestEmailSignup(client, email, password, origin, signupMetadata(registration));
+   if (error) {
+     console.warn("Signup request failed", { code: error.code, status: error.status });
+     redirect(error.status === 429 ? "/register?message=wait" : "/register?message=signup");
+@@ -68,7 +66,7 @@ export async function verifySignupCode(form: FormData) {
+   const { data, error } = await client.auth.verifyOtp({ email, token, type: "email" });
+   if (error) redirect("/register?message=code-invalid");
+   const owner = await bootstrapOwner(data.user);
+-  redirect(owner === "failed" ? "/account?message=owner" : "/account");
++  redirect(owner === "failed" ? "/account?message=owner" : await confirmedSignupDestination());
+ }
+ 
+ function recoveryClient() {
+diff --git a/src/features/auth/auth-redirect.ts b/src/features/auth/auth-redirect.ts
+index d6bd1504fee8cccb336aa01f614a6c569cae07b9..4f46232e3bf8fcbf2c32b0dbd694c4d2d1b133e6 100644
+--- a/src/features/auth/auth-redirect.ts
++++ b/src/features/auth/auth-redirect.ts
+@@ -25,6 +25,7 @@ function decodePath(value: string) {
+ export function safeLoginNextPath(value: unknown, fallback = "/account?from=login") {
+   if (typeof value !== "string" || hasUnsafePathSyntax(value)) return fallback;
+   const decoded = decodePath(value);
++  if (decoded === "/teachers/apply") return value;
+   if (!decoded || !loginDestinations.test(decoded) || authenticationRoutes.test(decoded)) return fallback;
+   return value;
+ }
+diff --git a/src/features/auth/registration.ts b/src/features/auth/registration.ts
+index 0b4a29d697d33aa402c4ef0c8944762495b10b64..1ab347c4def68e3d6299e01b3117be52e24d1066 100644
+--- a/src/features/auth/registration.ts
++++ b/src/features/auth/registration.ts
+@@ -1,3 +1,5 @@
++import type { SupabaseClient } from "@supabase/supabase-js";
++
+ export type Registration = {
+   displayName: string;
+   email: string;
+@@ -6,8 +8,17 @@ export type Registration = {
+   phone: string;
+ };
+ 
+-const validEmail = (email: string) => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+-const validPassword = (password: string) => password.length >= 12 && Buffer.byteLength(password) <= 72;
++export const validRegistrationEmail = (email: string) => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
++export const validRegistrationPassword = (password: string) => password.length >= 12 && Buffer.byteLength(password) <= 72;
++
++export function requestEmailSignup(
++  client: SupabaseClient, email: string, password: string, origin: string, data: Record<string, string>,
++) {
++  return client.auth.signUp({
++    email, password,
++    options: { emailRedirectTo: new URL("/account/callback", origin).toString(), data },
++  });
++}
+ 
+ export function readRegistration(form: FormData): Registration | null {
+   const field = (name: string) => String(form.get(name) ?? "").trim();
+@@ -16,8 +27,8 @@ export function readRegistration(form: FormData): Registration | null {
+   const password = String(form.get("password") ?? "");
+   const kind = field("kind");
+   const phone = field("phone");
+-  if (displayName.length < 2 || displayName.length > 100 || !validEmail(email) ||
+-      !validPassword(password) || password !== String(form.get("confirmPassword") ?? "") ||
++  if (displayName.length < 2 || displayName.length > 100 || !validRegistrationEmail(email) ||
++      !validRegistrationPassword(password) || password !== String(form.get("confirmPassword") ?? "") ||
+       (phone && !/^\+?[\d ()-]{8,25}$/.test(phone)) || (kind !== "student" && kind !== "parent")) return null;
+   return { displayName, email, password, kind, phone };
+ }
+diff --git a/src/features/auth/signup-continuation.ts b/src/features/auth/signup-continuation.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..37efbd42320612221b2c28f99942c296fa98412b
+--- /dev/null
++++ b/src/features/auth/signup-continuation.ts
+@@ -0,0 +1,18 @@
++import "server-only";
++
++import { cookies } from "next/headers";
++
++const applicantReturnCookie = "liveschool-teacher-applicant-return";
++
++export async function rememberApplicantSignup() {
++  (await cookies()).set(applicantReturnCookie, "1", {
++    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 3600,
++  });
++}
++
++export async function confirmedSignupDestination() {
++  const jar = await cookies();
++  if (!jar.has(applicantReturnCookie)) return "/account";
++  jar.delete(applicantReturnCookie);
++  return "/teachers/apply";
++}
+diff --git a/src/features/teachers/application-actions.ts b/src/features/teachers/application-actions.ts
+index 6787bec135ea1f97336407f55f0a65f338174226..3c8dcae568e93ed01f5cfb0e016c0fee8a7050d2 100644
+--- a/src/features/teachers/application-actions.ts
++++ b/src/features/teachers/application-actions.ts
+@@ -8,7 +8,6 @@ import { buildTeacherIntakeChallenge, readTrustedRequestIp, verifyTeacherCaptcha
+ const field = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+ const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+ const applicationUnavailable = "تقديم المدرسين غير متاح حاليًا.";
+-const accountRequired = "سجّل الدخول بحساب طالب أو ولي أمر نشط لإرسال طلب الانضمام.";
+ const captchaRequired = "تعذّر التحقق الأمني. حاول مرة تانية.";
+ const trackingUnavailable = "متابعة الطلبات غير متاحة حاليًا.";
+ const trackingMissing = "الطلب غير موجود أو رقم المتابعة غير صحيح.";
+@@ -23,8 +22,12 @@ const bestEffort = async (operation: () => PromiseLike<unknown>) => {
+ export async function submitTeacherApplication(_previous: string, form: FormData) {
+   const client = await sessionClient(true);
+   if (!client) return applicationUnavailable;
+-  const account = await readTeacherSessionAccount(client);
+-  if (!account || !account.roles.some((role) => role === "student" || role === "parent")) return accountRequired;
++  const account = await readTeacherSessionAccount(client, true);
++  const linkedAccount = account?.roles.some((role) => role === "student" || role === "parent") ? account : null;
++  if (!account || (!linkedAccount && !account.applicant)) {
++    return "أكّد بريدك الإلكتروني وسجّل الدخول لإرسال الطلب.";
++  }
++  const email = account.user.email!.toLowerCase();
+ 
+   const full_name = field(form, "fullName");
+   const subject_id = field(form, "subject");
+@@ -37,54 +40,36 @@ export async function submitTeacherApplication(_previous: string, form: FormData
+   const video = field(form, "video");
+   const gradeIds = [...new Set(form.getAll("grades").map(String))];
+   const videoUrl = URL.canParse(video) ? new URL(video) : null;
+-  if (full_name.length < 2 || full_name.length > 160 || !subject_id ||
+-      !/^\+?[\d ()-]{8,25}$/.test(phone) || qualification.length < 2 || qualification.length > 160 ||
++  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "اكتب بريد إلكتروني صحيح.";
++  if (full_name.length < 2 || full_name.length > 160 || !subject_id || subject_id.length > 160 ||
++      !/^\+?[\d ()-]{8,25}$/.test(phone) || phone.replace(/\D/g, "").length < 8 ||
++      qualification.length < 2 || qualification.length > 160 ||
+       governorate.length < 2 || governorate.length > 80 || !/^\d{1,2}$/.test(experience) || Number(experience) > 70 ||
+       bio.length < 20 || bio.length > 1500 || approach.length < 10 || approach.length > 1000 ||
+-      !gradeIds.length || gradeIds.length > 20 || (video && (video.length > 2048 || videoUrl?.protocol !== "https:" || videoUrl.username || videoUrl.password))) {
++      !gradeIds.length || gradeIds.length > 20 || gradeIds.some((id) => !id || id.length > 160) ||
++      (video && (video.length > 2048 || videoUrl?.protocol !== "https:" || videoUrl.username || videoUrl.password))) {
+     return "راجع البيانات المطلوبة واختر صف واحد على الأقل. رابط الفيديو لازم يبدأ بـ HTTPS.";
+   }
+ 
+-  if (!await verifyTeacherCaptcha(form.get("captchaToken"), "teacher_apply")) return captchaRequired;
+   const owner = ownerClient();
+   if (!owner) return applicationUnavailable;
+-  let challenge;
+-  try {
+-    challenge = buildTeacherIntakeChallenge({
+-      purpose: "submit", actorId: account.user.id, applicationId: null, email: null,
+-      ip: await readTrustedRequestIp(),
+-    });
+-  } catch {
+-    return captchaRequired;
+-  }
+-  let inserted;
+-  try {
+-    inserted = await owner.from("teacher_intake_challenges").insert(challenge).select("id").single();
+-  } catch {
+-    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
+-    return applicationUnavailable;
+-  }
+-  if (inserted.error || !inserted.data?.id) {
+-    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
+-    return applicationUnavailable;
+-  }
+-
+   const profile = {
+     fullName: full_name, phone, qualification, governorate, experience: Number(experience),
+     bio, approach, grades: gradeIds, video,
+   };
++  let reference: string;
+   try {
+-    const { data, error } = await client.rpc("submit_teacher_application", {
+-      p_challenge: challenge.id, p_subject_id: subject_id, p_profile: profile,
++    const { data, error } = await owner.rpc("submit_verified_teacher_application", {
++      p_actor: account.user.id, p_subject_id: subject_id, p_profile: profile,
+     });
+-    if (error || !data) {
+-      if (error?.code === "23505") return "فيه طلب قيد المراجعة للبريد والمادة دول بالفعل.";
+-      return error?.message === "teacher_intake_challenge_invalid" ? captchaRequired : "تعذّر إرسال الطلب. جرّب مرة تانية.";
++    if (error || typeof data !== "string" || !uuid.test(data)) {
++      return "تعذّر إرسال الطلب. راجع البيانات أو تابع طلبك إذا كنت قد أرسلته من قبل.";
+     }
+-    redirect(`/teachers/track?reference=${data}`);
+-  } finally {
+-    await bestEffort(() => owner.rpc("discard_teacher_intake_challenge", { p_challenge: challenge.id }));
++    reference = data;
++  } catch {
++    return applicationUnavailable;
+   }
++  redirect(`/teachers/track?reference=${reference}`);
+ }
+ 
+ export async function trackTeacherApplication(_previous: string, form: FormData) {
+diff --git a/src/features/teachers/live-application-form.tsx b/src/features/teachers/live-application-form.tsx
+index b861f97ea939c78e0e5853564ea56061a3c23c05..ed9324d529591e8115ffc021b0d7b955ea096efd 100644
+--- a/src/features/teachers/live-application-form.tsx
++++ b/src/features/teachers/live-application-form.tsx
+@@ -3,13 +3,11 @@
+ import { useActionState, type ReactNode } from "react";
+ import { AuthSubmit } from "@/features/auth/form-controls";
+ import { submitTeacherApplication } from "./application-actions";
+-import { TeacherCaptcha } from "./teacher-captcha";
+ 
+-export function LiveApplicationForm({ children, captchaSiteKey }: { children: ReactNode; captchaSiteKey: string }) {
++export function LiveApplicationForm({ children }: { children: ReactNode }) {
+   const [error, submit] = useActionState(submitTeacherApplication, "");
+   return <form action={submit} className="grid gap-6">
+     {children}
+-    <TeacherCaptcha siteKey={captchaSiteKey} action="teacher_apply" />
+     {error && <p role="alert" className="rounded-lg border p-3 text-sm text-destructive">{error}</p>}
+     <AuthSubmit>إرسال طلب الانضمام</AuthSubmit>
+   </form>;
+diff --git a/src/features/teachers/teacher-applicant-signup-form.tsx b/src/features/teachers/teacher-applicant-signup-form.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..34ffd106652d58140f87e4d2fe5a10854172bada
+--- /dev/null
++++ b/src/features/teachers/teacher-applicant-signup-form.tsx
+@@ -0,0 +1,20 @@
++"use client";
++
++import { useActionState } from "react";
++import { EmailField } from "@/features/auth/auth-card";
++import { AuthSubmit, PasswordField } from "@/features/auth/form-controls";
++import { signUpTeacherApplicant } from "./teacher-applicant-signup";
++
++export function TeacherApplicantSignupForm() {
++  const [message, submit] = useActionState(signUpTeacherApplicant, "");
++  return <form action={submit} className="grid gap-4">
++    <label className="grid gap-2 text-sm font-semibold">الاسم الكامل
++      <input className="field" name="name" autoComplete="name" minLength={2} maxLength={100} required />
++    </label>
++    <EmailField />
++    <PasswordField fresh />
++    <PasswordField name="confirmPassword" label="تأكيد كلمة المرور" fresh />
++    {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
++    <AuthSubmit>إنشاء حساب متقدم وتأكيد البريد</AuthSubmit>
++  </form>;
++}
+diff --git a/src/features/teachers/teacher-applicant-signup.ts b/src/features/teachers/teacher-applicant-signup.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d88a7fda65012c5ebc5af14b361a0a4a1d6909d6
+--- /dev/null
++++ b/src/features/teachers/teacher-applicant-signup.ts
+@@ -0,0 +1,40 @@
++"use server";
++
++import { createHash, randomUUID } from "node:crypto";
++import { redirect } from "next/navigation";
++import { requestEmailSignup, validRegistrationEmail, validRegistrationPassword } from "@/features/auth/registration";
++import { rememberApplicantSignup } from "@/features/auth/signup-continuation";
++import { authConfig, ownerClient, sessionClient } from "@/lib/supabase/server";
++
++export async function signUpTeacherApplicant(_previous: string, form: FormData) {
++  const email = String(form.get("email") ?? "").trim().toLowerCase();
++  const name = String(form.get("name") ?? "").trim();
++  const password = String(form.get("password") ?? "");
++  if (!validRegistrationEmail(email) || name.length < 2 || name.length > 100 || !validRegistrationPassword(password) ||
++      password !== form.get("confirmPassword") || email === process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase()) {
++    return "راجع الاسم والبريد وكلمتي المرور.";
++  }
++
++  const client = await sessionClient(true);
++  const config = authConfig();
++  const owner = ownerClient();
++  const origin = process.env.LIVESCHOOL_WEB_ORIGIN;
++  if (!client || !config || !owner || !origin) return "تسجيل المتقدمين غير متاح حاليًا.";
++
++  const admission = randomUUID();
++  const digest = createHash("sha256").update(admission).digest("hex");
++  const reserved = await owner.rpc("reserve_teacher_applicant_signup", { p_email: email, p_digest: digest });
++  if (reserved.error || reserved.data !== true) return "تعذّر بدء التسجيل. جرّب مرة تانية بعد قليل.";
++
++  const settings = await fetch(new URL("/auth/v1/settings", config.url), {
++    headers: { apikey: config.key }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000),
++  }).then((response) => response.ok ? response.json() : null).catch(() => null);
++  if (settings?.mailer_autoconfirm !== false) return "تأكيد البريد الإلكتروني غير متاح حاليًا.";
++
++  await requestEmailSignup(client, email, password, origin, {
++    display_name: name, account_kind: "teacher_applicant", teacher_applicant_admission: admission,
++  });
++  // Existing accounts and newly requested confirmations get the same response.
++  await rememberApplicantSignup();
++  redirect("/teachers/apply?message=confirm");
++}
+diff --git a/src/features/teachers/teacher-intake-security.ts b/src/features/teachers/teacher-intake-security.ts
+index 89e8bb33911251d3cd909db8493a54fa1039b785..b11a4ccb40fcd96df34b4ba31c83ff2fb62b08d9 100644
+--- a/src/features/teachers/teacher-intake-security.ts
++++ b/src/features/teachers/teacher-intake-security.ts
+@@ -103,6 +103,13 @@ export async function verifyTeacherCaptcha(token: unknown, action: CaptchaAction
+   }
+ }
+ 
++export function teacherIntakeIpHash(ip: string | null) {
++  const config = readTeacherCaptchaConfig();
++  if (!config) throw new Error("teacher_captcha_unconfigured");
++  const address = (ip && normalizedIp(ip)) || "unknown";
++  return createHmac("sha256", config.secret).update(`teacher-intake-ip:${address}`).digest("hex");
++}
++
+ export function buildTeacherIntakeChallenge(input: {
+   purpose: "submit" | "track";
+   actorId: string | null;
+@@ -111,8 +118,7 @@ export function buildTeacherIntakeChallenge(input: {
+   ip: string | null;
+   now?: Date;
+ }) {
+-  const config = readTeacherCaptchaConfig();
+-  if (!config) throw new Error("teacher_captcha_unconfigured");
++  const ipHash = teacherIntakeIpHash(input.ip);
+   if (!["submit", "track"].includes(input.purpose)) throw new Error("teacher_intake_challenge_invalid");
+   if (input.actorId != null && !uuid.test(input.actorId)) throw new Error("teacher_intake_challenge_invalid");
+   if (input.applicationId != null && !uuid.test(input.applicationId)) throw new Error("teacher_intake_challenge_invalid");
+@@ -125,12 +131,11 @@ export function buildTeacherIntakeChallenge(input: {
+ 
+   const now = input.now ?? new Date();
+   if (!Number.isFinite(now.getTime())) throw new Error("teacher_intake_challenge_invalid");
+-  const ip = input.ip ? normalizedIp(input.ip) ?? "unknown" : "unknown";
+   return {
+     id: randomUUID(),
+     purpose: input.purpose,
+     actor_id: input.actorId ?? null,
+-    ip_hash: createHmac("sha256", config.secret).update(`teacher-intake-ip:${ip}`).digest("hex"),
++    ip_hash: ipHash,
+     application_id: input.applicationId ?? null,
+     email_hash: input.email ? createHash("sha256").update(input.email.trim().toLowerCase()).digest("hex") : null,
+     expires_at: new Date(now.getTime() + challengeLifetimeMs),
+diff --git a/src/features/teachers/teacher-onboarding-actions.ts b/src/features/teachers/teacher-onboarding-actions.ts
+index 33a3a6dcc04594c08bdddfc6d52ab580852a0808..f22008ce924631317cd5934f2cec81cdb6a82cb9 100644
+--- a/src/features/teachers/teacher-onboarding-actions.ts
++++ b/src/features/teachers/teacher-onboarding-actions.ts
+@@ -14,6 +14,7 @@ export async function onboardTeacher(applicationId: string | null, _previous: st
+   const field = (name: string) => String(form.get(name) ?? "").trim();
+   const email = field("email").toLowerCase();
+   const password = String(form.get("password") ?? "");
++  const reuseApplicantAccount = !!applicationId && password === "";
+   const grades = [...new Set(form.getAll("grades").map(String))];
+   const profile = {
+     fullName: field("fullName"), displayName: field("displayName"), phone: field("phone"),
+@@ -23,7 +24,8 @@ export async function onboardTeacher(applicationId: string | null, _previous: st
+   };
+   const video = URL.canParse(profile.video) ? new URL(profile.video) : null;
+   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+-      email === process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase() || password.length < 12 || Buffer.byteLength(password) > 72 ||
++      email === process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase() ||
++      (!reuseApplicantAccount && (password.length < 12 || Buffer.byteLength(password) > 72)) ||
+       profile.displayName.length < 2 || profile.displayName.length > 100 || profile.fullName.length < 2 || profile.fullName.length > 160 ||
+       !/^\+?[\d ()-]{8,25}$/.test(profile.phone) || profile.governorate.length < 2 || profile.governorate.length > 80 ||
+       profile.qualification.length < 2 || profile.qualification.length > 160 || !/^\d{1,2}$/.test(profile.experience) || Number(profile.experience) > 70 ||
+@@ -40,6 +42,14 @@ export async function onboardTeacher(applicationId: string | null, _previous: st
+   ]);
+   if (!subject.data || validGrades.data?.length !== grades.length) return "اختار مادة وصفوف موجودة في القائمة.";
+ 
++  if (reuseApplicantAccount) {
++    const { data, error } = await client.rpc("complete_verified_teacher_applicant", {
++      p_application: applicationId, p_email: email, p_profile: profile,
++    });
++    if (error || typeof data !== "string" || !uuid.test(data)) return "يتعذّر تفعيل حساب المتقدم. راجع حالة الطلب والحساب.";
++    redirect(`/admin/teachers?message=added&created=${data}`);
++  }
++
+   const owner = ownerClient();
+   if (!owner) return "إنشاء حساب المدرس غير متاح حاليًا.";
+   const { data, error } = await owner.auth.admin.createUser({
+diff --git a/src/features/teachers/teacher-onboarding-dialog.tsx b/src/features/teachers/teacher-onboarding-dialog.tsx
+index 6157694b2bd20b99f45f95a6c30ff2cbe0e9ede0..5f810ffeaf6c45039987f0456ffab93732b37e66 100644
+--- a/src/features/teachers/teacher-onboarding-dialog.tsx
++++ b/src/features/teachers/teacher-onboarding-dialog.tsx
+@@ -14,7 +14,7 @@ export type TeacherApplicationDraft = {
+   subject_id: string;
+   details: {
+     phone?: string; governorate?: string; qualification?: string; experience?: number;
+-    bio?: string; approach?: string; video?: string; grades?: string[];
++    bio?: string; approach?: string; video?: string; grades?: string[]; verified_applicant?: string;
+   } | null;
+ };
+ 
+@@ -26,6 +26,7 @@ export function TeacherOnboardingDialog({ application, subjects, grades }: {
+   const [error, submit, pending] = useActionState(onboardTeacher.bind(null, application?.id ?? null), "");
+   const router = useRouter();
+   const details = application?.details;
++  const usesApplicantAccount = !!details?.verified_applicant;
+   const label = application ? "استكمال قبول المدرس" : "إنشاء حساب مدرس";
+   return (
+     <Dialog defaultOpen={!!application} onOpenChange={(open) => {
+@@ -35,7 +36,9 @@ export function TeacherOnboardingDialog({ application, subjects, grades }: {
+       <DialogContent dir="rtl" className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:max-w-2xl sm:p-6">
+         <DialogHeader className="pe-12 text-start">
+           <DialogTitle>{label}</DialogTitle>
+-          <DialogDescription>{application ? "راجع بيانات الطلب وحدّد كلمة مرور للحساب قبل الحفظ." : "احفظ بيانات الحساب والملف الشخصي للمدرس في خطوة واحدة."}</DialogDescription>
++          <DialogDescription>{usesApplicantAccount ? "راجع بيانات الطلب لتفعيل حساب المتقدم الحالي كمدرس."
++            : application ? "راجع بيانات الطلب وحدّد كلمة مرور للحساب قبل الحفظ."
++            : "احفظ بيانات الحساب والملف الشخصي للمدرس في خطوة واحدة."}</DialogDescription>
+         </DialogHeader>
+         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+         <form className="grid gap-4" onSubmit={(event) => {
+@@ -57,7 +60,7 @@ export function TeacherOnboardingDialog({ application, subjects, grades }: {
+                   dir={type === "email" || type === "tel" ? "ltr" : undefined} readOnly={name === "email" && !!application} required />
+               </label>
+             ))}
+-            <PasswordField fresh />
++            {!usesApplicantAccount && <PasswordField fresh />}
+             <label className="grid gap-2 text-sm font-semibold">سنوات الخبرة
+               <input className="field" name="experience" type="number" min={0} max={70} defaultValue={details?.experience} required />
+             </label>
+diff --git a/src/features/teachers/teacher-session.ts b/src/features/teachers/teacher-session.ts
+index 63c6cb2b232d7025e7d9ed751faf9f2a80947810..264fdc7cb1855f63e5fa34536a2f447dead5142e 100644
+--- a/src/features/teachers/teacher-session.ts
++++ b/src/features/teachers/teacher-session.ts
+@@ -1,6 +1,6 @@
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+-export async function readTeacherSessionAccount(client: SupabaseClient) {
++export async function readTeacherSessionAccount(client: SupabaseClient, includeApplicant = false) {
+   const { data: { user }, error: authError } = await client.auth.getUser();
+   if (authError || !user?.email || !user.email_confirmed_at) return null;
+ 
+@@ -8,10 +8,19 @@ export async function readTeacherSessionAccount(client: SupabaseClient) {
+     client.from("profiles").select("display_name,status").eq("user_id", user.id).maybeSingle(),
+     client.from("account_roles").select("role_code").eq("user_id", user.id),
+   ]);
++  if (includeApplicant && !roles.data?.length && await isTeacherApplicant(client)) {
++    return { user, name: "", roles: [] as string[], applicant: true };
++  }
+   if (profile.error || roles.error || profile.data?.status !== "active") return null;
+   return {
+     user,
+     name: profile.data.display_name as string,
+     roles: roles.data.map(({ role_code }) => role_code as string),
++    applicant: false,
+   };
+ }
++
++export async function isTeacherApplicant(client: SupabaseClient) {
++  const { data, error } = await client.rpc("is_current_teacher_applicant");
++  return !error && data === true;
++}
+diff --git a/supabase/migrations/20261204120000_public_teacher_applications.sql b/supabase/migrations/20261204120000_public_teacher_applications.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..9a0e5a3338a01ad92d9a46981304ec77a5ac4a5f
+--- /dev/null
++++ b/supabase/migrations/20261204120000_public_teacher_applications.sql
+@@ -0,0 +1,89 @@
++begin;
++
++alter table public.teacher_intake_rate_limits
++  drop constraint teacher_intake_rate_limits_subject_key_check,
++  add constraint teacher_intake_rate_limits_subject_key_check check (
++    subject_key in ('user', 'ip') or subject_key like 'user:%' or subject_key like 'ip:%'
++    or subject_key ~ '^email:[a-f0-9]{64}$'
++  );
++
++-- The application server calls this only after verifying the teacher intake CAPTCHA.
++-- Direct public Data API callers retain the existing application grants and RLS.
++create function public.submit_public_teacher_application(
++  p_email text,
++  p_subject_id text,
++  p_profile jsonb,
++  p_ip_hash text
++)
++returns uuid
++language plpgsql
++security definer
++set search_path = ''
++as $function$
++declare
++  contact_email text := lower(btrim(coalesce(p_email, '')));
++  full_name_value text := btrim(coalesce(p_profile ->> 'fullName', ''));
++  phone_value text := btrim(coalesce(p_profile ->> 'phone', ''));
++  qualification_value text := btrim(coalesce(p_profile ->> 'qualification', ''));
++  governorate_value text := btrim(coalesce(p_profile ->> 'governorate', ''));
++  experience_value text := btrim(coalesce(p_profile ->> 'experience', ''));
++  bio_value text := btrim(coalesce(p_profile ->> 'bio', ''));
++  approach_value text := btrim(coalesce(p_profile ->> 'approach', ''));
++  video_value text := btrim(coalesce(p_profile ->> 'video', ''));
++  grade_ids text[];
++  application_id uuid;
++begin
++  if char_length(contact_email) > 254
++     or contact_email !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
++     or coalesce(p_ip_hash, '') !~ '^[a-f0-9]{64}$'
++     or jsonb_typeof(p_profile) is distinct from 'object'
++     or jsonb_typeof(p_profile -> 'grades') is distinct from 'array'
++     or char_length(full_name_value) not between 2 and 160
++     or phone_value !~ '^\+?[0-9 ()-]{8,25}$'
++     or char_length(regexp_replace(phone_value, '[^0-9]', '', 'g')) < 8
++     or char_length(qualification_value) not between 2 and 160
++     or char_length(governorate_value) not between 2 and 80
++     or experience_value !~ '^[0-9]{1,2}$'
++     or char_length(bio_value) not between 20 and 1500
++     or char_length(approach_value) not between 10 and 1000
++     or char_length(video_value) > 2048
++     or (video_value <> '' and (video_value !~* '^https://[^/?#[:space:]]+' or video_value ~* '^https://[^/?#]*@')) then
++    raise exception 'teacher_intake_invalid' using errcode = '23514';
++  end if;
++  if experience_value::integer > 70 or jsonb_array_length(p_profile -> 'grades') not between 1 and 20 then
++    raise exception 'teacher_intake_invalid' using errcode = '23514';
++  end if;
++
++  select array_agg(distinct value) into grade_ids
++  from jsonb_array_elements_text(p_profile -> 'grades') as requested(value);
++  if not exists (select 1 from public.subjects where id = p_subject_id)
++     or (select count(*) from public.grades where id = any(grade_ids)) <> cardinality(grade_ids) then
++    raise exception 'teacher_intake_catalog_invalid' using errcode = '23514';
++  end if;
++
++  if not liveschool_internal.consume_teacher_intake_limit('submit', 'ip:' || p_ip_hash, 20, interval '24 hours') then
++    return null;
++  end if;
++  if not liveschool_internal.consume_teacher_intake_limit(
++    'submit', 'email:' || encode(sha256(convert_to(contact_email, 'UTF8')), 'hex'), 5, interval '24 hours'
++  ) then
++    return null;
++  end if;
++
++  insert into public.teacher_applications (email, full_name, subject_id, details, status)
++  values (contact_email, full_name_value, p_subject_id, jsonb_build_object(
++    'phone', phone_value, 'qualification', qualification_value,
++    'governorate', governorate_value, 'experience', experience_value::integer,
++    'bio', bio_value, 'approach', approach_value, 'grades', to_jsonb(grade_ids), 'video', video_value
++  ), 'pending')
++  on conflict (lower(email), subject_id) where status = 'pending' do nothing
++  returning id into application_id;
++  return application_id;
++end;
++$function$;
++
++revoke all on function public.submit_public_teacher_application(text, text, jsonb, text)
++  from public, anon, authenticated;
++grant execute on function public.submit_public_teacher_application(text, text, jsonb, text) to service_role;
++
++commit;
+diff --git a/supabase/migrations/20261204124500_teacher_applicant_auth.sql b/supabase/migrations/20261204124500_teacher_applicant_auth.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..6bfd1a0c398b13fa91f30f6043daeb8c63cf9036
+--- /dev/null
++++ b/supabase/migrations/20261204124500_teacher_applicant_auth.sql
+@@ -0,0 +1,201 @@
++begin;
++
++create table liveschool_internal.teacher_applicant_signups (
++  digest text primary key check (digest ~ '^[a-f0-9]{64}$'),
++  email_hash text not null check (email_hash ~ '^[a-f0-9]{64}$'),
++  expires_at timestamptz not null
++);
++create table liveschool_internal.teacher_applicant_accounts (
++  user_id uuid primary key references public.profiles(user_id) on delete cascade
++);
++alter table liveschool_internal.teacher_applicant_signups enable row level security;
++alter table liveschool_internal.teacher_applicant_accounts enable row level security;
++revoke all on liveschool_internal.teacher_applicant_signups, liveschool_internal.teacher_applicant_accounts
++  from public, anon, authenticated, service_role;
++
++create function public.reserve_teacher_applicant_signup(p_email text, p_digest text)
++returns boolean
++language plpgsql security definer set search_path = ''
++as $function$
++declare
++  email_value text := lower(btrim(coalesce(p_email, '')));
++  email_hash_value text := encode(sha256(convert_to(email_value, 'UTF8')), 'hex');
++begin
++  if length(email_value) > 254 or email_value !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
++     or coalesce(p_digest, '') !~ '^[a-f0-9]{64}$' then return false; end if;
++  begin
++    if not liveschool_internal.consume_teacher_intake_limit('submit', 'ip:teacher-applicant-signup-global-hour', 20, interval '1 hour')
++       or not liveschool_internal.consume_teacher_intake_limit('submit', 'ip:teacher-applicant-signup-global-day', 80, interval '24 hours')
++       then raise sqlstate 'PT001'; end if;
++    if not liveschool_internal.consume_teacher_intake_limit('submit',
++       'ip:teacher-applicant-signup-cooldown:' || email_hash_value, 1, interval '60 seconds')
++       or not liveschool_internal.consume_teacher_intake_limit('submit',
++       'ip:teacher-applicant-signup-daily:' || email_hash_value, 3, interval '24 hours')
++       then raise sqlstate 'PT001'; end if;
++  exception when sqlstate 'PT001' then return false;
++  end;
++  delete from liveschool_internal.teacher_applicant_signups where expires_at <= clock_timestamp();
++  delete from public.teacher_intake_rate_limits where scope = 'submit'
++    and subject_key like 'ip:teacher-applicant-signup-%' and window_started_at <= clock_timestamp() - interval '24 hours';
++  insert into liveschool_internal.teacher_applicant_signups values
++    (p_digest, email_hash_value, clock_timestamp() + interval '5 minutes');
++  return true;
++end;
++$function$;
++revoke all on function public.reserve_teacher_applicant_signup(text,text) from public, anon, authenticated;
++grant execute on function public.reserve_teacher_applicant_signup(text,text) to service_role;
++
++create or replace function liveschool_internal.create_account_profile()
++returns trigger
++language plpgsql
++security definer
++set search_path = ''
++as $function$
++declare
++  assigned_role text;
++  applicant boolean := coalesce(new.raw_user_meta_data ->> 'account_kind', '') = 'teacher_applicant'
++    and not coalesce(new.raw_app_meta_data ->> 'liveschool_role' in ('student','parent','teacher','support','manager','admin'), false);
++begin
++  if applicant then
++    if new.email is null or new.email_confirmed_at is not null then
++      raise exception 'teacher_applicant_confirmation_required' using errcode = '42501';
++    end if;
++    delete from liveschool_internal.teacher_applicant_signups
++    where digest = encode(sha256(convert_to(new.raw_user_meta_data ->> 'teacher_applicant_admission', 'UTF8')), 'hex')
++      and email_hash = encode(sha256(convert_to(lower(btrim(new.email)), 'UTF8')), 'hex')
++      and expires_at > clock_timestamp();
++    if not found then raise exception 'teacher_applicant_signup_not_admitted' using errcode = '42501'; end if;
++  end if;
++  assigned_role := case
++    when new.raw_app_meta_data ->> 'liveschool_role' in ('student', 'parent', 'teacher', 'support', 'manager', 'admin')
++      then new.raw_app_meta_data ->> 'liveschool_role'
++    when new.raw_user_meta_data ->> 'account_kind' = 'parent' then 'parent'
++    else 'student'
++  end;
++  insert into public.profiles (user_id, display_name, status)
++  values (new.id, coalesce(nullif(left(btrim(new.raw_user_meta_data ->> 'display_name'), 100), ''), 'مستخدم'), 'active');
++  if applicant then
++    insert into liveschool_internal.teacher_applicant_accounts values (new.id);
++  else
++    insert into public.account_roles (user_id, role_code) values (new.id, assigned_role);
++  end if;
++  return new;
++end;
++$function$;
++
++create function liveschool_internal.is_verified_teacher_applicant(p_actor uuid)
++returns boolean
++language sql stable security definer set search_path = ''
++as $function$
++  select exists (
++    select 1 from liveschool_internal.teacher_applicant_accounts a
++    join public.profiles p on p.user_id = a.user_id
++    join auth.users u on u.id = a.user_id
++    where a.user_id = p_actor and p.status = 'active' and u.email_confirmed_at is not null
++      and not exists (select 1 from public.account_roles r where r.user_id = a.user_id)
++  );
++$function$;
++revoke all on function liveschool_internal.is_verified_teacher_applicant(uuid) from public, anon, authenticated, service_role;
++
++create function public.is_current_teacher_applicant()
++returns boolean
++language sql stable security definer set search_path = ''
++as $function$
++  select liveschool_internal.is_verified_teacher_applicant((select auth.uid()));
++$function$;
++revoke all on function public.is_current_teacher_applicant() from public, anon, service_role;
++grant execute on function public.is_current_teacher_applicant() to authenticated;
++
++create function public.submit_verified_teacher_application(p_actor uuid, p_subject_id text, p_profile jsonb)
++returns uuid
++language plpgsql security definer set search_path = ''
++as $function$
++declare
++  verified_email text;
++  application_id uuid;
++  linked_account boolean;
++begin
++  perform 1 from public.profiles where user_id = p_actor for update;
++  if not found then return null; end if;
++  linked_account := coalesce(liveschool_internal.has_active_role(p_actor, array['student','parent']), false);
++  if not linked_account and not liveschool_internal.is_verified_teacher_applicant(p_actor) then return null; end if;
++  select email into verified_email from auth.users where id = p_actor and email_confirmed_at is not null for share;
++  if verified_email is null then return null; end if;
++  if not liveschool_internal.consume_teacher_intake_limit('submit', 'user:' || p_actor::text, 5, interval '24 hours') then
++    return null;
++  end if;
++  -- Fixed cohort keys keep the existing email and aggregate limits independent of request headers.
++  application_id := public.submit_public_teacher_application(verified_email, p_subject_id, p_profile,
++    encode(sha256(convert_to(case when linked_account then 'verified linked teacher applications'
++      else 'verified teacher applicant submissions' end, 'UTF8')), 'hex'));
++  if application_id is not null then
++    if linked_account then
++      update public.teacher_applications set requester_id = p_actor, email_verified_at = clock_timestamp()
++      where id = application_id;
++    else
++      -- Existing tracking verifies the reference and email for unlinked applications.
++      update public.teacher_applications set email_verified_at = clock_timestamp(),
++        details = details || jsonb_build_object('verified_applicant', p_actor)
++      where id = application_id;
++    end if;
++  end if;
++  return application_id;
++end;
++$function$;
++revoke all on function public.submit_verified_teacher_application(uuid,text,jsonb) from public, anon, authenticated;
++grant execute on function public.submit_verified_teacher_application(uuid,text,jsonb) to service_role;
++
++create function public.complete_verified_teacher_applicant(p_application uuid, p_email text, p_profile jsonb)
++returns uuid
++language plpgsql security definer set search_path = ''
++as $function$
++declare
++  actor_id uuid := (select auth.uid());
++  application public.teacher_applications%rowtype;
++  target_id uuid;
++  grade_ids text[];
++begin
++  if actor_id is null or not liveschool_internal.has_active_role(actor_id, array['admin','owner']) then
++    raise exception 'teacher_forbidden' using errcode = '42501';
++  end if;
++  select * into application from public.teacher_applications where id = p_application for update;
++  if not found or application.status <> 'accepted' or application.teacher_user_id is not null
++     or application.email is distinct from p_email or application.email_verified_at is null
++     or not (application.details ? 'verified_applicant') then return null; end if;
++  target_id := (application.details ->> 'verified_applicant')::uuid;
++  perform 1 from public.profiles where user_id = target_id for update;
++  if not liveschool_internal.is_verified_teacher_applicant(target_id) then return null; end if;
++  perform 1 from auth.users where id = target_id and lower(email) = application.email and email_confirmed_at is not null for share;
++  if not found or jsonb_typeof(p_profile) is distinct from 'object'
++     or jsonb_typeof(p_profile -> 'grades') is distinct from 'array'
++     or not exists (select 1 from public.subjects where id = p_profile ->> 'subject')
++     or coalesce(p_profile ->> 'experience', '') !~ '^[0-9]{1,2}$'
++     or length(btrim(coalesce(p_profile ->> 'fullName',''))) not between 2 and 160
++     or length(btrim(coalesce(p_profile ->> 'displayName',''))) not between 2 and 100
++     or (coalesce(p_profile ->> 'portrait', '') <> '' and p_profile ->> 'portrait' !~ '^/teachers/[a-z0-9-]+\.webp$') then
++    return null;
++  end if;
++  if (p_profile ->> 'experience')::integer > 70 or jsonb_array_length(p_profile -> 'grades') not between 1 and 20 then
++    return null;
++  end if;
++  select array_agg(distinct item) into grade_ids from jsonb_array_elements_text(p_profile -> 'grades') as g(item);
++  if (select count(*) from public.grades where id = any(grade_ids)) <> cardinality(grade_ids) then return null; end if;
++
++  insert into public.teacher_profiles (
++    user_id, subject_id, full_name, qualification, experience_years, bio, portrait_path, onboarding_details
++  ) values (
++    target_id, p_profile ->> 'subject', p_profile ->> 'fullName', p_profile ->> 'qualification',
++    (p_profile ->> 'experience')::smallint, p_profile ->> 'bio', nullif(p_profile ->> 'portrait', ''),
++    jsonb_build_object('phone', p_profile ->> 'phone', 'governorate', p_profile ->> 'governorate',
++      'approach', p_profile ->> 'approach', 'grades', p_profile -> 'grades', 'video', p_profile ->> 'video')
++  );
++  insert into public.account_roles (user_id, role_code) values (target_id, 'teacher');
++  update public.profiles set display_name = btrim(p_profile ->> 'displayName') where user_id = target_id;
++  update public.teacher_applications set teacher_user_id = target_id where id = p_application;
++  return target_id;
++end;
++$function$;
++revoke all on function public.complete_verified_teacher_applicant(uuid,text,jsonb) from public, anon, service_role;
++grant execute on function public.complete_verified_teacher_applicant(uuid,text,jsonb) to authenticated;
++
++commit;
+diff --git a/tests/database/public-teacher-intake-baseline.sql b/tests/database/public-teacher-intake-baseline.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..e7e82620ae3468f81f7d26d24e10ccdfe22ecc72
+--- /dev/null
++++ b/tests/database/public-teacher-intake-baseline.sql
+@@ -0,0 +1,50 @@
++create schema liveschool_internal;
++create schema auth;
++create table auth.users (
++  id uuid primary key, email text not null unique, email_confirmed_at timestamptz,
++  raw_user_meta_data jsonb, raw_app_meta_data jsonb
++);
++create function auth.uid() returns uuid language sql stable as
++  $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
++create table public.profiles (user_id uuid primary key references auth.users(id), display_name text, status text);
++create table public.account_roles (user_id uuid references public.profiles(user_id), role_code text,
++  primary key (user_id, role_code));
++create function liveschool_internal.has_active_role(p_actor uuid, p_roles text[]) returns boolean
++language sql stable as $$
++  select exists (select 1 from public.account_roles r join public.profiles p using (user_id)
++    where r.user_id = p_actor and r.role_code = any(p_roles) and p.status = 'active')
++$$;
++create table public.teacher_profiles (
++  user_id uuid primary key references public.profiles(user_id), subject_id text, full_name text,
++  qualification text, experience_years smallint, bio text, portrait_path text, onboarding_details jsonb
++);
++
++create table public.subjects (id text primary key);
++create table public.grades (id text primary key);
++create table public.teacher_applications (
++  id uuid primary key default gen_random_uuid(),
++  email text not null,
++  full_name text not null,
++  subject_id text not null references public.subjects,
++  details jsonb not null,
++  status text not null default 'pending' check (status in ('pending', 'accepted', 'rejected')),
++  requester_id uuid,
++  email_verified_at timestamptz,
++  teacher_user_id uuid
++);
++create unique index teacher_applications_one_pending_per_subject
++  on public.teacher_applications (lower(email), subject_id) where status = 'pending';
++alter table public.teacher_applications enable row level security;
++grant select on public.teacher_applications to authenticated;
++
++create table public.teacher_intake_rate_limits (
++  scope text not null check (scope in ('submit', 'track')),
++  subject_key text not null check (subject_key in ('user', 'ip') or subject_key like 'user:%' or subject_key like 'ip:%'),
++  window_started_at timestamptz not null,
++  attempt_count integer not null check (attempt_count > 0),
++  primary key (scope, subject_key)
++);
++alter table public.teacher_intake_rate_limits enable row level security;
++
++insert into public.subjects values ('math'), ('science'), ('english'), ('arabic'), ('history'), ('art');
++insert into public.grades values ('primary-1');
+diff --git a/tests/database/public-teacher-intake.sql b/tests/database/public-teacher-intake.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6eef10bb2b76e779b6c91e97f1cd5a0e74407dd
+--- /dev/null
++++ b/tests/database/public-teacher-intake.sql
+@@ -0,0 +1,54 @@
++begin;
++
++create function pg_temp.assert_true(condition boolean, description text)
++returns void language plpgsql as $$
++begin
++  if condition is distinct from true then raise exception 'Contract failed: %', description; end if;
++end;
++$$;
++
++select pg_temp.assert_true(
++  not has_function_privilege('anon', 'public.submit_public_teacher_application(text,text,jsonb,text)', 'execute')
++  and not has_function_privilege('authenticated', 'public.submit_public_teacher_application(text,text,jsonb,text)', 'execute')
++  and has_function_privilege('service_role', 'public.submit_public_teacher_application(text,text,jsonb,text)', 'execute'),
++  'only trusted server role can use intake RPC'
++);
++select pg_temp.assert_true(not has_table_privilege('anon', 'public.teacher_applications', 'select'), 'anonymous records stay private');
++select pg_temp.assert_true(not has_table_privilege('service_role', 'public.teacher_applications', 'insert'), 'RPC needs no direct table grant');
++
++set local role service_role;
++do $$
++declare
++  details jsonb := '{"fullName":"Guest Applicant","phone":"01000000000","qualification":"Education Degree","governorate":"Cairo","experience":5,"bio":"Classroom experience in multiple schools.","approach":"Guided practice with feedback.","grades":["primary-1"],"video":"","role":"teacher","status":"accepted"}';
++  ip_hash text := repeat('a', 64);
++begin
++  perform pg_temp.assert_true(public.submit_public_teacher_application(' Guest@Example.Test ', 'math', details, ip_hash) is not null, 'guest submits without an account');
++  perform pg_temp.assert_true(public.submit_public_teacher_application('guest@example.test', 'math', details, ip_hash) is null, 'duplicate pending request rejected');
++  begin
++    perform public.submit_public_teacher_application('guest@example.test', 'math', details || '{"grades":["other"]}', ip_hash);
++    raise exception 'Invalid catalog accepted';
++  exception when check_violation then null;
++  end;
++  foreach ip_hash in array array['science', 'english', 'arabic'] loop
++    perform pg_temp.assert_true(public.submit_public_teacher_application('guest@example.test', ip_hash, details, repeat('a',64)) is not null, 'email budget before limit');
++  end loop;
++  perform pg_temp.assert_true(public.submit_public_teacher_application('guest@example.test', 'history', details, repeat('a', 64)) is null, 'email budget enforced');
++  for i in 1..20 loop
++    perform pg_temp.assert_true(public.submit_public_teacher_application('guest' || i || '@example.test', 'math', details, repeat('b', 64)) is not null, 'IP budget before limit');
++  end loop;
++  perform pg_temp.assert_true(public.submit_public_teacher_application('different@example.test', 'math', details, repeat('b', 64)) is null, 'IP budget enforced across emails');
++end;
++$$;
++reset role;
++
++select pg_temp.assert_true(
++  (select count(*) = 24 and bool_and(status = 'pending' and requester_id is null and email_verified_at is null
++    and teacher_user_id is null and not (details ? 'role')) from public.teacher_applications),
++  'only pending records are created with no account, verification, or role'
++);
++
++set local role authenticated;
++select pg_temp.assert_true((select count(*) = 0 from public.teacher_applications), 'authenticated users cannot read guest submissions through RLS');
++reset role;
++
++rollback;
+diff --git a/tests/database/teacher-applicant-auth.sql b/tests/database/teacher-applicant-auth.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..12ed3b387deaf6485f328a48418f54b4e41bf07f
+--- /dev/null
++++ b/tests/database/teacher-applicant-auth.sql
+@@ -0,0 +1,123 @@
++begin;
++
++create trigger applicant_fixture_profile after insert on auth.users
++  for each row execute function liveschool_internal.create_account_profile();
++create function pg_temp.assert_applicant(ok boolean, label text) returns void language plpgsql as $$
++begin
++  if ok is distinct from true then raise exception 'Applicant contract failed: %', label; end if;
++end;
++$$;
++
++select pg_temp.assert_applicant(
++  not has_function_privilege('anon', 'public.reserve_teacher_applicant_signup(text,text)', 'execute')
++  and not has_function_privilege('authenticated', 'public.submit_verified_teacher_application(uuid,text,jsonb)', 'execute')
++  and not has_table_privilege('anon', 'liveschool_internal.teacher_applicant_signups', 'insert'),
++  'browser cannot mint admissions, submit directly, or write private tables'
++);
++
++do $$
++declare
++  applicant_id uuid := gen_random_uuid();
++  admin_id uuid := gen_random_uuid();
++  student_id uuid := gen_random_uuid();
++  parent_id uuid := gen_random_uuid();
++  token text := gen_random_uuid()::text;
++  digest text := encode(sha256(convert_to(token, 'UTF8')), 'hex');
++  application_id uuid;
++  student_application uuid;
++  parent_application uuid;
++  metadata jsonb := jsonb_build_object('account_kind','teacher_applicant','teacher_applicant_admission',token);
++  details jsonb := '{"fullName":"Fixture Applicant","displayName":"Fixture Teacher","subject":"math","phone":"01000000000","qualification":"Education Degree","governorate":"Cairo","experience":5,"bio":"Classroom experience in multiple schools.","approach":"Guided practice with feedback.","grades":["primary-1"],"video":""}';
++begin
++  insert into auth.users (id,email,email_confirmed_at,raw_app_meta_data)
++    values (admin_id,'admin@example.test',now(),'{"liveschool_role":"admin"}');
++  insert into auth.users (id,email,raw_user_meta_data) values
++    (student_id,'student@example.test','{"account_kind":"student"}'),
++    (parent_id,'parent@example.test','{"account_kind":"parent"}');
++  perform pg_temp.assert_applicant((select role_code = 'student' from public.account_roles where user_id = student_id), 'student default preserved');
++  perform pg_temp.assert_applicant((select role_code = 'parent' from public.account_roles where user_id = parent_id), 'parent role preserved');
++
++  set local role service_role;
++  perform pg_temp.assert_applicant(public.reserve_teacher_applicant_signup('candidate@example.test', digest), 'server reserves signup');
++  perform pg_temp.assert_applicant(not public.reserve_teacher_applicant_signup(' CANDIDATE@example.test ', repeat('a',64)), 'normalized email cooldown');
++  reset role;
++  begin
++    insert into auth.users (id,email,raw_user_meta_data) values (gen_random_uuid(),'other@example.test',metadata);
++    raise exception 'Admission reused for different email';
++  exception when insufficient_privilege then null;
++  end;
++  begin
++    insert into auth.users (id,email,email_confirmed_at,raw_user_meta_data)
++      values (gen_random_uuid(),'candidate@example.test',now(),metadata);
++    raise exception 'Applicant auto-confirmation was accepted';
++  exception when insufficient_privilege then null;
++  end;
++  insert into auth.users (id,email,raw_user_meta_data) values (applicant_id,'candidate@example.test',metadata);
++  perform pg_temp.assert_applicant(not exists (select 1 from public.account_roles where user_id = applicant_id), 'unconfirmed applicant has no role');
++  perform pg_temp.assert_applicant(not exists (select 1 from liveschool_internal.teacher_applicant_signups where teacher_applicant_signups.digest = encode(sha256(convert_to(token,'UTF8')),'hex')), 'admission consumed');
++  set local role service_role;
++  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(applicant_id,'math',details) is null, 'unconfirmed applicant cannot submit');
++  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(student_id,'math',details) is null, 'unconfirmed student cannot submit');
++  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(parent_id,'math',details) is null, 'unconfirmed parent cannot submit');
++  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(admin_id,'math',details) is null, 'unrelated roles cannot submit');
++  reset role;
++  update auth.users set email_confirmed_at = now() where id = applicant_id;
++  perform set_config('request.jwt.claim.sub', applicant_id::text, true);
++  set local role authenticated;
++  perform pg_temp.assert_applicant(public.is_current_teacher_applicant(), 'confirmed applicant recognized by session identity');
++  reset role;
++  set local role service_role;
++  application_id := public.submit_verified_teacher_application(applicant_id,'math',details);
++  perform pg_temp.assert_applicant(application_id is not null, 'application can now submit');
++  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(applicant_id,'math',details) is null, 'duplicate pending blocked');
++  reset role;
++  perform pg_temp.assert_applicant((select status = 'pending' and teacher_user_id is null and email_verified_at is not null
++    and requester_id is null and email = 'candidate@example.test' from public.teacher_applications where id = application_id), 'verified pending application and legacy tracking');
++  perform pg_temp.assert_applicant(not exists (select 1 from public.account_roles where user_id = applicant_id), 'submission grants no role');
++
++  update auth.users set email_confirmed_at = now() where id in (student_id, parent_id);
++  set local role service_role;
++  student_application := public.submit_verified_teacher_application(student_id,'math',details);
++  parent_application := public.submit_verified_teacher_application(parent_id,'math',details);
++  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(student_id,'math',details) is null, 'linked duplicate pending blocked');
++  reset role;
++  perform pg_temp.assert_applicant((select requester_id = student_id and status = 'pending' and teacher_user_id is null
++    from public.teacher_applications where id = student_application), 'student requester linkage preserved');
++  perform pg_temp.assert_applicant((select requester_id = parent_id and status = 'pending' and teacher_user_id is null
++    from public.teacher_applications where id = parent_application), 'parent requester linkage preserved');
++  update public.teacher_intake_rate_limits set attempt_count = 5 where scope = 'submit' and subject_key = 'user:' || student_id;
++  set local role service_role;
++  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(student_id,'science',details) is null, 'per-account limit applies across subjects');
++  reset role;
++  update public.teacher_intake_rate_limits set attempt_count = 20 where scope = 'submit'
++    and subject_key = 'ip:' || encode(sha256(convert_to('verified linked teacher applications', 'UTF8')), 'hex');
++  set local role service_role;
++  perform pg_temp.assert_applicant(public.submit_verified_teacher_application(parent_id,'science',details) is null, 'linked cohort cap applies across accounts');
++  reset role;
++  update public.teacher_intake_rate_limits set attempt_count = 20 where scope = 'submit' and subject_key = 'ip:teacher-applicant-signup-global-hour';
++  set local role service_role;
++  perform pg_temp.assert_applicant(not public.reserve_teacher_applicant_signup('fresh@example.test', repeat('b',64)), 'signup cap applies across emails');
++  reset role;
++  perform pg_temp.assert_applicant(not exists (select 1 from liveschool_internal.teacher_applicant_signups where teacher_applicant_signups.digest = repeat('b',64)), 'global denial does not mint an admission');
++
++  set local role authenticated;
++  begin
++    perform public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details);
++    raise exception 'Applicant completed own onboarding';
++  exception when insufficient_privilege then null;
++  end;
++  perform set_config('request.jwt.claim.sub', admin_id::text, true);
++  perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details) is null, 'administrator cannot onboard pending applicant');
++  reset role;
++  update public.teacher_applications set status = 'accepted' where id = application_id;
++  set local role authenticated;
++  perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,null,details) is null, 'activation requires the verified email');
++  perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details) = applicant_id, 'administrator onboards accepted applicant');
++  perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details) is null, 'onboarding cannot replay');
++  reset role;
++  perform pg_temp.assert_applicant((select count(*) = 4 from auth.users), 'no duplicate Auth account created');
++  perform pg_temp.assert_applicant((select role_code = 'teacher' from public.account_roles where user_id = applicant_id), 'teacher role granted only during admin onboarding');
++end;
++$$;
++
++rollback;
+diff --git a/tests/teacher-applications.spec.ts b/tests/teacher-applications.spec.ts
+index df1414286f0b0f428d93fb30bdca22ac2e25f48a..71408bc0fc9d705054942ed6a30b3bf038cf9732 100644
+--- a/tests/teacher-applications.spec.ts
++++ b/tests/teacher-applications.spec.ts
+@@ -2,11 +2,11 @@ import { expect, test } from "@playwright/test";
+ 
+ const reference = "11111111-1111-4111-8111-111111111111";
+ 
+-test("teacher application requires an authenticated student or parent account", async ({ page }) => {
++test("teacher application is public and fails closed without the intake configuration", async ({ page }) => {
+   await page.goto("/teachers/apply");
+ 
+   await expect(page.getByRole("heading", { name: "انضم كمدرس", exact: true })).toBeVisible();
+-  await expect(page.getByText("سجّل الدخول بحساب طالب أو ولي أمر نشط لإرسال طلب الانضمام.")).toBeVisible();
++  await expect(page.getByText("تقديم المدرسين غير متاح حاليًا.")).toBeVisible();
+   await expect(page.getByLabel("البريد الإلكتروني", { exact: true })).toHaveCount(0);
+   await expect(page.getByRole("button", { name: "إرسال طلب الانضمام" })).toHaveCount(0);
+   await expect(page.getByRole("link", { name: "متابعة طلب تقديم", exact: true })).toBeVisible();
+diff --git a/tests/teacher-guest-preview.spec.ts b/tests/teacher-guest-preview.spec.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..10a396d885f8ed66900d073e4c38458e3952b25f
+--- /dev/null
++++ b/tests/teacher-guest-preview.spec.ts
+@@ -0,0 +1,97 @@
++import { createServer } from "node:http";
++import { expect, test } from "@playwright/test";
++
++const catalog = {
++  "/rest/v1/subjects": [{ id: "math", name: "الرياضيات" }],
++  "/rest/v1/grades": [{ id: "primary-1", name: "الصف الأول", stage_id: "primary", position: 1 }],
++};
++const applicant = {
++  id: "11111111-1111-4111-8111-111111111111", email: "applicant@example.test",
++  email_confirmed_at: "2026-11-30T12:00:00Z", aud: "authenticated", role: "authenticated",
++  app_metadata: {}, user_metadata: {},
++};
++const fixtures = createServer((request, response) => {
++  const path = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
++  const responses: Record<string, unknown> = {
++    "/auth/v1/user": applicant,
++    "/rest/v1/account_roles": [],
++    "/rest/v1/profiles": [],
++    ...catalog,
++  };
++  if (request.method === "GET" && Object.hasOwn(responses, path)) {
++    response.writeHead(200, { "Content-Type": "application/json" });
++    response.end(JSON.stringify(responses[path]));
++  } else if (request.method === "POST" && path === "/rest/v1/rpc/is_current_teacher_applicant") {
++    response.writeHead(200, { "Content-Type": "application/json" });
++    response.end("true");
++  } else {
++    response.writeHead(404, { "Content-Type": "application/json" });
++    response.end("{}");
++  }
++});
++
++test.skip(({ baseURL }) => baseURL !== "http://127.0.0.1:3101", "Requires the dedicated loopback guest preview");
++
++test.beforeAll(async () => {
++  await new Promise<void>((resolve, reject) => {
++    fixtures.once("error", reject);
++    fixtures.listen(54321, "127.0.0.1", resolve);
++  });
++});
++
++test.afterAll(async () => {
++  if (fixtures.listening) await new Promise<void>((resolve, reject) => {
++    fixtures.close((error) => error ? reject(error) : resolve());
++  });
++});
++
++for (const width of [375, 768, 1440]) {
++  test(`guest applicant signup renders without CAPTCHA at ${width}px`, async ({ page }) => {
++    await page.setViewportSize({ width, height: 900 });
++    const response = await page.goto("/teachers/apply");
++    expect(response?.status()).toBe(200);
++    await expect(page).toHaveURL(/\/teachers\/apply$/);
++    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
++    await expect(page.getByRole("heading", { name: "انضم كمدرس" })).toBeVisible();
++    await expect(page.getByLabel("البريد الإلكتروني")).toHaveJSProperty("required", true);
++    await expect(page.getByRole("button", { name: "إنشاء حساب متقدم وتأكيد البريد" })).toBeVisible();
++    await expect(page.getByRole("button", { name: "إرسال طلب الانضمام" })).toHaveCount(0);
++    await expect(page.getByRole("link", { name: "تسجيل الدخول", exact: true }).last()).toHaveAttribute("href", "/login?next=%2Fteachers%2Fapply");
++    await expect(page.locator('input[name="captchaToken"], script[src*="turnstile"]')).toHaveCount(0);
++    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
++  });
++}
++
++test("confirmed roleless applicants reach the application even when profile RLS hides the row", async ({ page, baseURL }) => {
++  const expires = Math.floor(Date.now() / 1000) + 3600;
++  const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
++  const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: applicant.id, exp: expires, aud: "authenticated" })}.fixture`;
++  await page.context().addCookies([{
++    name: "sb-127-auth-token",
++    value: `base64-${encode({ access_token: token, refresh_token: "fixture", expires_at: expires, user: applicant })}`,
++    url: baseURL!, httpOnly: true,
++  }]);
++  await page.goto("/teachers/apply");
++  await expect(page.getByRole("button", { name: "إرسال طلب الانضمام" })).toBeVisible();
++  await expect(page.getByRole("button", { name: "إنشاء حساب متقدم وتأكيد البريد" })).toHaveCount(0);
++  await expect(page.locator("main input[name=email]")).toHaveCount(0);
++  await expect(page.locator('input[name="captchaToken"], script[src*="turnstile"]')).toHaveCount(0);
++  await expect(page.getByRole("button", { name: "تسجيل الخروج" })).toBeVisible();
++});
++
++test("teacher application tracking retains its Turnstile action", async ({ page }) => {
++  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", (route) =>
++    route.fulfill({
++      contentType: "application/javascript",
++      body: `window.turnstile = {
++        render(container, options) {
++          container.dataset.fixtureAction = options.action;
++          return "tracking-widget";
++        },
++        remove() {}
++      };`,
++    }));
++  await page.goto("/teachers/track");
++  await expect(page.locator('[data-fixture-action="teacher_track"]')).toHaveCount(1);
++  await expect(page.locator('input[name="captchaToken"]')).toHaveValue("");
++});
+diff --git a/tests/unit/callback-owner-guard.test.mjs b/tests/unit/callback-owner-guard.test.mjs
+index ff61e12a86d3aa5be53aa5b65b0286ee5740972a..b67b24dfc97a1953ccad1f999a2755a11d407eb8 100644
+--- a/tests/unit/callback-owner-guard.test.mjs
++++ b/tests/unit/callback-owner-guard.test.mjs
+@@ -9,6 +9,14 @@ globalThis.__callbackAutoConfirm = false;
+ 
+ registerHooks({
+   resolve(specifier, context, nextResolve) {
++    if (specifier === "server-only") return { url: "data:text/javascript,", shortCircuit: true };
++    if (specifier === "@/features/auth/signup-continuation") {
++      return { url: new URL("../../src/features/auth/signup-continuation.ts", import.meta.url).href, shortCircuit: true };
++    }
++    if (specifier === "next/headers") return {
++      url: "data:text/javascript,export async function cookies(){return {has:()=>globalThis.__applicantReturn,delete:()=>{globalThis.__applicantReturn=false}}}",
++      shortCircuit: true,
++    };
+     if (specifier === "next/server") {
+       return {
+         url: "data:text/javascript,export class NextResponse { static redirect(url) { return { location: url.href }; } }",
+@@ -51,6 +59,14 @@ globalThis.fetch = async () => ({
+   async json() { return { mailer_autoconfirm: globalThis.__callbackAutoConfirm }; },
+ });
+ 
++test("applicant confirmation returns only to the fixed application route", async () => {
++  globalThis.__callbackEmail = "applicant@example.test";
++  globalThis.__applicantReturn = true;
++  const response = await GET(new Request("http://localhost:3000/account/callback?code=test&next=https://example.test"));
++  assert.equal(response.location, "http://localhost:3000/teachers/apply");
++  assert.equal(globalThis.__applicantReturn, false);
++});
++
+ test.after(() => {
+   if (previousOwnerEmail === undefined) delete process.env.LIVESCHOOL_OWNER_EMAIL;
+   else process.env.LIVESCHOOL_OWNER_EMAIL = previousOwnerEmail;
+diff --git a/tests/unit/phase02-auth-actions.test.mjs b/tests/unit/phase02-auth-actions.test.mjs
+index 5324359036d086754a8ab62916d8c7d1e16d82a6..c94719293eaac605790d247cb37aae7d4941b14f 100644
+--- a/tests/unit/phase02-auth-actions.test.mjs
++++ b/tests/unit/phase02-auth-actions.test.mjs
+@@ -7,6 +7,11 @@ globalThis.__phase02AuthState = state;
+ 
+ registerHooks({
+   resolve(specifier, context, nextResolve) {
++    if (specifier === "server-only") return { url: "data:text/javascript,", shortCircuit: true };
++    if (specifier === "next/headers") return {
++      url: "data:text/javascript,export async function cookies(){return {has:()=>false}}",
++      shortCircuit: true,
++    };
+     if (specifier === "next/navigation") {
+       return {
+         url: `data:text/javascript,
+diff --git a/tests/unit/teacher-applicant-signup.test.mjs b/tests/unit/teacher-applicant-signup.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d94a92e5b603fb1049e21e0e05d12606cdd39a6e
+--- /dev/null
++++ b/tests/unit/teacher-applicant-signup.test.mjs
+@@ -0,0 +1,92 @@
++import assert from "node:assert/strict";
++import { registerHooks } from "node:module";
++import test from "node:test";
++
++const state = {};
++globalThis.__applicantSignup = state;
++registerHooks({
++  resolve(specifier, context, next) {
++    if (specifier === "@/features/auth/registration") return {
++      url: new URL("../../src/features/auth/registration.ts", import.meta.url).href, shortCircuit: true,
++    };
++    if (specifier === "@/features/auth/signup-continuation") return {
++      url: "data:text/javascript,export async function rememberApplicantSignup(){globalThis.__applicantSignup.cookie=true}",
++      shortCircuit: true,
++    };
++    if (specifier === "next/navigation") return {
++      url: "data:text/javascript,export function redirect(path){throw new Error('redirect:'+path)}", shortCircuit: true,
++    };
++    if (specifier === "./teacher-intake-security") return {
++      url: "data:text/javascript,export async function verifyTeacherCaptcha(){throw Error('Signup must not call CAPTCHA')}",
++      shortCircuit: true,
++    };
++    if (specifier === "@/lib/supabase/server") return {
++      url: `data:text/javascript,
++        const state = globalThis.__applicantSignup;
++        export function authConfig(){return {url:"http://127.0.0.1:54321",key:"local-fixture"}}
++        export function ownerClient(){return {async rpc(name,params){state.calls.push([name,params]);return {data:state.admitted}}}}
++        export async function sessionClient(){return {auth:{async signUp(input){state.calls.push(["signUp",input]);return {error:state.signupError}}}}}`,
++      shortCircuit: true,
++    };
++    return next(specifier, context);
++  },
++});
++
++const { signUpTeacherApplicant } = await import("../../src/features/teachers/teacher-applicant-signup.ts");
++const originalOrigin = process.env.LIVESCHOOL_WEB_ORIGIN;
++const originalFetch = globalThis.fetch;
++test.beforeEach(() => {
++  Object.assign(state, { calls: [], admitted: true, cookie: false, autoconfirm: false, signupError: null });
++  process.env.LIVESCHOOL_WEB_ORIGIN = "http://127.0.0.1:3100";
++  globalThis.fetch = async () => Response.json({ mailer_autoconfirm: state.autoconfirm });
++});
++test.afterEach(() => {
++  if (originalOrigin === undefined) delete process.env.LIVESCHOOL_WEB_ORIGIN;
++  else process.env.LIVESCHOOL_WEB_ORIGIN = originalOrigin;
++  globalThis.fetch = originalFetch;
++});
++
++function form() {
++  const data = new FormData();
++  data.set("email", "Applicant@Example.Test");
++  data.set("name", "Test Applicant");
++  data.set("password", "test-only-secure-password");
++  data.set("confirmPassword", "test-only-secure-password");
++  return data;
++}
++
++test("admitted signup uses Supabase signup and the existing callback without exposing account existence", async () => {
++  for (const signupError of [null, { code: "user_already_exists" }]) {
++    state.calls = [];
++    state.signupError = signupError;
++    await assert.rejects(signUpTeacherApplicant("", form()), /redirect:\/teachers\/apply\?message=confirm/);
++    const [[reservation, admission], [signup, input]] = state.calls;
++    assert.equal(reservation, "reserve_teacher_applicant_signup");
++    assert.equal(admission.p_email, "applicant@example.test");
++    assert.match(admission.p_digest, /^[a-f0-9]{64}$/);
++    assert.equal(signup, "signUp");
++    assert.equal(input.options.emailRedirectTo, "http://127.0.0.1:3100/account/callback");
++    assert.equal(input.options.data.account_kind, "teacher_applicant");
++    assert.equal(input.options.data.teacher_applicant_admission === admission.p_digest, false);
++    assert.equal(state.cookie, true);
++  }
++});
++
++test("auto-confirmation and denied signup admission prevent Auth signup", async () => {
++  state.autoconfirm = true;
++  await signUpTeacherApplicant("", form());
++  assert.deepEqual(state.calls.map(([name]) => name), ["reserve_teacher_applicant_signup"]);
++  state.calls = [];
++  state.autoconfirm = false;
++  state.admitted = false;
++  let providerCalls = 0;
++  globalThis.fetch = async () => {
++    providerCalls += 1;
++    return Response.json({ mailer_autoconfirm: false });
++  };
++  await signUpTeacherApplicant("", form());
++  assert.equal(state.calls.length, 1);
++  assert.equal(state.calls[0][0], "reserve_teacher_applicant_signup");
++  assert.equal(providerCalls, 0);
++  assert.equal(state.cookie, false);
++});
+diff --git a/tests/unit/teacher-intake-actions.test.mjs b/tests/unit/teacher-intake-actions.test.mjs
+index 3e3c389f16f3166c342401cfda4f5e26a84c36f8..a44ee7875c24c4094918fbed50ce6fc97417ff8b 100644
+--- a/tests/unit/teacher-intake-actions.test.mjs
++++ b/tests/unit/teacher-intake-actions.test.mjs
+@@ -49,7 +49,7 @@ registerHooks({
+     }
+     if (specifier === "@/features/teachers/teacher-session" || specifier === "./teacher-session") {
+       return {
+-        url: "data:text/javascript,export async function readTeacherSessionAccount() { const account = globalThis.__teacherAccount; return account?.user?.email && account.user.email_confirmed_at ? account : null; }",
++        url: "data:text/javascript,export async function readTeacherSessionAccount() { const account = globalThis.__teacherAccount; return account?.user?.email && account.user.email_confirmed_at ? { ...account, applicant: globalThis.__teacherApplicant === true } : null; }",
+         shortCircuit: true,
+       };
+     }
+@@ -62,6 +62,7 @@ registerHooks({
+             return globalThis.__teacherCaptcha;
+           }
+           export async function readTrustedRequestIp() { return '203.0.113.9'; }
++          export function teacherIntakeIpHash(ip) { return createHash('sha256').update(ip).digest('hex'); }
+           export function buildTeacherIntakeChallenge(input) {
+             globalThis.__teacherChallenges.push(input);
+             return {
+@@ -165,6 +166,7 @@ function account(roles = ["student"], overrides = {}) {
+ }
+ 
+ function reset({ session, owner, captcha = true, currentAccount = account() } = {}) {
++  globalThis.__teacherApplicant = false;
+   globalThis.__teacherAccount = currentAccount;
+   globalThis.__teacherCaptcha = captcha;
+   globalThis.__teacherSessionClient = session ?? fakeClient();
+@@ -188,82 +190,47 @@ test.after(() => {
+   Object.assign(process.env, savedEnvironment);
+ });
+ 
+-test("application submission uses the confirmed session identity and a server-created challenge", async () => {
+-  const session = fakeClient({ user: account().user, rpcResult: { data: applicationId, error: null } });
+-  const owner = fakeClient({ results: {
+-    subjects: { data: [{ id: "math" }], error: null },
+-    grades: { data: [{ id: "primary-1" }, { id: "primary-2" }], error: null },
+-    teacher_applications: { data: { id: applicationId }, error: null },
+-    teacher_intake_challenges: { data: { id: challengeId }, error: null },
+-  } });
+-  reset({ session, owner });
+-
+-  await assert.rejects(() => actions.submitTeacherApplication("", applicationForm()), /redirect:\/teachers\/track\?reference=/);
+-
+-  assert.deepEqual(globalThis.__teacherSessionCalls, [true]);
+-  assert.equal(globalThis.__teacherOwnerCalls, 1);
+-  assert.deepEqual(globalThis.__teacherCaptchaCalls, [["verified-token", "teacher_apply"]]);
+-  assert.deepEqual(globalThis.__teacherChallenges, [{
+-    purpose: "submit", actorId: userId, applicationId: null, email: null, ip: "203.0.113.9",
+-  }]);
+-  const rpc = session.calls.find(([name]) => name === "rpc");
+-  assert.equal(rpc[1], "submit_teacher_application");
+-  assert.equal(rpc[2].p_challenge, challengeId);
+-  assert.equal(rpc[2].p_subject_id, "math");
+-  assert.equal("email" in rpc[2].p_profile, false);
+-  assert.equal("p_actor" in rpc[2], false);
+-  assert.equal(owner.calls.some(([name, table]) => name === "from" && table === "teacher_applications"), false);
+-  assert.deepEqual(owner.calls.filter(([name]) => name === "rpc"), [[
+-    "rpc", "discard_teacher_intake_challenge", { p_challenge: challengeId },
+-  ]]);
+-});
+-
+-test("application submission discards its challenge when the database rejects the request", async () => {
+-  const session = fakeClient({ user: account().user, rpcResult: { data: null, error: { message: "teacher_intake_invalid" } } });
+-  const owner = fakeClient({ results: { teacher_intake_challenges: { data: { id: challengeId }, error: null } } });
+-  reset({ session, owner });
+-
+-  assert.match(await actions.submitTeacherApplication("", applicationForm()), /تعذّر إرسال الطلب/);
+-  assert.deepEqual(owner.calls.filter(([name]) => name === "rpc"), [[
+-    "rpc", "discard_teacher_intake_challenge", { p_challenge: challengeId },
+-  ]]);
+-});
+-
+-test("application submission discards its challenge when insertion fails or is ambiguous", async () => {
+-  for (const insertThrows of [false, true]) {
+-    const session = fakeClient({ user: account().user, rpcResult: { data: applicationId, error: null } });
+-    const owner = fakeClient({
+-      insertThrows,
+-      results: { teacher_intake_challenges: { data: null, error: { code: "08006", message: "transport failed" } } },
+-    });
+-    reset({ session, owner });
+-
+-    assert.equal(await actions.submitTeacherApplication("", applicationForm()), "تقديم المدرسين غير متاح حاليًا.");
+-    assert.equal(session.calls.filter(([name]) => name === "rpc").length, 0);
+-    assert.deepEqual(owner.calls.filter(([name]) => name === "rpc"), [[
+-      "rpc", "discard_teacher_intake_challenge", { p_challenge: challengeId },
+-    ]]);
++test("verified applicants, students, and parents submit without CAPTCHA or request IP", async () => {
++  for (const roles of [[], ["student"], ["parent"]]) {
++    const session = fakeClient();
++    const owner = fakeClient({ rpcResult: { data: applicationId, error: null } });
++    reset({ session, owner, currentAccount: account(roles), captcha: false });
++    globalThis.__teacherApplicant = roles.length === 0;
++    await assert.rejects(actions.submitTeacherApplication("", applicationForm({
++      email: "other@example.test", captchaToken: "", requester_id: "other", ip: "203.0.113.55",
++    })), /redirect:\/teachers\/track\?reference=/);
++    assert.equal(session.calls.some(([name]) => name === "rpc"), false);
++    assert.equal(owner.calls.length, 1);
++    const [[method, rpc, input]] = owner.calls;
++    assert.equal(method, "rpc");
++    assert.equal(rpc, "submit_verified_teacher_application");
++    assert.deepEqual(Object.keys(input).sort(), ["p_actor", "p_profile", "p_subject_id"]);
++    assert.equal(input.p_actor, userId);
++    assert.equal(input.p_subject_id, "math");
++    assert.equal("requester_id" in input.p_profile, false);
++    assert.deepEqual(globalThis.__teacherCaptchaCalls, []);
++    assert.deepEqual(globalThis.__teacherChallenges, []);
+   }
+ });
+ 
+-test("application submission rejects inactive roles and unconfirmed Auth email before CAPTCHA", async () => {
+-  for (const currentAccount of [null, account(["teacher"]), account(["student"], {
++test("application submission rejects guests, unconfirmed accounts, and unauthorized roles", async () => {
++  for (const currentAccount of [null, account([]), account(["teacher"]), account(["student"], {
+     user: { id: userId, email: "student@example.com", email_confirmed_at: null },
+   })]) {
+     reset({ currentAccount });
+-    const result = await actions.submitTeacherApplication("", applicationForm());
+-    assert.match(result, /حساب طالب أو ولي أمر/);
+-    assert.equal(globalThis.__teacherCaptchaCalls.length, 0);
++    const result = await actions.submitTeacherApplication("", applicationForm({ email: "" }));
++    assert.match(result, /أكّد بريدك الإلكتروني/);
+     assert.equal(globalThis.__teacherOwnerCalls, 0);
+   }
+ });
+ 
+-test("application submission fails closed when CAPTCHA is not verified", async () => {
+-  reset({ captcha: false });
+-  const result = await actions.submitTeacherApplication("", applicationForm({ captchaToken: "true" }));
+-  assert.match(result, /التحقق الأمني/);
+-  assert.equal(globalThis.__teacherOwnerCalls, 0);
+-  assert.equal(globalThis.__teacherSessionClient.calls.some(([name]) => name === "rpc"), false);
++test("submission fails closed when the database denies admission or returns an invalid reference", async () => {
++  for (const data of [null, "invalid-reference"]) {
++    const owner = fakeClient({ rpcResult: { data, error: null } });
++    reset({ owner });
++    assert.match(await actions.submitTeacherApplication("", applicationForm()), /تعذّر إرسال الطلب/);
++    assert.equal(owner.calls.length, 1);
++  }
+ });
+ 
+ test("tracking creates a purpose-bound email challenge and calls only the generic RPC", async () => {
+@@ -425,6 +392,23 @@ test("onboarding delegates active-role verification to the canonical RPC and use
+   ]]);
+ });
+ 
++test("administrator onboarding reuses an accepted applicant account without calling Auth Admin", async () => {
++  const session = fakeClient({
++    results: { subjects: { data: { id: "math" } }, grades: { data: [{ id: "primary-1" }] } },
++    rpcResult: { data: userId, error: null },
++  });
++  reset({ session, currentAccount: account(["admin"]) });
++  await assert.rejects(
++    () => onboardTeacher(applicationId, "", applicationForm({ email: "applicant@example.test", password: "", grades: ["primary-1"] })),
++    /redirect:\/admin\/teachers\?message=added&created=/,
++  );
++  const [, rpc, payload] = session.calls.find(([name]) => name === "rpc");
++  assert.equal(rpc, "complete_verified_teacher_applicant");
++  assert.equal(payload.p_application, applicationId);
++  assert.equal(payload.p_email, "applicant@example.test");
++  assert.equal(globalThis.__teacherOwnerCalls, 0);
++});
++
+ test("onboarding compensates when the canonical RPC rejects the target role", async () => {
+   const session = fakeClient({
+     results: {
+diff --git a/tests/unit/teacher-intake-ui.test.mjs b/tests/unit/teacher-intake-ui.test.mjs
+index dc46471ff52848bd2ab25c646623a9148b64a2fa..f6684379b5b143c1ce7242f03bc7a98099ff5c54 100644
+--- a/tests/unit/teacher-intake-ui.test.mjs
++++ b/tests/unit/teacher-intake-ui.test.mjs
+@@ -4,13 +4,15 @@ import test from "node:test";
+ 
+ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+ 
+-test("apply page gates active student or parent sessions and never renders an email input", () => {
++test("apply page offers applicant signup to guests and uses confirmed account email for submission", () => {
+   const page = read("src/app/(public)/teachers/apply/page.tsx");
+-  assert.match(page, /sessionClient\(true\)/);
++  assert.match(page, /sessionClient\(\)/);
+   assert.match(page, /readTeacherSessionAccount/);
+   assert.match(page, /role === "student" \|\| role === "parent"/);
+-  assert.match(page, /readTeacherCaptchaPublicConfig/);
+-  assert.doesNotMatch(page, /\["email"|name=\{?"?email|name="email"/);
++  assert.doesNotMatch(page, /Captcha|captcha/);
++  assert.match(page, /TeacherApplicantSignupForm/);
++  assert.match(page, /readTeacherSessionAccount\(client, true\)/);
++  assert.doesNotMatch(page, /name="email"/);
+ });
+ 
+ test("tracking page performs no application SELECT and delegates submission to the CAPTCHA form", () => {
+@@ -20,16 +22,16 @@ test("tracking page performs no application SELECT and delegates submission to t
+   assert.doesNotMatch(page, /ownerClient|from\("teacher_applications"\)|\.select\("status"\)/);
+ });
+ 
+-test("both live forms submit a CAPTCHA token rather than a client boolean", () => {
++test("signup and application omit CAPTCHA while tracking retains its token", () => {
+   const apply = read("src/features/teachers/live-application-form.tsx");
+   const trackPath = "src/features/teachers/live-tracking-form.tsx";
+   assert.equal(existsSync(new URL(`../../${trackPath}`, import.meta.url)), true);
+   const track = read(trackPath);
+   const captcha = read("src/features/teachers/teacher-captcha.tsx");
+-  for (const source of [apply, track]) {
+-    assert.match(source, /TeacherCaptcha/);
+-    assert.doesNotMatch(source, /name="captcha"|captchaVerified|verified/);
+-  }
++  const signup = read("src/features/teachers/teacher-applicant-signup-form.tsx");
++  assert.doesNotMatch(apply + signup, /Captcha|captcha/);
++  assert.match(track, /TeacherCaptcha/);
++  assert.doesNotMatch(track, /name="captcha"|captchaVerified/);
+   assert.match(captcha, /name="captchaToken"/);
+   assert.match(captcha, /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/);
+   assert.match(captcha, /"expired-callback": clearToken/);
+diff --git a/tests/unit/teacher-session.test.mjs b/tests/unit/teacher-session.test.mjs
+index 4c38a6a87c45aca5b923a862100f8ab5cee4b4dd..38c8ba84cd318af41f145b4296c4cdf237d8a316 100644
+--- a/tests/unit/teacher-session.test.mjs
++++ b/tests/unit/teacher-session.test.mjs
+@@ -48,7 +48,18 @@ test("teacher session identity returns only active account roles for authorized
+     user: { id: userId, email: "user@example.com", email_confirmed_at: "2026-11-25T00:00:00Z" },
+     name: "User",
+     roles: ["student", "parent"],
++    applicant: false,
+   });
+   assert.equal(session.calls.some(([name, table]) => name === "from" && table === "profiles"), true);
+   assert.equal(session.calls.some(([name, table]) => name === "from" && table === "account_roles"), true);
+ });
++
++test("roleless verified applicants use the private identity RPC when profile RLS hides their row", async () => {
++  const session = client({ profile: { data: null, error: null }, roles: { data: [], error: null } });
++  session.rpc = async (name) => {
++    assert.equal(name, "is_current_teacher_applicant");
++    return { data: true, error: null };
++  };
++  assert.equal(await readTeacherSessionAccount(session), null);
++  assert.equal((await readTeacherSessionAccount(session, true)).applicant, true);
++});

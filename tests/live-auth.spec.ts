@@ -42,7 +42,7 @@ test("the Arabic login and signup flows are usable on mobile", async ({ page }) 
   await kind.selectOption("student");
   await expect(kind).toHaveValue("student");
   await expect(page.getByLabel("تأكيد كلمة المرور")).toHaveAttribute("autocomplete", "new-password");
-  await expect(page.getByRole("link", { name: "انضم كمدرس" })).toHaveAttribute("href", "/teachers/apply");
+  await expect(page.getByRole("link", { name: "سجّل الآن", exact: true })).toHaveAttribute("href", "/teachers/apply");
 });
 
 test("password recovery accepts a pasted email code and a new password", async ({ page }) => {
@@ -57,12 +57,13 @@ test("password recovery accepts a pasted email code and a new password", async (
   await expect(page.getByRole("button", { name: "حفظ كلمة المرور الجديدة" })).toBeVisible();
 });
 
-test("signup activation offers email code entry and a separate resend form", async ({ page }) => {
+test("signup activation without a verification session offers safe recovery", async ({ page }) => {
   await page.goto("/register?message=code");
-  await expect(page.getByLabel("كود التفعيل")).toHaveAttribute("autocomplete", "one-time-code");
-  await expect(page.getByRole("button", { name: "تفعيل الحساب" })).toBeVisible();
-  await page.getByText("الرسالة موصلتش؟ أعد الإرسال").click();
-  await expect(page.getByRole("button", { name: "إعادة إرسال الكود" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "تفعيل البريد الإلكتروني", exact: true })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "تسجيل الدخول", exact: true })).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("link", { name: "بدء تسجيل جديد", exact: true })).toHaveAttribute("href", "/register");
+  await expect(page.getByLabel("كود التفعيل")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "إعادة إرسال الكود" })).toHaveCount(0);
 });
 
 test("guest portal redirects do not wait for an unconfigured Supabase service", async ({ page }) => {

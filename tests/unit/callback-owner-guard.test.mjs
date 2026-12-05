@@ -84,7 +84,7 @@ test("owner bootstrap does not treat two missing emails as a match", async () =>
 
   assert.equal(globalThis.__callbackOwnerCalls, 0);
   assert.equal(globalThis.__callbackRpcCalls.length, 0);
-  assert.equal(response.location, "http://localhost:3000/account");
+  assert.equal(response.location, "http://localhost:3000/account?from=login");
 });
 
 test("owner bootstrap still assigns the configured matching owner", async () => {
@@ -100,5 +100,15 @@ test("owner bootstrap still assigns the configured matching owner", async () => 
   assert.deepEqual(globalThis.__callbackRpcCalls, [["assign_owner_role", {
     account_id: "11111111-1111-4111-8111-111111111111",
   }]]);
-  assert.equal(response.location, "http://localhost:3000/account");
+  assert.equal(response.location, "http://localhost:3000/account?from=login");
+});
+
+test("ordinary confirmation ignores requested admin destinations and never calls owner assignment", async () => {
+  process.env.LIVESCHOOL_OWNER_EMAIL = "owner@example.test";
+  globalThis.__callbackEmail = "student@example.test";
+  globalThis.__callbackOwnerCalls = 0;
+  globalThis.__applicantReturn = false;
+  const response = await GET(new Request("http://localhost:3000/account/callback?code=test&next=%2Fadmin&role=owner"));
+  assert.equal(response.location, "http://localhost:3000/account?from=login");
+  assert.equal(globalThis.__callbackOwnerCalls, 0);
 });

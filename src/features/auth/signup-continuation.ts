@@ -12,7 +12,7 @@ export async function rememberApplicantSignup() {
 
 export async function confirmedSignupDestination() {
   const jar = await cookies();
-  if (!jar.has(applicantReturnCookie)) return "/account";
+  if (!jar.has(applicantReturnCookie)) return "/account?from=login";
   jar.delete(applicantReturnCookie);
   return "/teachers/apply";
 }

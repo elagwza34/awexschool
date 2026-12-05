@@ -16,6 +16,6 @@ export async function GET(request: Request) {
   const { data, error } = await client.auth.exchangeCodeForSession(code);
   if (error) destination.searchParams.set("message", "callback");
   else if (await bootstrapOwner(data.user) === "failed") destination.searchParams.set("message", "owner");
-  else destination.pathname = await confirmedSignupDestination();
+  else return NextResponse.redirect(new URL(await confirmedSignupDestination(), destination.origin));
   return NextResponse.redirect(destination);
 }

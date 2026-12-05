@@ -44,7 +44,7 @@ export async function signUp(form: FormData) {
     console.warn("Signup request failed", { code: error.code, status: error.status });
     redirect(error.status === 429 ? "/register?message=wait" : "/register?message=signup");
   }
-  if (data.session) redirect("/account");
+  if (data.session) redirect("/account?from=login");
   await writeSignupVerification(email, Date.now() + signupResendCooldown);
   redirect("/register?message=confirm");
 }
