@@ -6,6 +6,9 @@ import { addUser, removeUser, signOut } from "@/features/auth/account-actions";
 import { dashboardFor, dashboardRoles } from "@/features/auth/dashboard-roles";
 import { LivePortalNavigation } from "@/shared/components/layout/live-portal-navigation";
 import { isTeacherApplicant } from "@/features/teachers/teacher-session";
+import { FinanceWorkspace } from "@/features/finance/finance-workspace";
+import { InboxProvider } from "@/features/messaging/inbox-provider";
+import { Notifications } from "@/features/messaging/notifications";
 
 const labels: Record<string, string> = {
   owner: "المالك", admin: "الإدارة", manager: "مدير", support: "الدعم الفني",
@@ -69,7 +72,9 @@ export default async function AccountPage({
   const directory = admin ? await admin.auth.admin.listUsers({ page: pageNumber, perPage: 25 }) : null;
   return (
     <>
-    {accountRole && <LivePortalNavigation name={account.name} roles={account.roles} accountRole={accountRole} />}
+    {accountRole && <InboxProvider accountId={account.user.id} roles={account.roles}>
+      <LivePortalNavigation name={account.name} roles={account.roles} accountRole={accountRole} notifications={<Notifications />} />
+    </InboxProvider>}
     <main id="main-content" tabIndex={-1} className={`dashboard-width space-y-5 pb-8 ${accountRole ? "pt-5" : "pt-28"}`}>
       <h1 className="text-2xl font-bold sm:text-3xl">{account ? `حساب ${account.name}` : "حساب LiveSchool"}</h1>
       {isOwner && <Button variant="outline" asChild><Link href="/admin">لوحة الإدارة</Link></Button>}
@@ -125,6 +130,7 @@ export default async function AccountPage({
               )}
             </section>
           )}
+          {accountRole === "student" && <FinanceWorkspace embedded />}
           <form action={signOut}><Button variant="outline">تسجيل الخروج</Button></form>
     </main>
     </>

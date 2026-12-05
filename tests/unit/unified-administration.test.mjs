@@ -40,14 +40,33 @@ test("administrative navigation and home preserve owner-only privileges", () => 
   assert.match(home, /const canManagePlatform =\s*account\.roles\.includes\("owner"\)/);
 });
 
-test("the administrative sidebar has five ordered groups and twenty unique Owner destinations", () => {
+test("the administrative sidebar has five ordered groups and nineteen unique Owner destinations", () => {
   const groups = adminNavigationDomains(["owner"]);
   assert.deepEqual(groups.map(({ label, links }) => [label, links.length]), [
     ["الإدارة العامة", 3], ["الإدارة التعليمية", 8], ["الإدارة المالية", 1],
-    ["التواصل والعمليات", 3], ["الرقابة والإدارة", 5],
+    ["التواصل والعمليات", 2], ["الرقابة والإدارة", 5],
   ]);
   const routes = groups.flatMap(({ links }) => links.map(({ href }) => href));
-  assert.equal(new Set(routes).size, 20);
+  assert.equal(new Set(routes).size, 19);
+  assert.ok(!routes.includes("/notifications"));
   assert.deepEqual(routes.slice(5, 8), ["/admin/groups", "/admin/remedial-classes", "/admin/schedule"]);
   assert.ok(routes.every((href) => liveDashboardPaths.has(href)));
+});
+
+test("student navigation uses separate conversations and reports without a finance shortcut", () => {
+  const roles = source("src/features/auth/dashboard-roles.ts");
+  const nav = source("src/shared/components/layout/live-portal-navigation.tsx");
+  assert.match(roles, /role === "student" \? \{ \.\.\.messagesLink, label: "المحادثات"/);
+  assert.match(nav, /current\.role !== "student".*roles\.every/);
+  assert.match(nav, /reportingDashboardHref\(current\.role === "student" \? \["student"\] : roles\)/);
+  assert.doesNotMatch(nav, /action=\{signOut\}|href: "\/notifications"/);
+});
+
+test("the header notification badge uses the inbox count and preserves scoped read actions", () => {
+  const notifications = source("src/features/messaging/notifications.tsx");
+  assert.match(notifications, /unread > 0.*unread > 99 \? "99\+" : unread/);
+  assert.match(notifications, /from\("in_app_notifications"\)/);
+  assert.match(notifications, /rpc\("mark_notifications_read"/);
+  assert.match(notifications, /inbox\?\.revision/);
+  assert.doesNotMatch(notifications, /href="\/notifications"/);
 });

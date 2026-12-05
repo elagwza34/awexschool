@@ -30,5 +30,6 @@ export async function runFinance(_previous: FinanceFeedback, form: FormData): Pr
   if (result.data === false) return { ok: false, unchanged: true };
   const id = typeof result.data === "string" && /^(?:[a-f0-9-]{36}|[A-F0-9]{32})$/.test(result.data) ? result.data : undefined;
   revalidatePath("/finance");
+  if (account.roles.includes("student")) revalidatePath("/account");
   return { ok: true, id };
 }

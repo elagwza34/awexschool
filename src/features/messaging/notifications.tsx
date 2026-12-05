@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Bell } from "lucide-react";
+import { dashboardFor } from "@/features/auth/dashboard-roles";
 import { createClient } from "@/lib/supabase/browser";
 import { conversationHref } from "./conversation-link";
 import { assignmentNoticeHref } from "@/features/assignments/assignment-selection";
@@ -28,7 +29,7 @@ function destination(notice: Notice, roles: string[]) {
   if (notice.thread_id) return conversationHref({ thread: notice.thread_id });
   if (notice.event_type === "support_reply" && notice.source_id) return conversationHref({ ticket: notice.source_id });
   if (notice.event_type === "teacher_application" && notice.source_id) return `/teachers/track?reference=${encodeURIComponent(notice.source_id)}`;
-  if (notice.event_type.startsWith("finance_")) return "/finance";
+  if (notice.event_type.startsWith("finance_")) return dashboardFor(roles) === "/student" ? "/account#payments" : "/finance";
   if (notice.event_type.startsWith("exam_")) return "/exams";
   const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));
   if (academicRole && notice.event_type.startsWith("remedial_") && notice.source_id) {
@@ -49,22 +50,20 @@ function destination(notice: Notice, roles: string[]) {
   return "/account";
 }
 
-export function Notifications({ compact = false }: { compact?: boolean }) {
+export function Notifications() {
   const inbox = useInbox();
-  const pathname = usePathname();
   const [expanded, setExpanded] = useState(false);
-  const hidden = compact && pathname === "/notifications";
-  const showHistory = !compact || expanded;
+  const showHistory = expanded;
   const revision = inbox?.revision;
   const [notices, setNotices] = useState<Notice[] | null>(null);
   const [unread, setUnread] = useState(0);
-  const [limit, setLimit] = useState(compact ? 5 : 25);
+  const [limit, setLimit] = useState(5);
   const [error, setError] = useState(false);
   const [pending, setPending] = useState(false);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
-    if (revision === undefined || hidden) return;
+    if (revision === undefined) return;
     let ignore = false;
     const client = createClient();
     void Promise.all([
@@ -78,7 +77,7 @@ export function Notifications({ compact = false }: { compact?: boolean }) {
       setUnread(count.count ?? 0);
     });
     return () => { ignore = true; };
-  }, [revision, limit, reload, hidden, showHistory]);
+  }, [revision, limit, reload, showHistory]);
 
   const markAsRead = useCallback(async (id?: string) => {
     setPending(true);
@@ -88,7 +87,7 @@ export function Notifications({ compact = false }: { compact?: boolean }) {
     if (!failure) setReload((value) => value + 1);
   }, []);
 
-  if (!inbox || hidden) return null;
+  if (!inbox) return null;
   const content = <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <span aria-live="polite">{unread} غير مقروء</span>
@@ -107,12 +106,21 @@ export function Notifications({ compact = false }: { compact?: boolean }) {
           onClick={() => void markAsRead(notice.id)}>تحديد كمقروء</button>}
       </li>)}</ul>
     )}
-    {compact ? <Link href="/notifications" className="block min-h-11 text-primary underline">كل الإشعارات</Link> :
-      notices?.length === limit && <button type="button" className="min-h-11 text-primary underline" onClick={() => setLimit((value) => value + 25)}>إشعارات أقدم</button>}
+    {notices?.length === limit && <button type="button" className="min-h-11 text-primary underline" onClick={() => setLimit((value) => value + 25)}>إشعارات أقدم</button>}
   </div>;
 
-  return compact ? <details className="relative" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
-    <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">الإشعارات <span>{unread || ""}</span></summary>
+  return <details className="relative shrink-0" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}
+    onKeyDown={(event) => {
+      if (event.key !== "Escape" || !expanded) return;
+      event.stopPropagation();
+      setExpanded(false);
+      event.currentTarget.querySelector("summary")?.focus();
+    }}>
+    <summary aria-label={unread ? `الإشعارات، غير مقروءة: ${unread}` : "الإشعارات"}
+      className="relative grid size-11 cursor-pointer list-none place-items-center rounded-lg hover:bg-secondary focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
+      <Bell size={21} aria-hidden="true" />
+      {unread > 0 && <span aria-hidden="true" className="absolute end-0 top-0 rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">{unread > 99 ? "99+" : unread}</span>}
+    </summary>
     <section className="absolute end-0 z-30 max-h-[min(65dvh,32rem)] w-[min(85vw,22rem)] overflow-y-auto rounded-lg border bg-white p-4 shadow-lg max-sm:fixed max-sm:inset-x-3 max-sm:w-auto">{content}</section>
-  </details> : <section className="soft-card p-4">{content}</section>;
+  </details>;
 }

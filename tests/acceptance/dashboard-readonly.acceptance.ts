@@ -83,6 +83,30 @@ for (const [role, dashboard] of Object.entries(acceptanceRoutes)) {
         await page.goto("/admin/settings");
         await expect(page).toHaveURL(new URL(role === "owner" ? "/admin/settings" : "/account", baseURL).href);
       }
+      if (process.env.LIVESCHOOL_QA_DASHBOARD_UX === "1") {
+        await page.goto(dashboard);
+        for (const width of [320, 375, 390, 768, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          await expect(page.getByLabel(/^الإشعارات/)).toBeVisible();
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+          if (width < 1024) {
+            const nav = page.getByRole("navigation", { name: "أقسام لوحة التحكم", exact: true });
+            await expect(nav).toHaveCSS("white-space", "nowrap");
+          }
+        }
+        await expect(page.getByRole("link", { name: "الإشعارات", exact: true })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "تسجيل الخروج", exact: true })).toHaveCount(0);
+        if (role === "student") {
+          await expect(page.getByRole("link", { name: "المحادثات", exact: true }).first()).toHaveAttribute("href", "/messages");
+          await expect(page.getByRole("link", { name: "التقارير", exact: true }).first()).toHaveAttribute("href", "/reports?domain=academic");
+          await page.goto("/finance");
+          await expect(page).toHaveURL(new URL("/account#payments", baseURL).href);
+          await expect(page.getByRole("heading", { name: "المدفوعات", exact: true })).toBeVisible();
+          await expect(page.getByRole("heading", { name: "إضافة مستخدم", exact: true })).toHaveCount(0);
+        }
+        await page.goto("/account");
+        await expect(page.getByRole("button", { name: "تسجيل الخروج", exact: true })).toBeVisible();
+      }
     } finally {
       await context.close();
     }

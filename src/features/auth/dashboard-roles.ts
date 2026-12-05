@@ -48,7 +48,7 @@ export function dashboardLinks(role: DashboardRole) {
     ...(sections[role] ?? []),
     ...(["manager", "teacher", "student", "parent"].includes(role)
       ? [{ href: `/${role}/remedial-classes`, label: "فصول التقوية" }] : []),
-    messagesLink,
+    role === "student" ? { ...messagesLink, label: "المحادثات" } : messagesLink,
   ];
 }
 
@@ -73,7 +73,6 @@ const administrativeGroups = [
   ] },
   { label: "التواصل والعمليات", links: [
     { href: "/messages", label: "المحادثات" },
-    { href: "/notifications", label: "الإشعارات" },
     { href: "/admin/service", label: "خدمة العملاء والدعم" },
   ] },
   { label: "الرقابة والإدارة", links: [

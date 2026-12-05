@@ -1,20 +1,12 @@
-"use client";
+﻿"use client";
 import { TeacherAvatar } from "@/shared/components/teacher-avatar";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Bell, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { Badge, tones } from "@/shared/components/shared";
 import { Button } from "@/shared/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/utils/class-names";
 import { getDashboardProfile } from "./mock-data";
 import type { DashboardRole } from "./types";
@@ -85,35 +77,6 @@ export function PortalShell({
                   <a href="/admin/site-locks">أقفال الموقع</a>
                 </Button>
               )}
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="معاينة الإشعارات"
-                    className="relative"
-                  >
-                    <Bell />
-                    <span
-                      aria-hidden="true"
-                      className="absolute end-2.5 top-2.5 size-1.5 rounded-full bg-[#b96d36]"
-                    />
-                  </Button>
-                </DialogTrigger>
-                <DialogContent dir="rtl">
-                  <DialogHeader className="text-start">
-                    <DialogTitle>إشعارات تجريبية</DialogTitle>
-                    <DialogDescription className="leading-7">
-                      مرحبًا بك في معاينة {profile.label}. هذه نماذج فقط؛ لا توجد
-                      رسائل أو إشعارات حقيقية.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="rounded-xl border bg-secondary p-4 text-sm">
-                    كل فهم جديد يستحق خطوة جديدة. استكشف الدروس والمقررات
-                    النموذجية من الموقع العام.
-                  </div>
-                </DialogContent>
-              </Dialog>
               <div className="h-7 border-e" />
               <TeacherAvatar
                 teacherId={role === "teacher" ? "ahmed-hassan" : undefined}
