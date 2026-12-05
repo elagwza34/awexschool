@@ -7,7 +7,6 @@ import { socialChannels, validSocialUrl, type SocialLinksConfig } from "./social
 import { readRegistration, requestEmailSignup, signupMetadata, validRegistrationPhone } from "./registration";
 import { mutationOutcome } from "@/shared/utils/mutation-result";
 import { safeLoginNextPath } from "./auth-redirect";
-import { bootstrapOwner } from "./owner-bootstrap";
 import { confirmedSignupDestination } from "./signup-continuation";
 import { clearSignupVerification, readSignupVerification, signupResendCooldown, writeSignupVerification } from "./signup-verification";
 
@@ -75,11 +74,10 @@ export async function verifySignupCode(form: FormData) {
   if (!context) redirect("/register?message=code");
   const token = text(form, "code");
   if (!client || !/^\d{6,10}$/.test(token)) redirect("/register?message=code-invalid");
-  const { data, error } = await client.auth.verifyOtp({ email: context.email, token, type: "email" });
+  const { error } = await client.auth.verifyOtp({ email: context.email, token, type: "email" });
   if (error) redirect("/register?message=code-invalid");
   await clearSignupVerification();
-  const owner = await bootstrapOwner(data.user);
-  redirect(owner === "failed" ? "/account?message=owner" : await confirmedSignupDestination());
+  redirect(await confirmedSignupDestination());
 }
 
 function recoveryClient() {
@@ -122,8 +120,9 @@ export async function signOut() {
 
 async function requireOwner() {
   const account = await getAccount();
+  if (!account?.roles.includes("owner")) redirect("/account?message=denied");
   const admin = ownerClient();
-  if (!account?.roles.includes("owner") || !admin) redirect("/account?message=denied");
+  if (!admin) redirect("/account?message=denied");
   return admin;
 }
 

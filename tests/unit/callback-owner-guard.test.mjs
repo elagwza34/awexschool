@@ -23,9 +23,6 @@ registerHooks({
         shortCircuit: true,
       };
     }
-    if (specifier === "@/features/auth/owner-bootstrap") {
-      return { url: new URL("../../src/features/auth/owner-bootstrap.ts", import.meta.url).href, shortCircuit: true };
-    }
     if (specifier === "@/lib/supabase/server") {
       return {
         url: `data:text/javascript,
@@ -52,6 +49,7 @@ registerHooks({
 
 const { GET } = await import("../../src/app/account/callback/route.ts");
 const previousOwnerEmail = process.env.LIVESCHOOL_OWNER_EMAIL;
+const previousOwnerId = process.env.LIVESCHOOL_OWNER_AUTH_UID;
 const previousOrigin = process.env.LIVESCHOOL_WEB_ORIGIN;
 process.env.LIVESCHOOL_WEB_ORIGIN = "http://localhost:3000";
 globalThis.fetch = async () => ({
@@ -68,6 +66,8 @@ test("applicant confirmation returns only to the fixed application route", async
 });
 
 test.after(() => {
+  if (previousOwnerId === undefined) delete process.env.LIVESCHOOL_OWNER_AUTH_UID;
+  else process.env.LIVESCHOOL_OWNER_AUTH_UID = previousOwnerId;
   if (previousOwnerEmail === undefined) delete process.env.LIVESCHOOL_OWNER_EMAIL;
   else process.env.LIVESCHOOL_OWNER_EMAIL = previousOwnerEmail;
   if (previousOrigin === undefined) delete process.env.LIVESCHOOL_WEB_ORIGIN;
@@ -87,22 +87,17 @@ test("owner bootstrap does not treat two missing emails as a match", async () =>
   assert.equal(response.location, "http://localhost:3000/account?from=login");
 });
 
-test("owner bootstrap still assigns the configured matching owner", async () => {
-  process.env.LIVESCHOOL_OWNER_EMAIL = " Owner@Example.com ";
+test("confirmation cannot grant ownership even with historically matching configuration", async () => {
+  process.env.LIVESCHOOL_OWNER_EMAIL = "Owner@Example.com";
+  process.env.LIVESCHOOL_OWNER_AUTH_UID = "11111111-1111-4111-8111-111111111111";
   globalThis.__callbackEmail = "owner@example.com";
   globalThis.__callbackOwnerCalls = 0;
   globalThis.__callbackRpcCalls = [];
-  globalThis.__callbackAutoConfirm = false;
-
   const response = await GET(new Request("http://localhost:3000/account/callback?code=test"));
-
-  assert.equal(globalThis.__callbackOwnerCalls, 1);
-  assert.deepEqual(globalThis.__callbackRpcCalls, [["assign_owner_role", {
-    account_id: "11111111-1111-4111-8111-111111111111",
-  }]]);
   assert.equal(response.location, "http://localhost:3000/account?from=login");
+  assert.equal(globalThis.__callbackOwnerCalls, 0);
+  assert.deepEqual(globalThis.__callbackRpcCalls, []);
 });
-
 test("ordinary confirmation ignores requested admin destinations and never calls owner assignment", async () => {
   process.env.LIVESCHOOL_OWNER_EMAIL = "owner@example.test";
   globalThis.__callbackEmail = "student@example.test";

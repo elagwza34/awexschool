@@ -64,9 +64,10 @@ registerHooks({
   },
 });
 
-const { addUser, resendSignupCode, resetPassword, saveSocialLinks, signIn, signOut, signUp, verifySignupCode } = await import("../../src/features/auth/account-actions.ts");
+const { addUser, removeUser, resendSignupCode, resetPassword, saveSocialLinks, signIn, signOut, signUp, verifySignupCode } = await import("../../src/features/auth/account-actions.ts");
 const { writeSignupVerification } = await import("../../src/features/auth/signup-verification.ts");
 const previousOwnerEmail = process.env.LIVESCHOOL_OWNER_EMAIL;
+const previousOwnerId = process.env.LIVESCHOOL_OWNER_AUTH_UID;
 const previousFetch = globalThis.fetch;
 
 function form(values = {}) {
@@ -121,11 +122,14 @@ test.beforeEach(() => {
   });
   process.env.LIVESCHOOL_SIGNUP_VERIFICATION_SECRET = "test-only-verification-secret";
   delete process.env.LIVESCHOOL_OWNER_EMAIL;
+  delete process.env.LIVESCHOOL_OWNER_AUTH_UID;
 });
 
 test.after(() => {
   if (previousOwnerEmail === undefined) delete process.env.LIVESCHOOL_OWNER_EMAIL;
   else process.env.LIVESCHOOL_OWNER_EMAIL = previousOwnerEmail;
+  if (previousOwnerId === undefined) delete process.env.LIVESCHOOL_OWNER_AUTH_UID;
+  else process.env.LIVESCHOOL_OWNER_AUTH_UID = previousOwnerId;
   globalThis.fetch = previousFetch;
 });
 
@@ -213,9 +217,10 @@ test("ordinary sign-out retains its successful account redirect", async () => {
   assert.equal(await redirected(signOut), "/account");
 });
 
-test("OTP confirmation bootstraps the configured owner through the guarded RPC", async () => {
+test("OTP confirmation never provisions ownership even for a matching email", async () => {
   await writeSignupVerification("owner@example.com", Date.now());
   process.env.LIVESCHOOL_OWNER_EMAIL = " Owner@Example.com ";
+  process.env.LIVESCHOOL_OWNER_AUTH_UID = "11111111-1111-4111-8111-111111111111";
   const admin = ownerAdmin();
   state.authConfig = { url: "http://127.0.0.1:54321", key: "test-key" };
   state.sessionClient = {
@@ -240,11 +245,9 @@ test("OTP confirmation bootstraps the configured owner through the guarded RPC",
 
   const location = await redirected(verifySignupCode, { email: "unrelated@example.com", code: "123456" });
 
-  assert.equal(location, "/account");
+  assert.equal(location, "/account?from=login");
   assert.equal(state.cookies.size, 0);
-  assert.deepEqual(admin.calls, [["rpc", "assign_owner_role", {
-    account_id: "11111111-1111-4111-8111-111111111111",
-  }]]);
+  assert.deepEqual(admin.calls, []);
 });
 
 test("OTP confirmation does not bootstrap an unconfigured or non-owner account", async () => {
@@ -264,7 +267,7 @@ test("OTP confirmation does not bootstrap an unconfigured or non-owner account",
 
   const location = await redirected(verifySignupCode, { email: "student@example.test", code: "123456" });
 
-  assert.equal(location, "/account");
+  assert.equal(location, "/account?from=login");
   assert.deepEqual(admin.calls, []);
   assert.equal(state.ownerClientCalls, 0);
 });
@@ -342,6 +345,17 @@ test("non-owners cannot write platform social settings", async () => {
     state.account = { roles: [role] };
     assert.equal(await redirected(saveSocialLinks, { facebook: "https://facebook.com/liveschool" }), "/account?message=denied");
   }
+});
+
+test("account management denies non-owners before opening a privileged client", async () => {
+  for (const roles of [[], ["student"], ["parent"], ["teacher"], ["admin"]]) {
+    state.account = { roles };
+    assert.equal(await redirected(addUser, { role: "owner" }), "/account?message=denied");
+    assert.equal(await redirected(removeUser, { confirmed: "on" }), "/account?message=denied");
+  }
+  state.account = null;
+  assert.equal(await redirected(addUser), "/account?message=denied");
+  assert.equal(state.ownerClientCalls, 0);
 });
 
 test("owner social settings save HTTPS platform URLs and omit cleared fields", async () => {
