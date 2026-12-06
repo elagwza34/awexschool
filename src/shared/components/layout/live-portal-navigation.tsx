@@ -84,12 +84,26 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
 
   if (adminWorkspace) {
     const icons = [LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2];
+    const sidebarNav = <nav aria-label="أقسام الإدارة" className="space-y-3">
+      {domains.map(({ label, links }, index) => {
+        const Icon = icons[index];
+        return <section key={label} className="space-y-1">
+          <h2 className="flex items-center gap-2 px-2 text-sm font-bold text-muted-foreground">
+            <Icon size={17} aria-hidden="true" />{label}
+          </h2>
+          {links.map(({ href, label }) => <Link key={href} href={href}
+            aria-current={activeLink?.href === href ? "page" : undefined}
+            className={cn("flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-secondary",
+              activeLink?.href === href && "bg-accent font-bold text-primary")}>{label}</Link>)}
+        </section>;
+      })}
+    </nav>;
     return <div className="min-w-0 pt-24">
       <header className="border-b bg-white print:hidden">
         <div className="dashboard-width flex flex-wrap items-center gap-3 py-2">
-          <button type="button" className="hidden min-h-11 items-center gap-2 rounded-md px-2 hover:bg-secondary lg:inline-flex"
-            aria-controls="admin-navigation" aria-expanded={sidebarOpen}
-            onClick={() => setSidebarOpen(!(sidebarOpen ?? window.matchMedia("(min-width: 1024px)").matches))}>
+          <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-secondary lg:hidden"
+            aria-controls="admin-drawer" aria-expanded={sidebarOpen === true}
+            onClick={() => setSidebarOpen(true)}>
             <Menu size={18} aria-hidden="true" /> القائمة
           </button>
           <form action="/admin/search" className="flex min-w-0 flex-1 basis-56 gap-2">
@@ -102,26 +116,26 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
           {notifications}
         </div>
       </header>
-      <MobileDashboardNavigation links={domains.flatMap(({ links }) => links)} active={activeLink?.href} />
-      <div className="dashboard-width flex flex-col items-stretch gap-4 lg:flex-row lg:items-start">
-        <aside id="admin-navigation" className={cn(
-          "min-w-0 shrink-0 flex-col rounded-lg border bg-white p-3 print:hidden lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:w-60 lg:overflow-y-auto",
-          sidebarOpen === false ? "hidden" : "hidden lg:flex",
+      {/* Mobile drawer (RTL: slides in from the right) */}
+      <div id="admin-drawer" className={cn("fixed inset-0 z-50 lg:hidden", sidebarOpen === true ? "" : "pointer-events-none")}>
+        <div className={cn("absolute inset-0 bg-black/40 transition-opacity duration-300",
+          sidebarOpen === true ? "opacity-100" : "opacity-0")}
+          onClick={() => setSidebarOpen(false)} aria-hidden="true" />
+        <aside className={cn(
+          "absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-white p-4 shadow-2xl transition-transform duration-300 ease-out",
+          sidebarOpen === true ? "translate-x-0" : "translate-x-full",
         )}>
-          <nav aria-label="أقسام الإدارة" className="space-y-3">
-            {domains.map(({ label, links }, index) => {
-              const Icon = icons[index];
-              return <section key={label} className="space-y-1">
-                <h2 className="flex items-center gap-2 px-2 text-sm font-bold text-muted-foreground">
-                  <Icon size={17} aria-hidden="true" />{label}
-                </h2>
-                {links.map(({ href, label }) => <Link key={href} href={href}
-                  aria-current={activeLink?.href === href ? "page" : undefined}
-                  className={cn("flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-secondary",
-                    activeLink?.href === href && "bg-accent font-bold text-primary")}>{label}</Link>)}
-              </section>;
-            })}
-          </nav>
+          <div className="mb-3 flex items-center justify-end">
+            <button type="button" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-secondary"
+              onClick={() => setSidebarOpen(false)}>إغلاق</button>
+          </div>
+          {sidebarNav}
+        </aside>
+      </div>
+      {/* Desktop: fixed sidebar on the far right (RTL) + content with right padding */}
+      <div className="dashboard-width lg:pr-60">
+        <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 overflow-y-auto border-l bg-white p-3 print:hidden lg:block">
+          {sidebarNav}
         </aside>
         <div className="min-w-0 flex-1">
           {pathname !== "/admin" && <nav aria-label="مسار الصفحة" className="flex flex-wrap gap-2 pt-4 text-sm print:hidden">
