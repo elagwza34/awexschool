@@ -1,24 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
-import { LiveTeacherPhoto } from "@/shared/components/live-teacher-photo";
 import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { assignCourseTeacher } from "@/features/teachers/admin-teacher-actions";
 import { AdminTeachersNav } from "@/features/teachers/admin-teachers-nav";
+import { AdminTeachersRoster, teacherAccountSelect, type TeacherAccount } from "@/features/teachers/admin-teachers-roster";
 import { TeacherOnboardingDialog, type TeacherApplicationDraft } from "@/features/teachers/teacher-onboarding-dialog";
 
 export const metadata = { title: "المدرسين | لوحة الإدارة" };
-
-type TeacherAccount = {
-  user_id: string;
-  display_name: string;
-  status: string;
-  teacher_profiles: {
-    full_name: string; qualification: string | null; subjects: { name: string } | null;
-    experience_years: number | null; portrait_path: string | null; bio: string | null;
-    onboarding_details: NonNullable<TeacherApplicationDraft["details"]>;
-  } | null;
-};
 
 export default async function AdminTeachersPage({ searchParams }: {
   searchParams: Promise<{ view?: string; message?: string; application?: string; created?: string }>;
@@ -30,7 +19,7 @@ export default async function AdminTeachersPage({ searchParams }: {
   const assignments = view === "assignments";
   const [teachers, courses, groups, subjects, grades, applicationResult] = await Promise.all([
     client.from("profiles")
-      .select("user_id,display_name,status,account_roles!inner(role_code),teacher_profiles(full_name,qualification,subjects(name),experience_years,portrait_path,bio,onboarding_details)")
+      .select(teacherAccountSelect)
       .eq("account_roles.role_code", "teacher").order("display_name")
       .overrideTypes<TeacherAccount[], { merge: false }>(),
     assignments ? client.from("courses").select("id,title,teacher_id").eq("status", "published").order("title") : null,
@@ -99,30 +88,7 @@ export default async function AdminTeachersPage({ searchParams }: {
         </div>
         {(subjects?.error || grades?.error) && <p role="alert">تعذّر تحميل المواد والصفوف.</p>}
         {application && !applicationResult?.data && <p role="alert">طلب التقديم ده غير متاح لاستكمال إنشاء الحساب.</p>}
-        {roster.length ? <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {roster.map(({ user_id, display_name, status, teacher_profiles }) => (
-            <li key={user_id} className="soft-card space-y-2 p-4">
-              <div className="flex items-center gap-3">
-                <LiveTeacherPhoto name={teacher_profiles?.full_name ?? display_name} path={teacher_profiles?.portrait_path ?? null} />
-                <h3 className="font-bold">{teacher_profiles?.full_name ?? display_name}</h3>
-              </div>
-              <p className="text-sm">{status === "active" ? "حساب نشط" : "حساب غير نشط"}</p>
-              {teacher_profiles ? <p className="text-sm text-muted-foreground">
-                {[teacher_profiles.subjects?.name, teacher_profiles.qualification].filter(Boolean).join(" · ")}
-              </p> : <p className="text-sm text-muted-foreground">ملف المدرس لسه ما اتكمّلش.</p>}
-              {teacher_profiles && <details className="space-y-2 text-sm">
-                <summary className="min-h-11 cursor-pointer py-3 font-semibold">تفاصيل الملف</summary>
-                {teacher_profiles.experience_years != null && <p>سنوات الخبرة: {teacher_profiles.experience_years}</p>}
-                {teacher_profiles.onboarding_details.phone && <p>رقم الهاتف: <bdi>{teacher_profiles.onboarding_details.phone}</bdi></p>}
-                {teacher_profiles.onboarding_details.governorate && <p>المحافظة: {teacher_profiles.onboarding_details.governorate}</p>}
-                {!!teacher_profiles.onboarding_details.grades?.length && <p>الصفوف: {grades?.data?.filter(({ id }) => teacher_profiles.onboarding_details.grades?.includes(id)).map(({ name }) => name).join("، ")}</p>}
-                {teacher_profiles.bio && <p className="whitespace-pre-line">{teacher_profiles.bio}</p>}
-                {teacher_profiles.onboarding_details.approach && <p className="whitespace-pre-line">{teacher_profiles.onboarding_details.approach}</p>}
-                {teacher_profiles.onboarding_details.video?.startsWith("https://") && <a href={teacher_profiles.onboarding_details.video} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-primary underline">الفيديو التعريفي</a>}
-              </details>}
-            </li>
-          ))}
-        </ul> : !teachers.error && <p className="text-muted-foreground">مفيش حسابات مدرسين مسجلة.</p>}
+        {!teachers.error && <AdminTeachersRoster teachers={roster} grades={grades?.data ?? []} />}
       </>}
     </main>
   );

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { DeleteUserControl } from "@/dashboards/admin/components/delete-user-control";
 import { AccountStatusControl } from "@/dashboards/admin/components/account-status-control";
 import { AdminTabNav } from "@/dashboards/admin/components/admin-tab-nav";
+import { AdminTeachersRoster, teacherAccountSelect, type TeacherAccount } from "@/features/teachers/admin-teachers-roster";
 
 const deleteMessages: Record<string, string> = {
   deleted: "تم حذف المستخدم بنجاح.",
@@ -57,6 +59,7 @@ export default async function AdministrationModule({ module, searchParams }: {
   const sessionId = uuid.test(query.session ?? "") ? query.session : undefined;
   const groupId = uuid.test(query.group ?? "") ? query.group : undefined;
   const items: Item[] = [];
+  let custom: ReactNode = null;
   let links: { id: string; href: string; label: string }[] = [];
   let activeLink = "";
   let failed = false;
@@ -90,8 +93,19 @@ export default async function AdministrationModule({ module, searchParams }: {
     const tab = directoryTabs.find(({ key }) => key === query.tab) ?? directoryTabs[0];
     links = directoryTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/people?tab=" + key }));
     activeLink = "tab-" + tab.key;
-    if (tab.key === "teacher") links.push({ id: "teachers", href: "/admin/teachers", label: "ملفات المدرسين وإدارتها" });
-    if (tab.key === "archived") {
+    if (tab.key === "teacher") {
+      let read = privileged?.from("profiles")
+        .select(teacherAccountSelect)
+        .eq("account_roles.role_code", "teacher")
+        .order("display_name");
+      if (term) read = read?.ilike("display_name", pattern);
+      const [teachers, grades] = await Promise.all([
+        read?.overrideTypes<TeacherAccount[], { merge: false }>(),
+        session?.from("grades").select("id,name").order("stage_id").order("position"),
+      ]);
+      failed = !teachers || Boolean(teachers.error);
+      custom = <AdminTeachersRoster teachers={teachers?.data ?? []} grades={grades?.data ?? []} manage />;
+    } else if (tab.key === "archived") {
       let read = privileged?.from("profiles")
         .select("user_id,display_name,status,created_at,account_roles(role_code)")
         .eq("status", "disabled").order("display_name").order("user_id").range(start, start + pageSize);
@@ -230,7 +244,7 @@ export default async function AdministrationModule({ module, searchParams }: {
       <button className={linkClass}>بحث</button>
     </form>}
     {failed && <p role="alert">تعذر تحميل بعض البيانات. حاول مرة أخرى.</p>}
-    {items.length > 0 ? <ul className="divide-y rounded-lg border bg-white">
+    {custom ?? (items.length > 0 ? <ul className="divide-y rounded-lg border bg-white">
       {items.map(({ id, label, detail, href, userId, tab, status }) => <li key={id} className="flex min-w-0 items-start justify-between gap-3 break-words p-4">
         <div className="min-w-0">
           {href ? <Link href={href} className="font-semibold underline">{label}</Link> : <p className="font-semibold">{label}</p>}
@@ -244,7 +258,7 @@ export default async function AdministrationModule({ module, searchParams }: {
         )}
       </li>)}
     </ul> : !failed && module !== "approvals" && <p>{module === "search" && term.length < 2
-      ? "أدخل حرفين على الأقل للبحث في المقررات المنشورة والمجموعات النشطة." : "لا توجد نتائج مطابقة."}</p>}
+      ? "أدخل حرفين على الأقل للبحث في المقررات المنشورة والمجموعات النشطة." : "لا توجد نتائج مطابقة."}</p>)}
     {(page > 1 || more) && <nav aria-label="صفحات النتائج" className="flex gap-2">
       {page > 1 && <Link className={linkClass} href={pageLink(page - 1)}>السابق</Link>}
       {more && page < 999 && <Link className={linkClass} href={pageLink(page + 1)}>التالي</Link>}
