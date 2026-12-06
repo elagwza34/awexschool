@@ -84,17 +84,19 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
 
   if (adminWorkspace) {
     const icons = [LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2];
-    const sidebarNav = <nav aria-label="أقسام الإدارة" className="space-y-3">
+    const sidebarNav = <nav aria-label="أقسام الإدارة" className="space-y-4">
       {domains.map(({ label, links }, index) => {
         const Icon = icons[index];
-        return <section key={label} className="space-y-1">
-          <h2 className="flex items-center gap-2 px-2 text-sm font-bold text-muted-foreground">
+        return <section key={label} className="space-y-1.5">
+          <h2 className="flex items-center gap-2 border-b border-border px-2 pb-2 text-sm font-bold text-muted-foreground">
             <Icon size={17} aria-hidden="true" />{label}
           </h2>
-          {links.map(({ href, label }) => <Link key={href} href={href}
-            aria-current={activeLink?.href === href ? "page" : undefined}
-            className={cn("flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-secondary",
-              activeLink?.href === href && "bg-accent font-bold text-primary")}>{label}</Link>)}
+          <div className="mr-3 space-y-0.5 border-r border-border pr-2">
+            {links.map(({ href, label }) => <Link key={href} href={href}
+              aria-current={activeLink?.href === href ? "page" : undefined}
+              className={cn("flex min-h-11 items-center rounded-md px-3 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground",
+                activeLink?.href === href && "bg-accent font-bold text-primary")}>{label}</Link>)}
+          </div>
         </section>;
       })}
     </nav>;
