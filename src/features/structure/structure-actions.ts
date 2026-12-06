@@ -1,0 +1,73 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getAccount, ownerClient } from "@/lib/supabase/server";
+
+const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+const kinds = ["stages", "grades", "subjects"] as const;
+type Kind = (typeof kinds)[number];
+
+async function requireAdmin() {
+  const account = await getAccount();
+  if (!account?.roles.includes("admin")) redirect("/account?message=denied");
+  const admin = ownerClient();
+  if (!admin) redirect("/account?message=denied");
+  return admin;
+}
+
+const destination = (kind: string, message: string) =>
+  `/admin/structure?tab=${kind}&message=${message}`;
+
+export async function saveStructureItem(form: FormData) {
+  const admin = await requireAdmin();
+  const kind = text(form, "kind");
+  const id = text(form, "id");
+  const name = text(form, "name");
+  const stageId = text(form, "stage_id");
+  if (!kinds.includes(kind as Kind) || name.length < 2 || name.length > 80)
+    redirect(destination(kind, "invalid"));
+  if (kind === "grades" && !stageId) redirect(destination(kind, "invalid"));
+
+  if (id) {
+    const { error } = await admin.from(kind).update({ name }).eq("id", id);
+    if (error) redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
+  } else {
+    const newId = randomUUID();
+    if (kind === "subjects") {
+      const { error } = await admin.from("subjects").insert({ id: newId, name });
+      if (error) redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
+    } else {
+      let query = admin.from(kind).select("position").order("position", { ascending: false }).limit(1);
+      if (kind === "grades") query = query.eq("stage_id", stageId);
+      const { data } = await query;
+      const position = Number((data?.[0] as { position: number } | undefined)?.position ?? 0) + 1;
+      const payload: Record<string, unknown> =
+        kind === "stages"
+          ? { id: newId, name, position }
+          : { id: newId, name, position, stage_id: stageId };
+      const { error } = await admin.from(kind).insert(payload);
+      if (error) redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
+    }
+  }
+
+  revalidatePath("/admin/structure");
+  redirect(destination(kind, "saved"));
+}
+
+export async function deleteStructureItem(form: FormData) {
+  const admin = await requireAdmin();
+  const kind = text(form, "kind");
+  const id = text(form, "id");
+  if (!kinds.includes(kind as Kind) || !id) redirect("/admin/structure?message=invalid");
+
+  const { error } = await admin.from(kind).delete().eq("id", id);
+  if (error)
+    redirect(
+      `/admin/structure?tab=${kind}&message=${error.code === "23503" ? "in-use" : "failed"}`,
+    );
+
+  revalidatePath("/admin/structure");
+  redirect(destination(kind, "deleted"));
+}

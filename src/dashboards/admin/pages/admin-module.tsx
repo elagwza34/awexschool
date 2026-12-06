@@ -10,9 +10,10 @@ import { teacherNavLinks } from "@/features/teachers/admin-teachers-nav";
 import { AdminTeacherAssignments } from "@/features/teachers/admin-teacher-assignments";
 import { AddUserDialog } from "@/dashboards/admin/components/add-user-dialog";
 import { formatCount, formatMinorCurrency } from "@/dashboards/admin/components/overview/format";
+import { StructureManager } from "@/dashboards/admin/components/structure-manager";
 
 const deleteMessages: Record<string, string> = {
-  deleted: "تم حذف المستخدم بنجاح.",
+  deleted: "تم الحذف بنجاح.",
   invalid: "طلب غير صالح.",
   self: "لا يمكنك تنفيذ هذا الإجراء على حسابك الحالي.",
   "last-admin": "لا يمكن تعطيل أو حذف آخر مدير في المنصة.",
@@ -22,6 +23,10 @@ const deleteMessages: Record<string, string> = {
   reactivated: "تم تفعيل المستخدم.",
   created: "تم إنشاء المستخدم بنجاح.",
   "create-failed": "تعذر إنشاء المستخدم. تحقق من البيانات وحاول مجددًا.",
+  saved: "تم الحفظ بنجاح.",
+  duplicate: "الاسم مستخدم بالفعل.",
+  "in-use": "لا يمكن الحذف لوجود بيانات مرتبطة بهذا العنصر.",
+  failed: "تعذر التنفيذ. تحقق من البيانات وحاول مجددًا.",
 };
 
 const pageSize = 20;
@@ -253,10 +258,21 @@ export default async function AdministrationModule({ module, searchParams }: {
     const tab = structureTabs.find(({ key }) => key === query.tab) ?? structureTabs[0];
     links = structureTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/structure?tab=" + key }));
     activeLink = "tab-" + tab.key;
-    const result = await session?.from(tab.key).select("id,name").order("name").order("id").range(start, start + pageSize);
+    const [result, stages] = await Promise.all([
+      tab.key === "grades"
+        ? session?.from("grades").select("id,name,stage_id").order("name").order("id").range(start, start + pageSize)
+        : session?.from(tab.key).select("id,name").order("name").order("id").range(start, start + pageSize),
+      tab.key === "grades" ? session?.from("stages").select("id,name").order("name") : null,
+    ]);
     failed = !result || Boolean(result.error);
     more = (result?.data?.length ?? 0) > pageSize;
-    for (const row of result?.data?.slice(0, pageSize) ?? []) items.push({ id: row.id, label: row.name });
+    custom = (
+      <StructureManager
+        kind={tab.key as "stages" | "grades" | "subjects"}
+        items={result?.data ?? []}
+        stages={stages?.data ?? []}
+      />
+    );
   } else if (module === "groups") {
     title = "المجموعات التعليمية";
     showSearch = true;
