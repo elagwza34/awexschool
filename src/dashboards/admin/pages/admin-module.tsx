@@ -90,7 +90,6 @@ export default async function AdministrationModule({ module, searchParams }: {
     }
   } else if (module === "people") {
     title = "إدارة المستخدمين";
-    showSearch = true;
     const tab = directoryTabs.find(({ key }) => key === query.tab) ?? directoryTabs[0];
     links = directoryTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/people?tab=" + key }));
     activeLink = "tab-" + tab.key;
