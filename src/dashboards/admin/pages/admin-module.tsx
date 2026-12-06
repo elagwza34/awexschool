@@ -132,7 +132,7 @@ export default async function AdministrationModule({ module, searchParams }: {
         );
       } else if (view === "applications") {
         const apps = await privileged?.from("teacher_applications")
-          .select("id,full_name,email,status,created_at").in("status", ["pending", "accepted"])
+          .select("id,full_name,email,status,created_at").eq("status", "pending")
           .order("created_at", { ascending: false }).range(start, start + pageSize);
         failed = !apps || Boolean(apps.error);
         more = (apps?.data?.length ?? 0) > pageSize;
