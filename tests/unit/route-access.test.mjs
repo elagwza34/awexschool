@@ -3,11 +3,13 @@ import test from "node:test";
 import * as routeAccess from "../../src/features/auth/route-access.ts";
 const { routeAccessRedirect, sessionVerificationMode } = routeAccess;
 
-test("the original owner dashboard requires a verified owner role", () => {
+test("the owner dashboard requires a verified owner or admin role (compatibility phase)", () => {
   assert.equal(sessionVerificationMode("/owner"), "roles");
   assert.equal(routeAccessRedirect("/owner", { authenticated: false, roles: [] }), "/login?next=%2Fowner");
   assert.equal(routeAccessRedirect("/owner", { authenticated: true, roles: ["owner"] }), null);
-  for (const role of ["admin", "manager", "support", "customer_service", "student"]) {
+  // Compatibility phase: admin is highest role and may access owner pages.
+  assert.equal(routeAccessRedirect("/owner", { authenticated: true, roles: ["admin"] }), null);
+  for (const role of ["manager", "support", "customer_service", "student", "teacher", "parent"]) {
     assert.equal(routeAccessRedirect("/owner", { authenticated: true, roles: [role] }), "/?message=denied");
   }
 });

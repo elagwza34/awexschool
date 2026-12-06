@@ -56,6 +56,67 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   const canEdit = selected?.status === "draft" && allowed("edit") && query.edit === "1";
   const showForm = Boolean(canEdit || (!id && allowed("create")));
   const working = selected && ["draft", "scheduled", "active"].includes(selected.status);
+
+  const isRemedialTeacher = Boolean(selected && selected.teacher_id === account.user.id);
+  const isRemedialStudent = Boolean(selected && account.roles.includes("student"));
+  const isRemedialParent = Boolean(selected && account.roles.includes("parent"));
+
+  // Parent scope: parent may only view classes where a linked child has an active membership.
+  // Fail closed: any authorization query error blocks access.
+  let parentCanViewClass = false;
+  let parentAuthError = false;
+  if (isRemedialParent && selected) {
+    const [linksResult, membershipsResult] = await Promise.all([
+      client.from("guardian_links").select("student_id").eq("guardian_id", account.user.id),
+      client.from("remedial_memberships").select("student_id").eq("class_id", selected.id).is("removed_at", null),
+    ]);
+    if (linksResult?.error || membershipsResult?.error) {
+      parentAuthError = true;
+    } else {
+      const linkedStudentIds = new Set((linksResult?.data ?? []).map((l) => l.student_id));
+      const classMemberIds = new Set((membershipsResult?.data ?? []).map((m) => m.student_id));
+      parentCanViewClass = [...linkedStudentIds].some((id) => classMemberIds.has(id));
+    }
+  }
+
+  // Student scope: student role alone must never grant class access; requires active membership.
+  let studentCanViewClass = false;
+  let studentAuthError = false;
+  if (isRemedialStudent && selected) {
+    const membershipResult = await client.from("remedial_memberships")
+      .select("student_id,removed_at")
+      .eq("class_id", selected.id)
+      .eq("student_id", account.user.id)
+      .is("removed_at", null)
+      .maybeSingle();
+    if (membershipResult?.error) {
+      studentAuthError = true;
+    } else {
+      studentCanViewClass = Boolean(membershipResult?.data);
+    }
+  }
+
+  // Teacher scope: teacher may only view classes currently assigned to them.
+  const teacherCanViewClass = isRemedialTeacher && selected && selected.teacher_id === account.user.id;
+
+  const authError = parentAuthError || studentAuthError;
+
+  const canViewClass = selected && !authError && (
+    managing && (owner || allowed("view"))
+    || teacherCanViewClass
+    || studentCanViewClass
+    || parentCanViewClass
+  );
+
+  // Scheduling: only managing staff with explicit schedule capability.
+  // Teachers cannot schedule sessions (RPC enforces remedial_allowed('schedule') = owner + delegated staff only).
+  const canScheduleClass = Boolean(selected && !authError && managing && allowed("schedule"));
+
+  // Conversation read: active class + authorized participant. Parents may view class details
+  // but must NOT open/participate in remedial chat threads (server-side RPC enforces this).
+  const canOpenConversation = Boolean(selected && selected.status === "active" && !authError && (
+    teacherCanViewClass || studentCanViewClass
+  ));
   const [grades, subjects, members, audit, teachers, students] = await Promise.all([
     showForm ? client.from("grades").select("id,name,stages(name)").order("stage_id").order("position").limit(100) : null,
     showForm ? client.from("subjects").select("id,name").order("name").limit(100) : null,
@@ -98,7 +159,7 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
       </nav>}
     </>}
     {id && !selected && record && !record.error && <p>الفصل غير متاح لحسابك.</p>}
-    {selected && <section className="soft-card space-y-3 p-4" aria-label="تفاصيل الفصل">
+    {selected && canViewClass && <section className="soft-card space-y-3 p-4" aria-label="تفاصيل الفصل">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-xl font-bold">{selected.name}</h2>
         <span>{labels[selected.status]}</span>
@@ -118,8 +179,8 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
       </dl>
       <p>السعة {selected.capacity} · <bdi>{selected.starts_on}</bdi> – <bdi>{selected.ends_on}</bdi></p>
       <RemedialSessionSchedule client={client} classId={selected.id} path={path} role={role}
-        canSchedule={Boolean(allowed("schedule"))} classStatus={selected.status} state={query.state} />
-      {selected.status === "active" && (role === "teacher" || role === "student") && (
+        canSchedule={canScheduleClass} classStatus={selected.status} state={query.state} />
+      {canOpenConversation && (
         <form action={openRemedialConversation.bind(null, path)}>
           <input type="hidden" name="class" value={selected.id} />
           <button className={button}>محادثة الفصل</button>

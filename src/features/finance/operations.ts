@@ -1,7 +1,8 @@
 type Field = { key: string; label: string; kind?: "boolean" | "number" | "date"; optional?: boolean };
 type Operation = { name: string; label: string; roles: readonly string[]; fields: Field[] };
 const staff = ["owner","admin"];
-const owner = ["owner"];
+// Compatibility phase: admin inherits owner-only finance administration; owner still supported.
+const owner = ["owner","admin"];
 const payer = ["student","parent"];
 const actor: Field = {key:"p_actor",label:"معرّف الحساب"};
 const course: Field = {key:"p_course",label:"معرّف المقرر"};

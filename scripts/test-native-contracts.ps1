@@ -83,6 +83,12 @@ try {
     Invoke-FixtureSql public_teacher_intake @('-f', $file)
   }
   Write-Output 'public teacher intake and applicant Auth SQL contracts PASS'
+
+  Invoke-FixtureSql postgres @('-c', 'create database admin_protection')
+  Invoke-FixtureSql admin_protection @('-f', 'tests/database/admin-protection-baseline.sql')
+  Invoke-FixtureSql admin_protection @('-f', 'supabase/migrations/20261206120000_admin_last_admin_protection.sql')
+  Invoke-FixtureSql admin_protection @('-f', 'tests/database/last-admin-protection.sql')
+  Write-Output 'last-admin protection SQL contract PASS'
 } finally {
   if ($started) {
     & "$PgBin/pg_ctl.exe" -D $data -m fast -w stop

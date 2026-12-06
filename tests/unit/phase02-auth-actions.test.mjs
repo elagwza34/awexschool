@@ -339,16 +339,16 @@ test("existing confirmed users still sign in without providing a phone", async (
   assert.equal(state.cookies.size, 0);
 });
 
-test("non-owners cannot write platform social settings", async () => {
+test("non-owners/non-admins cannot write platform social settings (compatibility)", async () => {
   state.admin = { from() { assert.fail("settings must not be updated"); } };
-  for (const role of ["student", "parent", "admin"]) {
+  for (const role of ["student", "parent", "teacher", "manager", "support"]) {
     state.account = { roles: [role] };
     assert.equal(await redirected(saveSocialLinks, { facebook: "https://facebook.com/liveschool" }), "/account?message=denied");
   }
 });
 
-test("account management denies non-owners before opening a privileged client", async () => {
-  for (const roles of [[], ["student"], ["parent"], ["teacher"], ["admin"]]) {
+test("account management denies non-owners/non-admins before opening a privileged client (compatibility)", async () => {
+  for (const roles of [[], ["student"], ["parent"], ["teacher"], ["manager"], ["support"]]) {
     state.account = { roles };
     assert.equal(await redirected(addUser, { role: "owner" }), "/account?message=denied");
     assert.equal(await redirected(removeUser, { confirmed: "on" }), "/account?message=denied");

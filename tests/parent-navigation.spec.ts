@@ -21,7 +21,7 @@ for (const width of [375, 768, 1440]) {
       await expect(
         nav.getByRole("link", { name: section.label, exact: true }),
       ).toHaveAttribute("aria-current", "page");
-      if (section.id !== "courses" && section.id !== "admin-chat")
+      if (section.id !== "courses" && section.id !== "chat")
         await expect(
           page.getByRole("button", { name: "سلمى أحمد", exact: true }),
         ).toHaveAttribute("aria-pressed", "true");

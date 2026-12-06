@@ -23,13 +23,15 @@ test("Owner and Admin resolve to the same canonical dashboard and link model", (
   assert.match(source("src/app/(portals)/owner/page.tsx"), /redirect\("\/admin"\)/);
 });
 
-test("administrative navigation and home preserve owner-only privileges", () => {
+test("administrative navigation preserves owner privileges and admin inherits them in compatibility phase", () => {
   const hrefs = (role) => adminNavigationDomains([role]).flatMap(({ links }) => links.map(({ href }) => href));
   const admin = hrefs("admin");
   const owner = hrefs("owner");
-  assert.deepEqual(owner.filter((href) => !admin.includes(href)), [
-    "/admin/permissions", "/admin/integrations", "/admin/settings",
-  ]);
+  // Compatibility phase: admin inherits all owner-only links; owner retains them too.
+  assert.deepEqual(owner.filter((href) => !admin.includes(href)), []);
+  for (const href of ["/admin/permissions", "/admin/integrations", "/admin/settings"]) {
+    assert.ok(admin.includes(href), href);
+  }
   for (const href of owner) {
     assert.ok(href === "/account" || liveDashboardPaths.has(href), href);
   }

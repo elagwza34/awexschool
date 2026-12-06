@@ -16,7 +16,6 @@ export const teacherSections = [
   { id: "progress", href: "/teacher/progress", label: "التقدّم والنشاط" },
   { id: "reviews", href: "/teacher/reviews", label: "أعمال للمراجعة" },
   { id: "chat", href: "/messages", label: "الشات" },
-  { id: "admin-chat", href: "/messages", label: "شات الإدارة" },
 ] as const;
 
 export type TeacherOverviewSection =

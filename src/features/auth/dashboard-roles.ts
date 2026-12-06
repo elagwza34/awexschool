@@ -87,7 +87,8 @@ const administrativeGroups = [
 export function adminNavigationDomains(roles: readonly string[]) {
   return administrativeGroups.map(({ label, links }) => ({
     label,
-    links: links.filter((link) => !("ownerOnly" in link) || roles.includes("owner")),
+    // Compatibility phase: admin inherits owner-only links; owner still supported.
+    links: links.filter((link) => !("ownerOnly" in link) || roles.includes("owner") || roles.includes("admin")),
   }));
 }
 
