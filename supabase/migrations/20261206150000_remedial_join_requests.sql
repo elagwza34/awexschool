@@ -74,4 +74,30 @@ create policy "Staff review remedial join requests"
     )
   );
 
+-- Preview data: only when demo mode is enabled and the queue is empty.
+-- Keeps production free of sample rows unless the site is explicitly in demo mode.
+do $$
+declare
+  v_demo boolean;
+  v_count integer;
+begin
+  if to_regclass('public.site_settings') is not null then
+    select demo_enabled into v_demo from public.site_settings where id = true;
+  end if;
+  if coalesce(v_demo, false) then
+    select count(*) into v_count from public.remedial_join_requests;
+    if v_count = 0 then
+      insert into public.remedial_join_requests (class_id, student_id, status)
+      select c.id, p.user_id, 'pending'
+      from public.remedial_classes c
+      join public.profiles p on p.status = 'active'
+      where not exists (
+        select 1 from public.account_roles ar
+        where ar.user_id = p.user_id and ar.role_code = 'admin'
+      )
+      limit 5;
+    end if;
+  end if;
+end $$;
+
 COMMIT;
