@@ -1,0 +1,199 @@
+import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import test from "node:test";
+
+const serverModule = `data:text/javascript,
+export function getAccount(){ return Promise.resolve(globalThis.__deleteState.account); }
+export function ownerClient(){ return globalThis.__deleteState.admin; }
+export function sessionClient(){ return Promise.resolve(null); }
+export function authConfig(){ return null; }
+`;
+const navigationModule = `data:text/javascript,
+export function redirect(url){ const e = new Error("NEXT_REDIRECT"); e.digest = "NEXT_REDIRECT;replace;" + url + ";307;"; throw e; }
+`;
+const cacheModule = `data:text/javascript,
+export function revalidatePath(){}
+`;
+
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === "@/lib/supabase/server")
+      return { url: serverModule, shortCircuit: true };
+    if (specifier === "next/navigation")
+      return { url: navigationModule, shortCircuit: true };
+    if (specifier === "next/cache")
+      return { url: cacheModule, shortCircuit: true };
+    return nextResolve(specifier, context);
+  },
+});
+
+const { deleteUser, setAccountStatus } = await import(
+  "../../src/features/auth/admin-user-actions.ts"
+);
+
+const SELF = "11111111-1111-1111-1111-111111111111";
+const OTHER = "22222222-2222-2222-2222-222222222222";
+
+function makeAdmin({
+  roles = [],
+  email = "user@example.test",
+  adminCount = 5,
+  deleteError = null,
+  blockers = [],
+  updateError = null,
+} = {}) {
+  return {
+    from(table) {
+      if (table === "account_roles")
+        return {
+          select(_cols, opts) {
+            if (opts && opts.count)
+              return { eq: () => Promise.resolve({ count: adminCount, error: null }) };
+            return {
+              eq: () =>
+                Promise.resolve({ data: roles.map((role_code) => ({ role_code })), error: null }),
+            };
+          },
+        };
+      if (table === "profiles")
+        return {
+          update: () => ({
+            eq: () => ({
+              select: () => ({
+                maybeSingle: () => Promise.resolve({ data: { user_id: OTHER }, error: updateError }),
+              }),
+            }),
+          }),
+        };
+      if (table === "account_lifecycle_audit")
+        return { insert: () => Promise.resolve({ error: null }) };
+      return { select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }) };
+    },
+    rpc: () => Promise.resolve({ data: blockers, error: null }),
+    auth: {
+      admin: {
+        getUserById: () => Promise.resolve({ data: { user: { email } }, error: null }),
+        deleteUser: () => Promise.resolve({ error: deleteError }),
+        updateUserById: () => Promise.resolve({ error: null }),
+      },
+    },
+  };
+}
+
+function form(userId, { tab = "student", confirmed = "on", confirmName = "on", action } = {}) {
+  const data = new FormData();
+  data.set("userId", userId);
+  data.set("tab", tab);
+  if (confirmed) data.set("confirmed", confirmed);
+  if (confirmName) data.set("confirmName", confirmName);
+  if (action) data.set("action", action);
+  return data;
+}
+
+async function run(state, data, fn = deleteUser) {
+  globalThis.__deleteState = {
+    account: { user: { id: SELF }, name: "Admin", roles: ["admin"] },
+    admin: makeAdmin(),
+    ...state,
+  };
+  try {
+    await fn(data);
+    return null;
+  } catch (error) {
+    return error.digest ?? error.message;
+  }
+}
+
+test("deleteUser blocks self-deletion", async () => {
+  assert.match(await run({}, form(SELF)), /message=self/);
+});
+
+test("deleteUser requires the second confirmation", async () => {
+  assert.match(await run({}, form(OTHER, { confirmName: null })), /message=invalid/);
+});
+
+test("deleteUser blocks restricted dependents", async () => {
+  const digest = await run(
+    { admin: makeAdmin({ roles: ["student"], blockers: ["public.session_attendance"] }) },
+    form(OTHER),
+  );
+  assert.match(digest, /message=blocked/);
+});
+
+test("deleteUser blocks the retired owner email", async () => {
+  process.env.LIVESCHOOL_OWNER_EMAIL = "owner@example.test";
+  const digest = await run(
+    { admin: makeAdmin({ roles: ["student"], email: "owner@example.test" }) },
+    form(OTHER),
+  );
+  assert.match(digest, /message=delete-failed/);
+});
+
+test("deleteUser deletes an ordinary user", async () => {
+  const digest = await run(
+    { admin: makeAdmin({ roles: ["student"] }) },
+    form(OTHER, { tab: "teacher" }),
+  );
+  assert.match(digest, /\/admin\/people\?tab=teacher&message=deleted/);
+});
+
+test("deleteUser surfaces a delete failure", async () => {
+  const digest = await run(
+    { admin: makeAdmin({ roles: ["student"], deleteError: { message: "boom" } }) },
+    form(OTHER),
+  );
+  assert.match(digest, /message=delete-failed/);
+});
+
+test("setAccountStatus deactivates a user", async () => {
+  const digest = await run(
+    { admin: makeAdmin({ roles: ["student"] }) },
+    form(OTHER, { action: "deactivate" }),
+    setAccountStatus,
+  );
+  assert.match(digest, /message=deactivated/);
+});
+
+test("setAccountStatus reactivates a user", async () => {
+  const digest = await run(
+    { admin: makeAdmin({ roles: ["student"] }) },
+    form(OTHER, { action: "reactivate" }),
+    setAccountStatus,
+  );
+  assert.match(digest, /message=reactivated/);
+});
+
+test("setAccountStatus blocks self-deactivation", async () => {
+  const digest = await run({}, form(SELF, { action: "deactivate" }), setAccountStatus);
+  assert.match(digest, /message=self/);
+});
+
+test("setAccountStatus maps the last-admin trigger", async () => {
+  const digest = await run(
+    { admin: makeAdmin({ roles: ["admin"], updateError: { code: "23514" } }) },
+    form(OTHER, { action: "deactivate" }),
+    setAccountStatus,
+  );
+  assert.match(digest, /message=last-admin/);
+});
+
+test("setAccountStatus rejects an invalid action", async () => {
+  const digest = await run({}, form(OTHER, { action: "explode" }), setAccountStatus);
+  assert.match(digest, /message=invalid/);
+});
+
+test("both actions deny non-admins", async () => {
+  for (const fn of [deleteUser, setAccountStatus]) {
+    globalThis.__deleteState = {
+      account: { user: { id: SELF }, name: "Learner", roles: ["student"] },
+      admin: makeAdmin(),
+    };
+    let digest = null;
+    try {
+      await fn(form(OTHER, { action: "deactivate" }));
+    } catch (error) {
+      digest = error.digest ?? error.message;
+    }
+    assert.match(digest, /message=denied/);
+  }
+});

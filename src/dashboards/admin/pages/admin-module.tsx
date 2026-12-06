@@ -1,6 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
+import { DeleteUserControl } from "@/dashboards/admin/components/delete-user-control";
+import { AccountStatusControl } from "@/dashboards/admin/components/account-status-control";
+
+const deleteMessages: Record<string, string> = {
+  deleted: "تم حذف المستخدم بنجاح.",
+  invalid: "طلب غير صالح.",
+  self: "لا يمكنك تنفيذ هذا الإجراء على حسابك الحالي.",
+  "last-admin": "لا يمكن تعطيل أو حذف آخر مدير في المنصة.",
+  blocked: "تعذر الحذف لوجود سجلات مرتبطة (حضور/مدفوعات/تعليم) يجب الاحتفاظ بها.",
+  "delete-failed": "تعذر تنفيذ الإجراء. تحقق من البيانات المرتبطة.",
+  deactivated: "تم تعطيل المستخدم ومنعه من الدخول.",
+  reactivated: "تم تفعيل المستخدم.",
+};
 
 const pageSize = 20;
 const dateFormat = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" });
@@ -14,6 +27,7 @@ const directoryTabs = [
   { key: "student", label: "الطلاب" },
   { key: "teacher", label: "المدرسون" },
   { key: "parent", label: "أولياء الأمور" },
+  { key: "admin", label: "المشرفون" },
 ];
 const structureTabs = [
   { key: "stages", label: "المراحل التعليمية" },
@@ -21,9 +35,9 @@ const structureTabs = [
   { key: "subjects", label: "المواد الدراسية" },
 ];
 
-type Item = { id: string; label: string; detail?: string; href?: string };
+type Item = { id: string; label: string; detail?: string; href?: string; userId?: string; tab?: string; status?: string };
 
-export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string };
+export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string };
 
 export default async function AdministrationModule({ module, searchParams }: {
   module: "approvals" | "people" | "structure" | "groups" | "attendance" | "service" | "system" | "search";
@@ -82,6 +96,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     more = (result?.data?.length ?? 0) > pageSize;
     for (const row of result?.data?.slice(0, pageSize) ?? []) items.push({
       id: row.user_id, label: row.display_name, detail: [statuses[row.status] ?? row.status, dateFormat.format(new Date(row.created_at))].join(" · "),
+      userId: row.user_id, tab: tab.key, status: row.status,
     });
   } else if (module === "structure") {
     title = "الهيكل التعليمي";
@@ -173,6 +188,9 @@ export default async function AdministrationModule({ module, searchParams }: {
   const linkClass = "inline-flex min-h-11 items-center rounded-md border px-3 text-sm font-semibold hover:bg-secondary";
   return <main id="main-content" className="dashboard-width space-y-5 py-5">
     <h1 className="text-2xl font-bold">{title}</h1>
+    {query.message && deleteMessages[query.message] && (
+      <p role="status" className="text-sm font-semibold text-primary">{deleteMessages[query.message]}</p>
+    )}
     {links.length > 0 && <nav aria-label="روابط القسم" className="flex flex-wrap gap-2">
       {links.map(({ href, label }) => <Link key={href} href={href} className={linkClass}>{label}</Link>)}
     </nav>}
@@ -186,9 +204,17 @@ export default async function AdministrationModule({ module, searchParams }: {
     </form>}
     {failed && <p role="alert">تعذر تحميل بعض البيانات. حاول مرة أخرى.</p>}
     {items.length > 0 ? <ul className="divide-y rounded-lg border bg-white">
-      {items.map(({ id, label, detail, href }) => <li key={id} className="min-w-0 break-words p-4">
-        {href ? <Link href={href} className="font-semibold underline">{label}</Link> : <p className="font-semibold">{label}</p>}
-        {detail && <p className="mt-1 text-sm text-muted-foreground">{detail}</p>}
+      {items.map(({ id, label, detail, href, userId, tab, status }) => <li key={id} className="flex min-w-0 items-start justify-between gap-3 break-words p-4">
+        <div className="min-w-0">
+          {href ? <Link href={href} className="font-semibold underline">{label}</Link> : <p className="font-semibold">{label}</p>}
+          {detail && <p className="mt-1 text-sm text-muted-foreground">{detail}</p>}
+        </div>
+        {userId && tab && (
+          <div className="flex shrink-0 items-center gap-1">
+            <AccountStatusControl userId={userId} tab={tab} name={label} status={status} />
+            <DeleteUserControl userId={userId} tab={tab} name={label} />
+          </div>
+        )}
       </li>)}
     </ul> : !failed && module !== "approvals" && <p>{module === "search" && term.length < 2
       ? "أدخل حرفين على الأقل للبحث في المقررات المنشورة والمجموعات النشطة." : "لا توجد نتائج مطابقة."}</p>}
