@@ -171,7 +171,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     ...(query.active === "1" ? { active: "1" } : {}), page: String(next),
   });
   const linkClass = "inline-flex min-h-11 items-center rounded-md border px-3 text-sm font-semibold hover:bg-secondary";
-  return <main id="main-content" className="space-y-5 py-5">
+  return <main id="main-content" className="dashboard-width space-y-5 py-5">
     <h1 className="text-2xl font-bold">{title}</h1>
     {links.length > 0 && <nav aria-label="روابط القسم" className="flex flex-wrap gap-2">
       {links.map(({ href, label }) => <Link key={href} href={href} className={linkClass}>{label}</Link>)}
