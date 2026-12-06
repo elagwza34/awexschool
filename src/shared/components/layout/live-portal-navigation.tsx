@@ -139,10 +139,12 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
         </aside>
         <div className="min-w-0 flex-1 bg-white">
           {/* Sticky search bar (stays at top on scroll) */}
-          <div className="sticky top-0 z-20 flex items-center gap-2 border-b bg-white px-4 py-2 sm:px-6 print:hidden">
-            {searchBar}
-            <MessageShortcut />
-            {notifications}
+          <div className="sticky top-0 z-20 border-b bg-white print:hidden">
+            <div className="mx-auto flex max-w-[84rem] items-center gap-2 px-4 py-2 sm:px-6">
+              {searchBar}
+              <MessageShortcut />
+              {notifications}
+            </div>
           </div>
           {pathname !== "/admin" && <nav aria-label="مسار الصفحة" className="flex flex-wrap gap-2 px-4 pt-4 text-sm sm:px-6 print:hidden">
             <Link href="/admin" className="underline">الإدارة</Link><span aria-hidden="true">/</span>
