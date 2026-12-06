@@ -7,6 +7,7 @@ import { LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2, Menu } fr
 import { adminNavigationDomains, adminRelatedSections, dashboardLinks, dashboardRoles, isAdminWorkspace, messagesPath, type DashboardRole } from "@/features/auth/dashboard-roles";
 import { MessageShortcut } from "@/features/messaging/message-shortcut";
 import { reportingDashboardHref } from "@/features/reporting/activity";
+import { Brand } from "@/shared/components/shared";
 import { cn } from "@/shared/utils/class-names";
 
 type NavigationLink = { href: string; label: string };
@@ -100,24 +101,19 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
         </section>;
       })}
     </nav>;
+    const searchBar = <div className="flex min-w-0 flex-1 basis-56 items-center gap-2">
+      <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-secondary lg:hidden"
+        aria-controls="admin-drawer" aria-expanded={sidebarOpen === true}
+        onClick={() => setSidebarOpen(true)}>
+        <Menu size={18} aria-hidden="true" />
+      </button>
+      <form action="/admin/search" className="flex min-w-0 flex-1 gap-2">
+        <input type="search" name="q" aria-label="البحث في الإدارة" placeholder="البحث في الإدارة"
+          minLength={2} maxLength={80} required className="min-h-11 min-w-0 flex-1 rounded-md border px-3" />
+        <button className="min-h-11 rounded-md bg-primary px-3 text-primary-foreground">بحث</button>
+      </form>
+    </div>;
     return <div className="min-w-0 pt-24">
-      <header className="border-b bg-white print:hidden">
-        <div className="dashboard-width flex flex-wrap items-center gap-3 py-2">
-          <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-secondary lg:hidden"
-            aria-controls="admin-drawer" aria-expanded={sidebarOpen === true}
-            onClick={() => setSidebarOpen(true)}>
-            <Menu size={18} aria-hidden="true" /> القائمة
-          </button>
-          <form action="/admin/search" className="flex min-w-0 flex-1 basis-56 gap-2">
-            <input type="search" name="q" aria-label="البحث في الإدارة" placeholder="البحث في الإدارة"
-              minLength={2} maxLength={80} required className="min-h-11 min-w-0 flex-1 rounded-md border px-3" />
-            <button className="min-h-11 rounded-md bg-primary px-3 text-primary-foreground">بحث</button>
-          </form>
-          <MessageShortcut />
-          <Link href="/account" className="inline-flex min-h-11 items-center px-2">{name}</Link>
-          {notifications}
-        </div>
-      </header>
       {/* Mobile drawer (RTL: slides in from the right) */}
       <div id="admin-drawer" className={cn("fixed inset-0 z-50 lg:hidden", sidebarOpen === true ? "" : "pointer-events-none")}>
         <div className={cn("absolute inset-0 bg-black/40 transition-opacity duration-300",
@@ -127,7 +123,8 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
           "absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-white p-4 shadow-2xl transition-transform duration-300 ease-out",
           sidebarOpen === true ? "translate-x-0" : "translate-x-full",
         )}>
-          <div className="mb-3 flex items-center justify-end">
+          <div className="mb-3 flex items-center justify-between">
+            <Brand />
             <button type="button" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-secondary"
               onClick={() => setSidebarOpen(false)}>إغلاق</button>
           </div>
@@ -136,10 +133,17 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
       </div>
       {/* Desktop: fixed sidebar on the far right (RTL) + content with right padding */}
       <div className="w-full lg:pr-60">
-        <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 overflow-y-auto border-l bg-white p-3 print:hidden lg:block">
+        <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l bg-white p-3 print:hidden lg:flex">
+          <div className="mb-3 border-b border-border px-2 pb-3"><Brand /></div>
           {sidebarNav}
         </aside>
-        <div className="min-w-0 flex-1 lg:pl-4">
+        <div className="min-w-0 flex-1 lg:pl-6">
+          {/* Sticky search bar (stays at top on scroll) */}
+          <div className="sticky top-24 z-20 -mx-1 flex items-center gap-2 border-b bg-white/95 px-1 py-2 backdrop-blur print:hidden">
+            {searchBar}
+            <MessageShortcut />
+            {notifications}
+          </div>
           {pathname !== "/admin" && <nav aria-label="مسار الصفحة" className="flex flex-wrap gap-2 pt-4 text-sm print:hidden">
             <Link href="/admin" className="underline">الإدارة</Link><span aria-hidden="true">/</span>
             <span aria-current="page">{pathname === "/admin/search" ? "البحث" : activeLink?.label ?? "الإدارة"}</span>
