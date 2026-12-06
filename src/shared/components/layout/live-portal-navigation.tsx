@@ -113,7 +113,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
         <button className="min-h-11 rounded-md bg-primary px-3 text-primary-foreground">بحث</button>
       </form>
     </div>;
-    return <div className="min-w-0 pt-6">
+    return <div className="min-w-0">
       {/* Mobile drawer (RTL: slides in from the right) */}
       <div id="admin-drawer" className={cn("fixed inset-0 z-50 lg:hidden", sidebarOpen === true ? "" : "pointer-events-none")}>
         <div className={cn("absolute inset-0 bg-black/40 transition-opacity duration-300",
@@ -137,9 +137,9 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
           <div className="mb-3 border-b border-border px-2 pb-3"><Brand /></div>
           {sidebarNav}
         </aside>
-        <div className="min-w-0 flex-1 lg:pl-6">
+        <div className="min-w-0 flex-1 px-4 sm:px-6">
           {/* Sticky search bar (stays at top on scroll) */}
-          <div className="sticky top-0 z-20 -mx-1 flex items-center gap-2 border-b bg-white/95 px-1 py-2 backdrop-blur print:hidden">
+          <div className="sticky top-0 z-20 flex items-center gap-2 border-b bg-white/95 py-2 backdrop-blur print:hidden">
             {searchBar}
             <MessageShortcut />
             {notifications}
@@ -155,7 +155,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   }
 
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
-  return <div className="min-w-0 pt-6">
+  return <div className="min-w-0">
     <div className="border-b bg-white">
       <div className="dashboard-width flex min-h-16 flex-wrap items-center justify-between gap-3 py-2">
         <p className="min-w-0 break-words text-base font-bold">{current.label}</p>
