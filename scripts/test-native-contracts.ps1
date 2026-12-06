@@ -89,6 +89,12 @@ try {
   Invoke-FixtureSql admin_protection @('-f', 'supabase/migrations/20261206120000_admin_last_admin_protection.sql')
   Invoke-FixtureSql admin_protection @('-f', 'tests/database/last-admin-protection.sql')
   Write-Output 'last-admin protection SQL contract PASS'
+
+  Invoke-FixtureSql postgres @('-c', 'create database owner_transition')
+  Invoke-FixtureSql owner_transition @('-f', 'tests/database/owner-transition-baseline.sql')
+  Invoke-FixtureSql owner_transition @('-f', 'supabase/migrations/20261206120000_admin_last_admin_protection.sql')
+  Invoke-FixtureSql owner_transition @('-f', 'tests/database/owner-transition.sql')
+  Write-Output 'owner->admin full transition SQL contract PASS'
 } finally {
   if ($started) {
     & "$PgBin/pg_ctl.exe" -D $data -m fast -w stop
