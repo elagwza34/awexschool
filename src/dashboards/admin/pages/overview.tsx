@@ -7,7 +7,6 @@ import {
   ownerClient,
   sessionClient,
 } from "@/lib/supabase/server";
-import { OwnerAccounts } from "../components/owner-accounts";
 
 type Metric = {
   label: string;
@@ -437,8 +436,6 @@ export default async function AdminPage({
           </section>
         </>
       )}
-
-      {canManagePlatform && <OwnerAccounts accountUpdate={accountUpdate} />}
 
       <footer className="border-t pt-4 text-sm text-muted-foreground">
         آخر تحميل للبيانات:{" "}
