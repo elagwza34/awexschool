@@ -116,7 +116,7 @@ test.beforeEach(() => {
     sessionClient: null,
     recoveryClient: null,
     admin: null,
-    account: { roles: ["owner"] },
+    account: { roles: ["admin"] },
     ownerClientCalls: 0,
     cookies: new Map(),
   });

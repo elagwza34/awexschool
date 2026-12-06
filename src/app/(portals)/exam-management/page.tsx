@@ -24,7 +24,7 @@ function Operation({ name, version, attempt }: { name: string; version?: string;
 export default async function ExamManagementPage({ searchParams }: { searchParams: Promise<{ version?: string; attempt?: string; bank?: string; status?: string }> }) {
   const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams]);
   if (!account || !client) redirect("/login?next=%2Fexam-management");
-  const owner = account.roles.includes("owner");
+  const owner = account.roles.includes("admin");
   const teacher = account.roles.some((role) => role === "teacher" || role === "admin");
   if (!owner && !teacher && !account.roles.includes("manager")) notFound();
   const version = query.version && uuid.test(query.version) ? query.version : undefined;

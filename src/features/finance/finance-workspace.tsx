@@ -33,10 +33,10 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   if (!embedded && dashboardFor(account.roles) === "/student") redirect("/account#payments");
   const roles=embedded ? ["student"] : account.roles;
   const customer=roles.some(role=>role==="student"||role==="parent");
-  const staff=roles.some(role=>["owner","admin","manager","customer_service"].includes(role));
+  const staff=roles.some(role=>["admin","manager","customer_service"].includes(role));
   const teacher=roles.includes("teacher");
   if(!customer&&!staff&&!teacher) notFound();
-  const report=roles.some(role=>["owner","admin","manager"].includes(role));
+  const report=roles.some(role=>["admin","manager"].includes(role));
   const clock = report && (query.from === undefined || query.until === undefined)
     ? await client.rpc("finance_report_clock") : null;
   const range = report ? financeReportRange(query.from, query.until,

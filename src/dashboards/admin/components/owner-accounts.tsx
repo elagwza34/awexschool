@@ -5,7 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 
 export async function OwnerAccounts({ accountUpdate }: { accountUpdate?: string }) {
   const account = await getAccount();
-  if (!account?.roles.includes("owner")) return null;
+  if (!account?.roles.includes("admin")) return null;
 
   const staffRoles: Record<string, string> = {
     admin: "إدارة",

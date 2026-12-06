@@ -5,7 +5,7 @@ import { teacherSections } from "@/dashboards/teacher/components/teacher-navigat
 import { staffSections } from "@/features/support/staff-data";
 
 export const dashboardRoles = [
-  { role: "owner", label: "صلاحيات المالك" },
+  { role: "admin", label: "الإدارة" },
   { role: "admin", label: "لوحة الإدارة" },
   { role: "manager", label: "لوحة المدير" },
   { role: "support", label: "لوحة الدعم الفني" },
@@ -41,7 +41,7 @@ const sections: Partial<Record<DashboardRole, readonly DashboardLink[]>> = {
 };
 
 export function dashboardLinks(role: DashboardRole) {
-  if (role === "owner" || role === "admin") return adminWorkspaceSections;
+  if (role === "admin") return adminWorkspaceSections;
   if (role === "customer_service") return [...staffSections("customer-service"), messagesLink];
   return [
     { href: `/${role}`, label: "نظرة عامة" },
@@ -87,8 +87,8 @@ const administrativeGroups = [
 export function adminNavigationDomains(roles: readonly string[]) {
   return administrativeGroups.map(({ label, links }) => ({
     label,
-    // Compatibility phase: admin inherits owner-only links; owner still supported.
-    links: links.filter((link) => !("ownerOnly" in link) || roles.includes("owner") || roles.includes("admin")),
+    // Owner-free: admin is the highest role and receives all administrative links.
+    links: links.filter((link) => !("ownerOnly" in link) || roles.includes("admin")),
   }));
 }
 
@@ -106,7 +106,6 @@ export function isAdminWorkspace(path: string) {
 }
 
 export const liveDashboardPaths = new Set([
-  "/owner",
   ...legacyChatPaths,
   messagesPath,
   "/notifications",
@@ -129,7 +128,7 @@ export const liveDashboardPaths = new Set([
 ]);
 
 export function dashboardFor(roles: readonly string[]) {
-  if (roles.includes("owner") || roles.includes("admin")) return "/admin";
+  if (roles.includes("admin")) return "/admin";
   const dashboard = dashboardRoles.find(({ role }) => roles.includes(role));
   return dashboard?.role === "customer_service" ? "/customer-service" : dashboard ? `/${dashboard.role}` : "/account";
 }

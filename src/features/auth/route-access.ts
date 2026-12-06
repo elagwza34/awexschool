@@ -2,7 +2,7 @@ const portalRoute = /^\/(?:student|teacher|parent|admin|manager|support|customer
 const adminRoute = /^\/(?:admin|manager)(?:\/|$)/;
 const customerServiceRoute = /^\/customer-service(?:\/|$)/;
 const authRoute = /^\/(?:login|register)(?:\/|$)/;
-const adminRoles = new Set(["admin", "manager", "owner"]);
+const adminRoles = new Set(["admin", "manager"]);
 
 export type RouteAccess = {
   authenticated: boolean;
@@ -21,8 +21,8 @@ export function sessionVerificationMode(pathname: string): SessionVerificationMo
 export function routeAccessRedirect(pathname: string, access: RouteAccess, search = "") {
   if (authRoute.test(pathname) && access.authenticated) return "/";
   if (pathname === "/owner") {
-    // Compatibility phase: admin is highest role; owner still supported during transition.
-    return !access.authenticated ? `/login?next=${encodeURIComponent(pathname + search)}` : access.roles.includes("owner") || access.roles.includes("admin") ? null : "/?message=denied";
+    // Owner-free: /owner is retired; admin is the highest role.
+    return !access.authenticated ? `/login?next=${encodeURIComponent(pathname + search)}` : access.roles.includes("admin") ? null : "/?message=denied";
   }
   if (!portalRoute.test(pathname)) return null;
   if (!access.authenticated) return `/login?next=${encodeURIComponent(pathname + search)}`;

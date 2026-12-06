@@ -3,13 +3,12 @@ import test from "node:test";
 import * as routeAccess from "../../src/features/auth/route-access.ts";
 const { routeAccessRedirect, sessionVerificationMode } = routeAccess;
 
-test("the owner dashboard requires a verified owner or admin role (compatibility phase)", () => {
+test("the owner dashboard requires an admin role (owner-free)", () => {
   assert.equal(sessionVerificationMode("/owner"), "roles");
   assert.equal(routeAccessRedirect("/owner", { authenticated: false, roles: [] }), "/login?next=%2Fowner");
-  assert.equal(routeAccessRedirect("/owner", { authenticated: true, roles: ["owner"] }), null);
-  // Compatibility phase: admin is highest role and may access owner pages.
+  // Owner-free: admin is the highest role; owner is retired.
   assert.equal(routeAccessRedirect("/owner", { authenticated: true, roles: ["admin"] }), null);
-  for (const role of ["manager", "support", "customer_service", "student", "teacher", "parent"]) {
+  for (const role of ["owner", "manager", "support", "customer_service", "student", "teacher", "parent"]) {
     assert.equal(routeAccessRedirect("/owner", { authenticated: true, roles: [role] }), "/?message=denied");
   }
 });
@@ -56,12 +55,12 @@ test("public routes do not receive an authentication redirect", () => {
   }
 });
 
-test("admin and manager routes allow only admin, manager, or owner roles", () => {
+test("admin and manager routes allow only admin or manager roles (owner-free)", () => {
   for (const path of ["/admin", "/admin/catalog", "/manager", "/manager/team"]) {
-    for (const role of ["admin", "manager", "owner"]) {
+    for (const role of ["admin", "manager"]) {
       assert.equal(routeAccessRedirect(path, { authenticated: true, roles: [role] }), null, `${path} ${role}`);
     }
-    for (const role of ["student", "teacher", "parent", "support"]) {
+    for (const role of ["student", "teacher", "parent", "support", "owner"]) {
       assert.equal(routeAccessRedirect(path, { authenticated: true, roles: [role] }), "/?message=denied", `${path} ${role}`);
     }
     assert.equal(routeAccessRedirect(path, { authenticated: true, roles: [] }), "/?message=denied", path);

@@ -7,7 +7,7 @@ export const metadata = { title: "ربط Meet وZoom | لوحة الإدارة" 
 
 export default async function AdminIntegrationsPage() {
   const account = await getAccount();
-  if (!account?.roles.includes("owner")) redirect("/account?message=portal-denied");
+  if (!account?.roles.includes("admin")) redirect("/account?message=portal-denied");
   const { googleConfigured, zoom } = readMeetingProviderConfig();
 
   return (

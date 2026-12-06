@@ -7,7 +7,7 @@ export const metadata = { title: "إدارة صلاحيات الأدوار | ل�
 
 export default async function AdminPermissionsPage({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
   const account = await getAccount();
-  if (!account?.roles.includes("owner")) redirect("/account");
+  if (!account?.roles.includes("admin")) redirect("/account");
   const { role } = await searchParams;
   return <AdminPermissions role={dashboardRoles.find((entry) => entry.role === role)?.role ?? "admin"} />;
 }

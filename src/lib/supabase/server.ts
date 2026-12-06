@@ -47,7 +47,8 @@ export const getAccount = cache(async function () {
   ]);
   if (profile.error || roles.error || profile.data?.status !== "active") return null;
   const assignedRoles = roles.data.map(({ role_code }) => role_code as string);
-  return { user, name: profile.data.display_name as string, roles: assignedRoles.includes("owner") ? ["owner"] : assignedRoles };
+  // Owner-free: admin is the highest application role; no owner normalization.
+  return { user, name: profile.data.display_name as string, roles: assignedRoles };
 });
 
 export const isDemoEnabled = cache(async function () {

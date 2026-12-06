@@ -9,7 +9,7 @@ const statuses = ["pending", "active", "disabled"];
 const categories = ["general", "registration", "enrollment", "complaint", "technical"];
 
 async function requireOwnerSession() {
-  if (!(await getAccount())?.roles.includes("owner")) redirect("/?message=denied");
+  if (!(await getAccount())?.roles.includes("admin")) redirect("/?message=denied");
   return sessionClient(true);
 }
 

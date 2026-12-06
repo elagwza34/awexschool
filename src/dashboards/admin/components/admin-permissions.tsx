@@ -3,14 +3,10 @@ import type { ReactNode } from "react";
 import { dashboardLinks, dashboardRoles, type DashboardRole } from "@/features/auth/dashboard-roles";
 
 const actions: Partial<Record<DashboardRole, readonly { title: string; items: readonly string[] }[]>> = {
-  owner: [
+  admin: [
     { title: "إجراءات المستخدمين", items: ["إضافة مستخدم", "حذف مستخدم", "قبول أو رفض طلبات المدرسين"] },
     { title: "إجراءات المحتوى والمناهج", items: ["نشر مقرر جديد", "مراجعة طلبات الالتحاق"] },
     { title: "إعدادات المنصة", items: ["تعديل روابط التواصل الاجتماعي"] },
-  ],
-  admin: [
-    { title: "إجراءات المستخدمين", items: ["قبول أو رفض طلبات المدرسين"] },
-    { title: "إجراءات المحتوى والمناهج", items: ["نشر مقرر جديد", "مراجعة طلبات الالتحاق"] },
   ],
   teacher: [{ title: "إجراءات الواجبات", items: ["إنشاء واجب", "تصحيح واجب"] }],
   student: [{ title: "إجراءات الواجبات", items: ["تسليم واجب"] }],
@@ -22,7 +18,7 @@ export function AdminPermissions({ role, ownerWorkspace = false, children }: {
   children?: ReactNode;
 }) {
   const sections = dashboardLinks(role);
-  const access = role === "owner" || role === "admin" ? sections : [...sections, { href: "/account", label: "حسابي" }];
+  const access = role === "admin" ? sections : [...sections, { href: "/account", label: "حسابي" }];
 
   return (
     <main id="main-content" tabIndex={-1} className={ownerWorkspace ? "container-shell space-y-6 pt-28 pb-8" : "dashboard-width space-y-6 pt-5 pb-8"}>
