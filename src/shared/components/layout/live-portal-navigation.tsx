@@ -89,18 +89,19 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
       {domains.map(({ label, links }, index) => {
         const Icon = icons[index];
         return <section key={label} className="space-y-1.5">
-          <h2 className="flex items-center gap-2 border-b border-border px-2 pb-2 text-sm font-bold text-muted-foreground">
+          <h2 className="flex items-center gap-2 border-b border-white/10 px-2 pb-2 text-sm font-bold text-[#a7d8c4]">
             <Icon size={17} aria-hidden="true" />{label}
           </h2>
           <div className="mr-3 space-y-0.5 pr-2">
             {links.map(({ href, label }) => <Link key={href} href={href}
               aria-current={activeLink?.href === href ? "page" : undefined}
-              className={cn("flex min-h-11 items-center rounded-md px-3 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground",
-                activeLink?.href === href && "bg-accent font-bold text-primary")}>{label}</Link>)}
+              className={cn("flex min-h-11 items-center rounded-md px-3 text-sm text-[#d7efe6] hover:bg-white/10 hover:text-white",
+                activeLink?.href === href && "bg-[#10b981] font-bold text-white hover:bg-[#10b981]")}>{label}</Link>)}
           </div>
         </section>;
       })}
     </nav>;
+    const adminInitials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
     const searchBar = <div className="flex min-w-0 flex-1 basis-56 items-center gap-2">
       <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-secondary lg:hidden"
         aria-controls="admin-drawer" aria-expanded={sidebarOpen === true}
@@ -120,12 +121,12 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
           sidebarOpen === true ? "opacity-100" : "opacity-0")}
           onClick={() => setSidebarOpen(false)} aria-hidden="true" />
         <aside className={cn(
-          "absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-white p-4 shadow-2xl transition-transform duration-300 ease-out",
+          "absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-gradient-to-b from-[#064e3b] to-[#053b2d] p-4 shadow-2xl transition-transform duration-300 ease-out",
           sidebarOpen === true ? "translate-x-0" : "translate-x-full",
         )}>
           <div className="mb-3 flex items-center justify-between">
-            <Brand />
-            <button type="button" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-secondary"
+            <span className="inline-flex rounded-lg bg-white px-2 py-1"><Brand /></span>
+            <button type="button" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-white hover:bg-white/10"
               onClick={() => setSidebarOpen(false)}>إغلاق</button>
           </div>
           {sidebarNav}
@@ -133,8 +134,8 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
       </div>
       {/* Desktop: fixed sidebar on the far right (RTL) + content with right padding */}
       <div className="w-full lg:pr-60">
-        <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l bg-white p-3 [direction:ltr] print:hidden lg:flex">
-          <div className="mb-3 border-b border-border px-2 pb-3"><Brand /></div>
+        <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l border-[#0b3b2e] bg-gradient-to-b from-[#064e3b] to-[#053b2d] p-3 [direction:ltr] print:hidden lg:flex">
+          <div className="mb-3 border-b border-white/10 px-2 pb-3"><span className="inline-flex rounded-lg bg-white px-3 py-1"><Brand /></span></div>
           <div dir="rtl">{sidebarNav}</div>
         </aside>
         <div className="min-w-0 flex-1 bg-white [&_.dashboard-width]:mx-0 [&_.dashboard-width]:max-w-none">
@@ -144,6 +145,20 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
               {searchBar}
               <MessageShortcut />
               {notifications}
+              <div className="flex items-center gap-2 border-s ps-2">
+                <span
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary"
+                  aria-hidden="true"
+                >
+                  {adminInitials}
+                </span>
+                <span className="hidden min-w-0 flex-col leading-tight sm:flex">
+                  <Link href="/account" className="max-w-32 truncate text-sm font-semibold hover:text-primary">
+                    {name}
+                  </Link>
+                  <span className="text-[11px] text-muted-foreground">مدير النظام</span>
+                </span>
+              </div>
             </div>
           </div>
           {pathname !== "/admin" && <nav aria-label="مسار الصفحة" className="flex flex-wrap gap-2 px-4 pt-4 text-sm sm:px-6 print:hidden">

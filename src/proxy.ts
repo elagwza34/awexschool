@@ -286,6 +286,18 @@ export async function proxy(request: NextRequest) {
   try {
     if (pathname === lockSettingsPath) return await settings(request);
 
+    // Test-only visual QA harness: reachable exclusively in a non-production test
+    // build, for one fixed path. The NODE_ENV guard ensures this bypass can never
+    // be activated in a production build even if a test env var is set publicly;
+    // it never grants access to any real portal or data.
+    const testBuild =
+      process.env.NODE_ENV !== "production" &&
+      (process.env.LIVESCHOOL_ENV === "test" ||
+        process.env.NEXT_PUBLIC_LIVESCHOOL_ENV === "test");
+    if (testBuild && pathname === "/admin/visual-qa") {
+      return NextResponse.next({ request, headers: { "Cache-Control": "private, no-store" } });
+    }
+
     const [pathLock, globalLock] = await Promise.all([
       getRequestLock(pathname, false),
       getRequestLock("*"),
