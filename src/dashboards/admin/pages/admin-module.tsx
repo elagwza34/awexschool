@@ -6,6 +6,7 @@ import { DeleteUserControl } from "@/dashboards/admin/components/delete-user-con
 import { AccountStatusControl } from "@/dashboards/admin/components/account-status-control";
 import { AdminTabNav } from "@/dashboards/admin/components/admin-tab-nav";
 import { AdminTeachersRoster, teacherAccountSelect, type TeacherAccount } from "@/features/teachers/admin-teachers-roster";
+import { teacherNavLinks } from "@/features/teachers/admin-teachers-nav";
 
 const deleteMessages: Record<string, string> = {
   deleted: "تم حذف المستخدم بنجاح.",
@@ -104,7 +105,12 @@ export default async function AdministrationModule({ module, searchParams }: {
         session?.from("grades").select("id,name").order("stage_id").order("position"),
       ]);
       failed = !teachers || Boolean(teachers.error);
-      custom = <AdminTeachersRoster teachers={teachers?.data ?? []} grades={grades?.data ?? []} manage />;
+      custom = (
+        <div className="space-y-4">
+          <AdminTabNav label="أقسام إدارة المدرسين" items={teacherNavLinks} active="accounts" />
+          <AdminTeachersRoster teachers={teachers?.data ?? []} grades={grades?.data ?? []} manage />
+        </div>
+      );
     } else if (tab.key === "archived") {
       let read = privileged?.from("profiles")
         .select("user_id,display_name,status,created_at,account_roles(role_code)")
