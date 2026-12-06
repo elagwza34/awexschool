@@ -6,6 +6,9 @@ import { getAccount, ownerClient } from "@/lib/supabase/server";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const creatableRoles = new Set(["student", "parent", "teacher", "admin"]);
+const validEmail = (email: string) => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+const validPassword = (password: string) => password.length >= 12 && Buffer.byteLength(password) <= 72;
 
 async function requireAdmin() {
   const account = await getAccount();
@@ -19,7 +22,7 @@ async function audit(
   admin: Awaited<ReturnType<typeof ownerClient>>,
   actorId: string,
   accountId: string,
-  action: "deactivate" | "reactivate" | "delete",
+  action: "create" | "deactivate" | "reactivate" | "delete",
   reason?: string,
 ) {
   if (!admin) return;
@@ -27,6 +30,48 @@ async function audit(
     .from("account_lifecycle_audit")
     .insert({ actor_id: actorId, account_id: accountId, action, reason: reason ?? null });
   if (error) console.error("[Account Lifecycle] audit insert failed:", error.message);
+}
+
+// Admin-only creation of a new account with a role. Server-authorized;
+// ownerClient is service-role and never reaches the browser.
+export async function createUser(form: FormData) {
+  const { account, admin } = await requireAdmin();
+  const role = text(form, "role");
+  const name = text(form, "name");
+  const email = text(form, "email").toLowerCase();
+  const password = String(form.get("password") ?? "");
+  const tab = creatableRoles.has(role) ? role : "student";
+  const destination = `/admin/people?tab=${tab}`;
+  if (
+    !creatableRoles.has(role) ||
+    !validEmail(email) ||
+    email === process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase() ||
+    name.length < 2 ||
+    name.length > 100 ||
+    !validPassword(password)
+  )
+    redirect(`${destination}&message=invalid`);
+
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { display_name: name },
+  });
+  if (error || !data.user) redirect(`${destination}&message=create-failed`);
+
+  const assigned = await admin.rpc("assign_created_account_role", {
+    account_id: data.user.id,
+    assigned_role: role,
+  });
+  if (assigned.error || assigned.data !== true) {
+    await admin.auth.admin.deleteUser(data.user.id);
+    redirect(`${destination}&message=create-failed`);
+  }
+
+  await audit(admin, account.user.id, data.user.id, "create");
+  revalidatePath("/admin/people");
+  redirect(`${destination}&message=created`);
 }
 
 // Deactivate (default) or reactivate an account. Deactivation sets the

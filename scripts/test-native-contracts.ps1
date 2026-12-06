@@ -94,6 +94,7 @@ try {
   Invoke-FixtureSql account_lifecycle @('-f', 'tests/database/account-lifecycle-baseline.sql')
   Invoke-FixtureSql account_lifecycle @('-f', 'supabase/migrations/20261206120000_admin_last_admin_protection.sql')
   Invoke-FixtureSql account_lifecycle @('-f', 'supabase/migrations/20261206130000_account_lifecycle.sql')
+  Invoke-FixtureSql account_lifecycle @('-f', 'supabase/migrations/20261206140000_account_lifecycle_create_audit.sql')
   Invoke-FixtureSql account_lifecycle @('-f', 'tests/database/account-lifecycle.sql')
   Write-Output 'account lifecycle SQL contract PASS'
 

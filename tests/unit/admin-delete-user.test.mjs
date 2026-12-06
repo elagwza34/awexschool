@@ -27,7 +27,7 @@ registerHooks({
   },
 });
 
-const { deleteUser, setAccountStatus } = await import(
+const { deleteUser, setAccountStatus, createUser } = await import(
   "../../src/features/auth/admin-user-actions.ts"
 );
 
@@ -41,6 +41,9 @@ function makeAdmin({
   deleteError = null,
   blockers = [],
   updateError = null,
+  createError = null,
+  assignOk = true,
+  assignError = null,
 } = {}) {
   return {
     from(table) {
@@ -69,12 +72,18 @@ function makeAdmin({
         return { insert: () => Promise.resolve({ error: null }) };
       return { select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }) };
     },
-    rpc: () => Promise.resolve({ data: blockers, error: null }),
+    rpc: (fn) => {
+      if (fn === "delete_blockers") return Promise.resolve({ data: blockers, error: null });
+      if (fn === "assign_created_account_role")
+        return Promise.resolve({ data: assignOk, error: assignError });
+      return Promise.resolve({ data: null, error: null });
+    },
     auth: {
       admin: {
         getUserById: () => Promise.resolve({ data: { user: { email } }, error: null }),
         deleteUser: () => Promise.resolve({ error: deleteError }),
         updateUserById: () => Promise.resolve({ error: null }),
+        createUser: () => Promise.resolve({ data: { user: { id: OTHER } }, error: createError }),
       },
     },
   };
@@ -196,4 +205,55 @@ test("both actions deny non-admins", async () => {
     }
     assert.match(digest, /message=denied/);
   }
+});
+
+function createForm({ role = "student", name = "Test User", email = "new@example.test", password = "password1234" } = {}) {
+  const data = new FormData();
+  data.set("role", role);
+  data.set("name", name);
+  data.set("email", email);
+  data.set("password", password);
+  return data;
+}
+
+test("createUser denies non-admins", async () => {
+  globalThis.__deleteState = {
+    account: { user: { id: SELF }, name: "Learner", roles: ["student"] },
+    admin: makeAdmin(),
+  };
+  let digest = null;
+  try {
+    await createUser(createForm());
+  } catch (error) {
+    digest = error.digest ?? error.message;
+  }
+  assert.match(digest, /message=denied/);
+});
+
+test("createUser rejects invalid input", async () => {
+  const digest = await run({}, createForm({ email: "not-an-email" }), createUser);
+  assert.match(digest, /message=invalid/);
+});
+
+test("createUser creates an account", async () => {
+  const digest = await run({}, createForm({ role: "teacher" }), createUser);
+  assert.match(digest, /\/admin\/people\?tab=teacher&message=created/);
+});
+
+test("createUser cleans up when role assignment fails", async () => {
+  const digest = await run(
+    { admin: makeAdmin({ assignOk: false }) },
+    createForm(),
+    createUser,
+  );
+  assert.match(digest, /message=create-failed/);
+});
+
+test("createUser surfaces a create failure", async () => {
+  const digest = await run(
+    { admin: makeAdmin({ createError: { message: "boom" } }) },
+    createForm(),
+    createUser,
+  );
+  assert.match(digest, /message=create-failed/);
 });

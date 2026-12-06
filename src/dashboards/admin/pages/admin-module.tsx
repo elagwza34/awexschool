@@ -8,6 +8,7 @@ import { AdminTabNav } from "@/dashboards/admin/components/admin-tab-nav";
 import { AdminTeachersRoster, teacherAccountSelect, type TeacherAccount } from "@/features/teachers/admin-teachers-roster";
 import { teacherNavLinks } from "@/features/teachers/admin-teachers-nav";
 import { AdminTeacherAssignments } from "@/features/teachers/admin-teacher-assignments";
+import { AddUserDialog } from "@/dashboards/admin/components/add-user-dialog";
 
 const deleteMessages: Record<string, string> = {
   deleted: "تم حذف المستخدم بنجاح.",
@@ -18,6 +19,8 @@ const deleteMessages: Record<string, string> = {
   "delete-failed": "تعذر تنفيذ الإجراء. تحقق من البيانات المرتبطة.",
   deactivated: "تم تعطيل المستخدم ومنعه من الدخول.",
   reactivated: "تم تفعيل المستخدم.",
+  created: "تم إنشاء المستخدم بنجاح.",
+  "create-failed": "تعذر إنشاء المستخدم. تحقق من البيانات وحاول مجددًا.",
 };
 
 const pageSize = 20;
@@ -312,7 +315,14 @@ export default async function AdministrationModule({ module, searchParams }: {
   const linkClass = "inline-flex min-h-11 items-center rounded-md border px-3 text-sm font-semibold hover:bg-secondary";
   const blockedTables = (query.blocked ?? "").split(",").map((name) => name.trim()).filter(Boolean);
   return <main id="main-content" className="dashboard-width space-y-5 py-5">
-    <h1 className="text-2xl font-bold">{title}</h1>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-2xl font-bold">{title}</h1>
+      {module === "people" && (
+        <AddUserDialog
+          defaultRole={query.tab && ["student", "parent", "teacher", "admin"].includes(query.tab) ? query.tab : "student"}
+        />
+      )}
+    </div>
     {blockedTables.length > 0 ? (
       <p role="alert" className="text-sm font-semibold text-destructive">
         تعذر الحذف النهائي لوجود سجلات مرتبطة يجب الاحتفاظ بها في: {blockedTables.join("، ")}.
