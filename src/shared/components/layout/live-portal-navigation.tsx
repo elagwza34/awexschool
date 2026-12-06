@@ -135,11 +135,11 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
         </aside>
       </div>
       {/* Desktop: fixed sidebar on the far right (RTL) + content with right padding */}
-      <div className="dashboard-width lg:pr-60">
+      <div className="w-full lg:pr-60">
         <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 overflow-y-auto border-l bg-white p-3 print:hidden lg:block">
           {sidebarNav}
         </aside>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 lg:pl-4">
           {pathname !== "/admin" && <nav aria-label="مسار الصفحة" className="flex flex-wrap gap-2 pt-4 text-sm print:hidden">
             <Link href="/admin" className="underline">الإدارة</Link><span aria-hidden="true">/</span>
             <span aria-current="page">{pathname === "/admin/search" ? "البحث" : activeLink?.label ?? "الإدارة"}</span>
