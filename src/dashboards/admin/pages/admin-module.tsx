@@ -80,7 +80,7 @@ export default async function AdministrationModule({ module, searchParams }: {
       privileged?.from("teacher_applications").select("*", { head: true, count: "exact" }).eq("status", "pending"),
       privileged?.from("course_enrollments").select("*", { head: true, count: "exact" }).eq("status", "pending"),
       privileged?.from("group_join_requests").select("*", { head: true, count: "exact" }).eq("status", "reserved"),
-      privileged?.from("remedial_memberships").select("*", { head: true, count: "exact" }).is("removed_at", null),
+      privileged?.from("remedial_join_requests").select("*", { head: true, count: "exact" }).eq("status", "pending"),
     ]);
     failed = [dues, teacherApps, enrollments, groupRequests, remedialMembers].some(
       (result) => !result || Boolean(result.error),

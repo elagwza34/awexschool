@@ -69,6 +69,8 @@ try {
     Invoke-FixtureSql reporting024 @('-f', $file)
   }
   Write-Output 'remedial sessions SQL contract PASS'
+  Invoke-FixtureSql reporting024 @('-f', 'supabase/migrations/20261206150000_remedial_join_requests.sql')
+  Write-Output 'remedial join requests migration PASS'
 
   Invoke-FixtureSql postgres @('-c', 'create database public_teacher_intake')
   Invoke-FixtureSql public_teacher_intake @('-f', 'tests/database/public-teacher-intake-baseline.sql')
