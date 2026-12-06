@@ -263,9 +263,6 @@ export default async function AdminPage({
   const ownerSections = canManagePlatform
     ? await Promise.all([
         Promise.all([
-          metric("المالكون", "account_roles", {
-            role_code: "owner",
-          }),
           metric("الإدارة", "account_roles", {
             role_code: "admin",
           }),
@@ -342,7 +339,7 @@ export default async function AdminPage({
           نظرة عامة على المنصة
         </h1>
         <p className="text-sm text-muted-foreground">
-          إحصائيات منصة LiveSchool من قاعدة البيانات
+          إحصائيات منصة LiveSchool 
         </p>
       </header>
 
@@ -371,7 +368,7 @@ export default async function AdminPage({
           طلبات قيد المراجعة
         </h2>
 
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-5 sm:grid-cols-2">
           {queues.map(({ label, count, href }) => (
             <li key={href}>
               <Link
