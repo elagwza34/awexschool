@@ -1,36 +1,34 @@
-# Regression Results (Phase 7)
+# Regression Results (Phase 7) — IMPLEMENTED
 
-## Baseline (current repo, pre-owner-retirement)
+## Compatibility branch (`main`, commit `3641353`)
 | Check | Result |
 |---|---|
 | TypeScript (`tsc --noEmit`) | PASS — 0 errors |
-| Unit tests (`npm test`) | PASS — 405/405 |
+| ESLint | PASS — 0 errors, 7 pre-existing warnings |
+| Production build (`next build`) | PASS — compiled |
+| Unit tests | PASS — 405/405 |
+| Isolated PostgreSQL/RLS | PASS — 7/7 (incl. last-admin protection) |
 
-## Planned regression (contract phase, after DB + code changes)
-The following must pass before GO. Not yet executed (depends on DB migration + code changes).
+## Owner-free branch (`owner-free-phase4`, commit `a797ece`)
+| Check | Result |
+|---|---|
+| TypeScript | PASS — 0 errors |
+| ESLint | PASS — 0 errors, 8 warnings |
+| Production build | PASS — compiled |
+| Unit tests | PASS — 405/405 |
+| Isolated PostgreSQL/RLS | PASS — 7/7 (incl. last-admin protection) |
 
-| Area | Test | Status |
-|---|---|---|
-| Admin login | live-auth / auth flow | NOT TESTED |
-| Admin dashboard access | admin-navigation | NOT TESTED |
-| Account management | account-actions | NOT TESTED |
-| Staff permissions | admin-permissions | NOT TESTED |
-| Finance | finance-browser | NOT TESTED |
-| Messaging | messaging.test | NOT TESTED |
-| Remedial classes | remedial-classes.sql | NOT TESTED |
-| Scheduling | manage_class_sessions | NOT TESTED |
-| Attendance | session attendance | NOT TESTED |
-| Teacher onboarding | teacher intake | NOT TESTED |
-| Student registration | signup | NOT TESTED |
-| Parent registration | signup | NOT TESTED |
-| Unauthorized admin access | route-access | NOT TESTED |
-| RLS policies | isolated SQL | NOT TESTED |
-| RPC authorization | isolated SQL | NOT TESTED |
-| Concurrent admin role changes | new test | NOT TESTED |
-| Last-Admin protection | new test | NOT TESTED |
-| Session revocation | new test | NOT TESTED |
-| Zero active owner deps | grep + SQL | NOT TESTED |
+## Last-Admin protection (isolated PostgreSQL)
+`tests/database/last-admin-protection.sql` verifies:
+- Demoting one of two admins: allowed.
+- Demoting the last active admin: blocked (SQLSTATE 23514).
+- Suspending the last active admin: blocked (SQLSTATE 23514).
+- Concurrent demotion attempt: blocked; last admin retained.
 
-## Notes
-- Baseline is green. Contract-phase regression is blocked on DB migration (owner-executed) + code changes.
-- Last-Admin protection tests (Phase 3) must be added before contract migration.
+## Test files updated for owner-free model
+`unified-administration.test.mjs`, `route-access.test.mjs`, `phase02-auth-actions.test.mjs`, `zoom-connection.test.mjs`.
+
+## Not yet executed (production boundary)
+- Authenticated Playwright (no QA sessions).
+- Production E2E (no access).
+- Contract-phase regression against migrated production DB.
