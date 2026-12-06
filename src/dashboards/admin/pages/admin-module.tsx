@@ -127,7 +127,7 @@ export default async function AdministrationModule({ module, searchParams }: {
         <AdminTabNav
           label="أقسام إدارة المدرسين"
           items={teacherNavLinks
-            .filter((link) => link.id !== "finance")
+            .filter((link) => link.id !== "finance" && link.id !== "assignments")
             .map((link) => ({ ...link, href: `/admin/people?tab=teacher&view=${link.id}` }))}
           active={view}
         />
