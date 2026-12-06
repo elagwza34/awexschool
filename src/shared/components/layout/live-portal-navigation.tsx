@@ -92,7 +92,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
           <h2 className="flex items-center gap-2 border-b border-border px-2 pb-2 text-sm font-bold text-muted-foreground">
             <Icon size={17} aria-hidden="true" />{label}
           </h2>
-          <div className="mr-3 space-y-0.5 border-r border-border pr-2">
+          <div className="mr-3 space-y-0.5 pr-2">
             {links.map(({ href, label }) => <Link key={href} href={href}
               aria-current={activeLink?.href === href ? "page" : undefined}
               className={cn("flex min-h-11 items-center rounded-md px-3 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground",
@@ -133,9 +133,9 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
       </div>
       {/* Desktop: fixed sidebar on the far right (RTL) + content with right padding */}
       <div className="w-full lg:pr-60">
-        <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l bg-white p-3 print:hidden lg:flex">
+        <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l bg-white p-3 [direction:ltr] print:hidden lg:flex">
           <div className="mb-3 border-b border-border px-2 pb-3"><Brand /></div>
-          {sidebarNav}
+          <div dir="rtl">{sidebarNav}</div>
         </aside>
         <div className="min-w-0 flex-1 bg-white [&_.dashboard-width]:mx-0 [&_.dashboard-width]:max-w-none">
           {/* Sticky search bar (stays at top on scroll) */}
