@@ -139,7 +139,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
         </aside>
         <div className="min-w-0 flex-1 px-4 sm:px-6">
           {/* Sticky search bar (stays at top on scroll) */}
-          <div className="sticky top-0 z-20 flex items-center gap-2 border-b bg-white/95 py-2 backdrop-blur print:hidden">
+          <div className="sticky top-0 z-20 flex items-center gap-2 border-b bg-white py-2 print:hidden">
             {searchBar}
             <MessageShortcut />
             {notifications}
