@@ -37,7 +37,7 @@ DROP FUNCTION IF EXISTS public.owner_change_managed_account(uuid,text,text,text)
 DROP FUNCTION IF EXISTS public.owner_service_assignment_queue();
 
 -- 3. Remove owner from role catalog (only safe now that no account_roles reference it).
-DELETE FROM public.roles WHERE role_code = 'owner';
+DELETE FROM public.roles WHERE code = 'owner';
 
 -- NOTE: owner_account_activity table + rows are PRESERVED as historical audit [H].
 -- NOTE: role-array owner references in OTHER functions are handled by the expand migration

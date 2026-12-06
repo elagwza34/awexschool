@@ -1,6 +1,6 @@
 -- Preflight: Retire Owner role (STRICTLY READ-ONLY)
 -- Run BEFORE the retirement migration.
--- Confirms: no active owner accounts remain (conversion done), admin exists, owner-specific objects present.
+-- Confirms: no active owner accounts, admin exists, owner-specific objects present.
 -- This script performs no writes.
 BEGIN READ ONLY;
 SELECT jsonb_build_object(
@@ -18,7 +18,7 @@ SELECT jsonb_build_object(
     (SELECT count(*) FROM public.account_roles ar JOIN public.profiles p ON p.user_id = ar.user_id
      WHERE ar.role_code = 'admin' AND p.status = 'active'),
   'owner_role_in_catalog',
-    EXISTS (SELECT 1 FROM public.roles WHERE role_code = 'owner'),
+    EXISTS (SELECT 1 FROM public.roles WHERE code = 'owner'),
   'owner_functions',
     jsonb_build_object(
       'assign_owner_role', to_regprocedure('public.assign_owner_role(uuid)') IS NOT NULL,

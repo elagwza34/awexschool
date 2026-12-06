@@ -34,10 +34,10 @@ ON CONFLICT (user_id, role_code) DO NOTHING;
 DELETE FROM public.account_roles
 WHERE user_id = '9430cf19-4c39-454f-a96e-6184de3c4c21'::uuid AND role_code = 'owner';
 
--- Audit trail (preserve). owner_account_activity is kept as historical audit.
+-- Audit trail (preserve). owner_account_activity.kind is constrained to ('status','staff_role').
 INSERT INTO public.owner_account_activity (actor_id, account_id, kind, before_value, after_value)
 VALUES ('9430cf19-4c39-454f-a96e-6184de3c4c21'::uuid,
         '9430cf19-4c39-454f-a96e-6184de3c4c21'::uuid,
-        'role_conversion', 'owner', 'admin');
+        'staff_role', 'owner', 'admin');
 
 COMMIT;

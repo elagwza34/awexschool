@@ -6,7 +6,7 @@ SELECT jsonb_build_object(
   'owner_assignment_count',
     (SELECT count(*) FROM public.account_roles WHERE role_code = 'owner'),
   'owner_role_in_catalog',
-    EXISTS (SELECT 1 FROM public.roles WHERE role_code = 'owner'),
+    EXISTS (SELECT 1 FROM public.roles WHERE code = 'owner'),
   'owner_functions_remaining',
     jsonb_build_object(
       'assign_owner_role', to_regprocedure('public.assign_owner_role(uuid)') IS NOT NULL,
