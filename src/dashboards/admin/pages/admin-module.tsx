@@ -126,7 +126,7 @@ export default async function AdministrationModule({ module, searchParams }: {
   } else if (module === "service") {
     title = "خدمة العملاء والدعم";
     links = [{ href: "/messages", label: "صندوق المحادثات" }, { href: "/reports?domain=operations", label: "تقارير العمليات" }];
-    const scoped = account.roles.includes("owner") ? privileged : session;
+    const scoped = account.roles.includes("admin") ? privileged : session;
     const result = await scoped?.from("support_requests").select("id,title,status,created_at")
       .order("created_at", { ascending: false }).order("id").range(start, start + pageSize);
     failed = !result || Boolean(result.error);

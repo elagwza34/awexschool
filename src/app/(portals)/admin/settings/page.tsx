@@ -9,7 +9,7 @@ export const metadata = { title: "إعدادات المنصة | لوحة الإ�
 
 export default async function AdminSettings({ searchParams }: { searchParams: Promise<{ social?: string }> }) {
   const account = await getAccount();
-  if (!account?.roles.includes("owner")) redirect("/account");
+  if (!account?.roles.includes("admin")) redirect("/account");
   const [links, { social }] = await Promise.all([getSocialLinks(), searchParams]);
   return (
     <main id="main-content" tabIndex={-1} className="dashboard-width space-y-5 pt-5 pb-10">

@@ -57,8 +57,8 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   const shared = [messagesPath, "/notifications", "/finance", "/reports", "/exam-management", "/exams"].some(
     (path) => pathname === path || pathname.startsWith(path + "/"),
   );
-  const adminWorkspace = (roles.includes("owner") || roles.includes("admin")) &&
-    (isAdminWorkspace(pathname) || (shared && (primaryRole === "owner" || primaryRole === "admin")));
+  const adminWorkspace = roles.includes("admin") &&
+    (isAdminWorkspace(pathname) || (shared && primaryRole === "admin"));
   const activeRole = adminWorkspace ? "admin" : accountRole ??
     (shared ? primaryRole : segment === "customer-service" ? "customer_service" : segment);
   const current = dashboardRoles.find(({ role }) => role === activeRole && (adminWorkspace || roles.includes(role)));

@@ -16,16 +16,16 @@ registerHooks({
 
 const { verifyZoomConnection } = await import("../../src/features/integrations/meetings/zoom-connection.ts");
 
-test("Zoom verification requires the Owner and a successful authenticated provider read", async (context) => {
-  globalThis.zoomRole = ["admin"];
+test("Zoom verification requires an admin and a successful authenticated provider read", async (context) => {
+  globalThis.zoomRole = ["teacher"];
   globalThis.zoomFixture = { accountId: "fixture", clientId: "test-id", secret: "fixture-secret" };
   const fetch = context.mock.method(globalThis, "fetch", async () => {
     throw Error("fixture private provider response");
   });
-  assert.match(await verifyZoomConnection(), /للمالك فقط/);
+  assert.match(await verifyZoomConnection(), /للإدارة فقط/);
   assert.equal(fetch.mock.callCount(), 0);
 
-  globalThis.zoomRole = ["owner"];
+  globalThis.zoomRole = ["admin"];
   globalThis.zoomFixture = null;
   assert.match(await verifyZoomConnection(), /غير مكتملة/);
   assert.equal(fetch.mock.callCount(), 0);

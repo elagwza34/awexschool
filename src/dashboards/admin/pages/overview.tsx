@@ -34,7 +34,7 @@ export default async function AdminPage({
   }
 
   const canManagePlatform =
-    account.roles.includes("owner");
+    account.roles.includes("admin");
 
   const { social, role, accountUpdate } = await searchParams;
 

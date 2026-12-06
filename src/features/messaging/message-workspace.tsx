@@ -37,7 +37,7 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
   const [reload, setReload] = useState(0);
   const sendToken = useRef<{ body: string; id: string } | null>(null);
   const marked = useRef<string | null>(null);
-  const isOwner = roles.includes("owner");
+  const isOwner = roles.includes("admin");
   const canOpenCase = roles.some((role) => ["student", "parent", "teacher"].includes(role));
   const canAnnounce = isOwner || roles.includes("admin");
   const selectedThread = threads?.find((thread) => thread.id === threadId);

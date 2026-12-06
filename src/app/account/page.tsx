@@ -63,11 +63,11 @@ export default async function AccountPage({
   }
   const dashboard = dashboardFor(account.roles);
   if (from === "login" && dashboard !== "/account") redirect(dashboard);
-  const isOwner = account.roles.includes("owner");
+  const isOwner = account.roles.includes("admin");
   const accountRole = (isOwner ? "admin" : dashboardRoles.find(({ role }) => role === portal &&
     account.roles.includes(role))?.role) ??
     dashboardRoles.find(({ role }) => account.roles.includes(role) && dashboardFor([role]) === dashboard)?.role;
-  const admin = account?.roles.includes("owner") ? ownerClient() : null;
+  const admin = account?.roles.includes("admin") ? ownerClient() : null;
   const pageNumber = Math.max(1, Math.min(1000, Number.parseInt(page ?? "1", 10) || 1));
   const directory = admin ? await admin.auth.admin.listUsers({ page: pageNumber, perPage: 25 }) : null;
   return (
@@ -89,14 +89,14 @@ export default async function AccountPage({
               <Button asChild key={role} variant="outline"><Link href={dashboardFor([role])}>{label}</Link></Button>
             ))}
           </div>}
-          {account.roles.includes("owner") && (
+          {account.roles.includes("admin") && (
             <div>
               <form action={addUser} className="soft-card grid gap-3 p-5">
                 <h2 className="text-lg font-bold">إضافة مستخدم</h2>
                 <label className="grid gap-2 text-sm font-semibold">اسم المستخدم<input className="field" name="name" required minLength={2} maxLength={100} /></label>
                 <Credentials newUser />
                 <label className="grid gap-2 text-sm font-semibold">الدور
-                  <select className="field" name="role">{Object.entries(labels).filter(([role]) => role !== "owner" && role !== "teacher").map(([role, label]) => <option key={role} value={role}>{label}</option>)}</select>
+                  <select className="field" name="role">{Object.entries(labels).filter(([role]) => role !== "teacher").map(([role, label]) => <option key={role} value={role}>{label}</option>)}</select>
                 </label>
                 <Button className="justify-self-start">إنشاء الحساب</Button>
                 <Link href="/admin/teachers" className="inline-flex min-h-11 items-center text-primary underline">إنشاء حساب مدرس</Link>

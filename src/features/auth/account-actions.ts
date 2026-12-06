@@ -120,8 +120,8 @@ export async function signOut() {
 
 async function requireOwner() {
   const account = await getAccount();
-  // Compatibility phase: admin is the highest role; owner still supported during transition.
-  if (!account?.roles.includes("admin") && !account?.roles.includes("owner")) redirect("/account?message=denied");
+  // Owner-free: admin is the highest application role.
+  if (!account?.roles.includes("admin")) redirect("/account?message=denied");
   const admin = ownerClient();
   if (!admin) redirect("/account?message=denied");
   return admin;

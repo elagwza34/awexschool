@@ -5,7 +5,7 @@ import { readMeetingProviderConfig } from "./provider-config";
 
 export async function verifyZoomConnection() {
   const actor = await getAccount();
-  if (!actor?.roles.includes("owner")) return "اختبار الاتصال متاح للمالك فقط.";
+  if (!actor?.roles.includes("admin")) return "اختبار الاتصال متاح للإدارة فقط.";
   const { zoom } = readMeetingProviderConfig();
   if (!zoom) return "بيانات اتصال Zoom غير مكتملة.";
   try {
