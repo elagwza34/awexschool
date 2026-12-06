@@ -137,10 +137,10 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
           <div className="mb-3 border-b border-border px-2 pb-3"><Brand /></div>
           {sidebarNav}
         </aside>
-        <div className="min-w-0 flex-1 bg-white">
+        <div className="min-w-0 flex-1 bg-white [&_.dashboard-width]:mx-0 [&_.dashboard-width]:max-w-none">
           {/* Sticky search bar (stays at top on scroll) */}
           <div className="sticky top-0 z-20 border-b bg-white print:hidden">
-            <div className="mx-auto flex max-w-[84rem] items-center gap-2 px-4 py-2 sm:px-6">
+            <div className="flex items-center gap-2 px-4 py-2 sm:px-6">
               {searchBar}
               <MessageShortcut />
               {notifications}
