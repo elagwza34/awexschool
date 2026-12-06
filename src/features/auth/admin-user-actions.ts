@@ -97,7 +97,8 @@ export async function deleteUser(form: FormData) {
     target.data.user.email?.toLowerCase() === process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase())
     redirect(`${destination}&message=delete-failed`);
   const blocking = (blockers.data as string[] | null) ?? [];
-  if (blocking.length > 0) redirect(`${destination}&message=blocked`);
+  if (blocking.length > 0)
+    redirect(`${destination}&message=blocked&blocked=${encodeURIComponent(blocking.join(","))}`);
 
   const result = await admin.auth.admin.deleteUser(userId);
   if (result.error) {

@@ -37,7 +37,7 @@ const structureTabs = [
 
 type Item = { id: string; label: string; detail?: string; href?: string; userId?: string; tab?: string; status?: string };
 
-export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string };
+export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string };
 
 export default async function AdministrationModule({ module, searchParams }: {
   module: "approvals" | "people" | "structure" | "groups" | "attendance" | "service" | "system" | "search";
@@ -186,11 +186,17 @@ export default async function AdministrationModule({ module, searchParams }: {
     ...(query.active === "1" ? { active: "1" } : {}), page: String(next),
   });
   const linkClass = "inline-flex min-h-11 items-center rounded-md border px-3 text-sm font-semibold hover:bg-secondary";
+  const blockedTables = (query.blocked ?? "").split(",").map((name) => name.trim()).filter(Boolean);
   return <main id="main-content" className="dashboard-width space-y-5 py-5">
     <h1 className="text-2xl font-bold">{title}</h1>
-    {query.message && deleteMessages[query.message] && (
+    {blockedTables.length > 0 ? (
+      <p role="alert" className="text-sm font-semibold text-destructive">
+        تعذر الحذف النهائي لوجود سجلات مرتبطة يجب الاحتفاظ بها في: {blockedTables.join("، ")}.
+        استخدم «تعطيل» بدلًا من الحذف لإيقاف الحساب مع الحفاظ على البيانات.
+      </p>
+    ) : query.message && deleteMessages[query.message] ? (
       <p role="status" className="text-sm font-semibold text-primary">{deleteMessages[query.message]}</p>
-    )}
+    ) : null}
     {links.length > 0 && <nav aria-label="روابط القسم" className="flex flex-wrap gap-2">
       {links.map(({ href, label }) => <Link key={href} href={href} className={linkClass}>{label}</Link>)}
     </nav>}
