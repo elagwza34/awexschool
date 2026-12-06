@@ -9,6 +9,7 @@ import { AdminTeachersRoster, teacherAccountSelect, type TeacherAccount } from "
 import { teacherNavLinks } from "@/features/teachers/admin-teachers-nav";
 import { AdminTeacherAssignments } from "@/features/teachers/admin-teacher-assignments";
 import { AddUserDialog } from "@/dashboards/admin/components/add-user-dialog";
+import { formatCount, formatMinorCurrency } from "@/dashboards/admin/components/overview/format";
 
 const deleteMessages: Record<string, string> = {
   deleted: "تم حذف المستخدم بنجاح.",
@@ -74,24 +75,45 @@ export default async function AdministrationModule({ module, searchParams }: {
 
   if (module === "approvals") {
     title = "الطلبات والموافقات";
-    links = [
-      { id: "finance", href: "/finance", label: "طلبات الدفع والاسترداد" },
+    const [dues, teacherApps, enrollments, groupRequests, remedialMembers] = await Promise.all([
+      privileged?.from("teacher_earnings").select("amount_minor").is("paid_at", null),
+      privileged?.from("teacher_applications").select("*", { head: true, count: "exact" }).eq("status", "pending"),
+      privileged?.from("course_enrollments").select("*", { head: true, count: "exact" }).eq("status", "pending"),
+      privileged?.from("group_join_requests").select("*", { head: true, count: "exact" }).eq("status", "reserved"),
+      privileged?.from("remedial_memberships").select("*", { head: true, count: "exact" }).is("removed_at", null),
+    ]);
+    failed = [dues, teacherApps, enrollments, groupRequests, remedialMembers].some(
+      (result) => !result || Boolean(result.error),
+    );
+    const duesMinor = dues?.error
+      ? null
+      : (dues?.data ?? []).reduce(
+          (sum, row) => sum + Number((row as { amount_minor: number }).amount_minor),
+          0,
+        );
+    const boxes = [
+      { id: "dues", title: "إجمالي مستحقات المدرسين", value: formatMinorCurrency(duesMinor), href: "/finance" },
+      { id: "teachers", title: "طلبات المدرسين", value: formatCount(teacherApps?.count ?? null), href: "/admin/teacher-applications?filter=pending" },
+      { id: "enrollments", title: "طلبات الالتحاق", value: formatCount(enrollments?.count ?? null), href: "/admin/catalog?tab=enrollments" },
+      { id: "groups", title: "طلبات الانضمام للمجموعات", value: formatCount(groupRequests?.count ?? null), href: "/admin/group-requests" },
+      { id: "remedial", title: "طلبات الانضمام لفصول التقوية", value: formatCount(remedialMembers?.count ?? null), href: "/admin/remedial-classes" },
     ];
-    const queues = [
-      { table: "teacher_applications", status: "pending", href: "/admin/teacher-applications?filter=pending", label: "طلبات المدرسين المعلقة" },
-      { table: "course_enrollments", status: "pending", href: "/admin/catalog?tab=enrollments", label: "طلبات الالتحاق المعلقة" },
-      { table: "group_join_requests", status: "reserved", href: "/admin/group-requests", label: "طلبات الانضمام المحجوزة" },
-    ];
-    const totals = await Promise.all(queues.map(({ table, status }) =>
-      privileged?.from(table).select("*", { head: true, count: "exact" }).eq("status", status),
-    ));
-    for (const [index, queue] of queues.entries()) {
-      const result = totals[index];
-      items.push({
-        id: queue.table, label: queue.label, href: queue.href,
-        detail: result?.count == null || result.error ? "العدد غير متاح" : result.count.toLocaleString("ar-EG"),
-      });
-    }
+    custom = (
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        {boxes.map((box) => (
+          <li key={box.id} className="min-w-0">
+            <Link
+              href={box.href}
+              className="soft-card flex h-full flex-col gap-1 p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <span className="text-[13px] font-semibold leading-snug text-muted-foreground">{box.title}</span>
+              <span className="text-2xl font-bold tabular-nums">{box.value}</span>
+              <span className="mt-auto text-[11px] font-semibold text-primary">عرض</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
   } else if (module === "people") {
     title = "إدارة المستخدمين";
     const tab = directoryTabs.find(({ key }) => key === query.tab) ?? directoryTabs[0];
