@@ -37,9 +37,19 @@ export function AdminScheduleTabs({
   return (
     <section className="space-y-4" dir="rtl">
       <Tabs defaultValue="calendar">
-        <TabsList className="w-fit border-b">
-          <TabsTrigger value="calendar">الجدول الأسبوعي</TabsTrigger>
-          <TabsTrigger value="sessions">إدارة الحصص</TabsTrigger>
+        <TabsList className="w-fit gap-2 rounded-none border-b bg-transparent p-0">
+          <TabsTrigger
+            value="calendar"
+            className="min-h-11 rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-semibold shadow-none hover:bg-accent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+          >
+            الجدول الأسبوعي
+          </TabsTrigger>
+          <TabsTrigger
+            value="sessions"
+            className="min-h-11 rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-semibold shadow-none hover:bg-accent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+          >
+            إدارة الحصص
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="calendar" className="mt-4">
           <RoleWeekCalendar

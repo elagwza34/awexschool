@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { DeleteUserControl } from "@/dashboards/admin/components/delete-user-control";
 import { AccountStatusControl } from "@/dashboards/admin/components/account-status-control";
+import { AdminTabNav } from "@/dashboards/admin/components/admin-tab-nav";
 
 const deleteMessages: Record<string, string> = {
   deleted: "تم حذف المستخدم بنجاح.",
@@ -28,6 +29,7 @@ const directoryTabs = [
   { key: "teacher", label: "المدرسون" },
   { key: "parent", label: "أولياء الأمور" },
   { key: "admin", label: "المشرفون" },
+  { key: "archived", label: "الأرشيف" },
 ];
 const structureTabs = [
   { key: "stages", label: "المراحل التعليمية" },
@@ -55,7 +57,8 @@ export default async function AdministrationModule({ module, searchParams }: {
   const sessionId = uuid.test(query.session ?? "") ? query.session : undefined;
   const groupId = uuid.test(query.group ?? "") ? query.group : undefined;
   const items: Item[] = [];
-  let links: { href: string; label: string }[] = [];
+  let links: { id: string; href: string; label: string }[] = [];
+  let activeLink = "";
   let failed = false;
   let more = false;
   let showSearch = false;
@@ -64,7 +67,7 @@ export default async function AdministrationModule({ module, searchParams }: {
   if (module === "approvals") {
     title = "الطلبات والموافقات";
     links = [
-      { href: "/finance", label: "طلبات الدفع والاسترداد" },
+      { id: "finance", href: "/finance", label: "طلبات الدفع والاسترداد" },
     ];
     const queues = [
       { table: "teacher_applications", status: "pending", href: "/admin/teacher-applications?filter=pending", label: "طلبات المدرسين المعلقة" },
@@ -85,23 +88,43 @@ export default async function AdministrationModule({ module, searchParams }: {
     title = "إدارة المستخدمين";
     showSearch = true;
     const tab = directoryTabs.find(({ key }) => key === query.tab) ?? directoryTabs[0];
-    links = directoryTabs.map(({ key, label }) => ({ label, href: "/admin/people?tab=" + key }));
-    if (tab.key === "teacher") links.push({ href: "/admin/teachers", label: "ملفات المدرسين وإدارتها" });
-    let read = privileged?.from("profiles")
-      .select("user_id,display_name,status,created_at,account_roles!inner(role_code)")
-      .eq("account_roles.role_code", tab.key).order("display_name").order("user_id").range(start, start + pageSize);
-    if (term) read = read?.ilike("display_name", pattern);
-    const result = await read;
-    failed = !result || Boolean(result.error);
-    more = (result?.data?.length ?? 0) > pageSize;
-    for (const row of result?.data?.slice(0, pageSize) ?? []) items.push({
-      id: row.user_id, label: row.display_name, detail: [statuses[row.status] ?? row.status, dateFormat.format(new Date(row.created_at))].join(" · "),
-      userId: row.user_id, tab: tab.key, status: row.status,
-    });
+    links = directoryTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/people?tab=" + key }));
+    activeLink = "tab-" + tab.key;
+    if (tab.key === "teacher") links.push({ id: "teachers", href: "/admin/teachers", label: "ملفات المدرسين وإدارتها" });
+    if (tab.key === "archived") {
+      let read = privileged?.from("profiles")
+        .select("user_id,display_name,status,created_at,account_roles(role_code)")
+        .eq("status", "disabled").order("display_name").order("user_id").range(start, start + pageSize);
+      if (term) read = read?.ilike("display_name", pattern);
+      const result = await read;
+      failed = !result || Boolean(result.error);
+      more = (result?.data?.length ?? 0) > pageSize;
+      for (const row of result?.data?.slice(0, pageSize) ?? []) {
+        const roles = (row.account_roles as unknown as { role_code: string }[] | null) ?? [];
+        items.push({
+          id: row.user_id, label: row.display_name,
+          detail: [roles.map((role) => role.role_code).join("، "), statuses[row.status] ?? row.status, dateFormat.format(new Date(row.created_at))].filter(Boolean).join(" · "),
+          userId: row.user_id, tab: "archived", status: row.status,
+        });
+      }
+    } else {
+      let read = privileged?.from("profiles")
+        .select("user_id,display_name,status,created_at,account_roles!inner(role_code)")
+        .eq("account_roles.role_code", tab.key).neq("status", "disabled").order("display_name").order("user_id").range(start, start + pageSize);
+      if (term) read = read?.ilike("display_name", pattern);
+      const result = await read;
+      failed = !result || Boolean(result.error);
+      more = (result?.data?.length ?? 0) > pageSize;
+      for (const row of result?.data?.slice(0, pageSize) ?? []) items.push({
+        id: row.user_id, label: row.display_name, detail: [statuses[row.status] ?? row.status, dateFormat.format(new Date(row.created_at))].join(" · "),
+        userId: row.user_id, tab: tab.key, status: row.status,
+      });
+    }
   } else if (module === "structure") {
     title = "الهيكل التعليمي";
     const tab = structureTabs.find(({ key }) => key === query.tab) ?? structureTabs[0];
-    links = structureTabs.map(({ key, label }) => ({ label, href: "/admin/structure?tab=" + key }));
+    links = structureTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/structure?tab=" + key }));
+    activeLink = "tab-" + tab.key;
     const result = await session?.from(tab.key).select("id,name").order("name").order("id").range(start, start + pageSize);
     failed = !result || Boolean(result.error);
     more = (result?.data?.length ?? 0) > pageSize;
@@ -109,7 +132,7 @@ export default async function AdministrationModule({ module, searchParams }: {
   } else if (module === "groups") {
     title = "المجموعات التعليمية";
     showSearch = true;
-    links = [{ href: "/admin/group-requests", label: "طلبات الانضمام" }, { href: "/admin/schedule", label: "جدول الحصص" }];
+    links = [{ id: "group-requests", href: "/admin/group-requests", label: "طلبات الانضمام" }, { id: "schedule", href: "/admin/schedule", label: "جدول الحصص" }];
     let read = privileged?.from("learning_groups").select("id,name,active,capacity,courses(title),teacher_profiles(full_name)")
       .order("name").order("id").range(start, start + pageSize);
     if (term) read = read?.ilike("name", pattern);
@@ -125,7 +148,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     }
   } else if (module === "attendance") {
     title = "الحضور والغياب";
-    links = [{ href: "/admin/schedule", label: "جدول الحصص" }];
+    links = [{ id: "schedule", href: "/admin/schedule", label: "جدول الحصص" }];
     let read = privileged?.from("session_attendance").select("session_id,student_id,status,marked_at,class_sessions!inner(title,group_id),profiles!session_attendance_student_id_fkey(display_name)")
       .order("marked_at", { ascending: false }).order("session_id").order("student_id").range(start, start + pageSize);
     if (sessionId) read = read?.eq("session_id", sessionId);
@@ -140,7 +163,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     }
   } else if (module === "service") {
     title = "خدمة العملاء والدعم";
-    links = [{ href: "/messages", label: "صندوق المحادثات" }, { href: "/reports?domain=operations", label: "تقارير العمليات" }];
+    links = [{ id: "messages", href: "/messages", label: "صندوق المحادثات" }, { id: "reports", href: "/reports?domain=operations", label: "تقارير العمليات" }];
     const scoped = account.roles.includes("admin") ? privileged : session;
     const result = await scoped?.from("support_requests").select("id,title,status,created_at")
       .order("created_at", { ascending: false }).order("id").range(start, start + pageSize);
@@ -197,9 +220,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     ) : query.message && deleteMessages[query.message] ? (
       <p role="status" className="text-sm font-semibold text-primary">{deleteMessages[query.message]}</p>
     ) : null}
-    {links.length > 0 && <nav aria-label="روابط القسم" className="flex flex-wrap gap-2">
-      {links.map(({ href, label }) => <Link key={href} href={href} className={linkClass}>{label}</Link>)}
-    </nav>}
+    {links.length > 0 && <AdminTabNav label="روابط القسم" items={links} active={activeLink} />}
     {showSearch && <form action={path} className="flex flex-wrap gap-2">
       {query.tab && <input type="hidden" name="tab" value={query.tab} />}
       {query.active === "1" && <input type="hidden" name="active" value="1" />}
