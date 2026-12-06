@@ -7,6 +7,7 @@ import { AccountStatusControl } from "@/dashboards/admin/components/account-stat
 import { AdminTabNav } from "@/dashboards/admin/components/admin-tab-nav";
 import { AdminTeachersRoster, teacherAccountSelect, type TeacherAccount } from "@/features/teachers/admin-teachers-roster";
 import { teacherNavLinks } from "@/features/teachers/admin-teachers-nav";
+import { AdminTeacherAssignments } from "@/features/teachers/admin-teacher-assignments";
 
 const deleteMessages: Record<string, string> = {
   deleted: "تم حذف المستخدم بنجاح.",
@@ -42,7 +43,7 @@ const structureTabs = [
 
 type Item = { id: string; label: string; detail?: string; href?: string; userId?: string; tab?: string; status?: string };
 
-export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string };
+export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string; view?: string };
 
 export default async function AdministrationModule({ module, searchParams }: {
   module: "approvals" | "people" | "structure" | "groups" | "attendance" | "service" | "system" | "search";
@@ -94,22 +95,103 @@ export default async function AdministrationModule({ module, searchParams }: {
     links = directoryTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/people?tab=" + key }));
     activeLink = "tab-" + tab.key;
     if (tab.key === "teacher") {
-      let read = privileged?.from("profiles")
-        .select(teacherAccountSelect)
-        .eq("account_roles.role_code", "teacher")
-        .order("display_name");
-      if (term) read = read?.ilike("display_name", pattern);
-      const [teachers, grades] = await Promise.all([
-        read?.overrideTypes<TeacherAccount[], { merge: false }>(),
-        session?.from("grades").select("id,name").order("stage_id").order("position"),
-      ]);
-      failed = !teachers || Boolean(teachers.error);
-      custom = (
-        <div className="space-y-4">
-          <AdminTabNav label="أقسام إدارة المدرسين" items={teacherNavLinks} active="accounts" />
-          <AdminTeachersRoster teachers={teachers?.data ?? []} grades={grades?.data ?? []} manage />
-        </div>
+      const view = ["accounts", "applications", "assignments", "finance"].includes(query.view ?? "")
+        ? (query.view as string)
+        : "accounts";
+      const innerNav = (
+        <AdminTabNav
+          label="أقسام إدارة المدرسين"
+          items={teacherNavLinks.map((link) => ({ ...link, href: `/admin/people?tab=teacher&view=${link.id}` }))}
+          active={view}
+        />
       );
+      if (view === "assignments") {
+        const [courses, groups, teachers] = await Promise.all([
+          privileged?.from("courses").select("id,title,teacher_id").eq("status", "published").order("title"),
+          privileged?.from("learning_groups").select("id,name,teacher_id").order("name"),
+          privileged?.from("profiles").select(teacherAccountSelect).eq("account_roles.role_code", "teacher").order("display_name").overrideTypes<TeacherAccount[], { merge: false }>(),
+        ]);
+        const roster = teachers?.data ?? [];
+        const available = roster.filter(({ status, teacher_profiles }) => status === "active" && teacher_profiles);
+        const teacherNames = new Map(roster.map((teacher) => [teacher.user_id, teacher.teacher_profiles?.full_name ?? teacher.display_name]));
+        failed = !courses || !groups || !teachers || Boolean(courses.error || groups.error || teachers.error);
+        custom = (
+          <div className="space-y-4">
+            {innerNav}
+            <AdminTeacherAssignments
+              courses={courses?.data ?? []}
+              groups={groups?.data ?? []}
+              teacherNames={teacherNames}
+              available={available}
+              teachersError={!teachers || Boolean(teachers.error)}
+            />
+          </div>
+        );
+      } else if (view === "applications") {
+        const apps = await privileged?.from("teacher_applications")
+          .select("id,full_name,email,status,created_at").in("status", ["pending", "accepted"])
+          .order("created_at", { ascending: false }).range(start, start + pageSize);
+        failed = !apps || Boolean(apps.error);
+        more = (apps?.data?.length ?? 0) > pageSize;
+        custom = (
+          <div className="space-y-4">
+            {innerNav}
+            {apps?.data?.length ? (
+              <ul className="divide-y rounded-lg border bg-white">
+                {apps.data.map((app) => (
+                  <li key={app.id} className="p-4">
+                    <Link href={`/admin/teacher-applications?application=${app.id}`} className="font-semibold underline">
+                      {app.full_name}
+                    </Link>
+                    <p className="text-sm text-muted-foreground">
+                      {app.email} · {statuses[app.status] ?? app.status}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">مفيش طلبات تقديم.</p>
+            )}
+          </div>
+        );
+      } else if (view === "finance") {
+        const teachers = await privileged?.from("profiles").select(teacherAccountSelect)
+          .eq("account_roles.role_code", "teacher").order("display_name")
+          .overrideTypes<TeacherAccount[], { merge: false }>();
+        failed = !teachers || Boolean(teachers.error);
+        const roster = teachers?.data ?? [];
+        custom = (
+          <div className="space-y-4">
+            {innerNav}
+            <div className="soft-card p-4">
+              <p className="mb-3 text-sm text-muted-foreground">عرض مستحقات المدرسين والمحاسبة المالية.</p>
+              <ul className="divide-y">
+                {roster.map((teacher) => (
+                  <li key={teacher.user_id} className="flex items-center justify-between gap-3 py-2">
+                    <span className="font-semibold">{teacher.teacher_profiles?.full_name ?? teacher.display_name}</span>
+                    <Link href="/finance" className="text-sm text-primary underline">عرض المستحقات</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        );
+      } else {
+        let read = privileged?.from("profiles").select(teacherAccountSelect)
+          .eq("account_roles.role_code", "teacher").order("display_name");
+        if (term) read = read?.ilike("display_name", pattern);
+        const [teachers, grades] = await Promise.all([
+          read?.overrideTypes<TeacherAccount[], { merge: false }>(),
+          session?.from("grades").select("id,name").order("stage_id").order("position"),
+        ]);
+        failed = !teachers || Boolean(teachers.error);
+        custom = (
+          <div className="space-y-4">
+            {innerNav}
+            <AdminTeachersRoster teachers={teachers?.data ?? []} grades={grades?.data ?? []} manage />
+          </div>
+        );
+      }
     } else if (tab.key === "archived") {
       let read = privileged?.from("profiles")
         .select("user_id,display_name,status,created_at,account_roles(role_code)")
