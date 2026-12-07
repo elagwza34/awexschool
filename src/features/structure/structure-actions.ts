@@ -26,12 +26,15 @@ export async function saveStructureItem(form: FormData) {
   const id = text(form, "id");
   const name = text(form, "name");
   const stageId = text(form, "stage_id");
+  const imagePath = text(form, "image_path");
   if (!kinds.includes(kind as Kind) || name.length < 2 || name.length > 80)
     redirect(destination(kind, "invalid"));
   if (kind === "grades" && !stageId) redirect(destination(kind, "invalid"));
 
   if (id) {
-    const { error } = await admin.from(kind).update({ name }).eq("id", id);
+    const patch: Record<string, unknown> = { name };
+    if (kind === "stages" && imagePath) patch.image_path = imagePath;
+    const { error } = await admin.from(kind).update(patch).eq("id", id);
     if (error) {
       console.error("[Structure] update failed", kind, error.message);
       redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
@@ -51,7 +54,7 @@ export async function saveStructureItem(form: FormData) {
       const position = Number((data?.[0] as { position: number } | undefined)?.position ?? 0) + 1;
       const payload: Record<string, unknown> =
         kind === "stages"
-          ? { id: newId, name, position }
+          ? { id: newId, name, position, image_path: imagePath || null }
           : { id: newId, name, position, stage_id: stageId };
       const { error } = await admin.from(kind).insert(payload);
       if (error) {
