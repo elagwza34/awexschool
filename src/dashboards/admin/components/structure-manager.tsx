@@ -12,21 +12,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
-import { createClient } from "@/lib/supabase/browser";
+import { stageImageUrl } from "@/features/catalog/stage-image";
 import { saveStructureItem, deleteStructureItem, uploadStageImage } from "@/features/structure/structure-actions";
 
 type Kind = "stages" | "grades" | "subjects";
 type Item = { id: string; name: string; stage_id?: string | null; image_path?: string | null };
 type Stage = { id: string; name: string };
-
-function stageImageUrl(path?: string | null) {
-  if (!path) return "";
-  try {
-    return createClient().storage.from("stage-images").getPublicUrl(path).data.publicUrl;
-  } catch {
-    return "";
-  }
-}
 
 async function compressImage(file: File): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
