@@ -16,7 +16,7 @@ export const listEducationHierarchy = cache(async () => {
   const client = await sessionClient();
   if (!client) return configurationFailure();
   const [stages, grades, subjects] = await Promise.all([
-    client.from("stages").select("id,name").order("position"),
+    client.from("stages").select("id,name,image_path").order("position"),
     client.from("grades").select("id,name,stage_id").order("stage_id").order("position"),
     client.from("subjects").select("id,name").order("name"),
   ]);

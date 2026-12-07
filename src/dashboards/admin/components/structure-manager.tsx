@@ -12,14 +12,105 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
-import { saveStructureItem, deleteStructureItem } from "@/features/structure/structure-actions";
+import { stageImageUrl } from "@/features/catalog/stage-image";
+import { saveStructureItem, deleteStructureItem, uploadStageImage } from "@/features/structure/structure-actions";
 
 type Kind = "stages" | "grades" | "subjects";
-type Item = { id: string; name: string; stage_id?: string | null };
+type Item = { id: string; name: string; stage_id?: string | null; image_path?: string | null };
 type Stage = { id: string; name: string };
 
-function EditItemDialog({ kind, item }: { kind: Kind; item: Item }) {
+async function compressImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const max = 1280;
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext("2d");
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.8),
+    );
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", {
+      type: "image/jpeg",
+    });
+  } catch {
+    return file;
+  }
+}
+
+function ImageField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (path: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handle(file?: File) {
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    try {
+      const data = new FormData();
+      data.set("file", await compressImage(file));
+      const result = await uploadStageImage(data);
+      if (result?.path) {
+        onChange(result.path);
+      } else {
+        setError(
+          result?.error === "invalid"
+            ? "ملف غير صالح أو أكبر من 5 ميجابايت"
+            : result?.error
+              ? `تعذر رفع الصورة: ${result.error}`
+              : "تعذر رفع الصورة",
+        );
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "تعذر رفع الصورة";
+      setError(`تعذر رفع الصورة: ${message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const url = stageImageUrl(value);
+
+  return (
+    <div className="grid gap-1">
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(event) => handle(event.target.files?.[0])}
+      />
+      {busy && <p className="text-xs text-muted-foreground">جارٍ الرفع...</p>}
+      {error && (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
+      {url && (
+        <img src={url} alt="معاينة صورة المرحلة" className="size-16 rounded-md border object-cover" />
+      )}
+    </div>
+  );
+}
+
+function EditItemDialog({
+  kind,
+  item,
+}: {
+  kind: Kind;
+  item: Item;
+}) {
   const [open, setOpen] = useState(false);
+  const [imagePath, setImagePath] = useState(item.image_path ?? "");
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -30,16 +121,23 @@ function EditItemDialog({ kind, item }: { kind: Kind; item: Item }) {
       </DialogTrigger>
       <DialogContent dir="rtl">
         <DialogHeader>
-          <DialogTitle>تعديل الاسم</DialogTitle>
-          <DialogDescription>عدّل اسم العنصر ثم احفظ.</DialogDescription>
+          <DialogTitle>تعديل العنصر</DialogTitle>
+          <DialogDescription>عدّل الاسم ثم احفظ.</DialogDescription>
         </DialogHeader>
         <form action={saveStructureItem} className="grid gap-3">
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="id" value={item.id} />
+          <input type="hidden" name="image_path" value={imagePath} />
           <label className="grid gap-1 text-sm font-semibold">
             الاسم
             <input className="field" name="name" defaultValue={item.name} required minLength={2} maxLength={80} />
           </label>
+          {kind === "stages" && (
+            <label className="grid gap-1 text-sm font-semibold">
+              صورة المرحلة
+              <ImageField value={imagePath} onChange={setImagePath} />
+            </label>
+          )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               إلغاء
@@ -103,6 +201,7 @@ export function StructureManager({
   items: Item[];
   stages: Stage[];
 }) {
+  const [imagePath, setImagePath] = useState("");
   const stageName = (id?: string | null) =>
     stages.find((stage) => stage.id === id)?.name ?? "";
 
@@ -110,6 +209,7 @@ export function StructureManager({
     <div className="space-y-4">
       <form action={saveStructureItem} className="soft-card flex flex-wrap items-end gap-2 p-4">
         <input type="hidden" name="kind" value={kind} />
+        <input type="hidden" name="image_path" value={imagePath} />
         <label className="grid min-w-40 flex-1 gap-1 text-sm font-semibold">
           الاسم
           <input className="field" name="name" required minLength={2} maxLength={80} />
@@ -127,25 +227,39 @@ export function StructureManager({
             </select>
           </label>
         )}
+        {kind === "stages" && (
+          <label className="grid gap-1 text-sm font-semibold">
+            صورة المرحلة
+            <ImageField value={imagePath} onChange={setImagePath} />
+          </label>
+        )}
         <Button type="submit">إضافة</Button>
       </form>
 
       {items.length ? (
         <ul className="divide-y rounded-lg border bg-white">
-          {items.map((item) => (
-            <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 p-4">
-              <div className="min-w-0">
-                <p className="truncate font-semibold">{item.name}</p>
-                {kind === "grades" && item.stage_id && (
-                  <p className="text-xs text-muted-foreground">{stageName(item.stage_id)}</p>
-                )}
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <EditItemDialog kind={kind} item={item} />
-                <DeleteItemDialog kind={kind} item={item} />
-              </div>
-            </li>
-          ))}
+          {items.map((item) => {
+            const url = stageImageUrl(item.image_path);
+            return (
+              <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 p-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  {url && (
+                    <img src={url} alt="" className="size-11 shrink-0 rounded-md border object-cover" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{item.name}</p>
+                    {kind === "grades" && item.stage_id && (
+                      <p className="text-xs text-muted-foreground">{stageName(item.stage_id)}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <EditItemDialog kind={kind} item={item} />
+                  <DeleteItemDialog kind={kind} item={item} />
+                </div>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="text-muted-foreground">لا توجد عناصر بعد.</p>
