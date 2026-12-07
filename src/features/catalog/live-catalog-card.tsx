@@ -11,6 +11,7 @@ export function LiveCatalogCourseCard({ course }: { course: Course }) {
     id={course.id}
     title={course.title}
     coverUrl={storagePublicUrl(course.cover_path)}
+    description={course.description}
     subjectId={course.subject_id}
     subjectName={subjectName}
     gradeName={gradeName}

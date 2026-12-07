@@ -15,6 +15,7 @@ import { getGrade, getSubject, getTeacher, grades } from "@/features/catalog/moc
 import type { Course, Stage, Subject, Teacher } from "@/features/catalog/types";
 import { cn } from "@/shared/utils/class-names";
 import { routes } from "@/lib/routes";
+import { CourseCoverLink } from "./course-cover-link";
 
 const stageIcons = {
   kindergarten: Puzzle,
@@ -127,10 +128,11 @@ export function CourseCard({ course }: { course: Course }) {
   />;
 }
 
-export function CatalogCourseCard({ id, title, coverUrl, subjectId, subjectName, gradeName, term, teacher, lessonCount }: {
+export function CatalogCourseCard({ id, title, coverUrl, description, subjectId, subjectName, gradeName, term, teacher, lessonCount }: {
   id: string;
   title: string;
   coverUrl?: string | null;
+  description?: string | null;
   subjectId?: string | null;
   subjectName?: string;
   gradeName?: string;
@@ -141,7 +143,15 @@ export function CatalogCourseCard({ id, title, coverUrl, subjectId, subjectName,
   const subject = subjectId ? getSubject(subjectId) : undefined;
   return (
     <article className="soft-card overflow-hidden transition-colors hover:border-primary">
-      <Link
+      {coverUrl ? (
+        <CourseCoverLink
+          href={routes.course(id)}
+          coverUrl={coverUrl}
+          title={title}
+          metadata={[subjectName, gradeName, term].filter(Boolean).join(" · ")}
+          description={description}
+        />
+      ) : <Link
         href={routes.course(id)}
         tabIndex={-1}
         aria-hidden="true"
@@ -150,8 +160,7 @@ export function CatalogCourseCard({ id, title, coverUrl, subjectId, subjectName,
           tones[subject?.tone ?? "mint"],
         )}
       >
-        {coverUrl && <Image src={coverUrl} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="z-10 object-cover" unoptimized />}
-        {term && <span className="absolute start-4 top-4 z-20 rounded-md bg-white/80 px-2 py-1 text-[11px] font-bold">
+        {term && <span className="absolute start-4 top-4 rounded-md bg-white/80 px-2 py-1 text-[11px] font-bold">
           {term}
         </span>}
         <span className="absolute -bottom-10 -end-7 size-40 rounded-full border-[24px] border-current opacity-[.06]" />
@@ -161,19 +170,19 @@ export function CatalogCourseCard({ id, title, coverUrl, subjectId, subjectName,
         <span className="font-serif text-5xl" dir="ltr">
           {subjectId === "math" ? "x² + y²" : (subject?.symbol ?? subjectName?.charAt(0))}
         </span>
-      </Link>
+      </Link>}
       <div className="p-4">
-        <div className="mb-3 flex flex-wrap gap-2">
-          {subjectName && <Badge>{subjectName}</Badge>}
-          <Badge className="bg-muted text-muted-foreground">
-            {gradeName}
-          </Badge>
-        </div>
-        <h3 className="text-lg font-semibold">
-          <Link className="hover:text-primary" href={routes.course(id)}>
-            {title}
-          </Link>
-        </h3>
+        {!coverUrl && (
+          <>
+            <div className="mb-3 flex flex-wrap gap-2">
+              {subjectName && <Badge>{subjectName}</Badge>}
+              <Badge className="bg-muted text-muted-foreground">{gradeName}</Badge>
+            </div>
+            <h3 className="text-lg font-semibold">
+              <Link className="hover:text-primary" href={routes.course(id)}>{title}</Link>
+            </h3>
+          </>
+        )}
         {teacher && <Link
           href={routes.teacher(teacher.id)}
           className="mt-3 flex min-h-11 items-center gap-2 text-sm text-muted-foreground"
