@@ -259,8 +259,8 @@ export default async function AdministrationModule({ module, searchParams }: {
     links = structureTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/structure?tab=" + key }));
     activeLink = "tab-" + tab.key;
     const [result, stages] = await Promise.all([
-      tab.key === "grades"
-        ? session?.from("grades").select("id,name,stage_id").order("name").order("id").range(start, start + pageSize)
+        tab.key === "grades"
+          ? session?.from("grades").select("id,name,stage_id,image_path").order("name").order("id").range(start, start + pageSize)
         : tab.key === "stages"
           ? session?.from("stages").select("id,name,image_path").order("name").order("id").range(start, start + pageSize)
           : session?.from(tab.key).select("id,name,image_path").order("name").order("id").range(start, start + pageSize),

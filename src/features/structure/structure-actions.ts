@@ -33,7 +33,7 @@ export async function saveStructureItem(form: FormData) {
 
   if (id) {
     const patch: Record<string, unknown> = { name };
-    if ((kind === "stages" || kind === "subjects") && imagePath)
+    if ((kind === "stages" || kind === "grades" || kind === "subjects") && imagePath)
       patch.image_path = imagePath;
     const { error } = await admin.from(kind).update(patch).eq("id", id);
     if (error) {
@@ -58,7 +58,9 @@ export async function saveStructureItem(form: FormData) {
       const payload: Record<string, unknown> =
         kind === "stages"
           ? { id: newId, name, position, image_path: imagePath || null }
-          : { id: newId, name, position, stage_id: stageId };
+          : kind === "grades"
+            ? { id: newId, name, position, stage_id: stageId, image_path: imagePath || null }
+            : { id: newId, name, position, stage_id: stageId };
       const { error } = await admin.from(kind).insert(payload);
       if (error) {
         console.error("[Structure] insert failed", kind, error.message);

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { listEducationHierarchy, listPublishedCourses } from "@/features/catalog/live-catalog";
 import { subjectPresentation } from "@/features/catalog/catalog-presentation";
 import { LiveCatalogCourseCard } from "@/features/catalog/live-catalog-card";
+import { stageImageUrl } from "@/features/catalog/stage-image";
 import {
   Breadcrumbs,
   EmptyState,
@@ -58,6 +59,13 @@ export default async function GradePage({
         title={grade.name}
         description="اختار مادتك، واستكشف المقررات والدروس المتاحة."
       />
+      {stageImageUrl(grade.image_path) && (
+        <img
+          src={stageImageUrl(grade.image_path)}
+          alt=""
+          className="mb-8 h-48 w-full rounded-xl border object-cover sm:h-64"
+        />
+      )}
       <Tabs key={grade.id} dir="rtl" defaultValue="arabic" className="gap-5">
         <TabsList aria-label="مسار الدراسة" className="w-full justify-start sm:w-fit">
           {tracks.map(({ id, label }) => (

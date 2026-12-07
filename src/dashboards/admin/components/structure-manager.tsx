@@ -132,7 +132,7 @@ function EditItemDialog({
             الاسم
             <input className="field" name="name" defaultValue={item.name} required minLength={2} maxLength={80} />
           </label>
-          {(kind === "stages" || kind === "subjects") && (
+        {(kind === "stages" || kind === "grades" || kind === "subjects") && (
             <label className="grid gap-1 text-sm font-semibold">
               صورة المرحلة
               <ImageField value={imagePath} onChange={setImagePath} />
