@@ -14,13 +14,11 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
   if (!client || !account?.roles.some((role) => role === "owner" || role === "admin")) redirect("/account");
   const { notice, published, tab, track, course } = await searchParams;
   const activeTrack = track === "languages" ? "languages" : "arabic";
-  const showAllTracks = track === "all";
   const showEnrollments = tab === "enrollments";
   const showArchive = tab === "archived";
   const showCourses = !showEnrollments && !showArchive;
   const courseId = typeof course === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(course) ? course : undefined;
-  let publishedCourses = client.from("courses").select("id,title,description,grade_id,track").eq("status", "published");
-  if (!showAllTracks) publishedCourses = publishedCourses.eq("track", activeTrack);
+  const publishedCourses = client.from("courses").select("id,title,description,grade_id,track").eq("status", "published").eq("track", activeTrack);
   const [grades, subjects, requests, courses, archived] = await Promise.all([
     showCourses ? client.from("grades").select("id,name").order("stage_id").order("position") : null,
     showCourses ? client.from("subjects").select("id,name").order("name") : null,
@@ -44,9 +42,11 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
                 <DialogDescription>أدخل بيانات المقرر عشان يظهر في قائمة المقررات بعد النشر.</DialogDescription>
               </DialogHeader>
               {notice === "publish-failed" && <p role="alert" className="text-sm text-destructive">تعذّر نشر المقرر. راجع البيانات وحاول مرة تانية.</p>}
-              <form action={publishCourse} className="grid gap-4">
+              <form action={publishCourse} encType="multipart/form-data" className="grid gap-4">
                 <label className="grid gap-2 text-sm font-semibold">اسم المقرر<input name="title" className="field" minLength={3} maxLength={160} required /></label>
                 <label className="grid gap-2 text-sm font-semibold">الوصف<textarea name="description" className="field min-h-24 py-2" maxLength={3000} /></label>
+                <label className="grid gap-2 text-sm font-semibold">غلاف المقرر<input name="cover" type="file" accept="image/webp,image/png,image/jpeg" className="field" /></label>
+                <p className="mt-2 text-[11px] leading-6 text-muted-foreground">PNG / JPG / WebP · حتى ٢ ميجابايت.</p>
                 <div className="grid gap-2 text-sm font-semibold">
                   <label htmlFor="publish-course-grade">الصف</label>
                   <select id="publish-course-grade" name="grade" className="field" required defaultValue="">
@@ -97,10 +97,10 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
         <section className="space-y-3" aria-labelledby="published-courses-title">
           <h2 id="published-courses-title" className="text-lg font-bold">المقررات المنشورة</h2>
           <nav aria-label="مسارات المقررات المنشورة" className="flex gap-2 border-b">
-            {([{ value: "all", label: "كل المسارات" }, { value: "arabic", label: "عربي" }, { value: "languages", label: "لغات" }] as const).map(({ value, label }) => (
-              <Link key={value} href={`/admin/catalog?track=${value}`} aria-current={(showAllTracks ? "all" : activeTrack) === value ? "page" : undefined}
+            {([{ value: "arabic", label: "عربي" }, { value: "languages", label: "لغات" }] as const).map(({ value, label }) => (
+              <Link key={value} href={`/admin/catalog?track=${value}`} aria-current={activeTrack === value ? "page" : undefined}
                 className={cn("inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold",
-                  (showAllTracks ? "all" : activeTrack) === value ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:bg-accent")}>
+                  activeTrack === value ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:bg-accent")}>
                 {label}
               </Link>
             ))}
@@ -109,7 +109,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {courses.data.map((course) => (
                 <li key={course.id}>
-                  <PublishedCourseCard course={course} grade={grades?.data?.find(({ id }) => id === course.grade_id)?.name} headingLevel={3}
+                  <PublishedCourseCard course={course} grade={grades?.data?.find(({ id }) => id === course.grade_id)?.name} cover={course.cover_path ?? undefined} headingLevel={3}
                     actions={<Dialog>
                       <DialogTrigger asChild>
                         <Button type="button" variant="outline" className="min-h-11" aria-label={`أرشفة ${course.title}`}>أرشفة</Button>

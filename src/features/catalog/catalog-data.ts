@@ -59,7 +59,7 @@ export function filterPublishedCatalog<T extends SearchableCourse>(
   );
 }
 
-export const catalogFields = "id,title,description,track,grade_id,subject_id,grades(name),subjects(name),teacher_profiles(user_id,full_name,portrait_path)";
+export const catalogFields = "id,title,description,cover_path,track,grade_id,subject_id,grades(name),subjects(name),teacher_profiles(user_id,full_name,portrait_path)";
 
 export function catalogCardDetails(course: {
   grades?: { name: string } | { name: string }[] | null;

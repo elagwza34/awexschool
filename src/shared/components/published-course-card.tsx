@@ -1,17 +1,21 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/utils/class-names";
 
-export function PublishedCourseCard({ course, grade, actions, headingLevel = 2 }: {
-  course: { id: string; title: string; description: string | null; track: string };
+export function PublishedCourseCard({ course, grade, cover, actions, headingLevel = 2 }: {
+  course: { id: string; title: string; description: string | null; track: string; cover_path?: string | null };
   grade?: string;
+  cover?: string;
   actions?: ReactNode;
   headingLevel?: 2 | 3;
 }) {
   const Heading = headingLevel === 3 ? "h3" : "h2";
+  const coverPath = cover ?? course.cover_path ?? null;
   return (
     <div className={cn("soft-card flex h-full flex-col", !actions && "hover:border-primary")}>
       <Link href={`/courses/${course.id}`} className="flex-1 rounded-xl p-5 focus-visible:outline-2 focus-visible:outline-offset-2">
+        {coverPath && <Image src={coverPath} alt={course.title} width={300} height={200} className="mb-3 w-full rounded-lg object-cover" unoptimized />}
         <Heading className="text-lg font-bold">{course.title}</Heading>
         <p className="mt-1 text-sm font-semibold text-primary">
           {[grade, course.track === "languages" ? "لغات" : "عربي"].filter(Boolean).join(" · ")}
