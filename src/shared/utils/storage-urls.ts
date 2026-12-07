@@ -1,9 +1,6 @@
 export function storagePublicUrl(path: string | null | undefined): string | null {
-  if (!path) return null;
-  if (/^https?:\/\//i.test(path)) return path;
-  const url = typeof process !== "undefined" && process.env.NEXT_PUBLIC_SUPABASE_URL
-    ? process.env.NEXT_PUBLIC_SUPABASE_URL
-    : undefined;
-  if (!url) return path;
-  return `${url.replace(/\/$/, "")}/storage/v1/object/public${path.startsWith("/") ? path : `/${path}`}`;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!url || !path || !/^\/course-covers\/[a-z0-9-]+\.(webp|png|jpe?g)$/.test(path)) return null;
+  // The stored path includes the object key prefix. Storage also requires the bucket name.
+  return `${url.replace(/\/$/, "")}/storage/v1/object/public/course-covers${path}`;
 }

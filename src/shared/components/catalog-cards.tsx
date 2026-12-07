@@ -127,9 +127,10 @@ export function CourseCard({ course }: { course: Course }) {
   />;
 }
 
-export function CatalogCourseCard({ id, title, subjectId, subjectName, gradeName, term, teacher, lessonCount }: {
+export function CatalogCourseCard({ id, title, coverUrl, subjectId, subjectName, gradeName, term, teacher, lessonCount }: {
   id: string;
   title: string;
+  coverUrl?: string | null;
   subjectId?: string | null;
   subjectName?: string;
   gradeName?: string;
@@ -149,7 +150,8 @@ export function CatalogCourseCard({ id, title, subjectId, subjectName, gradeName
           tones[subject?.tone ?? "mint"],
         )}
       >
-        {term && <span className="absolute start-4 top-4 rounded-md bg-white/80 px-2 py-1 text-[11px] font-bold">
+        {coverUrl && <Image src={coverUrl} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="z-10 object-cover" unoptimized />}
+        {term && <span className="absolute start-4 top-4 z-20 rounded-md bg-white/80 px-2 py-1 text-[11px] font-bold">
           {term}
         </span>}
         <span className="absolute -bottom-10 -end-7 size-40 rounded-full border-[24px] border-current opacity-[.06]" />

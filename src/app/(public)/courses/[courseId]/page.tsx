@@ -28,6 +28,7 @@ export default async function CoursePage({ params, searchParams }: {
   }
   const course = courseResult.data;
   if (!course) notFound();
+  const coverUrl = storagePublicUrl(course.cover_path);
   const parent = !!account?.roles.includes("parent");
   const [enrollmentResult, learnersResult] = await Promise.all([
     account ? getCourseEnrollments() : null,
@@ -66,7 +67,7 @@ export default async function CoursePage({ params, searchParams }: {
     <Breadcrumbs items={[{ label: "المقررات", href: "/courses" }, { label: course.title }]} />
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_21rem]">
       <div className="soft-card p-6 sm:p-8">
-        {course.cover_path && <Image src={storagePublicUrl(course.cover_path) ?? course.cover_path} alt={course.title} width={400} height={300} className="mb-4 w-full rounded-xl object-cover" unoptimized />}
+        {coverUrl && <Image src={coverUrl} alt={course.title} width={400} height={300} className="mb-4 w-full rounded-xl object-cover" unoptimized />}
         <h1 className="text-3xl font-bold">{course.title}</h1>
         {course.description && <p className="mt-4 whitespace-pre-line leading-8 text-muted-foreground">{course.description}</p>}
         {teacher && <Link href={`/teachers/${teacher.user_id}`} className="mt-5 flex items-center gap-4 font-semibold text-primary underline">
