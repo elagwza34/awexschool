@@ -278,20 +278,46 @@ export default async function AdministrationModule({ module, searchParams }: {
     );
   } else if (module === "groups") {
     title = "المجموعات التعليمية";
+    const tab = query.tab === "requests" ? "requests" : "groups";
+    links = [
+      { id: "groups", href: "/admin/groups", label: "المجموعات" },
+      { id: "requests", href: "/admin/groups?tab=requests", label: "طلبات الانضمام" },
+      { id: "schedule", href: "/admin/schedule", label: "جدول الحصص" },
+    ];
+    activeLink = tab === "requests" ? "requests" : "groups";
     showSearch = false;
-    links = [{ id: "group-requests", href: "/admin/group-requests", label: "طلبات الانضمام" }, { id: "schedule", href: "/admin/schedule", label: "جدول الحصص" }];
-    let read = privileged?.from("learning_groups").select("id,name,active,capacity,courses(title),teacher_profiles(full_name)")
-      .order("name").order("id").range(start, start + pageSize);
-    if (term) read = read?.ilike("name", pattern);
-    if (groupId) read = read?.eq("id", groupId);
-    if (query.active === "1") read = read?.eq("active", true);
-    const result = await read;
-    failed = !result || Boolean(result.error);
-    more = (result?.data?.length ?? 0) > pageSize;
-    for (const row of result?.data?.slice(0, pageSize) ?? []) {
-      const course = row.courses as unknown as { title: string } | null;
-      const teacher = row.teacher_profiles as unknown as { full_name: string } | null;
-      items.push({ id: row.id, label: row.name, detail: [course?.title, teacher?.full_name, row.active ? "نشطة" : "متوقفة", "السعة " + row.capacity].filter(Boolean).join(" · "), href: "/admin/attendance?group=" + row.id });
+    if (tab === "requests") {
+      const result = await privileged?.from("group_join_requests")
+        .select("id,status,fee_minor,created_at,expires_at,reviewed_at,learning_groups(name),student:profiles!group_join_requests_student_id_fkey(display_name)")
+        .order("created_at", { ascending: false }).order("id").range(start, start + pageSize);
+      failed = !result || Boolean(result.error);
+      more = (result?.data?.length ?? 0) > pageSize;
+      const reqStatuses: Record<string, string> = { reserved: "محجوز", expired: "منتهي", paid: "مدفوع", approved: "مقبول", rejected: "مرفوض" };
+      const money = new Intl.NumberFormat("ar-EG", { style: "currency", currency: "EGP" });
+      type JoinRequestRow = { id: string; status: string; fee_minor: number; created_at: string; expires_at: string; reviewed_at: string | null; learning_groups: { name: string } | { name: string }[] | null; student: { display_name: string } | { display_name: string }[] | null };
+      for (const row of (result?.data ?? []).slice(0, pageSize) as unknown as JoinRequestRow[]) {
+        const groupRel = Array.isArray(row.learning_groups) ? row.learning_groups[0] : row.learning_groups;
+        const studentRel = Array.isArray(row.student) ? row.student[0] : row.student;
+        items.push({
+          id: row.id,
+          label: [studentRel?.display_name, groupRel?.name].filter(Boolean).join(" · ") || "طلب انضمام",
+          detail: [reqStatuses[row.status] ?? row.status, money.format((row.fee_minor ?? 0) / 100), `تقديم الطلب: ${dateFormat.format(new Date(row.created_at))}`, row.reviewed_at ? `المراجعة: ${dateFormat.format(new Date(row.reviewed_at))}` : `انتهاء الحجز: ${dateFormat.format(new Date(row.expires_at))}`].join(" · "),
+        });
+      }
+    } else {
+      let read = privileged?.from("learning_groups").select("id,name,active,capacity,courses(title),teacher_profiles(full_name)")
+        .order("name").order("id").range(start, start + pageSize);
+      if (term) read = read?.ilike("name", pattern);
+      if (groupId) read = read?.eq("id", groupId);
+      if (query.active === "1") read = read?.eq("active", true);
+      const result = await read;
+      failed = !result || Boolean(result.error);
+      more = (result?.data?.length ?? 0) > pageSize;
+      for (const row of result?.data?.slice(0, pageSize) ?? []) {
+        const course = row.courses as unknown as { title: string } | null;
+        const teacher = row.teacher_profiles as unknown as { full_name: string } | null;
+        items.push({ id: row.id, label: row.name, detail: [course?.title, teacher?.full_name, row.active ? "نشطة" : "متوقفة", "السعة " + row.capacity].filter(Boolean).join(" · "), href: "/admin/attendance?group=" + row.id });
+      }
     }
   } else if (module === "attendance") {
     title = "الحضور والغياب";
