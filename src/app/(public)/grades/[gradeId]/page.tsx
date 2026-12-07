@@ -93,7 +93,7 @@ export default async function GradePage({
                     ))}
                   </div>
                   <SectionHeading title="مقررات صفك الدراسي" />
-                  <div className="mb-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  <div className="mb-7 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
                     {trackCourses.map((course) => (
                       <LiveCatalogCourseCard key={course.id} course={course} />
                     ))}

@@ -160,7 +160,7 @@ export function CatalogBrowser({
         )}
       </div>
       {unavailable ? <p role="alert" className="soft-card p-5">تعذّر تحميل بيانات المقررات حاليًا.</p> : resultCount ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
           {children}
         </div>
       ) : (

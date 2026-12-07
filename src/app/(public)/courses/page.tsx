@@ -71,7 +71,7 @@ async function CoursesContent({ searchParams }: CoursesPageProps) {
       <button className="min-h-11 rounded-lg bg-primary px-5 font-semibold text-primary-foreground">بحث</button>
     </form>
     {visible.length ? <>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {pageCourses.map((course) => <li key={course.id}>
           <PublishedCourseCard course={course} grade={options.grades.find((item) => item.id === course.grade_id)?.name} cover={course.cover_path ?? undefined} />
         </li>)}

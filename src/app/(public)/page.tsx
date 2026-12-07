@@ -135,8 +135,8 @@ export default async function HomePage() {
             href="/courses"
             linkLabel="كل المقررات"
           />
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {courses.slice(0, 3).map((course) => (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+            {courses.slice(0, 5).map((course) => (
               <LiveCatalogCourseCard course={course} key={course.id} />
             ))}
           </div>
