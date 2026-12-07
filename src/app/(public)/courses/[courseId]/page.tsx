@@ -9,6 +9,7 @@ import { enrollInCourse, getCourseEnrollments, getEnrollmentLearners } from "@/f
 import { readPublishedCourse } from "@/features/catalog/live-catalog";
 import { resolveCourseEnrollment } from "@/features/catalog/catalog-data";
 import { LiveTeacherPhoto } from "@/shared/components/live-teacher-photo";
+import { storagePublicUrl } from "@/shared/utils/storage-urls";
 
 export async function generateMetadata({ params }: { params: Promise<{ courseId: string }> }) {
   const result = await readPublishedCourse((await params).courseId);
@@ -65,7 +66,7 @@ export default async function CoursePage({ params, searchParams }: {
     <Breadcrumbs items={[{ label: "المقررات", href: "/courses" }, { label: course.title }]} />
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_21rem]">
       <div className="soft-card p-6 sm:p-8">
-        {course.cover_path && <Image src={course.cover_path} alt={course.title} width={400} height={300} className="mb-4 w-full rounded-xl object-cover" unoptimized />}
+        {course.cover_path && <Image src={storagePublicUrl(course.cover_path) ?? course.cover_path} alt={course.title} width={400} height={300} className="mb-4 w-full rounded-xl object-cover" unoptimized />}
         <h1 className="text-3xl font-bold">{course.title}</h1>
         {course.description && <p className="mt-4 whitespace-pre-line leading-8 text-muted-foreground">{course.description}</p>}
         {teacher && <Link href={`/teachers/${teacher.user_id}`} className="mt-5 flex items-center gap-4 font-semibold text-primary underline">
