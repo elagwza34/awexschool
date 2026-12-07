@@ -51,8 +51,9 @@ function ImageField({
         .upload(path, file, { upsert: true, contentType: file.type });
       if (uploadError) throw uploadError;
       onChange(path);
-    } catch {
-      setError("تعذر رفع الصورة. تأكد من الصلاحيات.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "تعذر رفع الصورة. تأكد من الصلاحيات.";
+      setError(`تعذر رفع الصورة: ${message}`);
     } finally {
       setBusy(false);
     }
