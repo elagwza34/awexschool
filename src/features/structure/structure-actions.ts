@@ -32,12 +32,18 @@ export async function saveStructureItem(form: FormData) {
 
   if (id) {
     const { error } = await admin.from(kind).update({ name }).eq("id", id);
-    if (error) redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
+    if (error) {
+      console.error("[Structure] update failed", kind, error.message);
+      redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
+    }
   } else {
     const newId = randomUUID();
     if (kind === "subjects") {
       const { error } = await admin.from("subjects").insert({ id: newId, name });
-      if (error) redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
+      if (error) {
+        console.error("[Structure] insert subject failed", error.message);
+        redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
+      }
     } else {
       let query = admin.from(kind).select("position").order("position", { ascending: false }).limit(1);
       if (kind === "grades") query = query.eq("stage_id", stageId);
@@ -48,7 +54,10 @@ export async function saveStructureItem(form: FormData) {
           ? { id: newId, name, position }
           : { id: newId, name, position, stage_id: stageId };
       const { error } = await admin.from(kind).insert(payload);
-      if (error) redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
+      if (error) {
+        console.error("[Structure] insert failed", kind, error.message);
+        redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
+      }
     }
   }
 
@@ -63,10 +72,12 @@ export async function deleteStructureItem(form: FormData) {
   if (!kinds.includes(kind as Kind) || !id) redirect("/admin/structure?message=invalid");
 
   const { error } = await admin.from(kind).delete().eq("id", id);
-  if (error)
+  if (error) {
+    console.error("[Structure] delete failed", kind, error.message);
     redirect(
       `/admin/structure?tab=${kind}&message=${error.code === "23503" ? "in-use" : "failed"}`,
     );
+  }
 
   revalidatePath("/admin/structure");
   redirect(destination(kind, "deleted"));
