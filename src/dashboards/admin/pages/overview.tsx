@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { redirect } from "next/navigation";
 import { PortalMetrics } from "@/shared/components/layout/portal-metrics";
@@ -310,6 +311,9 @@ export default async function AdminPage({
     count("courses", { status: "published" }),
     count("learning_groups", { active: true }),
   ]);
+
+  const dashboardCourses = await client.from("courses").select("id,title,description,cover_path,track,grade_id").eq("status", "published").order("created_at", { ascending: false }).limit(12);
+  const dashboardGrades = await client.from("grades").select("id,name");
   const highlights = [
     { label: "إجمالي الطلاب", count: students, href: "/admin/people?tab=student" },
     { label: "إجمالي المدرسين", count: teachers, href: "/admin/people?tab=teacher" },
@@ -398,6 +402,27 @@ export default async function AdminPage({
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Recent published courses */}
+      <section className="space-y-3" aria-labelledby="admin-courses-title">
+        <h2 id="admin-courses-title" className="text-lg font-bold">آخر المقررات المنشورة</h2>
+        {dashboardCourses?.error ? <p role="alert">تعذّر تحميل المقررات.</p> : dashboardCourses?.data?.length ? (
+          <>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {dashboardCourses.data.map((course) => (
+                <li key={course.id} className="soft-card p-4">
+                  {course.cover_path && <Image src={course.cover_path} alt={course.title} width={300} height={200} className="mb-3 w-full rounded-lg object-cover" unoptimized />}
+                  <h3 className="font-semibold">{course.title}</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {[dashboardGrades?.data?.find(({ id }) => id === course.grade_id)?.name, course.track === "languages" ? "لغات" : "عربي"].filter(Boolean).join(" · ")
+                  }
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : <p className="text-muted-foreground">لا توجد منشورات قيد العرض.</p>}
       </section>
 
       {/* General dashboard sections */}

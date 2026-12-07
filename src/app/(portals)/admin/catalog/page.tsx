@@ -8,11 +8,11 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, Di
 import { PublishedCourseCard } from "@/shared/components/published-course-card";
 import { cn } from "@/shared/utils/class-names";
 
-export default async function CatalogAdmin({ searchParams }: { searchParams: Promise<{ notice?: string; published?: string; tab?: string; track?: string; course?: string }> }) {
+export default async function CatalogAdmin({ searchParams }: { searchParams: Promise<{ notice?: string; published?: string; tab?: string; track?: string; course?: string; page?: string }> }) {
   const account = await getAccount();
   const client = ownerClient();
   if (!client || !account?.roles.some((role) => role === "owner" || role === "admin")) redirect("/account");
-  const { notice, published, tab, track, course } = await searchParams;
+  const { notice, published, tab, track, course, page } = await searchParams;
   const activeTrack = track === "languages" ? "languages" : "arabic";
   const showEnrollments = tab === "enrollments";
   const showArchive = tab === "archived";
@@ -28,6 +28,13 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
     showCourses ? (courseId ? publishedCourses.eq("id", courseId) : publishedCourses).order("title") : null,
     showArchive ? client.from("courses").select("id,title,description,track").eq("status", "archived").order("title") : null,
   ]);
+  const PAGE_SIZE = 12;
+  const pageNum = typeof page === "string" ? Math.max(1, parseInt(page, 10)) : 1;
+  const allCourses = showCourses ? (courses?.data ?? []) : [];
+  const start = (pageNum - 1) * PAGE_SIZE;
+  const pageCourses = allCourses.slice(start, start + PAGE_SIZE);
+  const hasNext = start + PAGE_SIZE < allCourses.length;
+  const hasPrev = pageNum > 1;
   return (
       <main className="dashboard-width space-y-7 pt-5 pb-10" id="main-content">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -106,28 +113,38 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
             ))}
           </nav>
           {courses?.error ? <p role="alert">تعذّر تحميل المقررات المنشورة.</p> : courses?.data?.length ? (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {courses.data.map((course) => (
-                <li key={course.id}>
-                  <PublishedCourseCard course={course} grade={grades?.data?.find(({ id }) => id === course.grade_id)?.name} cover={course.cover_path ?? undefined} headingLevel={3}
-                    actions={<Dialog>
-                      <DialogTrigger asChild>
-                        <Button type="button" variant="outline" className="min-h-11" aria-label={`أرشفة ${course.title}`}>أرشفة</Button>
-                      </DialogTrigger>
-                      <DialogContent dir="rtl">
-                        <DialogHeader className="pe-12 text-start">
-                          <DialogTitle>أرشفة المقرر</DialogTitle>
-                          <DialogDescription>«{course.title}» هيتنقل للأرشيف ويختفي من المقررات المنشورة وصفحة التسجيل فيه.</DialogDescription>
-                        </DialogHeader>
-                        <form action={archiveCourse.bind(null, course.id, course.track === "languages" ? "languages" : "arabic")} className="flex flex-wrap gap-2">
-                          <div><AuthSubmit pending="جارٍ الأرشفة…">تأكيد الأرشفة</AuthSubmit></div>
-                          <DialogClose asChild><Button type="button" variant="outline" className="min-h-11">إلغاء</Button></DialogClose>
-                        </form>
-                      </DialogContent>
-                    </Dialog>} />
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {pageCourses.map((course) => (
+                  <li key={course.id}>
+                    <PublishedCourseCard course={course} grade={grades?.data?.find(({ id }) => id === course.grade_id)?.name} cover={course.cover_path ?? undefined} headingLevel={3}
+                      actions={<Dialog>
+                        <DialogTrigger asChild>
+                          <Button type="button" variant="outline" className="min-h-11" aria-label={`أرشفة ${course.title}`}>أرشفة</Button>
+                        </DialogTrigger>
+                        <DialogContent dir="rtl">
+                          <DialogHeader className="pe-12 text-start">
+                            <DialogTitle>أرشفة المقرر</DialogTitle>
+                            <DialogDescription>«{course.title}» هيتنقل للأرشيف ويختفي من المقررات المنشورة وصفحة التسجيل فيه.</DialogDescription>
+                          </DialogHeader>
+                          <form action={archiveCourse.bind(null, course.id, course.track === "languages" ? "languages" : "arabic")} className="flex flex-wrap gap-2">
+                            <div><AuthSubmit pending="جارٍ الأرشفة…">تأكيد الأرشفة</AuthSubmit></div>
+                            <DialogClose asChild><Button type="button" variant="outline" className="min-h-11">إلغاء</Button></DialogClose>
+                          </form>
+                        </DialogContent>
+                      </Dialog>} />
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6 flex items-center justify-between gap-3">
+                {hasPrev && <Link href={`/admin/catalog?track=${activeTrack}&page=${pageNum - 1}`}>
+                  <Button variant="outline">السابق</Button>
+                </Link>}
+                {hasNext && <Link href={`/admin/catalog?track=${activeTrack}&page=${pageNum + 1}`}>
+                  <Button>التالي</Button>
+                </Link>}
+              </div>
+            </>
           ) : <p className="text-muted-foreground">مفيش مقررات منشورة في المسار ده حاليًا.</p>}
         </section>
         }

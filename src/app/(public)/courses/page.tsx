@@ -5,8 +5,12 @@ import { PublishedCourseCard } from "@/shared/components/published-course-card";
 import { listCatalogOptions, listPublishedCourses } from "@/features/catalog/live-catalog";
 import { filterPublishedCatalog } from "@/features/catalog/catalog-data";
 import { parseCatalogQuery } from "@/features/catalog/query";
+import Link from "next/link";
+import { Button } from "@/shared/components/ui/button";
 
 export const metadata = { title: "المقررات" };
+
+const PAGE_SIZE = 12;
 
 type CoursesPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -26,6 +30,13 @@ async function CoursesContent({ searchParams }: CoursesPageProps) {
   const { q, grade, subject, track } = filters;
   const enrollmentUnavailable = query.enrollment === "unavailable";
   const visible = filterPublishedCatalog(courses, filters);
+
+  const page = typeof query.page === "string" ? Math.max(1, parseInt(query.page, 10)) : 1;
+  const start = (page - 1) * PAGE_SIZE;
+  const pageCourses = visible.slice(start, start + PAGE_SIZE);
+  const hasNext = start + PAGE_SIZE < visible.length;
+  const hasPrev = page > 1;
+
   return <div className="container-shell py-8">
     <Breadcrumbs items={[{ label: "المقررات" }]} />
     <PageIntro title="المقررات الدراسية" description="تصفّح المقررات المنشورة وسجّل طلب التحاقك." />
@@ -34,6 +45,7 @@ async function CoursesContent({ searchParams }: CoursesPageProps) {
       {unavailable && <p>تعذّر تحميل بيانات المقررات حاليًا.</p>}
     </div>}
     <form action="/courses" method="get" className="soft-card mb-5 grid items-end gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
+      <input type="hidden" name="page" value={page === 1 ? "" : String(page)} />
       <label className="grid min-w-0 gap-2 text-sm font-semibold">ابحث عن مقرر
         <input className="field" name="q" defaultValue={q} maxLength={120} type="search" />
       </label>
@@ -58,10 +70,20 @@ async function CoursesContent({ searchParams }: CoursesPageProps) {
       </label>
       <button className="min-h-11 rounded-lg bg-primary px-5 font-semibold text-primary-foreground">بحث</button>
     </form>
-    {visible.length ? <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {visible.map((course) => <li key={course.id}>
-        <PublishedCourseCard course={course} grade={options.grades.find((item) => item.id === course.grade_id)?.name} />
-      </li>)}
-    </ul> : canShowEmpty && <p className="soft-card p-5 text-muted-foreground">{courses.length ? "مفيش مقررات تطابق البحث." : "لا توجد مقررات منشورة حاليًا."}</p>}
+    {visible.length ? <>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {pageCourses.map((course) => <li key={course.id}>
+          <PublishedCourseCard course={course} grade={options.grades.find((item) => item.id === course.grade_id)?.name} cover={course.cover_path ?? undefined} />
+        </li>)}
+      </ul>
+      <div className="mt-6 flex items-center justify-between gap-3">
+        {hasPrev && <Link href={`/courses?${new URLSearchParams({ ...Object.fromEntries(Object.entries(query).filter(([, v]) => v !== undefined)), page: String(page - 1) }).toString()}`}>
+          <Button variant="outline">السابق</Button>
+        </Link>}
+        {hasNext && <Link href={`/courses?${new URLSearchParams({ ...Object.fromEntries(Object.entries(query).filter(([, v]) => v !== undefined)), page: String(page + 1) }).toString()}`}>
+          <Button>التالي</Button>
+        </Link>}
+      </div>
+    </> : canShowEmpty && <p className="soft-card p-5 text-muted-foreground">{courses.length ? "مفيش مقررات تطابق البحث." : "لا توجد مقررات منشورة حاليًا."}</p>}
   </div>;
 }
