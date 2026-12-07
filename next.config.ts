@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
     cpus: 2,
     workerThreads: false,
     // One extra byte lets the proxy distinguish an oversized body from Next's truncated clone.
-    proxyClientMaxBodySize: 1024 * 1024 + 1,
+    proxyClientMaxBodySize: 10 * 1024 * 1024 + 1,
     serverActions: { bodySizeLimit: "10mb" },
   },
   async headers() {
