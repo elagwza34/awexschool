@@ -1,3 +1,5 @@
+import { clearCatalogCache } from "@/features/catalog/catalog-admin-actions";
+import { Button } from "@/shared/components/ui/button";
 import { DashboardDateFilter } from "./dashboard-date-filter";
 import type { RangeKey } from "./types";
 
@@ -12,7 +14,12 @@ export function DashboardHeader({ range }: { range: RangeKey }) {
           مرحبًا بك في لوحة تحكم LiveSchool
         </p>
       </div>
-      <DashboardDateFilter range={range} />
+      <div className="flex flex-wrap items-center gap-2">
+        <form action={clearCatalogCache} className="inline-flex items-center">
+          <Button type="submit" variant="outline" size="sm" className="min-h-10">مسح الكاش</Button>
+        </form>
+        <DashboardDateFilter range={range} />
+      </div>
     </header>
   );
 }

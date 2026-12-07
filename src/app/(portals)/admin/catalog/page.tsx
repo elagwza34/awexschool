@@ -42,9 +42,6 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">إدارة المقررات</h1>
         <div className="flex items-center gap-2">
-          <form action={clearCatalogCache} className="inline-flex items-center gap-2">
-            <Button type="submit" variant="outline" size="sm" className="min-h-10">مسح الكاش</Button>
-          </form>
           {showCourses && (
             <Dialog key={published ?? "publish"} defaultOpen={notice === "publish-failed"}>
               <DialogTrigger asChild>
