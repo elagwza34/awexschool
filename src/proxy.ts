@@ -349,4 +349,4 @@ export async function proxy(request: NextRequest) {
 }
 
 // Public framework bundles are also needed by login and authenticated portals under a global lock.
-export const config = { matcher: "/((?!_next/static/).*)" };
+export const config = { matcher: "/((?!_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|robots.txt|sitemap.xml).*)" };
