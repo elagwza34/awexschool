@@ -26,15 +26,12 @@ export async function saveStructureItem(form: FormData) {
   const id = text(form, "id");
   const name = text(form, "name");
   const stageId = text(form, "stage_id");
-  const imagePath = text(form, "image_path");
   if (!kinds.includes(kind as Kind) || name.length < 2 || name.length > 80)
     redirect(destination(kind, "invalid"));
   if (kind === "grades" && !stageId) redirect(destination(kind, "invalid"));
 
   if (id) {
-    const patch: Record<string, unknown> = { name };
-    if (kind === "stages" && imagePath) patch.image_path = imagePath;
-    const { error } = await admin.from(kind).update(patch).eq("id", id);
+    const { error } = await admin.from(kind).update({ name }).eq("id", id);
     if (error) {
       console.error("[Structure] update failed", kind, error.message);
       redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
@@ -54,7 +51,7 @@ export async function saveStructureItem(form: FormData) {
       const position = Number((data?.[0] as { position: number } | undefined)?.position ?? 0) + 1;
       const payload: Record<string, unknown> =
         kind === "stages"
-          ? { id: newId, name, position, image_path: imagePath || null }
+          ? { id: newId, name, position }
           : { id: newId, name, position, stage_id: stageId };
       const { error } = await admin.from(kind).insert(payload);
       if (error) {
@@ -66,36 +63,6 @@ export async function saveStructureItem(form: FormData) {
 
   revalidatePath("/admin/structure");
   redirect(destination(kind, "saved"));
-}
-
-// Server-side upload (service_role) so image storage does not depend on
-// browser storage RLS. Never throws/redirects: always returns a serializable
-// result so the client can show the exact reason.
-export async function uploadStageImage(
-  form: FormData,
-): Promise<{ path?: string; error?: string }> {
-  try {
-    const account = await getAccount();
-    if (!account?.roles.includes("admin")) return { error: "denied" };
-    const admin = ownerClient();
-    if (!admin) return { error: "unavailable" };
-    const file = form.get("file");
-    if (!file || typeof file === "string" || !("arrayBuffer" in file))
-      return { error: "invalid" };
-    const blob = file as File;
-    if (blob.size === 0 || blob.size > 5_242_880) return { error: "invalid" };
-    const ext = (blob.name.split(".").pop() ?? "png").toLowerCase();
-    const safeExt = ["png", "jpg", "jpeg", "webp"].includes(ext) ? ext : "png";
-    const path = `stages/${randomUUID()}.${safeExt}`;
-    const bytes = Buffer.from(await blob.arrayBuffer());
-    const { error } = await admin.storage
-      .from("stage-images")
-      .upload(path, bytes, { upsert: true, contentType: blob.type || "image/png" });
-    if (error) return { error: `storage: ${error.message}` };
-    return { path };
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : "failed" };
-  }
 }
 
 export async function deleteStructureItem(form: FormData) {
