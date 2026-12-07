@@ -28,6 +28,30 @@ function stageImageUrl(path?: string | null) {
   }
 }
 
+async function compressImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const max = 1280;
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext("2d");
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.8),
+    );
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", {
+      type: "image/jpeg",
+    });
+  } catch {
+    return file;
+  }
+}
+
 function ImageField({
   value,
   onChange,
@@ -44,7 +68,7 @@ function ImageField({
     setError("");
     try {
       const data = new FormData();
-      data.set("file", file);
+      data.set("file", await compressImage(file));
       const result = await uploadStageImage(data);
       if (result?.path) {
         onChange(result.path);
@@ -52,7 +76,9 @@ function ImageField({
         setError(
           result?.error === "invalid"
             ? "ملف غير صالح أو أكبر من 5 ميجابايت"
-            : "تعذر رفع الصورة",
+            : result?.error
+              ? `تعذر رفع الصورة: ${result.error}`
+              : "تعذر رفع الصورة",
         );
       }
     } catch (error) {
