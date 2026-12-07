@@ -263,7 +263,7 @@ export default async function AdministrationModule({ module, searchParams }: {
         ? session?.from("grades").select("id,name,stage_id").order("name").order("id").range(start, start + pageSize)
         : tab.key === "stages"
           ? session?.from("stages").select("id,name,image_path").order("name").order("id").range(start, start + pageSize)
-          : session?.from(tab.key).select("id,name").order("name").order("id").range(start, start + pageSize),
+          : session?.from(tab.key).select("id,name,image_path").order("name").order("id").range(start, start + pageSize),
       tab.key === "grades" ? session?.from("stages").select("id,name").order("name") : null,
     ]);
     failed = !result || Boolean(result.error);

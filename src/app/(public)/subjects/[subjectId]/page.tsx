@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { listEducationHierarchy, listPublicTeacherCards, listPublishedCourses, teacherPresentation } from "@/features/catalog/live-catalog";
 import { subjectPresentation } from "@/features/catalog/catalog-presentation";
+import { stageImageUrl } from "@/features/catalog/stage-image";
 import { filterPublishedCatalog } from "@/features/catalog/catalog-data";
 import { LiveCatalogCourseCard } from "@/features/catalog/live-catalog-card";
 import { Breadcrumbs, PageIntro, SectionHeading } from "@/shared/components/shared";
@@ -51,6 +52,13 @@ export default async function SubjectPage({
         ]}
       />
       <PageIntro title={subject.name} description={subjectPresentation(subject).description} />
+      {stageImageUrl(subject.image_path) && (
+        <img
+          src={stageImageUrl(subject.image_path)}
+          alt=""
+          className="mb-7 h-48 w-full rounded-xl border object-cover sm:h-64"
+        />
+      )}
       {directory.state === "error" && <p role="alert" className="soft-card mb-5 p-4">تعذّر تحميل مدرسِي المادة حاليًا.</p>}
       {teachers.length > 0 && (
         <section className="mb-7">

@@ -3,6 +3,7 @@ import { Breadcrumbs, PageIntro } from "@/shared/components/shared";
 import { SubjectCard } from "@/shared/components/catalog-cards";
 import { listEducationHierarchy } from "@/features/catalog/live-catalog";
 import { subjectPresentation } from "@/features/catalog/catalog-presentation";
+import { stageImageUrl } from "@/features/catalog/stage-image";
 
 export const metadata: Metadata = { title: "المواد التعليمية" };
 export default async function SubjectsPage() {
@@ -19,7 +20,7 @@ export default async function SubjectsPage() {
       {hierarchy.state === "error" && <p role="alert" className="soft-card mb-5 p-4">تعذّر تحميل البيانات حاليًا.</p>}
       <div className="mb-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {subjects.map((subject) => (
-          <SubjectCard subject={subjectPresentation(subject)} key={subject.id} />
+          <SubjectCard subject={subjectPresentation(subject)} image={stageImageUrl(subject.image_path)} key={subject.id} />
         ))}
       </div>
     </div>

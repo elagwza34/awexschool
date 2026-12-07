@@ -69,24 +69,36 @@ export function StageCard({ stage, image, gradeCount }: { stage: Omit<Stage, "id
 export function SubjectCard({
   subject,
   href,
+  image,
 }: {
   subject: Omit<Subject, "id"> & { id: string };
   href?: string;
+  image?: string;
 }) {
   return (
     <Link
       href={href ?? routes.subject(subject.id)}
       className="soft-card group flex items-center gap-3 p-4 transition-colors hover:border-primary"
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "flex size-12 shrink-0 items-center justify-center rounded-xl text-2xl font-bold",
-          tones[subject.tone],
-        )}
-      >
-        {subject.symbol}
-      </span>
+      {image ? (
+        <Image
+          src={image}
+          alt=""
+          width={48}
+          height={48}
+          className="size-12 shrink-0 rounded-xl border object-cover"
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "flex size-12 shrink-0 items-center justify-center rounded-xl text-2xl font-bold",
+            tones[subject.tone],
+          )}
+        >
+          {subject.symbol}
+        </span>
+      )}
       <div className="min-w-0">
         <h3 className="font-bold">{subject.name}</h3>
         <p className="mt-1 text-xs text-muted-foreground">

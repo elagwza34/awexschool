@@ -33,7 +33,8 @@ export async function saveStructureItem(form: FormData) {
 
   if (id) {
     const patch: Record<string, unknown> = { name };
-    if (kind === "stages" && imagePath) patch.image_path = imagePath;
+    if ((kind === "stages" || kind === "subjects") && imagePath)
+      patch.image_path = imagePath;
     const { error } = await admin.from(kind).update(patch).eq("id", id);
     if (error) {
       console.error("[Structure] update failed", kind, error.message);
@@ -42,7 +43,9 @@ export async function saveStructureItem(form: FormData) {
   } else {
     const newId = randomUUID();
     if (kind === "subjects") {
-      const { error } = await admin.from("subjects").insert({ id: newId, name });
+      const { error } = await admin
+        .from("subjects")
+        .insert({ id: newId, name, image_path: imagePath || null });
       if (error) {
         console.error("[Structure] insert subject failed", error.message);
         redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
