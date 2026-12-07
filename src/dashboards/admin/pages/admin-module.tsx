@@ -282,7 +282,6 @@ export default async function AdministrationModule({ module, searchParams }: {
     links = [
       { id: "groups", href: "/admin/groups", label: "المجموعات" },
       { id: "requests", href: "/admin/groups?tab=requests", label: "طلبات الانضمام" },
-      { id: "schedule", href: "/admin/schedule", label: "جدول الحصص" },
     ];
     activeLink = tab === "requests" ? "requests" : "groups";
     showSearch = false;
