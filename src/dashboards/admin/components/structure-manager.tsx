@@ -13,7 +13,7 @@ import {
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
 import { createClient } from "@/lib/supabase/browser";
-import { saveStructureItem, deleteStructureItem } from "@/features/structure/structure-actions";
+import { saveStructureItem, deleteStructureItem, uploadStageImage } from "@/features/structure/structure-actions";
 
 type Kind = "stages" | "grades" | "subjects";
 type Item = { id: string; name: string; stage_id?: string | null; image_path?: string | null };
@@ -43,16 +43,20 @@ function ImageField({
     setBusy(true);
     setError("");
     try {
-      const client = createClient();
-      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-      const path = `stages/${crypto.randomUUID()}.${ext}`;
-      const { error: uploadError } = await client.storage
-        .from("stage-images")
-        .upload(path, file, { upsert: true, contentType: file.type });
-      if (uploadError) throw uploadError;
-      onChange(path);
+      const data = new FormData();
+      data.set("file", file);
+      const result = await uploadStageImage(data);
+      if (result?.path) {
+        onChange(result.path);
+      } else {
+        setError(
+          result?.error === "invalid"
+            ? "ملف غير صالح أو أكبر من 5 ميجابايت"
+            : "تعذر رفع الصورة",
+        );
+      }
     } catch (error) {
-      const message = error instanceof Error ? error.message : "تعذر رفع الصورة. تأكد من الصلاحيات.";
+      const message = error instanceof Error ? error.message : "تعذر رفع الصورة";
       setError(`تعذر رفع الصورة: ${message}`);
     } finally {
       setBusy(false);

@@ -68,6 +68,31 @@ export async function saveStructureItem(form: FormData) {
   redirect(destination(kind, "saved"));
 }
 
+// Server-side upload (service_role) so image storage does not depend on
+// browser storage RLS. Returns the stored object path.
+export async function uploadStageImage(
+  form: FormData,
+): Promise<{ path?: string; error?: string }> {
+  const admin = await requireAdmin();
+  const file = form.get("file");
+  if (!file || typeof file === "string" || !("arrayBuffer" in file))
+    return { error: "invalid" };
+  const blob = file as File;
+  if (blob.size === 0 || blob.size > 5_242_880) return { error: "invalid" };
+  const ext = (blob.name.split(".").pop() ?? "png").toLowerCase();
+  const safeExt = ["png", "jpg", "jpeg", "webp"].includes(ext) ? ext : "png";
+  const path = `stages/${randomUUID()}.${safeExt}`;
+  const bytes = Buffer.from(await blob.arrayBuffer());
+  const { error } = await admin.storage
+    .from("stage-images")
+    .upload(path, bytes, { upsert: true, contentType: blob.type || "image/png" });
+  if (error) {
+    console.error("[Structure] image upload failed", error.message);
+    return { error: "failed" };
+  }
+  return { path };
+}
+
 export async function deleteStructureItem(form: FormData) {
   const admin = await requireAdmin();
   const kind = text(form, "kind");

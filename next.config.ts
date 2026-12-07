@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
     workerThreads: false,
     // One extra byte lets the proxy distinguish an oversized body from Next's truncated clone.
     proxyClientMaxBodySize: 1024 * 1024 + 1,
+    serverActions: { bodySizeLimit: "10mb" },
   },
   async headers() {
     return [{
@@ -29,7 +30,7 @@ const nextConfig: NextConfig = {
       headers: [
         {
           key: "Content-Security-Policy",
-          value: `default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com${supabaseConnections()}; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`,
+          value: `default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:${supabaseConnections()}; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com${supabaseConnections()}; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`,
         },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "DENY" },
