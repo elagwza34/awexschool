@@ -5,7 +5,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { mutationOutcome } from "@/shared/utils/mutation-result";
-import { applyEnrollmentReview, readCoursePublication, readEnrollmentReview } from "./catalog-mutations";
+import { applyEnrollmentReview, readCoursePublication, readEnrollmentReview, editCourse, deleteCourse, clearCatalogCache } from "./catalog-mutations";
+
+export { editCourse, deleteCourse, clearCatalogCache };
 
 async function requireCatalogAdmin() {
   const account = await getAccount();

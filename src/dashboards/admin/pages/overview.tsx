@@ -9,6 +9,7 @@ import {
   sessionClient,
 } from "@/lib/supabase/server";
 import { OwnerAccounts } from "../components/owner-accounts";
+import { storagePublicUrl } from "@/shared/utils/storage-urls";
 
 type Metric = {
   label: string;
@@ -412,7 +413,7 @@ export default async function AdminPage({
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {dashboardCourses.data.map((course) => (
                 <li key={course.id} className="soft-card p-4">
-                  {course.cover_path && <Image src={course.cover_path} alt={course.title} width={300} height={200} className="mb-3 w-full rounded-lg object-cover" unoptimized />}
+                  {course.cover_path && <Image src={storagePublicUrl(course.cover_path)!} alt={course.title} width={300} height={200} className="mb-3 w-full rounded-lg object-cover" unoptimized />}
                   <h3 className="font-semibold">{course.title}</h3>
                   <p className="text-sm text-muted-foreground">
                     {[dashboardGrades?.data?.find(({ id }) => id === course.grade_id)?.name, course.track === "languages" ? "لغات" : "عربي"].filter(Boolean).join(" · ")

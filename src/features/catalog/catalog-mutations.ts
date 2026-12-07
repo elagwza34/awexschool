@@ -72,6 +72,80 @@ export async function archiveCourse(course: string, track: string) {
   redirect(`${destination}&notice=archived`);
 }
 
+export async function editCourse(form: FormData) {
+  "use server";
+  const client = await requireCatalogAdmin();
+  const courseId = String(form.get("courseId") ?? "").trim();
+  const title = String(form.get("title") ?? "").trim();
+  const description = String(form.get("description") ?? "").trim();
+  const grade = String(form.get("grade") ?? "").trim();
+  const subject = String(form.get("subject") ?? "").trim();
+  const track = String(form.get("track") ?? "");
+  if (!uuid.test(courseId) || title.length < 3 || title.length > 160 || description.length > 3000 ||
+      !["arabic", "languages"].includes(track) || !catalogId.test(grade) || !catalogId.test(subject)) {
+    redirect(`/admin/catalog?track=${track}&notice=edit-failed`);
+  }
+  const [gradeRow, subjectRow] = await Promise.all([
+    client.from("grades").select("id").eq("id", grade).maybeSingle(),
+    client.from("subjects").select("id").eq("id", subject).maybeSingle(),
+  ]);
+  if (gradeRow.error || subjectRow.error || !gradeRow.data || !subjectRow.data) {
+    redirect(`/admin/catalog?track=${track}&notice=edit-failed`);
+  }
+
+  const coverFile = form.get("cover");
+  let coverPath: string | undefined;
+  if (coverFile instanceof File && coverFile.size > 0) {
+    if (!["image/webp", "image/png", "image/jpeg"].includes(coverFile.type) || coverFile.size > 2 * 1024 * 1024) {
+      redirect(`/admin/catalog?track=${track}&notice=edit-failed`);
+    }
+    const ext = coverFile.type === "image/webp" ? "webp" : coverFile.type === "image/png" ? "png" : "jpg";
+    const key = `course-covers/${randomUUID()}.${ext}`;
+    const upload = await client.storage.from("course-covers").upload(key, coverFile, { upsert: false, contentType: coverFile.type });
+    if (upload.error) {
+      redirect(`/admin/catalog?track=${track}&notice=edit-failed`);
+    }
+    coverPath = `/${key}`;
+  }
+
+  const updateData: Record<string, unknown> = {
+    title, description, track, grade_id: grade, subject_id: subject,
+  };
+  if (coverPath) updateData.cover_path = coverPath;
+
+  const { error } = await client.from("courses").update(updateData).eq("id", courseId);
+  if (error) redirect(`/admin/catalog?track=${track}&notice=edit-failed`);
+  revalidatePath("/courses");
+  revalidatePath(`/courses/${courseId}`);
+  revalidatePath("/admin/catalog");
+  redirect(`/admin/catalog?track=${track}&notice=edited`);
+}
+
+export async function deleteCourse(course: string) {
+  "use server";
+  const client = await requireCatalogAdmin();
+  const destination = "/admin/catalog";
+  if (!uuid.test(course)) redirect(`${destination}?notice=delete-failed`);
+  const activeEnrollment = await client.from("course_enrollments").select("requester_id")
+    .eq("course_id", course).eq("status", "active").maybeSingle();
+  if (activeEnrollment.error || activeEnrollment.data) redirect(`${destination}?notice=delete-failed`);
+  const { error } = await client.from("courses").delete().eq("id", course).in("status", ["published", "archived"]);
+  if (error) redirect(`${destination}?notice=delete-failed`);
+  revalidatePath("/courses");
+  revalidatePath(`/courses/${course}`);
+  revalidatePath("/admin/catalog");
+  redirect(`${destination}?notice=deleted`);
+}
+
+export async function clearCatalogCache() {
+  "use server";
+  await requireCatalogAdmin();
+  revalidatePath("/courses");
+  revalidatePath("/admin/catalog");
+  revalidatePath("/");
+  redirect("/admin/catalog?notice=cache-cleared");
+}
+
 export async function reviewEnrollment(course: string, requester: string, form: FormData) {
   "use server";
   const account = await getAccount();
