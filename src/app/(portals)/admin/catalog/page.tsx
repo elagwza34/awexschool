@@ -18,7 +18,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
   const showArchive = tab === "archived";
   const showCourses = !showEnrollments && !showArchive;
   const courseId = typeof course === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(course) ? course : undefined;
-  const publishedCourses = client.from("courses").select("id,title,description,grade_id,track").eq("status", "published").eq("track", activeTrack);
+  const publishedCourses = client.from("courses").select("id,title,description,cover_path,grade_id,track").eq("status", "published").eq("track", activeTrack);
   const [grades, subjects, requests, courses, archived] = await Promise.all([
     showCourses ? client.from("grades").select("id,name").order("stage_id").order("position") : null,
     showCourses ? client.from("subjects").select("id,name").order("name") : null,
