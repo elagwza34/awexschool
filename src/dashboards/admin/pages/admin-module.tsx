@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { Button } from "@/shared/components/ui/button";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { DeleteUserControl } from "@/dashboards/admin/components/delete-user-control";
 import { AccountStatusControl } from "@/dashboards/admin/components/account-status-control";
@@ -277,7 +278,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     );
   } else if (module === "groups") {
     title = "المجموعات التعليمية";
-    showSearch = true;
+    showSearch = false;
     links = [{ id: "group-requests", href: "/admin/group-requests", label: "طلبات الانضمام" }, { id: "schedule", href: "/admin/schedule", label: "جدول الحصص" }];
     let read = privileged?.from("learning_groups").select("id,name,active,capacity,courses(title),teacher_profiles(full_name)")
       .order("name").order("id").range(start, start + pageSize);
@@ -359,11 +360,14 @@ export default async function AdministrationModule({ module, searchParams }: {
   return <main id="main-content" className="dashboard-width space-y-5 py-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-bold">{title}</h1>
-      {module === "people" && (
-        <AddUserDialog
-          defaultRole={query.tab && ["student", "parent", "teacher", "admin"].includes(query.tab) ? query.tab : "student"}
-        />
-      )}
+      <div className="flex items-center gap-2">
+        {module === "groups" && <Button asChild><Link href="/admin/group-requests">إضافة مجموعة</Link></Button>}
+        {module === "people" && (
+          <AddUserDialog
+            defaultRole={query.tab && ["student", "parent", "teacher", "admin"].includes(query.tab) ? query.tab : "student"}
+          />
+        )}
+      </div>
     </div>
     {blockedTables.length > 0 ? (
       <p role="alert" className="text-sm font-semibold text-destructive">
