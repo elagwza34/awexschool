@@ -25,6 +25,7 @@ function clientWith(results) {
         order(...args) { calls.push(["order", table, ...args]); return builder; },
         eq(...args) { calls.push(["eq", table, ...args]); return builder; },
         in(...args) { calls.push(["in", table, ...args]); return builder; },
+        overrideTypes() { return builder; },
         maybeSingle() { calls.push(["maybeSingle", table]); return Promise.resolve(result); },
         then(resolve, reject) { return Promise.resolve(result).then(resolve, reject); },
       };
@@ -281,6 +282,20 @@ test("public groups preserve only successful empty results", async () => {
   assert.deepEqual(await loadPublicGroups(clientWith({
     learning_groups: { data: null, error: { message: "Failed to fetch" } },
   })), { state: "error", kind: "network" });
+});
+
+test("public group filters keep the active and published restrictions", async () => {
+  const client = clientWith({ learning_groups: empty });
+  await loadPublicGroups(client, { stage: "primary", grade: "primary-4", subject: "math", track: "arabic", day: "7" });
+  assert.deepEqual(client.calls.filter(([method]) => method === "eq").map(([, , key, value]) => [key, value]), [
+    ["active", true],
+    ["courses.status", "published"],
+    ["courses.grades.stage_id", "primary"],
+    ["courses.grade_id", "primary-4"],
+    ["courses.subject_id", "math"],
+    ["courses.track", "arabic"],
+    ["weekday", 7],
+  ]);
 });
 
 test("published catalog search matches a course, subject, or teacher within selected filters", () => {
