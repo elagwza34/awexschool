@@ -33,7 +33,7 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   if (!account.roles.includes(role) && !(role === "admin" && owner)) redirect("/account");
   const permissions = managing && !owner
     ? await client.from("remedial_permissions").select("capability").eq("user_id", account.user.id) : null;
-  const allowed = (capability: string) => managing && (owner || permissions?.data?.some((grant) => grant.capability === capability));
+  const allowed = (capability: string) => managing && (owner || role === "admin" || permissions?.data?.some((grant) => grant.capability === capability));
   const id = typeof query.class === "string" && uuid.test(query.class) ? query.class : "";
   const term = typeof query.q === "string" ? query.q.trim().slice(0, 80) : "";
   const name = typeof query.name === "string" ? query.name.trim().slice(0, 80) : "";
