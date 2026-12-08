@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, startTransition } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -53,16 +54,16 @@ export function RemedialClassFormDialog({
 }: RemedialClassFormDialogProps) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
+  const router = useRouter();
   const label = canEdit ? "تعديل الفصل" : "إنشاء فصل تقوية";
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setPending(true);
-    startTransition(() => {
-      updateRemedialClass(path, form);
-    });
+    await updateRemedialClass(path, form);
     setPending(false);
+    router.refresh();
   };
 
   return (
