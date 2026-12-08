@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { deleteRemedialClass, openRemedialConversation, updateRemedialClass } from "@/features/remedial-classes/actions";
 import { RemedialSessionSchedule } from "@/features/remedial-classes/session-schedule";
+import { RemedialClassFormDialog } from "@/features/remedial-classes/remedial-class-form-dialog";
 
 export type RemedialQuery = { class?: string; state?: string; q?: string; edit?: string; name?: string; status?: string; page?: string };
 type ClassRow = {
@@ -53,7 +54,7 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
       : null,
   ]);
   const selected = (record?.data ?? null) as unknown as ClassRow | null;
-  const canEdit = selected?.status === "draft" && allowed("edit") && query.edit === "1";
+  const canEdit = Boolean(selected?.status === "draft" && allowed("edit") && query.edit === "1");
   const showForm = Boolean(canEdit || (!id && allowed("create")));
   const working = selected && ["draft", "scheduled", "active"].includes(selected.status);
 
@@ -229,31 +230,16 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
         {audit.data.map((event) => <li key={event.id}>{activities[event.event] ?? event.event} · {date.format(new Date(event.created_at))}</li>)}
       </ol></section>}
     </section>}
-    {showForm && grades?.data?.length && subjects?.data?.length ? <form action={action} className="soft-card grid gap-3 p-4 sm:grid-cols-2">
-      <h2 className="text-lg font-bold sm:col-span-2">{canEdit ? "تعديل الفصل" : "إنشاء فصل تقوية"}</h2>
-      <input type="hidden" name="operation" value="save" /><input type="hidden" name="class" value={canEdit ? selected.id : ""} />
-      <label className={labelStyle}>اسم الفصل<input name="name" required minLength={3} maxLength={120} className="field" defaultValue={selected?.name} /></label>
-      <label className={labelStyle}>المرحلة والصف<select name="grade" required className="field" defaultValue={selected?.grade_id ?? ""}>
-        <option value="" disabled>اختر الصف</option>
-        {grades.data.map((row) => <option key={row.id} value={row.id}>{(row.stages as unknown as { name?: string } | null)?.name} {row.name}</option>)}
-      </select></label>
-      <label className={labelStyle}>المادة<select name="subject" required className="field" defaultValue={selected?.subject_id ?? ""}>
-        <option value="" disabled>اختر المادة</option>
-        {subjects.data.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
-      </select></label>
-      <label className={labelStyle}>المدرس (الكابستي)<select name="teacher" className="field" defaultValue={selected?.teacher_id ?? ""}>
-        <option value="" disabled>اختر المدرس</option>
-        {formTeachers?.data?.map((row: { user_id: string; full_name: string; subject_id: string }) => (
-          <option key={row.user_id} value={row.user_id}>{row.full_name}</option>
-        ))}
-      </select></label>
-      <label className={labelStyle}>السعة<input name="capacity" type="number" required min={1} max={500} className="field" defaultValue={selected?.capacity} /></label>
-      <label className={labelStyle}>تاريخ البداية<input name="start" type="date" required className="field" defaultValue={selected?.starts_on} /></label>
-      <label className={labelStyle}>تاريخ النهاية<input name="end" type="date" required className="field" defaultValue={selected?.ends_on} /></label>
-      <label className={labelStyle}>الوصف<textarea name="description" maxLength={2000} className="field" defaultValue={selected?.description} /></label>
-      <label className={labelStyle}>الأهداف<textarea name="objectives" maxLength={2000} className="field" defaultValue={selected?.objectives} /></label>
-      <button className={button}>حفظ الفصل</button>
-    </form> : null}
+    {showForm && grades?.data?.length && subjects?.data?.length ? (
+      <RemedialClassFormDialog
+        path={path}
+        selected={selected ?? null}
+        canEdit={canEdit}
+        grades={grades.data}
+        subjects={subjects.data}
+        formTeachers={formTeachers?.data ?? null}
+      />
+    ) : null}
     {managing && owner && <details className="soft-card p-4">
       <summary className="min-h-11 cursor-pointer font-bold">تفويض صلاحيات فصول التقوية</summary>
       <form action={action} className="flex flex-wrap gap-2">
