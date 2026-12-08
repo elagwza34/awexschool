@@ -78,9 +78,12 @@ export function RemedialClassFormDialog({
             name="class"
             value={canEdit ? selected!.id : ""}
           />
-          <label className="grid min-w-0 gap-1 text-sm font-semibold">
-            اسم الفصل
-            <input
+      <label className="grid min-w-0 gap-1 text-sm font-semibold">
+        عنوان الحصة<input className="field" name="title" required minLength={2} maxLength={160} />
+      </label>
+      <label className="grid min-w-0 gap-1 text-sm font-semibold">
+        اسم الفصل
+        <input
               name="name"
               required
               minLength={3}
@@ -88,7 +91,7 @@ export function RemedialClassFormDialog({
               className="field"
               defaultValue={selected?.name ?? ""}
             />
-          </label>
+      </label>
           <label className="grid min-w-0 gap-1 text-sm font-semibold">
             المرحلة والصف
             <select
