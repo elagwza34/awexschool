@@ -44,6 +44,9 @@ registerHooks({
     if (specifier === "next/link") {
       return { url: "data:text/javascript,export default function Link({ children }) { return children; }", shortCircuit: true };
     }
+    if (specifier === "next/cache") {
+      return { url: "data:text/javascript,export function revalidatePath() {}", shortCircuit: true };
+    }
     if (specifier === "next/navigation") {
       return {
         url: "data:text/javascript,export function redirect(url) { const error = new Error(`redirect:${url}`); error.destination = url; throw error; } export function notFound() { throw new Error('unexpected notFound'); } export function useRouter() { return { replace() {} }; }",
@@ -71,21 +74,21 @@ registerHooks({
     }
     if (specifier === "@/shared/components/ui/dialog") {
       return {
-        url: "data:text/javascript,export function Dialog({ children }) { return children; } export function DialogContent({ children }) { return children; } export function DialogDescription({ children }) { return children; } export function DialogHeader({ children }) { return children; } export function DialogTitle({ children }) { return children; } export function DialogTrigger({ children }) { return children; }",
+        url: "data:text/javascript,export function Dialog({ children }) { return children; } export function DialogClose({ children }) { return children; } export function DialogContent({ children }) { return children; } export function DialogDescription({ children }) { return children; } export function DialogHeader({ children }) { return children; } export function DialogTitle({ children }) { return children; } export function DialogTrigger({ children }) { return children; }",
         shortCircuit: true,
       };
     }
-    if (specifier === "./live-group-editor" && context.parentURL?.endsWith("admin-learning-groups.tsx")) {
-      return { url: "data:text/javascript,export function LiveGroupEditor() { return null; }", shortCircuit: true };
+    if (specifier === "./admin-groups-manager" || specifier === "./live-group-editor") {
+      return nextResolve(`${specifier}.tsx`, context);
     }
-    if (specifier === "./group-admin-actions" && context.parentURL?.endsWith("live-group-editor.tsx")) {
-      return { url: "data:text/javascript,export function saveLearningGroup() { return ''; }", shortCircuit: true };
+    if (specifier === "./group-admin-actions") {
+      return nextResolve("./group-admin-actions.ts", context);
     }
     return nextResolve(specifier, context);
   },
 });
 
-const { saveLearningGroup } = await import("../../src/features/enrollments/group-admin-actions.ts");
+const { deleteLearningGroup, saveLearningGroup } = await import("../../src/features/enrollments/group-admin-actions.ts");
 const { AdminLearningGroups } = await import("../../src/features/enrollments/admin-learning-groups.tsx");
 const editor = await import("../../src/features/enrollments/live-group-editor.tsx");
 
@@ -153,7 +156,7 @@ const group = {
   active: true,
   courses: { title: "الرياضيات" },
   teacher_profiles: { full_name: "أحمد" },
-  group_members: [{ count: 1 }],
+  group_members: [{ student_id: currentMemberId }],
 };
 
 function adminResults() {
@@ -197,7 +200,7 @@ function findNamedElement(node, name) {
   return findNamedElement(node.props?.children, name);
 }
 
-test("group saves use the writable session client and the actor-free RPC contract", async () => {
+test("group saves use the service RPC with the verified administrator as actor", async () => {
   resetAction();
   const input = form({
     name: "  مجموعة الرياضيات  ",
@@ -212,13 +215,14 @@ test("group saves use the writable session client and the actor-free RPC contrac
   });
 
   await assert.rejects(
-    () => saveLearningGroup(null, "", input),
-    (error) => error.destination === `/admin/group-requests?saved=${savedGroupId}`,
+    () => saveLearningGroup(null, "/admin/groups", "", input),
+    (error) => error.destination === `/admin/groups?saved=${savedGroupId}`,
   );
 
-  assert.deepEqual(globalThis.__groupSessionCalls, [true]);
-  assert.equal(globalThis.__groupOwnerCalls, 0);
-  assert.deepEqual(globalThis.__groupRpcCalls, [["session", "save_learning_group", {
+  assert.deepEqual(globalThis.__groupSessionCalls, []);
+  assert.equal(globalThis.__groupOwnerCalls, 1);
+  assert.deepEqual(globalThis.__groupRpcCalls, [["owner", "save_learning_group", {
+    p_actor: adminId,
     p_group: null,
     p_course: courseId,
     p_teacher: teacherId,
@@ -232,19 +236,42 @@ test("group saves use the writable session client and the actor-free RPC contrac
   }]]);
 });
 
+test("group deletion checks the account before calling the service RPC", async () => {
+  resetAction();
+  globalThis.__groupAccount.roles = ["student"];
+  await assert.rejects(
+    () => deleteLearningGroup(groupId, "/admin/groups"),
+    (error) => error.destination === "/account",
+  );
+  assert.deepEqual(globalThis.__groupRpcCalls, []);
+
+  globalThis.__groupAccount.roles = ["admin"];
+  await assert.rejects(
+    () => deleteLearningGroup(groupId, "/admin/groups"),
+    (error) => error.destination === "/admin/groups?message=deleted",
+  );
+  assert.deepEqual(globalThis.__groupRpcCalls, [["owner", "delete_learning_group", { p_actor: adminId, p_group: groupId }]]);
+});
+
 test("admin group options include only active students with authoritative or legacy self enrollment", async () => {
   resetAction();
   const client = adminClient(adminResults());
   globalThis.__groupOwnerClient = client;
 
   const tree = await AdminLearningGroups({ searchParams: Promise.resolve({ group: groupId }) });
-  const editorElement = findNamedElement(tree, "LiveGroupEditor");
-  assert.ok(editorElement);
-  assert.deepEqual(editorElement.props.students, [
+  const manager = findNamedElement(tree, "AdminGroupsManager");
+  assert.ok(manager);
+  assert.equal(manager.props.selectedGroup, groupId);
+  assert.deepEqual(manager.props.students, [
     { id: authoritativeStudentId, name: "طالب موثّق", courseIds: [courseId] },
     { id: legacyStudentId, name: "طالب قديم", courseIds: [courseId] },
     { id: otherStudentId, name: "طالب مقرر آخر", courseIds: [otherCourseId] },
+    { id: currentMemberId, name: "عضو حالي", courseIds: [courseId] },
   ]);
+  const html = renderToStaticMarkup(tree);
+  assert.match(html, /مجموعة الرياضيات/);
+  assert.match(html, /طالب موثّق/);
+  assert.doesNotMatch(html, /عضو حالي/);
   assert.ok(client.calls.some((call) =>
     call[0] === "select" && call[1] === "profiles" && call[2].includes("account_roles!inner(role_code)") &&
     client.calls.some(([kind, table, column, value]) => kind === "eq" && table === "profiles" && column === "status" && value === "active") &&
@@ -261,7 +288,7 @@ test("admin group editor fails closed when enrollment eligibility cannot be load
   globalThis.__groupOwnerClient = adminClient(results);
 
   const tree = await AdminLearningGroups({ searchParams: Promise.resolve({ group: groupId }) });
-  assert.equal(findNamedElement(tree, "LiveGroupEditor"), null);
+  assert.equal(findNamedElement(tree, "AdminGroupsManager"), null);
   assert.match(renderToStaticMarkup(tree), /تعذّر تحميل بيانات المجموعات/);
 });
 

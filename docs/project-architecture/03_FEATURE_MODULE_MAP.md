@@ -5,7 +5,7 @@
 | Authentication, registration and role routing | src/features/auth |
 | Courses, academic catalog and live enrollment | src/features/catalog |
 | Curriculum authoring and learning reader | src/features/content |
-| Group membership and enrollment preview | src/features/enrollments |
+| Learning-group management (`/admin/groups`), group membership and enrollment preview | src/features/enrollments |
 | Schedules and session mutations | src/features/sessions |
 | Attendance reads, actions and fixtures | src/features/attendance |
 | Assignment rules and actions | src/features/assignments |

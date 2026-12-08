@@ -1,10 +1,9 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
-import Link from "next/link";
+import { startTransition, useActionState, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
 import { saveLearningGroup } from "./group-admin-actions";
 
 const groupWeekdays = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"];
@@ -24,22 +23,24 @@ export function invalidStudentSelections(students: StudentOption[], courseId: st
   return [...selectedIds].filter((id) => !eligibleIds.has(id));
 }
 
-export function LiveGroupEditor({ group, courses, teachers, students, memberCount }: {
+export function LiveGroupEditor({ group, courses, teachers, students, memberCount, redirectTo = "/admin/group-requests", openOnMount = Boolean(group) }: {
   group?: EditableGroup; courses: Option[]; teachers: Option[]; students: StudentOption[]; memberCount: number;
+  redirectTo?: "/admin/groups" | "/admin/group-requests"; openOnMount?: boolean;
 }) {
-  const [error, submit, pending] = useActionState(saveLearningGroup.bind(null, group?.id ?? null), "");
+  const [error, submit, pending] = useActionState(saveLearningGroup.bind(null, group?.id ?? null, redirectTo), "");
+  const fieldsId = useId();
   const [search, setSearch] = useState("");
   const [courseId, setCourseId] = useState(group?.course_id ?? "");
   const [selectedStudents, setSelectedStudents] = useState<Set<string>>(() => new Set());
   const [selectionError, setSelectionError] = useState("");
   const availableStudents = studentsForCourse(students, courseId);
   const router = useRouter();
-  const title = group ? "تعديل المجموعة وإضافة طلاب" : "إنشاء مجموعة";
+  const title = group ? "تعديل المجموعة" : "إضافة مجموعة";
   return (
-    <Dialog defaultOpen={Boolean(group)} onOpenChange={(open) => {
-      if (!open && group) router.replace("/admin/group-requests", { scroll: false });
+    <Dialog defaultOpen={openOnMount} onOpenChange={(open) => {
+      if (!open && openOnMount) router.replace(redirectTo, { scroll: false });
     }}>
-      <DialogTrigger asChild><Button variant={group ? "outline" : "default"}>{title}</Button></DialogTrigger>
+      <DialogTrigger asChild><Button variant={group ? "outline" : "default"} aria-label={group ? `تعديل مجموعة ${group.name}` : undefined}>{group ? "تعديل" : title}</Button></DialogTrigger>
       <DialogContent dir="rtl" className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:max-w-2xl sm:p-6">
         <DialogHeader className="pe-12 text-start">
           <DialogTitle>{title}</DialogTitle>
@@ -63,8 +64,8 @@ export function LiveGroupEditor({ group, courses, teachers, students, memberCoun
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-2 text-sm font-semibold">
-              <label htmlFor="learning-group-course">المقرر</label>
-              <select className="field" id="learning-group-course" name="course" value={courseId} onChange={(event) => {
+              <label htmlFor={`${fieldsId}-course`}>المقرر</label>
+              <select className="field" id={`${fieldsId}-course`} name="course" value={courseId} onChange={(event) => {
                 setCourseId(event.target.value);
                 setSelectedStudents(new Set());
                 setSelectionError("");
@@ -75,8 +76,8 @@ export function LiveGroupEditor({ group, courses, teachers, students, memberCoun
               </select>
             </div>
             <div className="grid gap-2 text-sm font-semibold">
-              <label htmlFor="learning-group-teacher">المدرس</label>
-              <select className="field" id="learning-group-teacher" name="teacher" defaultValue={group?.teacher_id ?? ""} required>
+              <label htmlFor={`${fieldsId}-teacher`}>المدرس</label>
+              <select className="field" id={`${fieldsId}-teacher`} name="teacher" defaultValue={group?.teacher_id ?? ""} required>
                 <option value="" disabled>اختار المدرس</option>
                 {teachers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
               </select>
@@ -88,8 +89,8 @@ export function LiveGroupEditor({ group, courses, teachers, students, memberCoun
               <input className="field" type="number" name="fee" min={0} max={999999.99} step="0.01" defaultValue={(group?.fee_minor ?? 0) / 100} required />
             </label>
             <div className="grid gap-2 text-sm font-semibold">
-              <label htmlFor="learning-group-weekday">يوم المجموعة</label>
-              <select className="field" id="learning-group-weekday" name="weekday" defaultValue={group?.weekday ?? ""} required>
+              <label htmlFor={`${fieldsId}-weekday`}>يوم المجموعة</label>
+              <select className="field" id={`${fieldsId}-weekday`} name="weekday" defaultValue={group?.weekday ?? ""} required>
                 <option value="" disabled>اختار اليوم</option>
                 {groupWeekdays.map((day, index) => <option key={day} value={index + 1}>{day}</option>)}
               </select>
@@ -129,7 +130,7 @@ export function LiveGroupEditor({ group, courses, teachers, students, memberCoun
             <Button type="submit" disabled={pending || !courses.length || !teachers.length}>
               {pending ? "جارٍ الحفظ…" : "حفظ المجموعة"}
             </Button>
-            {group && <Button variant="outline" asChild><Link href="/admin/group-requests">رجوع للمجموعات</Link></Button>}
+            <DialogClose asChild><Button type="button" variant="outline" disabled={pending}>إلغاء</Button></DialogClose>
           </div>
         </form>
       </DialogContent>

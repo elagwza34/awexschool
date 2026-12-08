@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { Button } from "@/shared/components/ui/button";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { DeleteUserControl } from "@/dashboards/admin/components/delete-user-control";
 import { AccountStatusControl } from "@/dashboards/admin/components/account-status-control";
@@ -12,6 +11,8 @@ import { AdminTeacherAssignments } from "@/features/teachers/admin-teacher-assig
 import { AddUserDialog } from "@/dashboards/admin/components/add-user-dialog";
 import { formatCount, formatMinorCurrency } from "@/dashboards/admin/components/overview/format";
 import { StructureManager } from "@/dashboards/admin/components/structure-manager";
+import { AdminGroupsManager } from "@/features/enrollments/admin-groups-manager";
+import { loadGroupManagement } from "@/features/enrollments/admin-learning-groups";
 
 const deleteMessages: Record<string, string> = {
   deleted: "تم الحذف بنجاح.",
@@ -53,7 +54,7 @@ const structureTabs = [
 
 type Item = { id: string; label: string; detail?: string; href?: string; userId?: string; tab?: string; status?: string };
 
-export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string; view?: string };
+export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string; view?: string; saved?: string };
 
 export default async function AdministrationModule({ module, searchParams }: {
   module: "approvals" | "people" | "structure" | "groups" | "attendance" | "service" | "system" | "search";
@@ -304,18 +305,14 @@ export default async function AdministrationModule({ module, searchParams }: {
         });
       }
     } else {
-      let read = privileged?.from("learning_groups").select("id,name,active,capacity,courses(title),teacher_profiles(full_name)")
-        .order("name").order("id").range(start, start + pageSize);
-      if (term) read = read?.ilike("name", pattern);
-      if (groupId) read = read?.eq("id", groupId);
-      if (query.active === "1") read = read?.eq("active", true);
-      const result = await read;
-      failed = !result || Boolean(result.error);
-      more = (result?.data?.length ?? 0) > pageSize;
-      for (const row of result?.data?.slice(0, pageSize) ?? []) {
-        const course = row.courses as unknown as { title: string } | null;
-        const teacher = row.teacher_profiles as unknown as { full_name: string } | null;
-        items.push({ id: row.id, label: row.name, detail: [course?.title, teacher?.full_name, row.active ? "نشطة" : "متوقفة", "السعة " + row.capacity].filter(Boolean).join(" · "), href: "/admin/attendance?group=" + row.id });
+      const data = privileged && await loadGroupManagement(privileged, {
+        namePattern: term ? pattern : undefined, groupId, active: query.active === "1", start, end: start + pageSize,
+      });
+      failed = !data;
+      if (data) {
+        more = data.rows.length > pageSize;
+        const saved = uuid.test(query.saved ?? "") ? query.saved : undefined;
+        custom = <AdminGroupsManager key={saved ?? query.message} {...data} rows={data.rows.slice(0, pageSize)} saved={saved} redirectTo="/admin/groups" />;
       }
     }
   } else if (module === "attendance") {
@@ -386,7 +383,6 @@ export default async function AdministrationModule({ module, searchParams }: {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-bold">{title}</h1>
       <div className="flex items-center gap-2">
-        {module === "groups" && <Button asChild><Link href="/admin/group-requests">إضافة مجموعة</Link></Button>}
         {module === "people" && (
           <AddUserDialog
             defaultRole={query.tab && ["student", "parent", "teacher", "admin"].includes(query.tab) ? query.tab : "student"}

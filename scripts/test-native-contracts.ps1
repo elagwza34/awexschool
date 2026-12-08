@@ -54,6 +54,9 @@ try {
     Invoke-FixtureSql reporting024 @('-f', "tests/database/$contract.sql")
     Write-Output "$contract SQL contract PASS"
   }
+  Invoke-FixtureSql reporting024 @('-f', 'supabase/migrations/20261208120000_delete_learning_group.sql')
+  Invoke-FixtureSql reporting024 @('-f', 'tests/database/delete-learning-group.sql')
+  Write-Output 'learning-group deletion SQL contract PASS'
   foreach ($file in 'tests/database/remedial-baseline.sql',
     'supabase/migrations/20261128105156_manage_class_sessions.sql',
     'supabase/migrations/20261201120000_remedial_classes.sql',
