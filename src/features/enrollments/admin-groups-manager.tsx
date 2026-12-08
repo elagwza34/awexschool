@@ -11,6 +11,7 @@ type GroupRow = EditableGroup & {
   course_title: string;
   teacher_name: string;
   member_ids: string[];
+  held_seats: number;
 };
 type Option = { id: string; name: string };
 
@@ -74,6 +75,7 @@ export function AdminGroupsManager({ rows, courses, teachers, students, redirect
                 <dl className="grid gap-2 text-sm">
                   <div className="flex justify-between gap-2"><dt className="text-muted-foreground">المدرس</dt><dd className="font-medium">{group.teacher_name || "—"}</dd></div>
                   <div className="flex justify-between gap-2"><dt className="text-muted-foreground">الطلاب من السعة</dt><dd className="font-medium tabular-nums" dir="ltr">{group.member_ids.length} / {group.capacity}</dd></div>
+                  <div className="flex justify-between gap-2"><dt className="text-muted-foreground">المحجوزة / المتاحة</dt><dd className="font-medium tabular-nums" dir="ltr">{group.held_seats} / {Math.max(0, group.capacity - group.member_ids.length - group.held_seats)}</dd></div>
                   <div className="flex justify-between gap-2"><dt className="text-muted-foreground">الاشتراك</dt><dd className="font-medium tabular-nums">{money.format(group.fee_minor / 100)}</dd></div>
                   <div className="flex justify-between gap-2"><dt className="text-muted-foreground">الموعد بتوقيت القاهرة</dt><dd className="font-medium">{days[group.weekday]} · <bdi>{group.starts_at_local.slice(0, 5)}</bdi></dd></div>
                 </dl>

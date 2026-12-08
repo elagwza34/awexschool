@@ -7,13 +7,15 @@ type GroupRow = EditableGroup & {
   courses: { title: string } | null;
   teacher_profiles: { full_name: string } | null;
   group_members: { student_id: string }[];
+  group_join_requests: { student_id: string; status: string; expires_at: string }[];
 };
 
 export async function loadGroupManagement(client: NonNullable<ReturnType<typeof ownerClient>>, filters: {
   groupId?: string; namePattern?: string; active?: boolean; start?: number; end?: number;
 } = {}) {
   let readGroups = client.from("learning_groups")
-    .select("id,name,course_id,teacher_id,capacity,fee_minor,weekday,starts_at_local,active,courses(title),teacher_profiles(full_name),group_members(student_id)")
+    .select("id,name,course_id,teacher_id,capacity,fee_minor,weekday,starts_at_local,active,courses(title),teacher_profiles(full_name),group_members(student_id),group_join_requests(student_id,status,expires_at)")
+    .in("group_join_requests.status", ["reserved", "paid"])
     .order("name").order("id");
   if (filters.groupId) readGroups = readGroups.eq("id", filters.groupId);
   if (filters.namePattern) readGroups = readGroups.ilike("name", filters.namePattern);
@@ -45,11 +47,18 @@ export async function loadGroupManagement(client: NonNullable<ReturnType<typeof 
     }))
     .filter(({ courseIds }) => courseIds.length > 0);
   if (groups.error || courses.error || teachers.error || students.error || enrollments.error) return null;
+  const now = Date.now();
   return {
-    rows: groups.data.map(({ courses, teacher_profiles, group_members, ...group }) => ({
-      ...group, course_title: courses?.title ?? "", teacher_name: teacher_profiles?.full_name ?? "",
-      member_ids: group_members.map(({ student_id }) => student_id),
-    })),
+    rows: groups.data.map(({ courses, teacher_profiles, group_members, group_join_requests, ...group }) => {
+      const members = new Set(group_members.map(({ student_id }) => student_id));
+      const held = new Set(group_join_requests.filter(({ student_id, status, expires_at }) =>
+        !members.has(student_id) && (status === "paid" || expires_at === "infinity" || Date.parse(expires_at) > now)
+      ).map(({ student_id }) => student_id));
+      return {
+        ...group, course_title: courses?.title ?? "", teacher_name: teacher_profiles?.full_name ?? "",
+        member_ids: [...members], held_seats: held.size,
+      };
+    }),
     courses: courses.data.map(({ id, title }) => ({ id, name: title })),
     teachers: teachers.data.map(({ user_id, teacher_profiles }) => ({ id: user_id, name: teacher_profiles.full_name }))
       .sort((a, b) => a.name.localeCompare(b.name, "ar")),

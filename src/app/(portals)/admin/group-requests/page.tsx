@@ -1,11 +1,14 @@
-﻿import { LiveOperationsSection } from "@/dashboards/shared/live-operations-section";
-
+﻿import AdministrationModule, { type AdminModuleQuery } from "@/dashboards/admin/pages/admin-module";
 import { AdminLearningGroups } from "@/features/enrollments/admin-learning-groups";
 
-export default function Page({ searchParams }: { searchParams: Promise<{ group?: string; saved?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<AdminModuleQuery> }) {
+  const query = await searchParams;
+  if (!query.group && !query.saved) {
+    return <AdministrationModule module="groups" searchParams={Promise.resolve({ ...query, tab: "requests" })} />;
+  }
   return (
-    <LiveOperationsSection role="admin" section="group-requests">
+    <main id="main-content" className="dashboard-width py-5">
       <AdminLearningGroups searchParams={searchParams} />
-    </LiveOperationsSection>
+    </main>
   );
 }

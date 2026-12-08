@@ -13,6 +13,9 @@ import { formatCount, formatMinorCurrency } from "@/dashboards/admin/components/
 import { StructureManager } from "@/dashboards/admin/components/structure-manager";
 import { AdminGroupsManager } from "@/features/enrollments/admin-groups-manager";
 import { loadGroupManagement } from "@/features/enrollments/admin-learning-groups";
+import { reviewGroupSeat } from "@/features/enrollments/live-group-seat-actions";
+import { isGroupReservationExpired } from "@/features/enrollments/live-group-seats";
+import { Button } from "@/shared/components/ui/button";
 
 const deleteMessages: Record<string, string> = {
   deleted: "تم الحذف بنجاح.",
@@ -29,6 +32,9 @@ const deleteMessages: Record<string, string> = {
   duplicate: "الاسم مستخدم بالفعل.",
   "in-use": "لا يمكن الحذف لوجود بيانات مرتبطة بهذا العنصر.",
   failed: "تعذر التنفيذ. تحقق من البيانات وحاول مجددًا.",
+  "group-approved": "تم قبول الطلب وتفعيل عضوية الطالب.",
+  "group-rejected": "تم رفض الطلب وإتاحة المقعد.",
+  "group-review-failed": "تعذرت مراجعة الطلب. تحقق من حالة الطلب والمجموعة.",
 };
 
 const pageSize = 20;
@@ -52,7 +58,7 @@ const structureTabs = [
   { key: "subjects", label: "المواد الدراسية" },
 ];
 
-type Item = { id: string; label: string; detail?: string; href?: string; userId?: string; tab?: string; status?: string };
+type Item = { id: string; label: string; detail?: string; href?: string; userId?: string; tab?: string; status?: string; reviewGroup?: boolean };
 
 export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string; view?: string; saved?: string };
 
@@ -298,10 +304,14 @@ export default async function AdministrationModule({ module, searchParams }: {
       for (const row of (result?.data ?? []).slice(0, pageSize) as unknown as JoinRequestRow[]) {
         const groupRel = Array.isArray(row.learning_groups) ? row.learning_groups[0] : row.learning_groups;
         const studentRel = Array.isArray(row.student) ? row.student[0] : row.student;
+        const expiry = new Date(row.expires_at);
+        const hasExpiry = Number.isFinite(expiry.getTime());
+        const expired = row.status === "reserved" && isGroupReservationExpired(row.expires_at);
         items.push({
           id: row.id,
           label: [studentRel?.display_name, groupRel?.name].filter(Boolean).join(" · ") || "طلب انضمام",
-          detail: [reqStatuses[row.status] ?? row.status, money.format((row.fee_minor ?? 0) / 100), `تقديم الطلب: ${dateFormat.format(new Date(row.created_at))}`, row.reviewed_at ? `المراجعة: ${dateFormat.format(new Date(row.reviewed_at))}` : `انتهاء الحجز: ${dateFormat.format(new Date(row.expires_at))}`].join(" · "),
+          detail: [reqStatuses[expired ? "expired" : row.status] ?? row.status, money.format((row.fee_minor ?? 0) / 100), `تقديم الطلب: ${dateFormat.format(new Date(row.created_at))}`, row.reviewed_at ? `المراجعة: ${dateFormat.format(new Date(row.reviewed_at))}` : hasExpiry && row.status === "reserved" ? `انتهاء الحجز: ${dateFormat.format(expiry)}` : null].filter(Boolean).join(" · "),
+          reviewGroup: row.status === "paid" || (row.status === "reserved" && !expired),
         });
       }
     } else {
@@ -409,7 +419,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     </form>}
     {failed && <p role="alert">تعذر تحميل بعض البيانات. حاول مرة أخرى.</p>}
     {custom ?? (items.length > 0 ? <ul className="divide-y rounded-lg border bg-white">
-      {items.map(({ id, label, detail, href, userId, tab, status }) => <li key={id} className="flex min-w-0 items-start justify-between gap-3 break-words p-4">
+      {items.map(({ id, label, detail, href, userId, tab, status, reviewGroup }) => <li key={id} className="flex min-w-0 flex-wrap items-start justify-between gap-3 break-words p-4">
         <div className="min-w-0">
           {href ? <Link href={href} className="font-semibold underline">{label}</Link> : <p className="font-semibold">{label}</p>}
           {detail && <p className="mt-1 text-sm text-muted-foreground">{detail}</p>}
@@ -420,6 +430,10 @@ export default async function AdministrationModule({ module, searchParams }: {
             <DeleteUserControl userId={userId} tab={tab} name={label} />
           </div>
         )}
+        {reviewGroup && <div className="flex gap-2">
+          <form action={reviewGroupSeat.bind(null, id, true)}><Button type="submit">قبول</Button></form>
+          <form action={reviewGroupSeat.bind(null, id, false)}><Button type="submit" variant="outline">رفض</Button></form>
+        </div>}
       </li>)}
     </ul> : !failed && module !== "approvals" && <p>{module === "search" && term.length < 2
       ? "أدخل حرفين على الأقل للبحث في المقررات المنشورة والمجموعات النشطة." : "لا توجد نتائج مطابقة."}</p>)}

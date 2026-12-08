@@ -135,6 +135,7 @@ function adminClient(results) {
           return builder;
         },
         eq(...args) { calls.push(["eq", table, ...args]); return builder; },
+        in() { return builder; },
         order(...args) { calls.push(["order", table, ...args]); return builder; },
         overrideTypes() { return builder; },
         then(resolve, reject) { return Promise.resolve(result).then(resolve, reject); },
@@ -157,6 +158,11 @@ const group = {
   courses: { title: "الرياضيات" },
   teacher_profiles: { full_name: "أحمد" },
   group_members: [{ student_id: currentMemberId }],
+  group_join_requests: [
+    { student_id: currentMemberId, status: "reserved", expires_at: "infinity" },
+    { student_id: authoritativeStudentId, status: "reserved", expires_at: "infinity" },
+    { student_id: legacyStudentId, status: "reserved", expires_at: "2020-01-01T00:00:00Z" },
+  ],
 };
 
 function adminResults() {
@@ -262,6 +268,7 @@ test("admin group options include only active students with authoritative or leg
   const manager = findNamedElement(tree, "AdminGroupsManager");
   assert.ok(manager);
   assert.equal(manager.props.selectedGroup, groupId);
+  assert.equal(manager.props.rows[0].held_seats, 1);
   assert.deepEqual(manager.props.students, [
     { id: authoritativeStudentId, name: "طالب موثّق", courseIds: [courseId] },
     { id: legacyStudentId, name: "طالب قديم", courseIds: [courseId] },
