@@ -55,13 +55,16 @@ export async function updateRemedialClass(path: string, form: FormData) {
   let selected = uuid.test(id) ? id : "";
   const subject = read("subject");
   const grade = read("grade");
+  const teacher = read("teacher");
   if (client && action === "save" && (!id || selected) && read("name").length >= 3 && read("name").length <= 120 &&
       read("description").length <= 2000 && read("objectives").length <= 2000 && grade && subject &&
       /^\d{4}-\d{2}-\d{2}$/.test(read("start")) && /^\d{4}-\d{2}-\d{2}$/.test(read("end")) &&
-      /^(?:[1-9][0-9]{0,2})$/.test(read("capacity")) && Number(read("capacity")) <= 500) {
+      /^(?:[1-9][0-9]{0,2})$/.test(read("capacity")) && Number(read("capacity")) <= 500 &&
+      (!teacher || uuid.test(teacher))) {
     const result = await client.rpc("remedial_save", {
       p_id: selected || null, p_name: read("name"), p_description: read("description"), p_objectives: read("objectives"),
-      p_grade: grade, p_subject: subject, p_start: read("start"), p_end: read("end"), p_capacity: Number(read("capacity")),
+      p_grade: grade, p_subject: subject, p_start: read("start"), p_end: read("end"),
+      p_capacity: Number(read("capacity")), p_teacher: teacher || null,
     });
     if (!result.error && typeof result.data === "string" && uuid.test(result.data)) {
       selected = result.data;
@@ -80,6 +83,23 @@ export async function updateRemedialClass(path: string, form: FormData) {
       p_user: read("user"), p_capability: read("capability"), p_granted: read("granted") === "1",
     });
     if (!result.error) state = "saved";
+  }
+  redirect(path + "?" + new URLSearchParams({ ...(selected ? { class: selected } : {}), state }));
+}
+
+export async function deleteRemedialClass(path: string, form: FormData) {
+  if (!adminPaths.has(path)) redirect("/account");
+  const read = (name: string) => String(form.get(name) ?? "").trim();
+  const id = read("class");
+  const client = await sessionClient(true);
+  let state = "failed";
+  let selected = "";
+  if (client && uuid.test(id)) {
+    const result = await client.rpc("remedial_delete", { p_class: id });
+    if (!result.error && typeof result.data === "string" && uuid.test(result.data)) {
+      selected = result.data;
+      state = "saved";
+    }
   }
   redirect(path + "?" + new URLSearchParams({ ...(selected ? { class: selected } : {}), state }));
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
-import { openRemedialConversation, updateRemedialClass } from "@/features/remedial-classes/actions";
+import { deleteRemedialClass, openRemedialConversation, updateRemedialClass } from "@/features/remedial-classes/actions";
 import { RemedialSessionSchedule } from "@/features/remedial-classes/session-schedule";
 
 export type RemedialQuery = { class?: string; state?: string; q?: string; edit?: string; name?: string; status?: string; page?: string };
@@ -117,15 +117,17 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   const canOpenConversation = Boolean(selected && selected.status === "active" && !authError && (
     teacherCanViewClass || studentCanViewClass
   ));
-  const [grades, subjects, members, audit, teachers, students] = await Promise.all([
+  const [grades, subjects, formTeachers, members, audit, teachers, students] = await Promise.all([
     showForm ? client.from("grades").select("id,name,stages(name)").order("stage_id").order("position").limit(100) : null,
     showForm ? client.from("subjects").select("id,name").order("name").limit(100) : null,
+    showForm ? client.from("teacher_profiles").select("user_id,full_name,subject_id").order("full_name").limit(100) : null,
     selected && allowed("view") ? client.from("remedial_memberships").select("id,student_id,joined_at,removed_at").eq("class_id", selected.id).order("joined_at", { ascending: false }).limit(100) : null,
     selected && allowed("view") ? client.from("remedial_activity").select("id,event,created_at").eq("class_id", selected.id).order("id", { ascending: false }).limit(30) : null,
     working && allowed("assign") ? client.rpc("remedial_candidates", { p_class: selected.id, p_role: "teacher", p_query: term }) : null,
     working && allowed("members") ? client.rpc("remedial_candidates", { p_class: selected.id, p_role: "student", p_query: term }) : null,
   ]);
   const action = updateRemedialClass.bind(null, path);
+  const deleteAction = deleteRemedialClass.bind(null, path);
   const href = (value: string) => path + "?" + new URLSearchParams({ class: value });
   const listHref = (value: number) => path + "?" + new URLSearchParams({ ...(name ? { name } : {}), ...(statusFilter ? { status: statusFilter } : {}), page: String(value) });
   const date = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" });
@@ -135,8 +137,9 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
     {query.state === "saved" && <p role="status">تم الحفظ.</p>}
     {query.state === "failed" && <p role="alert">تعذّر الحفظ. راجع البيانات والصلاحيات والسعة وحالة الفصل.</p>}
     {query.state === "conversation-unavailable" && <p role="alert">محادثة الفصل غير متاحة لحسابك الآن.</p>}
+    {query.state === "deleted" && <p role="status">تم حذف الفصل.</p>}
     {managing && !allowed("view") && !allowed("create") && <p>تحتاج إلى تفويض لإدارة فصول التقوية.</p>}
-    {[permissions, listing, record, grades, subjects, members, audit, teachers, students].some((result) => result?.error) &&
+    {[permissions, listing, record, grades, subjects, formTeachers, members, audit, teachers, students].some((result) => result?.error) &&
       <p role="alert">تعذّر تحميل بعض بيانات فصول التقوية.</p>}
     {listing?.data && <>
       <form action={path} className="flex flex-wrap items-end gap-2">
@@ -164,6 +167,12 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
         <h2 className="text-xl font-bold">{selected.name}</h2>
         <span>{labels[selected.status]}</span>
         {selected.status === "draft" && allowed("edit") && <Link href={href(selected.id) + "&edit=1"} className="underline">تعديل</Link>}
+        {selected.status === "draft" && allowed("edit") && (
+          <form action={deleteAction} className="inline-flex pe-2">
+            <input type="hidden" name="class" value={selected.id} />
+            <button className="min-h-11 underline text-destructive">حذف الفصل</button>
+          </form>
+        )}
       </div>
       <p className="whitespace-pre-wrap break-words">{selected.description}</p>
       {selected.objectives && <p className="whitespace-pre-wrap break-words">{selected.objectives}</p>}
@@ -231,6 +240,12 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
       <label className={labelStyle}>المادة<select name="subject" required className="field" defaultValue={selected?.subject_id ?? ""}>
         <option value="" disabled>اختر المادة</option>
         {subjects.data.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+      </select></label>
+      <label className={labelStyle}>المدرس (الكابستي)<select name="teacher" className="field" defaultValue={selected?.teacher_id ?? ""}>
+        <option value="" disabled>اختر المدرس</option>
+        {formTeachers?.data?.map((row: { user_id: string; full_name: string; subject_id: string }) => (
+          <option key={row.user_id} value={row.user_id}>{row.full_name}</option>
+        ))}
       </select></label>
       <label className={labelStyle}>السعة<input name="capacity" type="number" required min={1} max={500} className="field" defaultValue={selected?.capacity} /></label>
       <label className={labelStyle}>تاريخ البداية<input name="start" type="date" required className="field" defaultValue={selected?.starts_on} /></label>
