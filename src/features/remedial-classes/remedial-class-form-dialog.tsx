@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, startTransition } from "react";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -52,7 +52,18 @@ export function RemedialClassFormDialog({
   formTeachers,
 }: RemedialClassFormDialogProps) {
   const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
   const label = canEdit ? "تعديل الفصل" : "إنشاء فصل تقوية";
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    startTransition(() => {
+      updateRemedialClass(path, form);
+    });
+    setPending(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -71,10 +82,7 @@ export function RemedialClassFormDialog({
               : "أضف فصل تقوية جديدًا وحدد صفّه ومادته ومدرسه وسعته وتواريخه."}
           </DialogDescription>
         </DialogHeader>
-        <form
-          action={updateRemedialClass.bind(null, path)}
-          className="grid gap-3"
-        >
+        <form onSubmit={handleSubmit} className="grid gap-3">
           <input type="hidden" name="operation" value="save" />
           <input
             type="hidden"
@@ -188,7 +196,9 @@ export function RemedialClassFormDialog({
             />
           </label>
           <DialogFooter>
-            <Button type="submit">حفظ الفصل</Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? "جارٍ الحفظ…" : "حفظ الفصل"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
