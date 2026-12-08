@@ -53,7 +53,7 @@ $$;
 
 -- Delete a draft remedial class and all its related records (memberships, sessions, activity).
 -- Only draft classes can be deleted. Requires the edit capability.
-create function public.remedial_delete(p_class uuid) returns uuid language plpgsql security definer set search_path='' as $$
+create or replace function public.remedial_delete(p_class uuid) returns uuid language plpgsql security definer set search_path='' as $$
 declare c public.remedial_classes; result uuid;
 begin
   if not liveschool_internal.remedial_allowed('edit') then raise insufficient_privilege; end if;
