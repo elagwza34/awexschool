@@ -102,22 +102,22 @@ export function SessionManagementView({
                 : "أضف حصة جديدة واختر المجموعة والمدرس والموعد والمدة."}
             </DialogDescription>
           </DialogHeader>
-          {editing && (
-            <SessionEditor
-              groups={groups}
-              item={{
-                id: editing.id,
-                title: editing.title,
-                groupId: editing.groupId,
-                starts: cairoSessionInput(new Date(editing.starts_at)),
-                duration: Math.round(
-                  (new Date(editing.ends_at).getTime() -
-                    new Date(editing.starts_at).getTime()) /
-                    60000,
-                ),
-              }}
-            />
-          )}
+          <SessionEditor
+            groups={groups}
+            item={editing
+              ? {
+                  id: editing.id,
+                  title: editing.title,
+                  groupId: editing.groupId,
+                  starts: cairoSessionInput(new Date(editing.starts_at)),
+                  duration: Math.round(
+                    (new Date(editing.ends_at).getTime() -
+                      new Date(editing.starts_at).getTime()) /
+                      60000,
+                  ),
+                }
+              : undefined}
+          />
         </DialogContent>
       </Dialog>
     </section>
