@@ -137,7 +137,11 @@ export function RoleWeekCalendar({
             </div>
           </div>
         </div>
-        <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+        <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+          <div>
+            <label htmlFor="schedule-calendar-date" className="mb-2 block text-xs font-bold">انتقل إلى تاريخ</label>
+            <input id="schedule-calendar-date" type="date" className="field text-sm" value={date} dir="ltr" onChange={(e) => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) setDate(e.target.value); }} />
+          </div>
           <div>
             <label htmlFor="schedule-calendar-course" className="mb-2 block text-xs font-bold">تصفية حسب المقرر</label>
             <select id="schedule-calendar-course" className="field text-sm" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
@@ -145,14 +149,7 @@ export function RoleWeekCalendar({
               {calendarCourses.map((entry) => <option key={entry.courseId} value={entry.courseId}>{entry.courseId}</option>)}
             </select>
           </div>
-          <div>
-            <label htmlFor="schedule-calendar-date" className="mb-2 block text-xs font-bold">انتقل إلى تاريخ</label>
-            <input id="schedule-calendar-date" type="date" className="field text-sm" value={date} dir="ltr" onChange={(e) => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) setDate(e.target.value); }} />
-          </div>
-          <p role="status" className="pb-3 text-xs text-muted-foreground">{visible.length} حصص في {view === "week" ? "الأسبوع" : "اليوم"} · توقيت القاهرة</p>
-        </div>
-        {!isLearner && (
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          {!isLearner && (
             <div>
               <label htmlFor="schedule-calendar-status" className="mb-2 block text-xs font-bold">حالة الحصة</label>
               <select id="schedule-calendar-status" className="field" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
@@ -161,8 +158,9 @@ export function RoleWeekCalendar({
                 <option value="cancelled">ملغاة</option>
               </select>
             </div>
-          </div>
-        )}
+          )}
+          <p role="status" className="pb-3 text-xs text-muted-foreground col-span-full">{visible.length} حصص في {view === "week" ? "الأسبوع" : "اليوم"} · توقيت القاهرة</p>
+        </div>
         <div className="mt-4 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
           <Badge>بيانات حقيقية · Africa/Cairo</Badge>
           <span>اضغط على الحصة لعرض التفاصيل.</span>
