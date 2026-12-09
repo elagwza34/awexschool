@@ -17,17 +17,30 @@ function assignmentResult(path: string, form: FormData, assignment: string, stat
 export async function publishPortalAssignment(form: FormData) {
   const account = await getAccount();
   const client = ownerClient();
-  if (!client || !account?.roles.includes("teacher")) redirect("/account");
-  const scope = await assignmentScope(client, "teacher", account.user.id);
+  if (!client || !account?.roles.some((r) => r === "teacher" || r === "admin" || r === "owner")) redirect("/account");
   const title = read(form, "title");
   const instructions = read(form, "instructions");
   const course = read(form, "course");
   const due = read(form, "due");
-  if (scope.error || !uuid.test(course) || !scope.ids?.includes(course) || title.length < 3 || title.length > 160 ||
-    instructions.length < 5 || instructions.length > 5000 || (due && !/^\d{4}-\d{2}-\d{2}$/.test(due))) redirect("/teacher/assignments?message=failed");
+  const isTeacher = account.roles.includes("teacher");
+  let scopeOk = false;
+  if (isTeacher) {
+    const scope = await assignmentScope(client, "teacher", account.user.id);
+    scopeOk = !scope.error && uuid.test(course) && Boolean(scope.ids?.includes(course));
+  } else {
+    const { data: courseRow, error: courseError } = await client
+      .from("courses").select("id").eq("id", course).eq("status", "published").maybeSingle();
+    scopeOk = !courseError && Boolean(courseRow) && uuid.test(course);
+  }
+  if (!scopeOk || title.length < 3 || title.length > 160 ||
+    instructions.length < 5 || instructions.length > 5000 || (due && !/^\d{4}-\d{2}-\d{2}$/.test(due))) {
+    const path = isTeacher ? "/teacher/assignments" : "/admin/assignments";
+    redirect(`${path}?message=failed`);
+  }
   const result = await client.from("course_assignments").insert({ course_id: course, title, instructions, due_on: due || null })
     .select("id").single();
-  redirect(`/teacher/assignments?message=${mutationOutcome(result) === "saved" ? "saved" : "failed"}`);
+  const path = isTeacher ? "/teacher/assignments" : "/admin/assignments";
+  redirect(`${path}?message=${mutationOutcome(result) === "saved" ? "saved" : "failed"}`);
 }
 
 export async function submitPortalAssignment(id: string, form: FormData) {

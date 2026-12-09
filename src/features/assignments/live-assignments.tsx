@@ -23,7 +23,15 @@ export async function LiveAssignments({ role, reviews = false, searchParams }: {
   if (selected) assignmentQuery = assignmentQuery.eq("id", selected);
   const [assignmentResult, courseResult] = await Promise.all([
     selected === null || scope.error || scope.ids?.length === 0 ? null : assignmentQuery,
-    role === "teacher" && !reviews && scope.ids?.length ? client.from("courses").select("id,title").in("id", scope.ids).order("title") : null,
+    !reviews
+      ? role === "teacher"
+        ? scope.ids?.length
+          ? client.from("courses").select("id,title").in("id", scope.ids).eq("status", "published").order("title")
+          : null
+        : role === "admin"
+          ? client.from("courses").select("id,title").eq("status", "published").order("title")
+          : null
+      : null,
   ]);
   const assignments = assignmentResult?.data ?? [];
   const today = cairoDate();
