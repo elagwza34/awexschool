@@ -6,6 +6,7 @@ import { QuickActionsPanel } from "./quick-actions-panel";
 import { ManagementOverviewGrid } from "./management-overview-grid";
 import { RecentActivityPanel } from "./recent-activity-panel";
 import { NotificationsPreviewPanel } from "./notifications-preview-panel";
+import AttendanceOverviewCard from "@/features/attendance/components/AttendanceOverviewCard";
 import type { OverviewData } from "./types";
 
 export function AdminOverviewDashboard({ data }: { data: OverviewData }) {
@@ -18,6 +19,8 @@ export function AdminOverviewDashboard({ data }: { data: OverviewData }) {
       <DashboardHeader range={data.range} />
 
       <DashboardKpiGrid cards={data.kpis} />
+
+      <AttendanceOverviewCard />
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">

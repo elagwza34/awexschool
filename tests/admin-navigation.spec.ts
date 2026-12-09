@@ -24,3 +24,10 @@ test("the admin schedule login gate passes accessibility checks", async ({ page 
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test("the admin attendance login gate passes accessibility checks", async ({ page }) => {
+  await page.goto("/admin/attendance");
+  await expect(page).toHaveURL((url) => url.pathname === "/login" && url.searchParams.get("next") === "/admin/attendance");
+  const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(scan.violations).toEqual([]);
+});
