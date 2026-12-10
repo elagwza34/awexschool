@@ -1,5 +1,6 @@
+import { embeddedRelation } from "./embedded-relation";
 import { ownerClient } from "@/lib/supabase/server";
-import { resolveDateRange, type AttendancePeriod, type DateRange } from "./admin-attendance-data";
+import { attendanceQueryBounds, resolveDateRange, type AttendancePeriod, type DateRange } from "./attendance-period";
 import type { StudentAttendanceSummary, TeacherAttendanceSummary } from "./admin-attendance-data";
 
 export interface StudentListFilters {
@@ -37,23 +38,23 @@ export async function loadStudentList(filters: StudentListFilters): Promise<Stud
   let query = client
     .from("group_members")
     .select(
-      `student_id, profiles(display_name), learning_groups(id, name, stage_id, grade_id, course_id),
-      stages(name), grades(name)`
+      `student_id, profiles!inner(display_name,status), learning_groups!inner(id,name,active,courses!inner(grades!inner(id,name,stage_id,stages(name))))`,
+      { count: "exact" }
     )
-    .eq("active", true);
+    .eq("learning_groups.active", true).eq("profiles.status", "active");
 
-  if (filters.stageId) query = query.eq("learning_groups.stage_id", filters.stageId);
-  if (filters.gradeId) query = query.eq("learning_groups.grade_id", filters.gradeId);
+  if (filters.stageId) query = query.eq("learning_groups.courses.grades.stage_id", filters.stageId);
+  if (filters.gradeId) query = query.eq("learning_groups.courses.grades.id", filters.gradeId);
   if (filters.groupId) query = query.eq("group_id", filters.groupId);
   if (filters.search) {
     query = query.ilike("profiles.display_name", `%${filters.search}%`);
   }
 
-  const { data, error, count } = await query.range(start, start + pageSize);
+  const { data, error, count } = await query.order("student_id").order("group_id").range(start, start + pageSize - 1);
 
   if (error) return { students: [], total: 0, page, pageSize, error: true };
 
-  const rows = (data ?? []) as Array<any>;
+  const rows = data ?? [];
   const studentIds = [...new Set(rows.map((r) => r.student_id))];
 
   const summaries: StudentAttendanceSummary[] = [];
@@ -63,8 +64,8 @@ export async function loadStudentList(filters: StudentListFilters): Promise<Stud
       .from("session_attendance")
       .select("session_id, student_id, status, marked_at")
       .in("student_id", studentIds)
-      .gte("marked_at", `${from}T00:00:00Z`)
-      .lte("marked_at", `${to}T23:59:59Z`);
+      .gte("marked_at", attendanceQueryBounds(from, to).start)
+      .lt("marked_at", attendanceQueryBounds(from, to).end);
 
     if (!attError) {
       const records = (att ?? []) as Array<{ session_id: string; student_id: string; status: string; marked_at: string }>;
@@ -90,10 +91,10 @@ export async function loadStudentList(filters: StudentListFilters): Promise<Stud
 
         summaries.push({
           studentId: row.student_id,
-          studentName: row.profiles?.display_name ?? "طالب",
-          stageName: row.stages?.name ?? null,
-          gradeName: row.grades?.name ?? null,
-          groupName: row.learning_groups?.name ?? null,
+          studentName: embeddedRelation(row.profiles)?.display_name ?? "طالب",
+          stageName: embeddedRelation(embeddedRelation(embeddedRelation(embeddedRelation(row.learning_groups)?.courses)?.grades)?.stages)?.name ?? null,
+          gradeName: embeddedRelation(embeddedRelation(embeddedRelation(row.learning_groups)?.courses)?.grades)?.name ?? null,
+          groupName: embeddedRelation(row.learning_groups)?.name ?? null,
           totalEligible,
           presentCount: stats.present,
           absentCount: stats.absent,
@@ -148,32 +149,31 @@ export async function loadTeacherList(filters: TeacherListFilters): Promise<Teac
   let query = client
     .from("profiles")
     .select(
-      `user_id, display_name, account_roles(role_code),
-      teacher_profiles(full_name, specialization),
-      learning_groups!inner(id, name, stage_id, grade_id, course_id, teacher_id),
-      stages(name), grades(name), subjects(name)`
+      `user_id, display_name, account_roles!inner(role_code),
+      teacher_profiles!inner(full_name, subjects(name), learning_groups(id,name,courses!inner(grades!inner(id,stage_id))))`,
+      { count: "exact" }
     )
     .eq("account_roles.role_code", "teacher")
     .eq("status", "active")
-    .order("display_name");
+    .order("display_name").order("user_id");
 
-  if (filters.stageId) query = query.eq("learning_groups.stage_id", filters.stageId);
-  if (filters.gradeId) query = query.eq("learning_groups.grade_id", filters.gradeId);
-  if (filters.groupId) query = query.eq("learning_groups.group_id", filters.groupId);
+  if (filters.stageId) query = query.eq("teacher_profiles.learning_groups.stage_id", filters.stageId);
+  if (filters.gradeId) query = query.eq("teacher_profiles.learning_groups.grade_id", filters.gradeId);
+  if (filters.groupId) query = query.eq("teacher_profiles.learning_groups.id", filters.groupId);
 
-  const { data, error, count } = await query.range(start, start + pageSize);
+  const { data, error, count } = await query.range(start, start + pageSize - 1);
 
   if (error) return { teachers: [], total: 0, page, pageSize, error: true };
 
-  const rows = (data ?? []) as Array<any>;
+  const rows = data ?? [];
   const teachers: TeacherAttendanceSummary[] = [];
   const now = new Date();
 
   const teacherMap = new Map<string, { name: string; subject: string | null; groups: Set<string> }>();
   for (const row of rows) {
     const tid = row.user_id;
-    const existing = teacherMap.get(tid) ?? { name: row.teacher_profiles?.full_name ?? row.display_name ?? "مدرس", subject: row.subjects?.name ?? null, groups: new Set<string>() };
-    if (row.learning_groups?.name) existing.groups.add(row.learning_groups.name);
+    const existing = teacherMap.get(tid) ?? { name: embeddedRelation(row.teacher_profiles)?.full_name ?? row.display_name ?? "مدرس", subject: embeddedRelation(embeddedRelation(row.teacher_profiles)?.subjects)?.name ?? null, groups: new Set<string>() };
+    for (const group of embeddedRelation(row.teacher_profiles)?.learning_groups ?? []) existing.groups.add(group.name);
     teacherMap.set(tid, existing);
   }
 
@@ -182,8 +182,8 @@ export async function loadTeacherList(filters: TeacherListFilters): Promise<Teac
       .from("class_sessions")
       .select("id, starts_at, status")
       .eq("teacher_id", teacherId)
-      .gte("starts_at", `${from}T00:00:00Z`)
-      .lte("starts_at", `${to}T23:59:59Z`);
+      .gte("starts_at", attendanceQueryBounds(from, to).start)
+      .lt("starts_at", attendanceQueryBounds(from, to).end);
 
     if (sessionsError) continue;
 

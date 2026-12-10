@@ -53,10 +53,10 @@ export async function submitPortalAssignment(id: string, form: FormData) {
   if (!client || !account?.roles.includes("student")) redirect("/account");
   const response = read(form, "response");
   const [assignment, scope] = await Promise.all([
-    client.from("course_assignments").select("course_id,due_on").eq("id", id).maybeSingle(),
+    client.from("course_assignments").select("course_id,due_on,archived_at").eq("id", id).maybeSingle(),
     assignmentScope(client, "student", account.user.id),
   ]);
-  if (assignment.error || scope.error || !uuid.test(id) || !assignment.data ||
+  if (assignment.error || scope.error || !uuid.test(id) || !assignment.data || assignment.data.archived_at ||
       !scope.ids?.includes(assignment.data.course_id) || (assignment.data.due_on && assignment.data.due_on < cairoDate()) ||
       !response || response.length > 10000) redirect(assignmentResult("/student/assignments", form, id, "failed"));
   const result = await client.from("course_assignment_submissions")
@@ -84,7 +84,9 @@ export async function updatePortalAssignment(assignmentId: string, form: FormDat
   const account = await getAccount();
   const client = ownerClient();
   if (!client || !account?.roles.some((r) => r === "teacher" || r === "admin" || r === "owner")) redirect("/account");
-  if (!uuid.test(assignmentId)) redirect("/admin/assignments?message=failed");
+  const path = account.roles.some((role) => role === "admin" || role === "owner")
+    ? "/admin/assignments" : "/teacher/assignments";
+  if (!uuid.test(assignmentId)) redirect(`${path}?message=failed`);
 
   const title = read(form, "title");
   const instructions = read(form, "instructions");
@@ -106,19 +108,21 @@ export async function updatePortalAssignment(assignmentId: string, form: FormDat
 
   if (!canEdit || title.length < 3 || title.length > 160 ||
     instructions.length < 5 || instructions.length > 5000 || (due && !/^\d{4}-\d{2}-\d{2}$/.test(due))) {
-    redirect("/admin/assignments?message=failed");
+    redirect(`${path}?message=failed`);
   }
 
-  const { error: updError } = await client.from("course_assignments").update({ title, instructions, due_on: due || null })
-    .eq("id", assignmentId);
-  redirect(`/admin/assignments?message=${updError ? "failed" : "saved"}`);
+  const result = await client.from("course_assignments").update({ title, instructions, due_on: due || null })
+    .eq("id", assignmentId).select("id").maybeSingle();
+  redirect(`${path}?message=${mutationOutcome(result)}`);
 }
 
 export async function deletePortalAssignment(assignmentId: string) {
   const account = await getAccount();
   const client = ownerClient();
   if (!client || !account?.roles.some((r) => r === "teacher" || r === "admin" || r === "owner")) redirect("/account");
-  if (!uuid.test(assignmentId)) redirect("/admin/assignments?message=failed");
+  const path = account.roles.some((role) => role === "admin" || role === "owner")
+    ? "/admin/assignments" : "/teacher/assignments";
+  if (!uuid.test(assignmentId)) redirect(`${path}?message=failed`);
 
   const isAdminOrOwner = account.roles.some((r) => r === "admin" || r === "owner");
   let canDelete = false;
@@ -135,16 +139,19 @@ export async function deletePortalAssignment(assignmentId: string) {
     canDelete = !scope.error && !ass.error && Boolean(courseId) && Boolean(scope.ids?.includes(courseId));
   }
 
-  if (!canDelete) redirect("/admin/assignments?message=failed");
-  const { error: delError } = await client.from("course_assignments").delete().eq("id", assignmentId);
-  redirect(`/admin/assignments?message=${delError ? "failed" : "saved"}`);
+  if (!canDelete) redirect(`${path}?message=failed`);
+  const result = await client.from("course_assignments").delete().eq("id", assignmentId).select("id").maybeSingle();
+  const message = result.error?.code === "23503" ? "has-submissions" : mutationOutcome(result);
+  redirect(`${path}?message=${message}`);
 }
 
 export async function archivePortalAssignment(assignmentId: string, archive: boolean) {
   const account = await getAccount();
   const client = ownerClient();
   if (!client || !account?.roles.some((r) => r === "teacher" || r === "admin" || r === "owner")) redirect("/account");
-  if (!uuid.test(assignmentId)) redirect("/admin/assignments?message=failed");
+  const path = account.roles.some((role) => role === "admin" || role === "owner")
+    ? "/admin/assignments" : "/teacher/assignments";
+  if (!uuid.test(assignmentId)) redirect(`${path}?message=failed`);
 
   const isAdminOrOwner = account.roles.some((r) => r === "admin" || r === "owner");
   let canArchive = false;
@@ -161,9 +168,9 @@ export async function archivePortalAssignment(assignmentId: string, archive: boo
     canArchive = !scope.error && !ass.error && Boolean(courseId) && Boolean(scope.ids?.includes(courseId));
   }
 
-  if (!canArchive) redirect("/admin/assignments?message=failed");
-  const { error: archError } = await client.from("course_assignments")
+  if (!canArchive) redirect(`${path}?message=failed`);
+  const result = await client.from("course_assignments")
     .update({ archived_at: archive ? new Date().toISOString() : null })
-    .eq("id", assignmentId);
-  redirect(`/admin/assignments?message=${archError ? "failed" : "saved"}`);
+    .eq("id", assignmentId).select("id").maybeSingle();
+  redirect(`${path}?message=${mutationOutcome(result)}`);
 }

@@ -75,7 +75,7 @@ export async function saveStructureItem(form: FormData) {
 
 // Server-side upload (service_role) so image storage does not depend on
 // browser storage RLS. Never throws/redirects: always returns a serializable
-// result so the client can show the exact reason.
+// result so the client can distinguish validation and availability errors.
 export async function uploadStageImage(
   form: FormData,
 ): Promise<{ path?: string; error?: string }> {
@@ -89,17 +89,23 @@ export async function uploadStageImage(
       return { error: "invalid" };
     const blob = file as File;
     if (blob.size === 0 || blob.size > 5_242_880) return { error: "invalid" };
-    const ext = (blob.name.split(".").pop() ?? "png").toLowerCase();
-    const safeExt = ["png", "jpg", "jpeg", "webp"].includes(ext) ? ext : "png";
-    const path = `stages/${randomUUID()}.${safeExt}`;
     const bytes = Buffer.from(await blob.arrayBuffer());
+    const format = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+      ? { ext: "png", type: "image/png" }
+      : bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255]))
+        ? { ext: "jpg", type: "image/jpeg" }
+        : bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP"
+          ? { ext: "webp", type: "image/webp" }
+          : null;
+    if (!format || (blob.type && blob.type !== format.type)) return { error: "invalid" };
+    const path = `stages/${randomUUID()}.${format.ext}`;
     const { error } = await admin.storage
       .from("stage-images")
-      .upload(path, bytes, { upsert: true, contentType: blob.type || "image/png" });
-    if (error) return { error: `storage: ${error.message}` };
+      .upload(path, bytes, { contentType: format.type });
+    if (error) return { error: "failed" };
     return { path };
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : "failed" };
+  } catch {
+    return { error: "failed" };
   }
 }
 

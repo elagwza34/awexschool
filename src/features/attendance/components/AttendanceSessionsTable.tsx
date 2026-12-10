@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { AttendanceStatusBadge } from "./AttendanceStatusBadge";
-import { cn } from "@/shared/utils/class-names";
 
 export interface SessionRow {
   id: string;
@@ -30,7 +29,7 @@ export interface AttendanceSessionsTableProps {
   total: number;
   page: number;
   pageSize: number;
-  onPageChange?: (page: number) => void;
+  pageHref: string;
   loading?: boolean;
   error?: boolean;
 }
@@ -57,7 +56,7 @@ export function AttendanceSessionsTable({
   total,
   page,
   pageSize,
-  onPageChange,
+  pageHref,
   loading,
   error,
 }: AttendanceSessionsTableProps) {
@@ -157,22 +156,20 @@ export function AttendanceSessionsTable({
           </div>
           <div className="flex items-center gap-1">
             {page > 1 && (
-              <button
-                onClick={() => onPageChange?.(page - 1)}
+              <Link
+                href={pageHref + (page - 1)}
                 className="min-h-10 min-w-10 flex items-center justify-center rounded-md border border-border px-2 text-sm hover:bg-secondary disabled:opacity-50 disabled:pointer-events-none"
-                disabled={page <= 1}
               >
                 السابق
-              </button>
+              </Link>
             )}
             {page < totalPages && (
-              <button
-                onClick={() => onPageChange?.(page + 1)}
+              <Link
+                href={pageHref + (page + 1)}
                 className="min-h-10 min-w-10 flex items-center justify-center rounded-md border border-border px-2 text-sm hover:bg-secondary disabled:opacity-50 disabled:pointer-events-none"
-                disabled={page >= totalPages}
               >
                التالي
-              </button>
+              </Link>
             )}
           </div>
         </nav>

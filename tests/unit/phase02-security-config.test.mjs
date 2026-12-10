@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { defaultRequestBodyLimit, requestBodyLimit, structureUploadBodyLimit } from "../../src/config/request-body-limits.ts";
 
 const { default: config } = await import("../../next.config.ts");
 
@@ -21,6 +22,11 @@ test("normal application responses receive a centralized security header policy"
   assert.match(headers["permissions-policy"], /camera=\(\)/);
 });
 
-test("proxy request buffering retains one byte beyond the Server Action body limit", () => {
-  assert.equal(config.experimental?.proxyClientMaxBodySize, 1024 * 1024 + 1);
+test("proxy retains one extra byte and grants upload headroom only to structure", () => {
+  assert.equal(defaultRequestBodyLimit, 1024 * 1024);
+  assert.equal(requestBodyLimit("/login"), defaultRequestBodyLimit);
+  assert.equal(requestBodyLimit("/admin/structure/other"), defaultRequestBodyLimit);
+  assert.ok(requestBodyLimit("/admin/structure") > 5 * 1024 * 1024);
+  assert.equal(config.experimental?.serverActions?.bodySizeLimit, structureUploadBodyLimit);
+  assert.equal(config.experimental?.proxyClientMaxBodySize, structureUploadBodyLimit + 1);
 });

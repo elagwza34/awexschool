@@ -6,7 +6,6 @@ import { staffSections } from "@/features/support/staff-data";
 
 export const dashboardRoles = [
   { role: "admin", label: "الإدارة" },
-  { role: "admin", label: "لوحة الإدارة" },
   { role: "manager", label: "لوحة المدير" },
   { role: "support", label: "لوحة الدعم الفني" },
   { role: "customer_service", label: "لوحة خدمة العملاء" },

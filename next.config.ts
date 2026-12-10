@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { structureUploadBodyLimit } from "./src/config/request-body-limits.ts";
 
 function supabaseConnections() {
   try {
@@ -21,7 +22,8 @@ const nextConfig: NextConfig = {
     cpus: 2,
     workerThreads: false,
     // One extra byte lets the proxy distinguish an oversized body from Next's truncated clone.
-    proxyClientMaxBodySize: 50 * 1024 * 1024 + 1,
+    proxyClientMaxBodySize: structureUploadBodyLimit + 1,
+    serverActions: { bodySizeLimit: structureUploadBodyLimit },
   },
   async headers() {
     return [{

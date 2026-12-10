@@ -39,6 +39,18 @@ registerHooks({
     if (specifier === "./assignment-selection") {
       return { url: new URL("../../src/features/assignments/assignment-selection.ts", import.meta.url).href, shortCircuit: true };
     }
+    if (specifier === "./admin-assignment-create-dialog" || specifier === "./assignment-notice") {
+      return {
+        url: "data:text/javascript,export function AdminAssignmentCreateDialog() {} export function AssignmentNotice() {}",
+        shortCircuit: true,
+      };
+    }
+    if (specifier === "./admin-assignment-card") {
+      return {
+        url: "data:text/javascript,export function AdminAssignmentCard() { return null; }",
+        shortCircuit: true,
+      };
+    }
     if (specifier === "next/navigation") {
       return { url: "data:text/javascript,export function redirect() { throw new Error('unexpected redirect'); }", shortCircuit: true };
     }
@@ -84,6 +96,10 @@ function client() {
         select() { return builder; },
         order() { return builder; },
         limit() { return builder; },
+        is(column, value) {
+          if (table === "course_assignments") globalThis.__assignmentFilters.push([column, value]);
+          return builder;
+        },
         in(column, values) {
           if (table === "course_assignment_submissions") globalThis.__assignmentFilters.push([column, values]);
           return builder;
@@ -95,8 +111,8 @@ function client() {
         then(resolve, reject) {
           globalThis.__assignmentExecutions.push(table);
           const data = table === "course_assignments"
-            ? [{ id: assignmentId, title: "Assignment", instructions: "Instructions", due_on: null }]
-            : [{ assignment_id: assignmentId, student_id: childId, response: "Private response", feedback: null, profiles: { display_name: "Child" } }];
+            ? [{ id: assignmentId, title: "Assignment", instructions: "Instructions", due_on: null, archived_at: "2026-12-10T10:00:00Z" }]
+            : [{ assignment_id: assignmentId, student_id: childId, response: "Private response", feedback: "Historical feedback", profiles: { display_name: "Child" } }];
           return Promise.resolve({ data, error: null }).then(resolve, reject);
         },
       };
@@ -110,7 +126,7 @@ async function render(students, assignment) {
   globalThis.__assignmentExecutions = [];
   globalThis.__assignmentFilters = [];
   globalThis.__assignmentClient = client();
-  await LiveAssignments({ role: "parent", searchParams: Promise.resolve({ assignment }) });
+  return LiveAssignments({ role: "parent", searchParams: Promise.resolve({ assignment }) });
 }
 
 test("parent assignment views do not execute submission reads without linked children", async () => {
@@ -136,4 +152,13 @@ test("assignment links intersect the record filter with learner scope", async ()
 test("a repeated assignment parameter does not fall back to loading all records", async () => {
   await render([childId], [assignmentId, assignmentId]);
   assert.deepEqual(globalThis.__assignmentExecutions, []);
+});
+
+test("linked parents can still see feedback on archived assignments", async () => {
+  const result = await render([childId], assignmentId);
+  assert.equal(globalThis.__assignmentFilters.some(([column]) => column === "archived_at"), false);
+  assert.ok(globalThis.__assignmentFilters.some(([column, values]) =>
+    column === "student_id" && values.length === 1 && values[0] === childId));
+  assert.match(JSON.stringify(result), /Historical feedback/);
+  assert.doesNotMatch(JSON.stringify(result), /Private response/);
 });

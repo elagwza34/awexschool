@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { loadAttendanceKPIs } from "@/features/attendance/lib/admin-attendance-data";
-import type { AttendancePeriod } from "@/features/attendance/lib/admin-attendance-data";
 
 export default async function AttendanceOverviewCard() {
   const { kpis, error } = await loadAttendanceKPIs("last7");

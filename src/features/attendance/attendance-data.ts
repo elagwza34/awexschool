@@ -83,13 +83,19 @@ export async function loadAttendanceData(client: SupabaseClient, {
 }): Promise<AttendanceData> {
   if (sessionId !== undefined && (typeof sessionId !== "string" || !isUuid(sessionId))) return { state: "error" };
   if (role === "teacher") {
-    const { data, error } = await client.from("class_sessions").select("id,group_id,title,starts_at")
-      .eq("teacher_id", userId).lte("starts_at", now.toISOString()).neq("status", "cancelled")
+    const scopedSessions = () => client.from("class_sessions").select("id,group_id,title,starts_at")
+      .eq("teacher_id", userId).lte("starts_at", now.toISOString()).neq("status", "cancelled");
+    const { data, error } = await scopedSessions()
       .order("starts_at", { ascending: false }).limit(50);
     if (error) return { state: "error" };
     const sessions = (data ?? []) as AttendanceSession[];
-    const selected = sessionId ? sessions.find(({ id }) => id === sessionId) : sessions[0];
-    if (sessionId && !selected) return { state: "error" };
+    let selected = sessionId ? sessions.find(({ id }) => id === sessionId) : sessions[0];
+    if (sessionId && !selected) {
+      const requested = await scopedSessions().eq("id", sessionId).maybeSingle();
+      if (requested.error || !requested.data) return { state: "error" };
+      selected = requested.data;
+      sessions.push(selected);
+    }
     if (!selected) return { state: "empty" };
     const snapshot = await client.from("session_roster_snapshots").select("session_id")
       .eq("session_id", selected.id).maybeSingle();

@@ -27,7 +27,6 @@ export async function LiveAssignments({ role, reviews = false, searchParams }: {
     .limit(50);
   if (scope.ids?.length) assignmentQuery = assignmentQuery.in("course_id", scope.ids);
   if (selected) assignmentQuery = assignmentQuery.eq("id", selected);
-  assignmentQuery = assignmentQuery.is("archived_at", null);
   const [assignmentResult, courseResult] = await Promise.all([
     selected === null || scope.error || scope.ids?.length === 0 ? null : assignmentQuery,
     !reviews
@@ -50,6 +49,13 @@ export async function LiveAssignments({ role, reviews = false, searchParams }: {
   const canReadSubmissions = reviews || role === "student" || (role === "parent" && Boolean(scope.students?.length));
   const submissionResult = ids.length && canReadSubmissions ? await submissionQuery : null;
   const submissions = submissionResult?.data ?? [];
+  const cardSubmissions = role === "parent"
+    ? submissions.map((submission) => ({ ...submission, response: "" }))
+    : submissions;
+  const submittedAssignmentIds = new Set(submissions.map(({ assignment_id }) => assignment_id));
+  const visibleAssignments = role === "student" || role === "parent"
+    ? assignments.filter(({ id, archived_at }) => !archived_at || submittedAssignmentIds.has(id))
+    : assignments;
   const failed = scope.error || assignmentResult?.error || courseResult?.error || submissionResult?.error;
 
   return <main id="main-content" className="dashboard-width space-y-5 py-5">
@@ -83,17 +89,16 @@ export async function LiveAssignments({ role, reviews = false, searchParams }: {
       }) : !failed && <p className="soft-card p-5">لسه مفيش تسليمات للمراجعة.</p>}
     </section> : (
       <ul className="grid gap-3">
-        {assignments.map((item) => (
+        {visibleAssignments.map((item) => (
           <AdminAssignmentCard
             key={item.id}
             item={item}
-            courses={courseResult?.data ?? []}
             role={role}
-            submissions={submissions}
+            submissions={cardSubmissions}
             today={today}
           />
         ))}
-        {!assignments.length && !failed && <li className="soft-card p-5">لسه مفيش واجبات متاحة.</li>}
+        {!visibleAssignments.length && !failed && <li className="soft-card p-5">لسه مفيش واجبات متاحة.</li>}
       </ul>
     )}
   </main>;

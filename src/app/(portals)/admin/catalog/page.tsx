@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { AuthSubmit } from "@/features/auth/form-controls";
-import { archiveCourse, publishCourse, reviewEnrollment, editCourse, deleteCourse, clearCatalogCache } from "@/features/catalog/catalog-admin-actions";
+import { archiveCourse, publishCourse, reviewEnrollment, editCourse, deleteCourse } from "@/features/catalog/catalog-admin-actions";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
 import { PublishedCourseCard } from "@/shared/components/published-course-card";

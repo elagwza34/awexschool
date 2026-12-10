@@ -1,12 +1,27 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { registerHooks } from "node:module";
 
-import {
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === "next/cache") return nextResolve("next/cache.js", context);
+    if (specifier === "next/navigation") return nextResolve("next/navigation.js", context);
+    if (specifier === "@/lib/supabase/server") {
+      return { url: "data:text/javascript,export const getAccount = () => null, ownerClient = () => null, sessionClient = () => null;", shortCircuit: true };
+    }
+    if (specifier === "@/shared/utils/mutation-result") {
+      return { url: new URL("../../src/shared/utils/mutation-result.ts", import.meta.url).href, shortCircuit: true };
+    }
+    return nextResolve(specifier, context);
+  },
+});
+
+const {
   applyEnrollmentReview,
   readCoursePublication,
   readEnrollmentReview,
-} from "../../src/features/catalog/catalog-mutations.ts";
+} = await import("../../src/features/catalog/catalog-mutations.ts");
 
 function form(values) {
   const result = new FormData();

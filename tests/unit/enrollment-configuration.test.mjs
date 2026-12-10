@@ -36,8 +36,11 @@ registerHooks({
     if (specifier === "@/shared/utils/mutation-result") {
       return { url: new URL("../../src/shared/utils/mutation-result.ts", import.meta.url).href, shortCircuit: true };
     }
-    if (specifier === "next/link") {
-      return { url: "data:text/javascript,export default function Link() { return null; }", shortCircuit: true };
+    if (specifier === "@/shared/utils/storage-urls") {
+      return { url: "data:text/javascript,export function storagePublicUrl() { return null; }", shortCircuit: true };
+    }
+    if (specifier === "next/link" || specifier === "next/image") {
+      return { url: "data:text/javascript,export default function NextPresentation() { return null; }", shortCircuit: true };
     }
     if (specifier === "@/shared/components/shared") {
       return { url: "data:text/javascript,export function Breadcrumbs() { return null; }", shortCircuit: true };

@@ -1,11 +1,10 @@
+import { loadReports, type ReportData } from "./reports-data";
+import { embeddedRelation } from "./embedded-relation";
 import { ownerClient, sessionClient, getAccount } from "@/lib/supabase/server";
 
-const cairoDate = new Intl.DateTimeFormat("ar-EG", {
-  timeZone: "Africa/Cairo",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
+import { attendanceQueryBounds, resolveDateRange, type AttendancePeriod, type DateRange } from "./attendance-period";
+
+export { resolveDateRange, type AttendancePeriod, type DateRange } from "./attendance-period";
 
 export type AttendanceStatus = "present" | "absent" | "late" | "excused" | "unmarked";
 
@@ -32,36 +31,6 @@ export type AdminCapability =
   | "attendance.reopen"
   | "attendance.export"
   | "attendance.manage_settings";
-
-export type AttendancePeriod = "today" | "last7" | "last30" | "custom";
-
-export interface DateRange {
-  from: string;
-  to: string;
-}
-
-export function resolveDateRange(period: AttendancePeriod, custom?: { from: string; to: string }): DateRange {
-  const now = new Date();
-  const cairoNow = new Date(now.toLocaleString("en-US", { timeZone: "Africa/Cairo" }));
-  const to = cairoDate.format(cairoNow);
-
-  let from: string;
-  switch (period) {
-    case "today":
-      from = to;
-      break;
-    case "last7":
-      from = cairoDate.format(new Date(cairoNow.getTime() - 6 * 86400_000));
-      break;
-    case "last30":
-      from = cairoDate.format(new Date(cairoNow.getTime() - 29 * 86400_000));
-      break;
-    case "custom":
-      from = custom?.from ?? to;
-      break;
-  }
-  return { from, to };
-}
 
 export type AccountWithRoles = {
   user: { id: string; email: string };
@@ -195,133 +164,36 @@ export async function loadAttendanceKPIs(
   period: AttendancePeriod,
   custom?: { from: string; to: string },
 ): Promise<{ kpis: AttendanceKPIs; error: boolean }> {
-  const client = await ownerClient();
-  if (!client) return { kpis: emptyKPIs(), error: true };
+  return summarizeAttendanceKPIs(await loadReports(period, custom));
+}
 
-  const { from, to } = resolveDateRange(period, custom);
-
-  const { data: sessions, error: sessionsError } = await client
-    .from("class_sessions")
-    .select("id, title, status, starts_at, ends_at, group_id, teacher_id")
-    .gte("starts_at", `${from}T00:00:00Z`)
-    .lte("starts_at", `${to}T23:59:59Z`)
-    .order("starts_at", { ascending: false });
-
-  if (sessionsError) return { kpis: emptyKPIs(), error: true };
-
-  const sessionList = (sessions ?? []) as Array<{
-    id: string;
-    title: string;
-    status: string;
-    starts_at: string;
-    ends_at: string;
-    group_id: string | null;
-    teacher_id: string | null;
-  }>;
-
-  const sessionIds = sessionList.map((s) => s.id);
-
+export function summarizeAttendanceKPIs({ rows, sessionsMissingAttendance, error }: ReportData): {
+  kpis: AttendanceKPIs;
+  error: boolean;
+} {
+  let sessionsHeld = 0;
   let eligibleRecords = 0;
   let presentRecords = 0;
   let absentRecords = 0;
   let lateRecords = 0;
   let excusedRecords = 0;
-  let unmarkedRecords = 0;
-  let sessionsMissingAttendance = 0;
-  let sessionsHeld = 0;
-
-  if (sessionIds.length > 0) {
-    const { data: attendance, error: attendanceError } = await client
-      .from("session_attendance")
-      .select("session_id, student_id, status")
-      .in("session_id", sessionIds);
-
-    if (!attendanceError) {
-      const records = (attendance ?? []) as Array<{ session_id: string; student_id: string; status: string }>;
-      const sessionRecordCounts = new Map<string, { present: number; absent: number; late: number; excused: number; total: number }>();
-
-      for (const r of records) {
-        const counts = sessionRecordCounts.get(r.session_id) ?? { present: 0, absent: 0, late: 0, excused: 0, total: 0 };
-        counts.total += 1;
-        if (r.status === "present") counts.present += 1;
-        else if (r.status === "absent") counts.absent += 1;
-        else if (r.status === "late") counts.late += 1;
-        else if (r.status === "excused") counts.excused += 1;
-        sessionRecordCounts.set(r.session_id, counts);
-      }
-
-      const { data: rosterEntries, error: rosterError } = await client
-        .from("session_roster_entries")
-        .select("session_id, student_id")
-        .in("session_id", sessionIds);
-
-      if (!rosterError) {
-        const entries = (rosterEntries ?? []) as Array<{ session_id: string; student_id: string }>;
-        eligibleRecords = entries.length;
-
-        for (const entry of entries) {
-          const counts = sessionRecordCounts.get(entry.session_id);
-          const record = records.find((r) => r.session_id === entry.session_id && r.student_id === entry.student_id);
-          if (record) {
-            if (record.status === "present") presentRecords += 1;
-            else if (record.status === "absent") absentRecords += 1;
-            else if (record.status === "late") lateRecords += 1;
-            else if (record.status === "excused") excusedRecords += 1;
-          } else {
-            unmarkedRecords += 1;
-          }
-        }
-      }
-
-      for (const s of sessionList) {
-        const counts = sessionRecordCounts.get(s.id);
-        const hasRecords = counts ? counts.total > 0 : false;
-        const startsAt = new Date(s.starts_at);
-        const now = new Date();
-        const isHeld = startsAt <= now || s.status === "completed" || s.status === "scheduled";
-
-        if (isHeld) {
-          sessionsHeld += 1;
-          if (!hasRecords) {
-            sessionsMissingAttendance += 1;
-          }
-        }
-      }
-    }
+  for (const row of rows) {
+    sessionsHeld += row.sessionsHeld;
+    eligibleRecords += row.eligibleRecords;
+    presentRecords += row.presentRecords;
+    absentRecords += row.absentRecords;
+    lateRecords += row.lateRecords;
+    excusedRecords += row.excusedRecords;
   }
-
-  const attendanceRate = eligibleRecords > 0 ? (presentRecords / eligibleRecords) * 100 : 0;
-  const absenceRate = eligibleRecords > 0 ? (absentRecords / eligibleRecords) * 100 : 0;
-
+  const unmarkedRecords = eligibleRecords - presentRecords - absentRecords - lateRecords - excusedRecords;
   return {
     kpis: {
-      attendanceRate,
-      absenceRate,
-      sessionsHeld,
-      sessionsMissingAttendance,
-      eligibleRecords,
-      presentRecords,
-      absentRecords,
-      lateRecords,
-      excusedRecords,
-      unmarkedRecords,
+      attendanceRate: eligibleRecords ? (presentRecords / eligibleRecords) * 100 : 0,
+      absenceRate: eligibleRecords ? (absentRecords / eligibleRecords) * 100 : 0,
+      sessionsHeld, sessionsMissingAttendance, eligibleRecords, presentRecords, absentRecords,
+      lateRecords, excusedRecords, unmarkedRecords,
     },
-    error: false,
-  };
-}
-
-function emptyKPIs(): AttendanceKPIs {
-  return {
-    attendanceRate: 0,
-    absenceRate: 0,
-    sessionsHeld: 0,
-    sessionsMissingAttendance: 0,
-    eligibleRecords: 0,
-    presentRecords: 0,
-    absentRecords: 0,
-    lateRecords: 0,
-    excusedRecords: 0,
-    unmarkedRecords: 0,
+    error,
   };
 }
 
@@ -363,15 +235,18 @@ export async function loadSessionList(filters: SessionListFilters): Promise<Sess
     .from("class_sessions")
     .select(
       `id, title, status, starts_at, ends_at, group_id, teacher_id,
-      learning_groups(id, name, teacher_profiles(full_name)),
-      courses(id, title, subjects(id, name))`
+      learning_groups(id, name, courses(title)), remedial_classes(name), teacher_profiles(full_name)`,
+      { count: "exact" }
     )
-    .gte("starts_at", `${from}T00:00:00Z`)
-    .lte("starts_at", `${to}T23:59:59Z`)
+    .gte("starts_at", attendanceQueryBounds(from, to).start)
+    .lt("starts_at", attendanceQueryBounds(from, to).end)
     .order("starts_at", { ascending: false });
 
   if (filters.date) {
-    query = query.gte("starts_at", `${filters.date}T00:00:00Z`).lte("starts_at", `${filters.date}T23:59:59Z`);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(filters.date) && Number.isFinite(Date.parse(filters.date))) {
+      const bounds = attendanceQueryBounds(filters.date, filters.date);
+      query = query.gte("starts_at", bounds.start).lt("starts_at", bounds.end);
+    }
   }
   if (filters.groupId) query = query.eq("group_id", filters.groupId);
   if (filters.teacherId) query = query.eq("teacher_id", filters.teacherId);
@@ -380,14 +255,14 @@ export async function loadSessionList(filters: SessionListFilters): Promise<Sess
     query = query.ilike("title", `%${filters.search}%`);
   }
 
-  const { data, error, count } = await query.range(start, start + pageSize);
+  const { data, error, count } = await query.order("id").range(start, start + pageSize - 1);
 
   if (error) return { sessions: [], total: 0, page, pageSize, error: true };
 
-  const rows = (data ?? []) as Array<any>;
+  const rows = data ?? [];
   const sessionIds = rows.map((r) => r.id);
 
-  let attendanceMap = new Map<string, { present: number; absent: number; late: number; excused: number; total: number; submitted: boolean; submittedBy: string | null; submittedAt: string | null; eligible: number }>();
+  const attendanceMap = new Map<string, { present: number; absent: number; late: number; excused: number; total: number; submitted: boolean; submittedBy: string | null; submittedAt: string | null; eligible: number }>();
 
   if (sessionIds.length > 0) {
     const { data: att, error: attError } = await client
@@ -453,9 +328,9 @@ export async function loadSessionList(filters: SessionListFilters): Promise<Sess
     sessions.push({
       id: r.id,
       title: r.title,
-      groupName: r.learning_groups?.name ?? null,
-      courseTitle: r.courses?.title ?? null,
-      teacherName: r.learning_groups?.teacher_profiles?.full_name ?? null,
+      groupName: embeddedRelation(r.learning_groups)?.name ?? embeddedRelation(r.remedial_classes)?.name ?? null,
+      courseTitle: embeddedRelation(embeddedRelation(r.learning_groups)?.courses)?.title ?? null,
+      teacherName: embeddedRelation(r.teacher_profiles)?.full_name ?? null,
       startsAt: r.starts_at,
       endsAt: r.ends_at,
       status: r.status,
@@ -531,17 +406,19 @@ export async function loadSessionDetail(sessionId: string): Promise<SessionDetai
     .from("class_sessions")
     .select(
       `id, title, status, starts_at, ends_at, group_id, teacher_id,
-      learning_groups(id, name, course_id, stage_id, grade_id, teacher_profiles(full_name)),
-      courses(id, title, subjects(id, name)),
-      stages(id, name),
-      grades(id, name)`
+      learning_groups(id,name,courses(id,title,subjects(name),grades(name,stages(name)))),
+      remedial_classes(name,subjects(name),grades(name,stages(name))), teacher_profiles(full_name)`
     )
     .eq("id", sessionId)
     .maybeSingle();
 
   if (sessionError || !session) return { session: null, students: [], error: true };
 
-  const s = session as any;
+  const s = session;
+  const group = embeddedRelation(s.learning_groups);
+  const course = embeddedRelation(group?.courses);
+  const remedial = embeddedRelation(s.remedial_classes);
+  const grade = embeddedRelation((remedial ?? course)?.grades);
 
   const { data: roster, error: rosterError } = await client
     .from("session_roster_entries")
@@ -585,13 +462,13 @@ export async function loadSessionDetail(sessionId: string): Promise<SessionDetai
     session: {
       id: s.id,
       title: s.title,
-      groupName: s.learning_groups?.name ?? null,
-      courseTitle: s.courses?.title ?? null,
-      subjectName: s.courses?.subjects?.name ?? null,
-      stageName: s.stages?.name ?? null,
-      gradeName: s.grades?.name ?? null,
+      groupName: group?.name ?? remedial?.name ?? null,
+      courseTitle: course?.title ?? null,
+      subjectName: embeddedRelation((remedial ?? course)?.subjects)?.name ?? null,
+      stageName: embeddedRelation(grade?.stages)?.name ?? null,
+      gradeName: grade?.name ?? null,
       teacherId: s.teacher_id,
-      teacherName: s.learning_groups?.teacher_profiles?.full_name ?? null,
+      teacherName: embeddedRelation(s.teacher_profiles)?.full_name ?? null,
       startsAt: s.starts_at,
       endsAt: s.ends_at,
       status: s.status,
@@ -704,7 +581,6 @@ export async function exportAttendanceCSV(
   const account = await requireCapability("attendance.export");
   if (!account) return { csv: "", error: "غير مخول بالتصدير" };
 
-  const { loadReports } = await import("./reports-data");
   const { rows, error } = await loadReports(period, custom);
   if (error) return { csv: "", error: "تعذر تحميل بيانات التقرير" };
 

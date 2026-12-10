@@ -6,6 +6,16 @@ $ErrorActionPreference = 'Stop'
 
 $workspace = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 if ((Get-Location).Path -ne $workspace) { throw 'Run from the canonical repository root' }
+$sqlPackage = 'docs/audits/master-audit/production-sql'
+$handoffMigrations = @{
+  '10_ASSIGNMENT_ARCHIVE_GUARD.sql' = '20261211120000_guard_archived_assignment_submissions.sql'
+  '20_REMEDIAL_REPORTING.sql' = '20261211130000_include_remedial_reporting_activity.sql'
+}
+foreach ($entry in $handoffMigrations.GetEnumerator()) {
+  if ((Get-FileHash "$sqlPackage/$($entry.Key)").Hash -ne (Get-FileHash "supabase/migrations/$($entry.Value)").Hash) {
+    throw "Owner SQL copy has diverged: $($entry.Key)"
+  }
+}
 if (Get-NetTCPConnection -State Listen -LocalPort $FixturePort -ErrorAction SilentlyContinue) {
   throw "Fixture port $FixturePort is already in use. Existing services were left untouched."
 }
@@ -35,6 +45,21 @@ try {
   & "$PgBin/pg_ctl.exe" -D $data -l (Join-Path $fixture 'postgres.log') -o "-h 127.0.0.1 -p $FixturePort" -w start
   if ($LASTEXITCODE -ne 0) { throw 'Isolated PostgreSQL startup failed' }
   $started = $true
+  # The assignment fixture creates its own roles, which are cluster-wide.
+  Invoke-FixtureSql postgres @('-c', 'create database assignment_archive')
+  foreach ($file in 'tests/database/assignment-archive-baseline.sql',
+    'supabase/migrations/20261210160000_archive_course_assignments.sql',
+    'supabase/migrations/20261210170000_grant_assignment_delete_update.sql',
+    'docs/audits/master-audit/production-sql/01_READ_ONLY_PREFLIGHT.sql',
+    'supabase/migrations/20261211120000_guard_archived_assignment_submissions.sql',
+    'docs/audits/master-audit/production-sql/11_VERIFY_ASSIGNMENT.sql',
+    'docs/audits/master-audit/production-sql/90_POST_MIGRATION_VERIFICATION.sql',
+    'tests/database/assignment-archive.sql') {
+    Invoke-FixtureSql assignment_archive @('-f', $file)
+  }
+  Invoke-FixtureSql postgres @('-c', 'drop database assignment_archive')
+  Invoke-FixtureSql postgres @('-c', 'drop role anon, authenticated, service_role')
+  Write-Output 'assignment archive SQL contract PASS'
   Invoke-FixtureSql postgres @('-c', 'create database reporting024')
   $setup = @(
     'tests/database/messaging-baseline.sql',
@@ -75,6 +100,12 @@ try {
     Invoke-FixtureSql reporting024 @('-f', $file)
   }
   Write-Output 'remedial sessions SQL contract PASS'
+  Invoke-FixtureSql reporting024 @('-f', 'docs/audits/master-audit/production-sql/01_READ_ONLY_PREFLIGHT.sql')
+  Invoke-FixtureSql reporting024 @('-f', 'supabase/migrations/20261211130000_include_remedial_reporting_activity.sql')
+  Invoke-FixtureSql reporting024 @('-f', 'docs/audits/master-audit/production-sql/21_VERIFY_REPORTING.sql')
+  Invoke-FixtureSql reporting024 @('-f', 'tests/database/reporting-remedial.sql')
+  Invoke-FixtureSql reporting024 @('-f', 'tests/database/reporting-activity.sql')
+  Write-Output 'mixed reporting and regular compatibility SQL contracts PASS'
   Invoke-FixtureSql reporting024 @('-f', 'supabase/migrations/20261206150000_remedial_join_requests.sql')
   Write-Output 'remedial join requests migration PASS'
 
@@ -113,8 +144,15 @@ try {
   Write-Output 'owner->admin full transition SQL contract PASS'
 } finally {
   if ($started) {
-    & "$PgBin/pg_ctl.exe" -D $data -m fast -w stop
+    & "$PgBin/pg_ctl.exe" -D $data -m fast -w -t 120 stop
     if ($LASTEXITCODE -eq 0) { $started = $false }
+    else {
+      & "$PgBin/pg_ctl.exe" -D $data status
+      if ($LASTEXITCODE -eq 3 -and
+          !(Get-NetTCPConnection -State Listen -LocalPort $FixturePort -ErrorAction SilentlyContinue)) {
+        $started = $false
+      }
+    }
   }
   $env:PGPASSWORD = $previousPassword
   if (Test-Path -LiteralPath $passwordFile) { Remove-Item -LiteralPath $passwordFile }

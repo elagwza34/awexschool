@@ -5,6 +5,7 @@ import { liveDashboardPaths } from "@/features/auth/dashboard-roles";
 import { routeAccessRedirect, sessionVerificationMode, type SessionVerificationMode } from "@/features/auth/route-access";
 import { redirectWithCookies } from "@/features/auth/proxy-response";
 import { readSupabaseEnvironment } from "@/config/environment";
+import { requestBodyLimit } from "@/config/request-body-limits";
 import {
   createSiteSession,
   getOwnerCode,
@@ -260,7 +261,7 @@ async function continueRoutedRequest(
 }
 
 export async function proxy(request: NextRequest) {
-  const maxBodyBytes = 1024 * 1024;
+  const maxBodyBytes = requestBodyLimit(request.nextUrl.pathname);
   const contentLength = request.headers.get("content-length");
   const mayHaveBody = !["GET", "HEAD", "OPTIONS"].includes(request.method);
   if (mayHaveBody) {

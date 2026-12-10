@@ -5,12 +5,10 @@ import { AttendanceSessionsTable } from "@/features/attendance/components/Attend
 import { AttendanceStudentsTable } from "@/features/attendance/components/AttendanceStudentsTable";
 import { AttendanceTeachersTable } from "@/features/attendance/components/AttendanceTeachersTable";
 import { AttendanceReportsPanel } from "@/features/attendance/components/AttendanceReportsPanel";
-import { loadAttendanceKPIs } from "@/features/attendance/lib/admin-attendance-data";
-import { loadSessionList } from "@/features/attendance/lib/admin-attendance-data";
+import { loadSessionList, summarizeAttendanceKPIs } from "@/features/attendance/lib/admin-attendance-data";
 import { loadStudentList } from "@/features/attendance/lib/student-teacher-data";
 import { loadTeacherList } from "@/features/attendance/lib/student-teacher-data";
 import { loadReports } from "@/features/attendance/lib/reports-data";
-import type { AttendancePeriod } from "@/features/attendance/lib/admin-attendance-data";
 import Link from "next/link";
 
 const tabs = [
@@ -19,6 +17,11 @@ const tabs = [
   { key: "teachers", label: "المدرسون" },
   { key: "reports", label: "التقارير" },
 ];
+const periods = [
+  { value: "today", label: "اليوم" },
+  { value: "last7", label: "آخر 7 أيام" },
+  { value: "last30", label: "آخر 30 يومًا" },
+] as const;
 
 export const dynamic = "force-dynamic";
 
@@ -34,37 +37,41 @@ export default async function AttendancePage({
 
   const params = await searchParams;
   const tab = tabs.find((t) => t.key === params.tab)?.key ?? "sessions";
-  const period = (params.period ?? "last30") as AttendancePeriod;
+  const period = params.period === "today" || params.period === "last7" ? params.period : "last30";
+  const search = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
+  const group = typeof params.group === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(params.group)
+    ? params.group : "";
+  const filters = new URLSearchParams({ tab, period });
+  if (search) filters.set("q", search);
+  if (group) filters.set("group", group);
+  const pageHref = `/admin/attendance?${filters}&page=`;
   const page = /^(?:[1-9]\d{0,2})$/.test(params.page ?? "")
     ? Math.max(1, Number(params.page))
     : 1;
   const pageSize = 20;
 
-  const [kpisResult, sessionsResult] = await Promise.all([
-    loadAttendanceKPIs(period),
-    loadSessionList({
-      period,
-      page,
-      pageSize,
-      search: params.q ?? undefined,
-      groupId: params.group ?? undefined,
-    }),
-  ]);
-
-  const [studentsResult, teachersResult, reportsResult] = await Promise.all([
-    loadStudentList({
-      period,
-      page,
-      pageSize,
-      search: params.q ?? undefined,
-    }),
-    loadTeacherList({
-      period,
-      page,
-      pageSize,
-    }),
+  const [reportsResult, sessionsResult, studentsResult, teachersResult] = await Promise.all([
     loadReports(period),
+    tab === "sessions" ? loadSessionList({
+      period,
+      page,
+      pageSize,
+      search,
+      groupId: group || undefined,
+    }) : null,
+    tab === "students" ? loadStudentList({
+      period,
+      page,
+      pageSize,
+      search,
+    }) : null,
+    tab === "teachers" ? loadTeacherList({
+      period,
+      page,
+      pageSize,
+    }) : null,
   ]);
+  const kpisResult = summarizeAttendanceKPIs(reportsResult);
 
   return (
     <main id="main-content" className="dashboard-width space-y-5 py-5" dir="rtl">
@@ -82,7 +89,7 @@ export default async function AttendancePage({
         </div>
       </div>
 
-      <AttendanceKPIGrid
+      {kpisResult.error ? <p role="alert" className="soft-card p-4">تعذر تحميل مؤشرات الحضور.</p> : <AttendanceKPIGrid
         attendanceRate={kpisResult.error ? 0 : kpisResult.kpis.attendanceRate}
         absenceRate={kpisResult.error ? 0 : kpisResult.kpis.absenceRate}
         sessionsHeld={kpisResult.error ? 0 : kpisResult.kpis.sessionsHeld}
@@ -95,7 +102,7 @@ export default async function AttendancePage({
         lateRecords={kpisResult.error ? 0 : kpisResult.kpis.lateRecords}
         excusedRecords={kpisResult.error ? 0 : kpisResult.kpis.excusedRecords}
         unmarkedRecords={kpisResult.error ? 0 : kpisResult.kpis.unmarkedRecords}
-      />
+      />}
 
       <div className="flex gap-1 border-b border-border mb-4">
         {tabs.map((t) => (
@@ -113,35 +120,61 @@ export default async function AttendancePage({
           </Link>
         ))}
       </div>
+      <nav aria-label="نطاق تاريخ الحضور" className="flex flex-wrap gap-2">
+        {periods.map(({ value, label }) => {
+          const query = new URLSearchParams(filters);
+          query.set("period", value);
+          return <Link key={value} href={`/admin/attendance?${query}`}
+            aria-current={period === value ? "page" : undefined}
+            className="inline-flex min-h-11 items-center rounded-md border px-3 text-sm aria-[current=page]:bg-secondary">
+            {label}
+          </Link>;
+        })}
+      </nav>
+      {(tab === "sessions" || tab === "students") && (
+        <form action="/admin/attendance" method="get" className="flex flex-wrap items-end gap-2">
+          <input type="hidden" name="tab" value={tab} />
+          <input type="hidden" name="period" value={period} />
+          {group && <input type="hidden" name="group" value={group} />}
+          <label className="grid gap-1">
+            {tab === "sessions" ? "ابحث عن حصة" : "ابحث عن طالب"}
+            <input className="field" type="search" name="q" defaultValue={search} maxLength={100} />
+          </label>
+          <button type="submit" className="min-h-11 rounded-md border px-3">بحث</button>
+        </form>
+      )}
 
-      {tab === "sessions" && (
+      {sessionsResult && (
         <AttendanceSessionsTable
           sessions={sessionsResult.error ? [] : sessionsResult.sessions}
           total={sessionsResult.error ? 0 : sessionsResult.total}
           page={page}
           pageSize={pageSize}
+          pageHref={pageHref}
           loading={false}
           error={sessionsResult.error || kpisResult.error}
         />
       )}
 
-      {tab === "students" && (
+      {studentsResult && (
         <AttendanceStudentsTable
           students={studentsResult.error ? [] : studentsResult.students}
           total={studentsResult.error ? 0 : studentsResult.total}
           page={page}
           pageSize={pageSize}
+          pageHref={pageHref}
           loading={false}
           error={studentsResult.error}
         />
       )}
 
-      {tab === "teachers" && (
+      {teachersResult && (
         <AttendanceTeachersTable
           teachers={teachersResult.error ? [] : teachersResult.teachers}
           total={teachersResult.error ? 0 : teachersResult.total}
           page={page}
           pageSize={pageSize}
+          pageHref={pageHref}
           loading={false}
           error={teachersResult.error}
         />
@@ -149,18 +182,7 @@ export default async function AttendancePage({
 
       {tab === "reports" && (
         <AttendanceReportsPanel
-          data={reportsResult.error
-            ? {
-                rows: [],
-                trend: [],
-                byStage: [],
-                byTeacher: [],
-                bySubject: [],
-                regularVsRemedial: [],
-                error: true,
-              }
-            : reportsResult}
-          period={period}
+          data={reportsResult}
         />
       )}
     </main>

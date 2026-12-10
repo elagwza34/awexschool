@@ -13,3 +13,7 @@ The existing backup waiver applies. Production recovery and Storage quota remain
 - A populated scoped CSV matched the visible table row count and stayed within the page limit. The Owner session opened a metric chart and invoked printing.
 - QA teardown verified all 10 profiles disabled and Auth accounts banned again. The QA course returned to draft and the QA group was inactive.
 - Receipt uploads remain disabled. Production recovery and Storage quota remain unverified.
+
+## Current forward migration
+
+The local remedial reporting extension uses the existing report signature, date limits and filter semantics. Existing attendance access functions authorize remedial roster facts. No production rollout occurred. Phase 02.4 remains pending until current release prerequisites and authenticated acceptance are satisfied. See the [current verification checkpoint](../audits/master-audit/verification.md) and [owner SQL package](../audits/master-audit/production-sql/00_README.md).

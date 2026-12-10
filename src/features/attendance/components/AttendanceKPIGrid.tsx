@@ -35,14 +35,14 @@ export function AttendanceKPIGrid({
     >
       <AttendanceKPICard
         label="نسبة الحضور"
-        value={attendanceRate.toFixed(1) + "%"}
+        value={eligibleRecords > 0 ? attendanceRate.toFixed(1) + "%" : "—"}
         note={eligibleRecords > 0 ? `${presentRecords} من ${eligibleRecords}` : "لا توجد بيانات"}
         tone="نسبة الحضور"
       />
       <AttendanceKPICard
         label="نسبة الغياب"
-        value={absenceRate.toFixed(1) + "%"}
-        note={eligibleRecords > 0 ? `${absentRecords} غائب` : "لا توجد بيانات"}
+        value={eligibleRecords > 0 ? absenceRate.toFixed(1) + "%" : "—"}
+        note={eligibleRecords > 0 ? `${absentRecords} غائب · ${lateRecords} متأخر · ${excusedRecords} معذور` : "لا توجد بيانات"}
         tone="نسبة الغياب"
       />
       <AttendanceKPICard
@@ -54,7 +54,7 @@ export function AttendanceKPIGrid({
       <AttendanceKPICard
         label="حصص لم يُسجل حضورها"
         value={sessionsMissingAttendance}
-        note={sessionsMissingAttendance > 0 ? "تحتاج تسجيل حضور" : "كل الحصص مسجلة"}
+        note={eligibleRecords > 0 ? `${unmarkedRecords} سجل غير مسجل` : "لا توجد سجلات مؤهلة"}
         tone="حصص لم يُسجل حضورها"
       />
     </div>

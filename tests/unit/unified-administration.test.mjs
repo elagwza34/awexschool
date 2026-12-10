@@ -11,15 +11,21 @@ registerHooks({
       : nextResolve(specifier, context);
   },
 });
-const { adminNavigationDomains, dashboardFor, dashboardLinks, liveDashboardPaths } =
+const { adminNavigationDomains, dashboardFor, dashboardRoles, liveDashboardPaths } =
   await import("../../src/features/auth/dashboard-roles.ts");
+const { routeAccessRedirect } = await import("../../src/features/auth/route-access.ts");
 
 test("owner-free: admin resolves to the canonical dashboard and link model", () => {
   assert.equal(dashboardFor(["admin"]), "/admin");
   assert.equal(liveDashboardPaths.has("/owner"), false);
 });
 
-test("owner-free: admin is the highest role and receives all administrative links", () => {
+test("each role appears once in the dashboard picker", () => {
+  const roles = dashboardRoles.map(({ role }) => role);
+  assert.deepEqual([...new Set(roles)], roles);
+});
+
+test("admin receives administrative links and the proxy enforces the admin boundary", () => {
   const hrefs = (role) => adminNavigationDomains([role]).flatMap(({ links }) => links.map(({ href }) => href));
   const admin = hrefs("admin");
   for (const href of ["/admin/permissions", "/admin/integrations", "/admin/settings"]) {
@@ -28,8 +34,9 @@ test("owner-free: admin is the highest role and receives all administrative link
   const nav = source("src/shared/components/layout/live-portal-navigation.tsx");
   assert.match(nav, /adminNavigationDomains\(roles\)/);
   assert.doesNotMatch(nav, /roles\.includes\("owner"\)/);
-  const home = source("src/dashboards/admin/pages/overview.tsx");
-  assert.match(home, /const canManagePlatform =\s*account\.roles\.includes\("admin"\)/);
+  assert.equal(routeAccessRedirect("/admin", { authenticated: true, roles: ["admin"] }), null);
+  assert.equal(routeAccessRedirect("/admin", { authenticated: true, roles: ["student"] }), "/?message=denied");
+  assert.equal(routeAccessRedirect("/admin", { authenticated: true, roles: ["owner"] }), "/?message=denied");
 });
 
 test("the administrative sidebar has five ordered groups and nineteen unique admin destinations", () => {

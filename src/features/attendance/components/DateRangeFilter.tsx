@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { cn } from "@/shared/utils/class-names";
 import { Button } from "@/shared/components/ui/button";
 
 export type AttendancePeriod = "today" | "last7" | "last30" | "custom";

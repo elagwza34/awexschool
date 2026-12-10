@@ -1,39 +1,8 @@
 "use client";
 
-import { cn } from "@/shared/utils/class-names";
+import type { ReportData } from "../lib/reports-data";
 
-export interface ReportRow {
-  period: string;
-  sessionsHeld: number;
-  eligibleRecords: number;
-  presentRecords: number;
-  absentRecords: number;
-  lateRecords: number;
-  excusedRecords: number;
-  attendanceRate: number;
-}
-
-export interface ReportData {
-  rows: ReportRow[];
-  trend: Array<{ date: string; rate: number }>;
-  byStage: Array<{ stage: string; rate: number; students: number }>;
-  byTeacher: Array<{ teacher: string; compliance: number; sessions: number }>;
-  bySubject: Array<{ subject: string; absenceRate: number; records: number }>;
-  regularVsRemedial: Array<{ type: string; rate: number; sessions: number }>;
-  error: boolean;
-}
-
-export interface AttendanceReportsPanelProps {
-  data: ReportData;
-  period: string;
-  onPeriodChange?: (period: string) => void;
-}
-
-export function AttendanceReportsPanel({
-  data,
-  period,
-  onPeriodChange,
-}: AttendanceReportsPanelProps) {
+export function AttendanceReportsPanel({ data }: { data: ReportData }) {
   if (data.error) {
     return (
       <div className="soft-card p-8 text-center">
@@ -78,11 +47,22 @@ export function AttendanceReportsPanel({
 
   return (
     <section className="soft-card overflow-hidden space-y-4">
+      <section aria-labelledby="attendance-cohort-title" className="space-y-2">
+        <h2 id="attendance-cohort-title" className="font-semibold">الحصص المنتظمة والتقوية</h2>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {data.regularVsRemedial.map(({ type, rate, sessions }) => (
+            <li key={type} className="rounded-xl border border-border p-3">
+              <p className="font-semibold">{type}</p>
+              <p>{sessions} حصة منعقدة · {rate === null ? "لا توجد سجلات مؤهلة" : `${rate.toFixed(1)}%`}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <div className="p-3 rounded-xl border border-border bg-[#d8e6cf]/40">
           <p className="text-[10px] font-semibold text-[#3d6b35]">نسبة الحضور الإجمالية</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-[#3d6b35]">
-            {overallRate.toFixed(1)}%
+            {totals.eligibleRecords ? `${overallRate.toFixed(1)}%` : "لا توجد سجلات مؤهلة"}
           </p>
         </div>
         <div className="p-3 rounded-xl border border-border bg-[#e3f2fd]/40">
@@ -129,7 +109,9 @@ export function AttendanceReportsPanel({
                 <td className="text-center p-3 tabular-nums text-[#8f2d2d]">{row.absentRecords}</td>
                 <td className="text-center p-3 tabular-nums text-[#8a6d1b]">{row.lateRecords}</td>
                 <td className="text-center p-3 tabular-nums text-[#1d4ed8]">{row.excusedRecords}</td>
-                <td className="text-center p-3 tabular-nums font-semibold">{row.attendanceRate.toFixed(1)}%</td>
+                <td className="text-center p-3 tabular-nums font-semibold">
+                  {row.eligibleRecords > 0 ? `${row.attendanceRate.toFixed(1)}%` : "—"}
+                </td>
               </tr>
             ))}
           </tbody>
