@@ -2,9 +2,10 @@
 import { AuthSubmit } from "@/features/auth/form-controls";
 import Link from "next/link";
 import { assignmentSelection } from "./assignment-selection";
+import { AdminAssignmentCreateDialog } from "./admin-assignment-create-dialog";
 import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { assignmentScope, cairoDate, type AssignmentRole } from "./live-assignment-access";
-import { publishPortalAssignment, reviewPortalAssignment, submitPortalAssignment } from "./live-assignment-actions";
+import { reviewPortalAssignment, submitPortalAssignment } from "./live-assignment-actions";
 
 export async function LiveAssignments({ role, reviews = false, searchParams }: {
   role: AssignmentRole; reviews?: boolean; searchParams: Promise<{ message?: string; assignment?: string | string[]; student?: string | string[] }>;
@@ -53,18 +54,11 @@ export async function LiveAssignments({ role, reviews = false, searchParams }: {
         className="inline-flex min-h-11 items-center text-primary underline">تقدّم الطالب</Link>}
     {failed && <p role="alert" className="soft-card p-4">تعذّر تحميل الواجبات.</p>}
     {message && <p role="status" className="soft-card p-4">{message === "saved" ? "تم الحفظ." : "تعذّر الحفظ. راجع البيانات والصلاحية."}</p>}
-    {courseResult?.data?.length ? <form action={publishPortalAssignment} className="soft-card grid gap-4 p-5">
-      <h2 className="text-lg font-bold">إضافة واجب</h2>
-      <label className="grid gap-2 text-sm font-semibold">المقرر
-        <select className="field" name="course" defaultValue="" required><option value="" disabled>اختر المقرر</option>
-          {courseResult.data.map((course) => <option value={course.id} key={course.id}>{course.title}</option>)}
-        </select>
-      </label>
-      <label className="grid gap-2 text-sm font-semibold">عنوان الواجب<input className="field" name="title" minLength={3} maxLength={160} required /></label>
-      <label className="grid gap-2 text-sm font-semibold">التعليمات<textarea className="field min-h-24 py-2" name="instructions" minLength={5} maxLength={5000} required /></label>
-      <label className="grid gap-2 text-sm font-semibold">آخر يوم للتسليم (اختياري)<input className="field" name="due" type="date" /></label>
-      <AuthSubmit>نشر الواجب</AuthSubmit>
-    </form> : null}
+    {courseResult?.data?.length ? (
+      <div className="flex justify-end mb-4">
+        <AdminAssignmentCreateDialog courses={courseResult.data} />
+      </div>
+    ) : null}
     {reviews ? <section className="grid gap-3">
       {submissions.length ? submissions.map((submission) => {
         const student = submission.profiles as unknown as { display_name: string } | null;
