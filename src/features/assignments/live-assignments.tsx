@@ -4,6 +4,7 @@ import Link from "next/link";
 import { assignmentSelection } from "./assignment-selection";
 import { AdminAssignmentCreateDialog } from "./admin-assignment-create-dialog";
 import { AdminAssignmentCard } from "./admin-assignment-card";
+import { AssignmentNotice } from "./assignment-notice";
 import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { assignmentScope, cairoDate, type AssignmentRole } from "./live-assignment-access";
 import { reviewPortalAssignment } from "./live-assignment-actions";
@@ -58,7 +59,7 @@ export async function LiveAssignments({ role, reviews = false, searchParams }: {
     {learner && <Link href={`/parent/progress?student=${encodeURIComponent(learner)}`}
         className="inline-flex min-h-11 items-center text-primary underline">تقدّم الطالب</Link>}
     {failed && <p role="alert" className="soft-card p-4">تعذّر تحميل الواجبات.</p>}
-    {message && <p role="status" className="soft-card p-4">{message === "saved" ? "تم الحفظ." : "تعذّر الحفظ. راجع البيانات والصلاحية."}</p>}
+    {message && <AssignmentNotice message={message} />}
     {courseResult?.data?.length ? (
       <div className="flex justify-end mb-4">
         <AdminAssignmentCreateDialog courses={courseResult.data} />
