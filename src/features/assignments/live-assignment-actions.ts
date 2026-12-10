@@ -109,9 +109,9 @@ export async function updatePortalAssignment(assignmentId: string, form: FormDat
     redirect("/admin/assignments?message=failed");
   }
 
-  const result = await client.from("course_assignments").update({ title, instructions, due_on: due || null })
-    .eq("id", assignmentId).select("id").single();
-  redirect(`/admin/assignments?message=${mutationOutcome(result) === "saved" ? "saved" : "failed"}`);
+  const { error: updError } = await client.from("course_assignments").update({ title, instructions, due_on: due || null })
+    .eq("id", assignmentId);
+  redirect(`/admin/assignments?message=${updError ? "failed" : "saved"}`);
 }
 
 export async function deletePortalAssignment(assignmentId: string) {
@@ -136,8 +136,8 @@ export async function deletePortalAssignment(assignmentId: string) {
   }
 
   if (!canDelete) redirect("/admin/assignments?message=failed");
-  const result = await client.from("course_assignments").delete().eq("id", assignmentId).select("id").single();
-  redirect(`/admin/assignments?message=${mutationOutcome(result) === "saved" ? "saved" : "failed"}`);
+  const { error: delError } = await client.from("course_assignments").delete().eq("id", assignmentId);
+  redirect(`/admin/assignments?message=${delError ? "failed" : "saved"}`);
 }
 
 export async function archivePortalAssignment(assignmentId: string, archive: boolean) {
@@ -162,8 +162,8 @@ export async function archivePortalAssignment(assignmentId: string, archive: boo
   }
 
   if (!canArchive) redirect("/admin/assignments?message=failed");
-  const result = await client.from("course_assignments")
+  const { error: archError } = await client.from("course_assignments")
     .update({ archived_at: archive ? new Date().toISOString() : null })
-    .eq("id", assignmentId).select("id").single();
-  redirect(`/admin/assignments?message=${mutationOutcome(result) === "saved" ? "saved" : "failed"}`);
+    .eq("id", assignmentId);
+  redirect(`/admin/assignments?message=${archError ? "failed" : "saved"}`);
 }
