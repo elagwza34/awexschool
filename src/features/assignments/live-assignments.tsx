@@ -3,9 +3,10 @@ import { AuthSubmit } from "@/features/auth/form-controls";
 import Link from "next/link";
 import { assignmentSelection } from "./assignment-selection";
 import { AdminAssignmentCreateDialog } from "./admin-assignment-create-dialog";
+import { AdminAssignmentCard } from "./admin-assignment-card";
 import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { assignmentScope, cairoDate, type AssignmentRole } from "./live-assignment-access";
-import { reviewPortalAssignment, submitPortalAssignment } from "./live-assignment-actions";
+import { reviewPortalAssignment } from "./live-assignment-actions";
 
 export async function LiveAssignments({ role, reviews = false, searchParams }: {
   role: AssignmentRole; reviews?: boolean; searchParams: Promise<{ message?: string; assignment?: string | string[]; student?: string | string[] }>;
@@ -18,10 +19,14 @@ export async function LiveAssignments({ role, reviews = false, searchParams }: {
   const scope = await assignmentScope(client, role, account.user.id, student);
   const learner = role === "parent" && student !== undefined ? scope.students?.[0] : undefined;
   const allAssignmentsPath = reviews ? "/teacher/reviews" : `/${role}/assignments`;
-  let assignmentQuery = client.from("course_assignments").select("id,title,instructions,due_on")
-    .order("created_at", { ascending: false }).limit(50);
+  let assignmentQuery = client
+    .from("course_assignments")
+    .select("id,course_id,title,instructions,due_on,archived_at")
+    .order("created_at", { ascending: false })
+    .limit(50);
   if (scope.ids?.length) assignmentQuery = assignmentQuery.in("course_id", scope.ids);
   if (selected) assignmentQuery = assignmentQuery.eq("id", selected);
+  assignmentQuery = assignmentQuery.is("archived_at", null);
   const [assignmentResult, courseResult] = await Promise.all([
     selected === null || scope.error || scope.ids?.length === 0 ? null : assignmentQuery,
     !reviews
@@ -75,29 +80,20 @@ export async function LiveAssignments({ role, reviews = false, searchParams }: {
           </form>
         </article>;
       }) : !failed && <p className="soft-card p-5">لسه مفيش تسليمات للمراجعة.</p>}
-    </section> : <ul className="grid gap-3">
-      {assignments.map((item) => {
-        const matching = submissions.filter(({ assignment_id }) => assignment_id === item.id);
-        const open = !item.due_on || item.due_on >= today;
-        return <li key={item.id} className="soft-card space-y-3 p-5">
-          <h2 className="text-lg font-bold">{item.title}</h2>
-          <p className="whitespace-pre-line break-words">{item.instructions}</p>
-          {item.due_on && <p className="text-sm text-muted-foreground">آخر يوم للتسليم <bdi>{item.due_on}</bdi></p>}
-          {matching.map((submission) => {
-            const learner = submission.profiles as unknown as { display_name: string } | null;
-            return <div className="rounded-lg bg-accent p-3" key={submission.student_id}>
-              <p className="font-semibold">{role === "parent" && learner ? `${learner.display_name} · ` : ""}تم التسليم</p>
-              {submission.feedback && <p className="mt-1 whitespace-pre-line break-words text-sm">{submission.feedback}</p>}
-            </div>;
-          })}
-          {role === "student" && !matching.length && (open ? <form action={submitPortalAssignment.bind(null, item.id)} className="grid gap-3">
-            {selected && <input type="hidden" name="selection" value={selected} />}
-            <label className="grid gap-2 text-sm font-semibold">الإجابة<textarea className="field min-h-24 py-2" name="response" maxLength={10000} required /></label>
-            <AuthSubmit>تسليم الواجب</AuthSubmit>
-          </form> : <p className="text-sm">انتهى وقت التسليم.</p>)}
-        </li>;
-      })}
-      {!assignments.length && !failed && <li className="soft-card p-5">لسه مفيش واجبات متاحة.</li>}
-    </ul>}
+    </section> : (
+      <ul className="grid gap-3">
+        {assignments.map((item) => (
+          <AdminAssignmentCard
+            key={item.id}
+            item={item}
+            courses={courseResult?.data ?? []}
+            role={role}
+            submissions={submissions}
+            today={today}
+          />
+        ))}
+        {!assignments.length && !failed && <li className="soft-card p-5">لسه مفيش واجبات متاحة.</li>}
+      </ul>
+    )}
   </main>;
 }
