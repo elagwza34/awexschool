@@ -31,6 +31,7 @@ function destination(notice: Notice, roles: string[]) {
   if (notice.event_type === "teacher_application" && notice.source_id) return `/teachers/track?reference=${encodeURIComponent(notice.source_id)}`;
   if (notice.event_type.startsWith("finance_")) return dashboardFor(roles) === "/student" ? "/account#payments" : "/finance";
   if (notice.event_type.startsWith("exam_")) return "/exams";
+  if (notice.event_type === "announcement") return null;
   const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));
   if (academicRole && notice.event_type.startsWith("remedial_") && notice.source_id) {
     return `/${academicRole}/remedial-classes?class=${encodeURIComponent(notice.source_id)}`;
@@ -96,15 +97,24 @@ export function Notifications() {
     </div>
     {error && <p role="alert">تعذّر تحميل الإشعارات. <button type="button" onClick={() => setReload((value) => value + 1)}>حاول مرة أخرى</button></p>}
     {notices === null ? <p role="status">جاري تحميل الإشعارات...</p> : !notices.length && !error ? <p>لا توجد إشعارات.</p> : (
-      <ul className="divide-y">{notices.map((notice) => <li key={notice.id} className="space-y-1 py-3">
-        <Link className="block min-h-11 break-words text-primary underline" href={destination(notice, inbox.roles)}>
-          {labels[notice.event_type] ?? "إشعار"}{notice.read_at ? "" : " •"}
-        </Link>
-        {notice.detail && <p className="whitespace-pre-wrap break-words">{notice.detail}</p>}
-        <time className="block text-xs" dateTime={notice.created_at}>{new Date(notice.created_at).toLocaleString("ar-EG")}</time>
-        {!notice.read_at && <button type="button" className="min-h-11 text-primary underline" disabled={pending}
-          onClick={() => void markAsRead(notice.id)}>تحديد كمقروء</button>}
-      </li>)}</ul>
+      <ul className="divide-y">{notices.map((notice) => {
+        const href = destination(notice, inbox.roles);
+        return <li key={notice.id} className="space-y-1 py-3">
+          {href ? (
+            <Link className="block min-h-11 break-words text-primary underline" href={href}>
+              {labels[notice.event_type] ?? "إشعار"}{notice.read_at ? "" : " •"}
+            </Link>
+          ) : (
+            <p className="block min-h-11 break-words font-semibold">
+              {labels[notice.event_type] ?? "إشعار"}{notice.read_at ? "" : " •"}
+            </p>
+          )}
+          {notice.detail && <p className="whitespace-pre-wrap break-words">{notice.detail}</p>}
+          <time className="block text-xs" dateTime={notice.created_at}>{new Date(notice.created_at).toLocaleString("ar-EG")}</time>
+          {!notice.read_at && <button type="button" className="min-h-11 text-primary underline" disabled={pending}
+            onClick={() => void markAsRead(notice.id)}>تحديد كمقروء</button>}
+        </li>;
+      })}</ul>
     )}
     {notices?.length === limit && <button type="button" className="min-h-11 text-primary underline" onClick={() => setLimit((value) => value + 25)}>إشعارات أقدم</button>}
   </div>;
