@@ -50,7 +50,7 @@ export function StaffWorkspaceView({
     [query, setQuery] = useState("");
   const definition = role === "customer-service" ? { label: "خدمة العملاء", description: "تابع الطلبات المسندة إليك ورد على العملاء." }
     : live && role === "manager" ? { label: "مدير", description: "تابع الطلبات المصعّدة إليك." }
-    : live && role === "support" ? { label: "دعم فني", description: "تابع طلبات الدعم الفني المسندة إليك." }
+    : live && role === "support" ? { label: "دعم العملاء", description: "تابع طلبات دعم العملاء المسندة إليك." }
     : staffRoles.find((item) => item.id === role)!;
   const visible = requests.filter(
     (item) =>
@@ -131,7 +131,7 @@ export function StaffWorkspaceView({
           }
           subtitle={
             role === "manager"
-              ? live ? "الطلبات المصعّدة إليك وردود الفريق." : "متابعة فقط؛ تحديث الحالة من لوحة الدعم الفني."
+              ? live ? "الطلبات المصعّدة إليك وردود الفريق." : "متابعة فقط؛ تحديث الحالة من لوحة دعم العملاء."
               : live ? "حدّث الحالة أو أضف ردًا على الطلب." : "حدّث الحالة أو أضف ردًا يظهر لصاحب الطلب في المعاينة."
           }
         >

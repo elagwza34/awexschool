@@ -341,7 +341,7 @@ export default async function AdministrationModule({ module, searchParams }: {
       items.push({ id: row.session_id + row.student_id, label: student?.display_name ?? "سجل حضور", detail: [lesson?.title, statuses[row.status] ?? row.status, dateFormat.format(new Date(row.marked_at))].filter(Boolean).join(" · ") });
     }
   } else if (module === "service") {
-    title = "خدمة العملاء والدعم";
+    title = "دعم العملاء";
     links = [{ id: "messages", href: "/messages", label: "صندوق المحادثات" }, { id: "reports", href: "/reports?domain=operations", label: "تقارير العمليات" }];
     const scoped = account.roles.includes("admin") ? privileged : session;
     const result = await scoped?.from("support_requests").select("id,title,status,created_at")

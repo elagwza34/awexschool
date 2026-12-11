@@ -12,8 +12,8 @@ export const staffRoles: {
   },
   {
     id: "support",
-    label: "دعم فني",
-    description: "متابعة طلبات الدعم الفني والشكاوى والاستفسارات في المعاينة.",
+    label: "دعم العملاء",
+    description: "متابعة طلبات دعم العملاء والشكاوى والاستفسارات في المعاينة.",
   },
 ];
 export function isStaffRole(role: string): role is StaffRole {
@@ -62,7 +62,7 @@ export function staffSections(role: StaffRole | "customer-service") {
     {
       id: "requests",
       href: `/${role}/requests`,
-      label: role === "support" ? "طلبات الدعم الفني" : "متابعة الطلبات",
+      label: role === "support" ? "طلبات دعم العملاء" : "متابعة الطلبات",
     },
     ...(role === "manager"
       ? [{ id: "team", href: "/manager/team", label: "فريق الإدارة" }]

@@ -7,7 +7,7 @@ import { staffSections } from "@/features/support/staff-data";
 export const dashboardRoles = [
   { role: "admin", label: "الإدارة" },
   { role: "manager", label: "لوحة المدير" },
-  { role: "support", label: "لوحة الدعم الفني" },
+  { role: "support", label: "لوحة دعم العملاء" },
   { role: "customer_service", label: "لوحة خدمة العملاء" },
   { role: "teacher", label: "لوحة المدرس" },
   { role: "parent", label: "لوحة ولي الأمر" },
@@ -72,7 +72,7 @@ const administrativeGroups = [
   ] },
   { label: "التواصل والعمليات", links: [
     { href: "/messages", label: "المحادثات" },
-    { href: "/admin/service", label: "خدمة العملاء والدعم" },
+    { href: "/admin/service", label: "دعم العملاء" },
   ] },
   { label: "الرقابة والإدارة", links: [
     { href: "/reports", label: "التقارير والإحصائيات" },
