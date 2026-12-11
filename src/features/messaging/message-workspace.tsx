@@ -11,9 +11,19 @@ type Contact = { kind: string; scope: string; counterpart: string | null; title:
 type Message = { id: string; body: string; created_at: string; mine: boolean; sender_name?: string };
 type Case = { id: string; created_at: string; status: string };
 type Staff = { id: string; name: string };
+type ConversationFilter = "all" | "unread" | "tickets";
+
 const pageSize = 40;
 const conversationPageSize = 25;
 const messagesHref = (key: "thread" | "ticket", id: string) => `/messages?${key}=${encodeURIComponent(id)}`;
+
+function fmt(value: string) {
+  return new Date(value).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function unreadLabel(count: number) {
+  return count > 99 ? "99+" : count.toLocaleString("ar-EG");
+}
 
 export function MessageWorkspace({ threadId, ticketId, roles }: {
   threadId?: string; ticketId?: string; roles: string[];
@@ -32,6 +42,7 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
   const [filter, setFilter] = useState("");
+  const [view, setView] = useState<ConversationFilter>("all");
   const [visibleCount, setVisibleCount] = useState(conversationPageSize);
   const [pending, setPending] = useState(false);
   const [reload, setReload] = useState(0);
@@ -186,88 +197,222 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
 
   const search = filter.trim().toLocaleLowerCase("ar");
   const matches = (title: string) => title.toLocaleLowerCase("ar").includes(search);
-  const matchingThreads = threads?.filter(({ title }) => matches(title)) ?? [];
-  const matchingTickets = tickets.filter(({ title }) => matches(title));
-  const threadPage = matchingThreads.slice(0, visibleCount);
-  const ticketPage = matchingTickets.slice(0, Math.max(0, visibleCount - threadPage.length));
+  const matchingThreads = threads?.filter(({ title, unread }) => matches(title) && (view !== "unread" || unread > 0)) ?? [];
+  const matchingTickets = tickets.filter(({ title, unread }) => matches(title) && (view !== "all" ? (view === "unread" ? unread > 0 : true) : true));
+  const threadPage = view === "tickets" ? [] : matchingThreads.slice(0, visibleCount);
+  const ticketPage = view === "all" || view === "tickets" || view === "unread" ? matchingTickets.slice(0, Math.max(0, visibleCount - threadPage.length)) : [];
   const rows = [...new Map([...(messages ?? []), ...older].map((message) => [message.id, message])).values()].reverse();
-  return <div dir="rtl" className="space-y-4">
-    {error && <p role="alert">{error} <button type="button" className="text-primary underline" onClick={() => { setError(""); refresh(); }}>حاول مرة أخرى</button></p>}
-    {inbox && !inbox.connected && <p role="status" className="text-sm text-muted-foreground">يتم تحديث المحادثات دوريًا.</p>}
-    <div className="grid items-start gap-4 md:grid-cols-[minmax(15rem,1fr)_minmax(0,2fr)]">
-      <aside className="soft-card space-y-3 p-4">
-        <label className="grid gap-1">البحث في المحادثات<input type="search" className="field" value={filter} onChange={(event) => { setFilter(event.target.value); setVisibleCount(conversationPageSize); }} /></label>
-        {threads === null ? <p role="status">جاري تحميل المحادثات...</p> : !threads.length && !tickets.length && <p>لا توجد محادثات بعد.</p>}
-        {search && threads !== null && !matchingThreads.length && !matchingTickets.length &&
-          <p role="status">لا توجد محادثات مطابقة.</p>}
-        <ul>{threadPage.map((item) => <li key={item.id}>
-          <Link aria-current={item.id === threadId ? "page" : undefined} className="block min-h-11 py-2 text-primary underline" href={messagesHref("thread", item.id)}>
-            {item.title}{item.unread > 0 ? ` (${item.unread} غير مقروء)` : ""}
-          </Link></li>)}
-          {ticketPage.map((ticket) => <li key={ticket.id}>
-            <Link aria-current={ticket.id === ticketId ? "page" : undefined} className="block min-h-11 py-2 text-primary underline" href={messagesHref("ticket", ticket.id)}>
-              {ticket.title}{ticket.unread > 0 ? ` (${ticket.unread} غير مقروء)` : ""}
-            </Link>
-          </li>)}</ul>
-        {matchingThreads.length + matchingTickets.length > visibleCount &&
-          <button type="button" className="min-h-11 text-primary underline"
-            onClick={() => setVisibleCount((count) => count + conversationPageSize)}>
-            عرض محادثات أخرى
-          </button>}
-        {!!contacts.length && <details><summary className="cursor-pointer font-semibold">محادثة جديدة</summary>
-          <ul>{contacts.filter(({ title }) => matches(title)).map((contact) => <li key={`${contact.scope}:${contact.counterpart}`}>
-            <button type="button" className="min-h-11 text-start text-primary underline" disabled={pending} onClick={() => void open(contact)}>{contact.title}</button>
-          </li>)}</ul>
-        </details>}
-        {canOpenCase && <button type="button" className="min-h-11 text-primary underline" disabled={pending} onClick={() => void open()}>محادثة مع الإدارة</button>}
-        <details>
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold">طلب دعم جديد</summary>
-          <form onSubmit={openTicket} className="grid gap-2">
-            <label className="grid gap-1">عنوان الطلب<input name="title" className="field" minLength={3} maxLength={120} required /></label>
-            <label className="grid gap-1">تفاصيل الطلب<textarea name="body" className="field min-h-20" minLength={3} maxLength={2000} required /></label>
-            <button type="submit" className="min-h-11 text-primary underline" disabled={pending}>إرسال طلب الدعم</button>
-          </form>
-        </details>
-      </aside>
-      <section className="soft-card min-w-0 space-y-4 p-4">
-        {!selectedThread && !selectedTicket ? <p>{threadId || ticketId ? "المحادثة غير متاحة." : "اختر محادثة لعرض الرسائل."}</p> : <>
-          <h2 className="break-words text-lg font-bold">{selectedThread?.title ?? selectedTicket?.title}</h2>
-          {hasOlder && <button type="button" disabled={pending} className="min-h-11 text-primary underline" onClick={() => void loadOlder()}>رسائل أقدم</button>}
-          {messages === null ? <p role="status">جاري تحميل الرسائل...</p> : !rows.length ? <p>لا توجد رسائل بعد.</p> :
-            <ol className="grid gap-3">{rows.map((message) => {
-              const own = message.mine;
-              return <li key={message.id} className={`max-w-[90%] rounded-lg p-3 ${own ? "justify-self-end bg-accent" : "justify-self-start bg-secondary"}`}>
-                {!own && (selectedThread?.kind === "group" || selectedThread?.kind === "remedial") && message.sender_name &&
-                  <p className="text-xs font-semibold">{message.sender_name}</p>}
-                <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{message.body}</p>
-                <time className="text-xs text-muted-foreground" dateTime={message.created_at}>{new Date(message.created_at).toLocaleString("ar-EG")}</time>
+  const unreadTotal = (threads ?? []).reduce((sum, item) => sum + (item.unread ?? 0), 0) + tickets.reduce((sum, item) => sum + (item.unread ?? 0), 0);
+  const selectedLabel = selectedThread ? (selectedThread.kind === "group" || selectedThread.kind === "remedial" ? "مجموعة" : "محادثة") : selectedTicket ? "طلب دعم" : "";
+
+  const filters: { key: ConversationFilter; label: string }[] = [
+    { key: "all", label: "الكل" },
+    { key: "unread", label: "غير المقروء" },
+    { key: "tickets", label: "طلبات الدعم" },
+  ];
+  return <div dir="rtl" className="space-y-5">
+    {error && <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">{error} <button type="button" className="text-primary underline" onClick={() => { setError(""); refresh(); }}>حاول مرة أخرى</button></p>}
+    {inbox && !inbox.connected && <p role="status" className="rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">يتم تحديث المحادثات دوريًا.</p>}
+
+    <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <aside className="soft-card flex min-h-[28rem] flex-col gap-4 p-4">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold">صندوق المحادثات</h2>
+            {unreadTotal > 0 && <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">{unreadLabel(unreadTotal)} غير مقروء</span>}
+          </div>
+          <label className="grid gap-1">
+            <span className="text-sm font-semibold">بحث</span>
+            <input type="search" className="field" placeholder="ابحث باسم المحادثة..." value={filter} onChange={(event) => { setFilter(event.target.value); setVisibleCount(conversationPageSize); }} />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {filters.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => { setView(item.key); setVisibleCount(conversationPageSize); }}
+                aria-pressed={view === item.key}
+                className={`min-h-9 rounded-full px-3 text-sm font-semibold transition-colors ${view === item.key ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-primary"}`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-auto">
+          {threads === null ? <p role="status" className="text-sm text-muted-foreground">جاري تحميل المحادثات...</p> : !threads.length && !tickets.length ? <p className="text-sm text-muted-foreground">لا توجد محادثات بعد.</p> : null}
+          {search && threads !== null && !matchingThreads.length && !matchingTickets.length && <p role="status" className="text-sm text-muted-foreground">لا توجد محادثات مطابقة.</p>}
+
+          <ul className="space-y-1">
+            {threadPage.map((item) => {
+              const active = item.id === threadId;
+              return <li key={item.id}>
+                <Link
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-11 items-start justify-between gap-3 rounded-lg px-3 py-2 transition-colors ${active ? "bg-primary/10 text-primary" : "hover:bg-muted/60"}`}
+                  href={messagesHref("thread", item.id)}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{item.title}</span>
+                    <span className="block text-xs text-muted-foreground">{item.kind === "group" || item.kind === "remedial" ? "مجموعة" : "محادثة مباشرة"}</span>
+                  </span>
+                  {item.unread > 0 && <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">{unreadLabel(item.unread)}</span>}
+                </Link>
               </li>;
-            })}</ol>}
-          {(selectedThread || (selectedTicket && selectedTicket.status !== "resolved")) && <form onSubmit={send} className="grid gap-2">
-            <label className="grid gap-1">رسالتك<textarea className="field min-h-20" maxLength={2000} value={draft} required onChange={(event) => setDraft(event.target.value)} /></label>
-            <button type="submit" disabled={pending || !draft.trim()} className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">إرسال</button>
-          </form>}
-        </>}
+            })}
+            {ticketPage.map((ticket) => {
+              const active = ticket.id === ticketId;
+              return <li key={ticket.id}>
+                <Link
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-11 items-start justify-between gap-3 rounded-lg px-3 py-2 transition-colors ${active ? "bg-primary/10 text-primary" : "hover:bg-muted/60"}`}
+                  href={messagesHref("ticket", ticket.id)}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{ticket.title}</span>
+                    <span className="block text-xs text-muted-foreground">طلب دعم · {ticket.status === "resolved" ? "مغلق" : "مفتوح"}</span>
+                  </span>
+                  {ticket.unread > 0 && <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">{unreadLabel(ticket.unread)}</span>}
+                </Link>
+              </li>;
+            })}
+          </ul>
+
+          {matchingThreads.length + matchingTickets.length > visibleCount &&
+            <button type="button" className="mt-3 min-h-11 w-full rounded-lg border border-border px-3 text-sm font-semibold text-primary hover:bg-muted/60"
+              onClick={() => setVisibleCount((count) => count + conversationPageSize)}>
+              عرض محادثات أخرى
+            </button>}
+        </div>
+
+        <div className="space-y-2 border-t border-border pt-3">
+          <h3 className="text-sm font-bold">إجراءات سريعة</h3>
+          <div className="flex flex-wrap gap-2">
+            {canOpenCase && <button type="button" className="min-h-10 rounded-lg border border-border px-3 text-sm font-semibold text-primary hover:bg-muted/60" disabled={pending} onClick={() => void open()}>محادثة مع الإدارة</button>}
+          </div>
+          {!!contacts.length && <details className="rounded-lg border border-border p-3">
+            <summary className="cursor-pointer text-sm font-semibold">محادثة جديدة</summary>
+            <ul className="mt-2 space-y-1">
+              {contacts.filter(({ title }) => matches(title)).map((contact) => <li key={`${contact.scope}:${contact.counterpart}`}>
+                <button type="button" className="min-h-10 w-full text-start text-sm text-primary underline" disabled={pending} onClick={() => void open(contact)}>{contact.title}</button>
+              </li>)}
+            </ul>
+          </details>}
+          <details className="rounded-lg border border-border p-3">
+            <summary className="cursor-pointer text-sm font-semibold">طلب دعم جديد</summary>
+            <form onSubmit={openTicket} className="mt-3 grid gap-2">
+              <label className="grid gap-1 text-sm font-semibold">عنوان الطلب<input name="title" className="field" minLength={3} maxLength={120} required /></label>
+              <label className="grid gap-1 text-sm font-semibold">تفاصيل الطلب<textarea name="body" className="field min-h-20" minLength={3} maxLength={2000} required /></label>
+              <button type="submit" className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground" disabled={pending}>إرسال طلب الدعم</button>
+            </form>
+          </details>
+        </div>
+      </aside>
+
+      <section className="soft-card flex min-h-[28rem] flex-col p-4">
+        {!selectedThread && !selectedTicket ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
+            <p className="text-lg font-semibold">{threadId || ticketId ? "المحادثة غير متاحة" : "اختر محادثة"}</p>
+            <p className="max-w-sm text-sm text-muted-foreground">{threadId || ticketId ? "قد تكون المحادثة محذوفة أو لم يعد لديك صلاحية الوصول إليها." : "اختر محادثة من القائمة لعرض الرسائل، أو ابدأ محادثة جديدة."}</p>
+          </div>
+        ) : (
+          <>
+            <div className="border-b border-border pb-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="min-w-0 flex-1 break-words text-lg font-bold">{selectedThread?.title ?? selectedTicket?.title}</h2>
+                <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">{selectedLabel}</span>
+                {selectedTicket && <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${selectedTicket.status === "resolved" ? "bg-muted text-muted-foreground" : "bg-accent text-primary"}`}>{selectedTicket.status === "resolved" ? "مغلق" : "مفتوح"}</span>}
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-3 overflow-auto py-4">
+              {hasOlder && <div className="flex justify-center"><button type="button" disabled={pending} className="min-h-10 rounded-lg border border-border px-3 text-sm font-semibold text-primary hover:bg-muted/60" onClick={() => void loadOlder()}>تحميل رسائل أقدم</button></div>}
+              {messages === null ? <p role="status" className="text-sm text-muted-foreground">جاري تحميل الرسائل...</p> : !rows.length ? <p className="text-sm text-muted-foreground">لا توجد رسائل بعد. ابدأ المحادثة بإرسال أول رسالة.</p> :
+                <ol className="grid gap-3">{rows.map((message) => {
+                  const own = message.mine;
+                  return <li key={message.id} className={`max-w-[min(90%,38rem)] rounded-2xl px-4 py-3 ${own ? "justify-self-end bg-primary text-primary-foreground" : "justify-self-start bg-muted"}`}>
+                    {!own && (selectedThread?.kind === "group" || selectedThread?.kind === "remedial") && message.sender_name &&
+                      <p className={`text-xs font-semibold ${own ? "text-primary-foreground/80" : "text-primary"}`}>{message.sender_name}</p>}
+                    <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm leading-6">{message.body}</p>
+                    <time className={`mt-1 block text-[11px] ${own ? "text-primary-foreground/75" : "text-muted-foreground"}`} dateTime={message.created_at}>{fmt(message.created_at)}</time>
+                  </li>;
+                })}</ol>}
+            </div>
+
+            {(selectedThread || (selectedTicket && selectedTicket.status !== "resolved")) ? (
+              <form onSubmit={send} className="border-t border-border pt-4">
+                <label className="grid gap-1">
+                  <span className="text-sm font-semibold">رسالتك</span>
+                  <textarea className="field min-h-24" maxLength={2000} value={draft} required placeholder="اكتب رسالتك هنا..." onChange={(event) => setDraft(event.target.value)} />
+                </label>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <p className="text-xs text-muted-foreground">{draft.trim().length.toLocaleString("ar-EG")} / 2000</p>
+                  <button type="submit" disabled={pending || !draft.trim()} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60">إرسال</button>
+                </div>
+              </form>
+            ) : selectedTicket ? (
+              <p className="border-t border-border pt-4 text-sm text-muted-foreground">طلب الدعم مغلق ولا يمكن الرد عليه.</p>
+            ) : null}
+          </>
+        )}
       </section>
     </div>
-    {isOwner && <section className="soft-card space-y-2 p-4"><h2 className="font-bold">المحادثات غير المسندة</h2>
-      {!cases.length && <p>لا توجد محادثات في الانتظار.</p>}
-      {cases.map((item) => <form key={item.id} onSubmit={(event) => void assign(event, item.id)} className="flex flex-wrap items-center gap-2">
-        <bdi>{item.id}</bdi><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString("ar-EG")}</time>
-        <select name="assignee" aria-label="المسؤول" className="field" required><option value="">اختر المسؤول</option>
-          {staff.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select>
-        <button type="submit" disabled={pending} className="min-h-11 text-primary underline">إسناد</button>
-      </form>)}</section>}
-    {canAnnounce && <section className="soft-card p-4">
-      <h2 className="font-bold">إعلان إداري</h2>
-      <form onSubmit={publish} className="grid gap-2">
-        <label className="grid gap-1">نوع الجمهور<select name="audience" className="field"><option value="role">دور</option>
-          <option value="group">مجموعة</option><option value="grade">صف</option><option value="user">حساب محدد</option></select></label>
-        <label className="grid gap-1">معرّف الجمهور<input className="field" name="target" required maxLength={100} /></label>
-        <label className="grid gap-1">نص الإعلان<textarea className="field min-h-20" name="body" required maxLength={2000} /></label>
-        <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">نشر الإعلان</button>
-        {announcement && <p role="status">{announcement}</p>}
-      </form>
-    </section>}
+
+    {(isOwner || canAnnounce) && (
+      <div className="grid gap-4 lg:grid-cols-2">
+        {isOwner && <section className="soft-card space-y-3 p-4">
+          <div>
+            <h2 className="font-bold">المحادثات غير المسندة</h2>
+            <p className="mt-1 text-sm text-muted-foreground">محادثات الإدارة التي تحتاج إلى إسناد لمسؤول.</p>
+          </div>
+          {!cases.length ? <p className="text-sm text-muted-foreground">لا توجد محادثات في الانتظار.</p> : (
+            <div className="space-y-3">
+              {cases.map((item) => (
+                <form key={item.id} onSubmit={(event) => void assign(event, item.id)} className="rounded-lg border border-border p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-semibold">محادثة <bdi className="text-muted-foreground">{item.id.slice(0, 8)}</bdi></p>
+                    <time className="text-xs text-muted-foreground" dateTime={item.created_at}>{fmt(item.created_at)}</time>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-end gap-2">
+                    <label className="grid min-w-[12rem] flex-1 gap-1">
+                      <span className="text-sm font-semibold">المسؤول</span>
+                      <select name="assignee" className="field" required>
+                        <option value="">اختر المسؤول</option>
+                        {staff.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
+                      </select>
+                    </label>
+                    <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">إسناد</button>
+                  </div>
+                </form>
+              ))}
+            </div>
+          )}
+        </section>}
+
+        {canAnnounce && <section className="soft-card space-y-3 p-4">
+          <div>
+            <h2 className="font-bold">إعلان إداري</h2>
+            <p className="mt-1 text-sm text-muted-foreground">أرسل إشعارًا داخل التطبيق لجمهور محدد.</p>
+          </div>
+          <form onSubmit={publish} className="grid gap-3">
+            <label className="grid gap-1 text-sm font-semibold">نوع الجمهور
+              <select name="audience" className="field">
+                <option value="role">دور</option>
+                <option value="group">مجموعة</option>
+                <option value="grade">صف</option>
+                <option value="user">حساب محدد</option>
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm font-semibold">معرّف الجمهور<input className="field" name="target" required maxLength={100} placeholder="مثال: student أو معرّف المجموعة" /></label>
+            <label className="grid gap-1 text-sm font-semibold">نص الإعلان<textarea className="field min-h-24" name="body" required maxLength={2000} placeholder="اكتب نص الإعلان..." /></label>
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60">نشر الإعلان</button>
+              {announcement && <p role="status" className="text-sm text-muted-foreground">{announcement}</p>}
+            </div>
+          </form>
+        </section>}
+      </div>
+    )}
   </div>;
 }
