@@ -188,7 +188,7 @@ export function ExamAttempt({ initial }: { initial: Attempt }) {
   }
 
   return <section className="soft-card space-y-4 p-4" dir="rtl">
-    <Link className="inline-flex min-h-11 items-center text-primary underline" href="/exams">كل الاختبارات</Link>
+    <Link className="inline-flex min-h-11 items-center text-primary underline" href="/exam-management">إدارة الاختبارات والتقارير</Link>
     <h1 className="text-xl font-bold">{attempt.title}</h1>
     <p className="whitespace-pre-wrap">{attempt.instructions}</p>
     {attempt.submitted_at ? <p role="status">تم تسليم الاختبار.</p> : <>
