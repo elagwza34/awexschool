@@ -1,4 +1,3 @@
-"use client";
 
 import { dashboardFor } from "@/features/auth/dashboard-roles";
 import { randomUUID } from "node:crypto";
