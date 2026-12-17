@@ -9,12 +9,8 @@ registerHooks({
     if (specifier === "@/features/auth/registration") return {
       url: new URL("../../src/features/auth/registration.ts", import.meta.url).href, shortCircuit: true,
     };
-    if (specifier === "@/features/auth/signup-continuation") return {
-      url: "data:text/javascript,export async function rememberApplicantSignup(){globalThis.__applicantSignup.cookie=true}",
-      shortCircuit: true,
-    };
     if (specifier === "@/features/auth/signup-verification") return {
-      url: "data:text/javascript,export const signupResendCooldown=60000; export async function writeSignupVerification(email){globalThis.__applicantSignup.verificationEmail=email}",
+      url: "data:text/javascript,export const signupResendCooldown=60000; export async function writeSignupVerification(email,deadline,applicant){globalThis.__applicantSignup.cookie=applicant;globalThis.__applicantSignup.verificationEmail=email}",
       shortCircuit: true,
     };
     if (specifier === "next/navigation") return {
@@ -40,7 +36,7 @@ const { signUpTeacherApplicant } = await import("../../src/features/teachers/tea
 const originalOrigin = process.env.LIVESCHOOL_WEB_ORIGIN;
 const originalFetch = globalThis.fetch;
 test.beforeEach(() => {
-  Object.assign(state, { calls: [], admitted: true, cookie: false, autoconfirm: false, signupError: null });
+  Object.assign(state, { calls: [], admitted: true, cookie: false, verificationEmail: undefined, autoconfirm: false, signupError: null });
   process.env.LIVESCHOOL_WEB_ORIGIN = "http://127.0.0.1:3100";
   globalThis.fetch = async () => Response.json({ mailer_autoconfirm: state.autoconfirm });
 });
@@ -63,7 +59,7 @@ test("admitted signup uses Supabase signup and the existing callback without exp
   for (const signupError of [null, { code: "user_already_exists" }]) {
     state.calls = [];
     state.signupError = signupError;
-    await assert.rejects(signUpTeacherApplicant("", form()), /redirect:\/teachers\/apply\?message=confirm/);
+    await assert.rejects(signUpTeacherApplicant("", form()), /redirect:\/register\?message=confirm/);
     const [[reservation, admission], [signup, input]] = state.calls;
     assert.equal(reservation, "reserve_teacher_applicant_signup");
     assert.equal(admission.p_email, "applicant@example.test");
@@ -74,6 +70,21 @@ test("admitted signup uses Supabase signup and the existing callback without exp
     assert.equal(input.options.data.teacher_applicant_admission === admission.p_digest, false);
     assert.equal(state.cookie, true);
     assert.equal(state.verificationEmail, "applicant@example.test");
+  }
+});
+
+test("provider failures never start confirmation or expose the provider message", async () => {
+  for (const [status, code, expected] of [
+    [429, "over_email_send_rate_limit", /انتظر/],
+    [500, "unexpected_failure", /تعذّر/],
+    [400, "email_address_invalid", /تعذّر/],
+  ]) {
+    state.signupError = { status, code, message: "private-provider-details" };
+    const result = await signUpTeacherApplicant("", form());
+    assert.match(result, expected);
+    assert.doesNotMatch(result, /private-provider-details/);
+    assert.equal(state.cookie, false);
+    assert.equal(state.verificationEmail, undefined);
   }
 });
 

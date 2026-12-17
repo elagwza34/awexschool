@@ -2,17 +2,11 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
-const applicantReturnCookie = "liveschool-teacher-applicant-return";
-
-export async function rememberApplicantSignup() {
-  (await cookies()).set(applicantReturnCookie, "1", {
-    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 3600,
-  });
-}
-
 export async function confirmedSignupDestination() {
+  // Old signup sessions may still have this marker. Only the authenticated
+  // account and the database role checks determine the dashboard.
   const jar = await cookies();
-  if (!jar.has(applicantReturnCookie)) return "/account?from=login";
-  jar.delete(applicantReturnCookie);
-  return "/teachers/apply";
+  const legacyMarker = "liveschool-teacher-applicant-return";
+  if (jar.has(legacyMarker)) jar.delete(legacyMarker);
+  return "/account?from=login";
 }

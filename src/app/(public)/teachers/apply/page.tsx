@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { redirect } from "next/navigation";
+import Link from "next/link";
 import { FormMessage } from "@/features/auth/auth-card";
 import { sessionClient } from "@/lib/supabase/server";
 import { LiveApplicationForm } from "@/features/teachers/live-application-form";
@@ -18,6 +19,7 @@ const fields = [
 
 export default async function TeacherApplicationPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   const { message } = await searchParams;
+  if (message === "confirm") redirect("/register?message=confirm");
   const client = await sessionClient();
   const account = client ? await readTeacherSessionAccount(client, true) : null;
   const linkedAccount = account?.roles.some((role) => role === "student" || role === "parent");
@@ -33,10 +35,8 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
     <section className="soft-card mt-6 p-5 sm:p-8">
       {!client ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
         : !account ? <div className="grid gap-4">
-          {message === "confirm" && <FormMessage>لو التسجيل متاح لهذا البريد، افتح رابط التأكيد في نفس المتصفح. لو وصل لك كود، أدخله في صفحة تفعيل البريد.</FormMessage>}
           <h2 className="text-xl font-bold">ابدأ طلب التدريس</h2>
           <TeacherApplicantSignupForm />
-          {message === "confirm" && <Link className="font-semibold text-primary underline" href="/register?message=code">تفعيل البريد بالكود</Link>}
           <Link className="font-semibold text-primary underline" href="/login?next=%2Fteachers%2Fapply">تسجيل الدخول</Link>
         </div>
         : !linkedAccount && !applicant ? <FormMessage error>لا يمكن إرسال طلب تدريس من هذا الحساب.</FormMessage>

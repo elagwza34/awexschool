@@ -65,7 +65,7 @@ registerHooks({
 });
 
 const { addUser, removeUser, resendSignupCode, resetPassword, saveSocialLinks, signIn, signOut, signUp, verifySignupCode } = await import("../../src/features/auth/account-actions.ts");
-const { writeSignupVerification } = await import("../../src/features/auth/signup-verification.ts");
+const { writeSignupVerification, readSignupVerification } = await import("../../src/features/auth/signup-verification.ts");
 const previousOwnerEmail = process.env.LIVESCHOOL_OWNER_EMAIL;
 const previousOwnerId = process.env.LIVESCHOOL_OWNER_AUTH_UID;
 const previousFetch = globalThis.fetch;
@@ -250,6 +250,24 @@ test("OTP confirmation never provisions ownership even for a matching email", as
   assert.deepEqual(admin.calls, []);
 });
 
+test("teacher signup preserves compact verification across resend and resolves the dashboard without granting a role", async () => {
+  process.env.LIVESCHOOL_WEB_ORIGIN = "http://127.0.0.1:3100";
+  await writeSignupVerification("teacher@example.test", Date.now() - 1, true);
+  state.sessionClient = { auth: {
+    async resend() { return { error: null }; },
+    async verifyOtp({ token, email }) {
+      assert.equal(token, "12345678");
+      assert.equal(email, "teacher@example.test");
+      return { error: null };
+    },
+  } };
+  assert.equal(await redirected(resendSignupCode), "/register?message=resent");
+  assert.equal((await readSignupVerification()).applicant, true);
+  assert.equal(await redirected(verifySignupCode, { code: "12345678", next: "/admin" }), "/account?from=login");
+  assert.equal(await readSignupVerification(), null);
+  assert.equal(state.ownerClientCalls, 0);
+});
+
 test("OTP confirmation does not bootstrap an unconfigured or non-owner account", async () => {
   await writeSignupVerification("student@example.test", Date.now());
   const admin = ownerAdmin();
@@ -287,6 +305,25 @@ test("unconfirmed or reused OTP preserves context for a safe retry", async () =>
   state.sessionClient = { auth: { async verifyOtp() { return { error: { code: "otp_expired" } }; } } };
   assert.equal(await redirected(verifySignupCode, { code: "123456" }), "/register?message=code-invalid");
   assert.equal(state.cookies.size, 1);
+});
+
+test("returning unconfirmed users can request a code without a new signup or a fresh delay", async () => {
+  process.env.LIVESCHOOL_WEB_ORIGIN = "http://127.0.0.1:3100";
+  const credentials = { email: "returning@example.test", password: "fixture-password" };
+  let calls = 0;
+  state.sessionClient = { auth: {
+    async signInWithPassword() { return { error: { code: "email_not_confirmed" } }; },
+    async resend(input) {
+      assert.equal(input.email, credentials.email);
+      calls++;
+      return { error: null };
+    },
+  } };
+  assert.equal(await redirected(signIn, credentials), "/register?message=code");
+  assert.equal(await redirected(resendSignupCode), "/register?message=resent");
+  await redirected(signIn, credentials);
+  assert.equal(await redirected(resendSignupCode), "/register?message=code-wait");
+  assert.equal(calls, 1);
 });
 
 test("resend uses the trusted email and enforces a cooldown", async () => {

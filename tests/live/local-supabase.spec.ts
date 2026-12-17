@@ -33,21 +33,24 @@ async function login(page: Page, email: string, password: string, destination: s
   await expect(page).toHaveURL(new RegExp(`${destination}(?:[?#]|$)`));
 }
 
-for (const kind of ["student", "parent"] as const) {
+for (const kind of ["student", "parent", "teacher_applicant"] as const) {
   test(`local ${kind} signup persists metadata and the triggered account role`, async ({ page }) => {
     const admin = localAdmin();
     const email = `phase-01-${kind}-${randomUUID()}@example.test`;
     const password = `Local-test-${randomUUID()}`;
     let userId: string | undefined;
     try {
-      await page.goto("/register");
+      const applicant = kind === "teacher_applicant";
+      await page.goto(applicant ? "/teachers/apply" : "/register");
       await page.getByLabel("الاسم الكامل").fill("Local QA Learner");
       await page.getByLabel("البريد الإلكتروني").fill(email);
-      await page.locator('input[name="phone"]').fill("2025550146");
-      await page.getByLabel("نوع الحساب").selectOption(kind);
+      if (!applicant) {
+        await page.locator('input[name="phone"]').fill("2025550146");
+        await page.getByLabel("نوع الحساب").selectOption(kind);
+      }
       await page.getByLabel("كلمة المرور", { exact: true }).fill(password);
       await page.getByLabel("تأكيد كلمة المرور").fill(password);
-      await page.getByRole("button", { name: "تسجيل جديد" }).click();
+      await page.getByRole("button", { name: applicant ? "إنشاء حساب متقدم وتأكيد البريد" : "تسجيل جديد" }).click();
       await expect(page).toHaveURL(/\/register\?message=confirm$/);
 
       const { data: users, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
@@ -71,13 +74,21 @@ for (const kind of ["student", "parent"] as const) {
         return Boolean(code);
       }, { timeout: 15000 }).toBe(true);
       await page.getByLabel("كود التفعيل").fill(code);
-      await page.getByRole("button", { name: "تفعيل الحساب", exact: true }).click();
+      await page.getByRole("button", { name: applicant ? "تأكيد" : "تفعيل الحساب", exact: true }).click();
       await expect(page).toHaveURL(url => url.pathname !== "/register" && url.pathname !== "/login");
       expect((await admin.auth.admin.getUserById(userId)).data.user?.email_confirmed_at).toBeTruthy();
       const roles = await admin.from("account_roles").select("role_code").eq("user_id", userId);
       expect(roles.error).toBeNull();
       expect(roles.data).not.toBeNull();
-      expect(roles.data!.map(({ role_code }) => role_code)).toEqual([kind]);
+      expect(roles.data!.map(({ role_code }) => role_code)).toEqual(applicant ? [] : [kind]);
+      if (applicant) {
+        await expect(page).toHaveURL(/\/account\?from=login$/);
+        await expect(page.getByRole("heading", { name: "لوحة المدرّس المتقدّم" })).toBeVisible();
+        await expect(page.getByRole("link", { name: /استكمال طلب التدريس/ })).toHaveAttribute("href", "/teachers/apply");
+        await page.goto("/teacher");
+        await expect(page).toHaveURL(/\/account$/);
+        await expect(page.getByRole("heading", { name: "لوحة المدرّس المتقدّم" })).toBeVisible();
+      }
     } finally {
       if (userId) await admin.auth.admin.deleteUser(userId);
     }

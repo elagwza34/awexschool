@@ -57,11 +57,11 @@ globalThis.fetch = async () => ({
   async json() { return { mailer_autoconfirm: globalThis.__callbackAutoConfirm }; },
 });
 
-test("applicant confirmation returns only to the fixed application route", async () => {
+test("applicant confirmation uses the authenticated dashboard resolver and clears the legacy marker", async () => {
   globalThis.__callbackEmail = "applicant@example.test";
   globalThis.__applicantReturn = true;
   const response = await GET(new Request("http://localhost:3000/account/callback?code=test&next=https://example.test"));
-  assert.equal(response.location, "http://localhost:3000/teachers/apply");
+  assert.equal(response.location, "http://localhost:3000/account?from=login");
   assert.equal(globalThis.__applicantReturn, false);
 });
 

@@ -371,7 +371,7 @@ test("real auth forms expose current labels, validation, visibility controls, an
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
   const encrypted = Buffer.concat([cipher.update(JSON.stringify({
-    email: "playwright@example.test", resendAt: 0, expiresAt: Date.now() + 60_000,
+    email: "playwright@example.test", resendAt: Date.now() + 5000, expiresAt: Date.now() + 60_000,
   })), cipher.final()]);
   await page.context().addCookies([{
     name: "liveschool-signup-verification",
@@ -381,13 +381,44 @@ test("real auth forms expose current labels, validation, visibility controls, an
   await page.reload();
   await expect(page.getByRole("heading", { name: "تفعيل البريد الإلكتروني", exact: true })).toBeVisible();
   const code = page.getByLabel("كود التفعيل", { exact: true });
+  await expect(page.getByRole("button", { name: /إعادة إرسال الكود بعد/ })).toBeDisabled();
   await expect(code).toHaveAttribute("autocomplete", "one-time-code");
   await expect(code).toHaveAttribute("pattern", "[0-9]{6,10}");
   await expect(page.locator("main input:not([type=hidden])")).toHaveCount(1);
   await page.screenshot({ path: "test-results/signup-verification.png" });
   await expect(page.getByLabel("كلمة المرور", { exact: true })).toHaveCount(0);
-  await page.getByText("الرسالة موصلتش؟ أعد الإرسال", { exact: true }).click();
-  await expect(page.getByRole("button", { name: "إعادة إرسال الكود", exact: true })).toBeVisible();
+  await expect(page.getByText("الكود موصلنيش؟", { exact: true })).toBeVisible();
+  const resend = page.getByRole("button", { name: "إعادة إرسال الكود", exact: true });
+  await expect(resend).toBeVisible({ timeout: 10000 });
+  await expect(resend).toBeEnabled();
+  await resend.click();
+  await expect(page).toHaveURL(/message=code-failed/);
+  await expect(page.getByText(/تعذّر إعادة الإرسال/)).toBeVisible();
+});
+
+test("teacher activation starts with only the code and confirmation, then offers resend", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/register");
+  const key = createHash("sha256").update("liveschool-signup-verification:")
+    .update("local-playwright-signup-verification-secret").digest();
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const encrypted = Buffer.concat([cipher.update(JSON.stringify({
+    email: "applicant@example.test", applicant: true, resendAt: Date.now() + 6000, expiresAt: Date.now() + 60000,
+  })), cipher.final()]);
+  await page.context().addCookies([{
+    name: "liveschool-signup-verification",
+    value: Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64url"),
+    url: page.url(), httpOnly: true,
+  }]);
+  await page.goto("/register?message=confirm");
+  const main = page.getByRole("main");
+  await expect(main.getByLabel("كود التفعيل")).toBeVisible();
+  await expect(main.locator("input:not([type=hidden])")).toHaveCount(1);
+  await expect(main.getByRole("button")).toHaveCount(1);
+  await expect(main.getByRole("button", { name: "تأكيد", exact: true })).toBeVisible();
+  await expect(main.getByRole("link")).toHaveCount(0);
+  await expect(main.getByRole("button", { name: /إعادة إرسال الكود/ })).toBeEnabled({ timeout: 10000 });
 });
 
 test("valid fake auth submissions use same-origin Server Actions and do not store credentials", async ({ page, baseURL }) => {

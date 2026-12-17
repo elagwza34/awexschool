@@ -5,6 +5,7 @@ import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { addUser, removeUser, signOut } from "@/features/auth/account-actions";
 import { dashboardFor, dashboardRoles } from "@/features/auth/dashboard-roles";
 import { LivePortalNavigation } from "@/shared/components/layout/live-portal-navigation";
+import { ApplicantDashboard } from "@/dashboards/teacher/pages/applicant-dashboard";
 import { isTeacherApplicant } from "@/features/teachers/teacher-session";
 import { FinanceWorkspace } from "@/features/finance/finance-workspace";
 import { InboxProvider } from "@/features/messaging/inbox-provider";
@@ -56,10 +57,10 @@ export default async function AccountPage({
 }) {
   const { message, page, from, portal } = await searchParams;
   const account = await getAccount();
-  if (!account) {
+  if (!account?.roles.length) {
     const client = await sessionClient();
-    if (client && await isTeacherApplicant(client)) redirect("/teachers/apply");
-    redirect("/login");
+    if (client && await isTeacherApplicant(client)) return <ApplicantDashboard />;
+    if (!account) redirect("/login");
   }
   const dashboard = dashboardFor(account.roles);
   if (from === "login" && dashboard !== "/account") redirect(dashboard);

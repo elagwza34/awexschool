@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
@@ -37,6 +37,32 @@ export function PasswordField({ name = "password", label = "كلمة المرو�
       </div>
     </div>
   );
+}
+
+export function ResendCodeButton({ waitMs, compact = false }: { waitMs: number; compact?: boolean }) {
+  const { pending } = useFormStatus();
+  const [seconds, setSeconds] = useState(Math.ceil(waitMs / 1000));
+
+  useEffect(() => {
+    if (!waitMs) return;
+    const deadline = Date.now() + waitMs;
+    const timer = window.setInterval(() => {
+      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setSeconds(left);
+      if (!left) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [waitMs]);
+
+  if (compact) return seconds > 0 ? null : (
+    <button type="submit" disabled={pending} className="mt-2 min-h-11 text-sm font-semibold text-primary underline">
+      {pending ? "جارٍ الإرسال…" : "الكود موصلنيش؟ إعادة إرسال الكود"}
+    </button>
+  );
+
+  return <Button type="submit" disabled={pending || seconds > 0} className="min-h-11 w-full">
+    {pending ? "جارٍ الإرسال…" : seconds ? `إعادة إرسال الكود بعد ${seconds} ثانية` : "إعادة إرسال الكود"}
+  </Button>;
 }
 
 export function AuthSubmit({ children, pending = "جارٍ الإرسال…" }: { children: string; pending?: string }) {

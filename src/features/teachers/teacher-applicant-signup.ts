@@ -3,7 +3,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { requestEmailSignup, validRegistrationEmail, validRegistrationPassword } from "@/features/auth/registration";
-import { rememberApplicantSignup } from "@/features/auth/signup-continuation";
 import { signupResendCooldown, writeSignupVerification } from "@/features/auth/signup-verification";
 import { authConfig, ownerClient, sessionClient } from "@/lib/supabase/server";
 
@@ -32,11 +31,17 @@ export async function signUpTeacherApplicant(_previous: string, form: FormData) 
   }).then((response) => response.ok ? response.json() : null).catch(() => null);
   if (settings?.mailer_autoconfirm !== false) return "تأكيد البريد الإلكتروني غير متاح حاليًا.";
 
-  await requestEmailSignup(client, email, password, origin, {
+  const { error } = await requestEmailSignup(client, email, password, origin, {
     display_name: name, account_kind: "teacher_applicant", teacher_applicant_admission: admission,
   });
-  // Existing accounts and newly requested confirmations get the same response.
-  await writeSignupVerification(email, Date.now() + signupResendCooldown);
-  await rememberApplicantSignup();
-  redirect("/teachers/apply?message=confirm");
+  // Keep existing accounts indistinguishable from accepted signup requests.
+  if (error && error.code !== "user_already_exists" && error.code !== "email_exists") {
+    console.warn("Teacher signup request failed", { code: error.code, status: error.status });
+    if (error.status === 429 || error.code === "over_email_send_rate_limit") {
+      return "طلبات الإرسال كتير حاليًا. انتظر شوية قبل المحاولة تاني، وراجع آخر رسالة وصلتك.";
+    }
+    return "تعذّر طلب رسالة التفعيل. راجع البريد الإلكتروني وحاول مرة تانية بعد قليل.";
+  }
+  await writeSignupVerification(email, Date.now() + signupResendCooldown, true);
+  redirect("/register?message=confirm");
 }

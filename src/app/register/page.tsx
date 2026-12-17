@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
-import { resendSignupCode, signUp, verifySignupCode } from "@/features/auth/account-actions";
+import { SignupActivation } from "@/features/auth/signup-activation";
+import { signUp } from "@/features/auth/account-actions";
 import { AuthCard, EmailField, FormMessage, authLink } from "@/features/auth/auth-card";
 import { AuthSubmit, PasswordField, RegistrationPhoneField } from "@/features/auth/form-controls";
 import { registrationPhoneError } from "@/features/auth/registration";
@@ -12,7 +13,8 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const params = await searchParams;
   const message = typeof params.message === "string" ? params.message : undefined;
   const activation = message === "confirm" || message === "resent" || message === "code" || message?.startsWith("code-");
-  if (activation && !await readSignupVerification()) return <AuthCard title="تفعيل البريد الإلكتروني"
+  const verification = activation ? await readSignupVerification() : null;
+  if (activation && !verification) return <AuthCard title="تفعيل البريد الإلكتروني"
     description="افتح رابط التأكيد من رسالة LiveSchool، أو سجّل الدخول بالبريد وكلمة المرور للرجوع إلى خطوة التفعيل.">
     <div className="grid gap-3">
       <Link className={authLink} href="/login">تسجيل الدخول</Link>
@@ -20,23 +22,11 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
     </div>
     <TeacherApplicationCta />
   </AuthCard>;
-  if (activation) return <AuthCard title="تفعيل البريد الإلكتروني" description="اكتب الكود اللي وصلك على البريد المستخدم في التسجيل. تقدر كمان تستخدم رابط التأكيد في الرسالة.">
-    {(message === "confirm" || message === "resent") && <FormMessage>لو التسجيل محتاج تأكيد، هتوصلك رسالة. راجع البريد غير المرغوب فيه لو مش ظاهرة.</FormMessage>}
-    {message === "code-invalid" && <FormMessage error>الكود غير صحيح، منتهي الصلاحية، أو تم استخدامه. اطلب كود جديد.</FormMessage>}
-    {message === "code-wait" && <FormMessage error>استنى دقيقة قبل طلب كود جديد.</FormMessage>}
-    {message === "code-failed" && <FormMessage error>تعذّر إعادة الإرسال. جرّب مرة تانية بعد قليل.</FormMessage>}
-    <form action={verifySignupCode} className="grid gap-4">
-      <label className="grid gap-2 text-sm font-semibold">كود التفعيل
-        <input className="field" name="code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,10}" maxLength={10} required />
-      </label>
-      <AuthSubmit>تفعيل الحساب</AuthSubmit>
-    </form>
-    <details className="mt-5 border-t pt-4">
-      <summary className="cursor-pointer text-sm font-bold text-primary">الرسالة موصلتش؟ أعد الإرسال</summary>
-      <form action={resendSignupCode} className="mt-4 grid gap-4">
-        <AuthSubmit>إعادة إرسال الكود</AuthSubmit>
-      </form>
-    </details>
+  if (verification?.applicant) return <AuthCard title="تفعيل حساب المدرّس">
+    <SignupActivation message={message} waitMs={verification.waitMs} compact />
+  </AuthCard>;
+  if (verification) return <AuthCard title="تفعيل البريد الإلكتروني" description="اكتب الكود اللي وصلك على البريد المستخدم في التسجيل. تقدر كمان تستخدم رابط التأكيد في الرسالة.">
+    <SignupActivation message={message} waitMs={verification.waitMs} />
     <Link href="/register" className={`mt-3 ${authLink}`}>استخدم بريد مختلف</Link>
   </AuthCard>;
 

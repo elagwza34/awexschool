@@ -24,7 +24,8 @@ export async function signIn(form: FormData) {
   const result = await client.auth.signInWithPassword({ email, password: String(form.get("password") ?? "") });
   if (result.error?.code === "email_not_confirmed" && validEmail(email)) {
     const context = await readSignupVerification();
-    if (context?.email !== email) await writeSignupVerification(email, Date.now() + signupResendCooldown);
+    // Signing in does not send a new code. Preserve any existing cooldown.
+    if (context?.email !== email) await writeSignupVerification(email, Date.now());
     redirect("/register?message=code");
   }
   redirect(result.error ? `/login?message=login&next=${encodeURIComponent(next)}` : next);
@@ -56,7 +57,7 @@ export async function resendSignupCode() {
   if (!client || !origin) redirect("/register?message=code-failed");
   if (context.resendAt > Date.now()) redirect("/register?message=code-wait");
   const { email } = context;
-  await writeSignupVerification(email, Date.now() + signupResendCooldown);
+  await writeSignupVerification(email, Date.now() + signupResendCooldown, context.applicant);
   const { error } = await client.auth.resend({
     type: "signup", email,
     options: { emailRedirectTo: new URL("/account/callback", origin).toString() },
