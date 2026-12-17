@@ -24,6 +24,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   </AuthCard>;
   if (verification?.applicant) return <AuthCard title="تفعيل حساب المدرّس">
     <SignupActivation message={message} waitMs={verification.waitMs} compact />
+    <Link href="/teachers/apply" prefetch={false} className={`mt-3 ${authLink}`}>استخدم بريد إلكتروني آخر</Link>
   </AuthCard>;
   if (verification) return <AuthCard title="تفعيل البريد الإلكتروني" description="اكتب الكود اللي وصلك على البريد المستخدم في التسجيل. تقدر كمان تستخدم رابط التأكيد في الرسالة.">
     <SignupActivation message={message} waitMs={verification.waitMs} />

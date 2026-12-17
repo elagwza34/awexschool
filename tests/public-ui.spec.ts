@@ -417,8 +417,15 @@ test("teacher activation starts with only the code and confirmation, then offers
   await expect(main.locator("input:not([type=hidden])")).toHaveCount(1);
   await expect(main.getByRole("button")).toHaveCount(1);
   await expect(main.getByRole("button", { name: "تأكيد", exact: true })).toBeVisible();
-  await expect(main.getByRole("link")).toHaveCount(0);
+  const changeEmail = main.getByRole("link", { name: "استخدم بريد إلكتروني آخر" });
+  await expect(changeEmail).toHaveAttribute("href", "/teachers/apply");
   await expect(main.getByRole("button", { name: /إعادة إرسال الكود/ })).toBeEnabled({ timeout: 10000 });
+  const refreshed = await page.reload();
+  expect(refreshed?.headers()["cache-control"]).toContain("no-store");
+  await expect(changeEmail).toBeVisible();
+  await changeEmail.click();
+  await page.waitForURL(/\/teachers\/apply$/, { timeout: 30000 });
+  await expect(page.getByRole("heading", { name: "انضم كمدرس" })).toBeVisible();
 });
 
 test("valid fake auth submissions use same-origin Server Actions and do not store credentials", async ({ page, baseURL }) => {
