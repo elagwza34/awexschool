@@ -90,8 +90,10 @@ export function ExamAttempt({ initial }: { initial: Attempt }) {
     setSubmitting(true);
 
     try {
-      if (pending.current.size > 0) {
-        await flush();
+      if (pending.current.size > 0 && !(await flush()) && !expired) {
+        submissionRef.current = false;
+        if (mountedRef.current) setSubmitting(false);
+        return;
       }
 
       const result = expired
@@ -122,6 +124,7 @@ export function ExamAttempt({ initial }: { initial: Attempt }) {
   }, [flush, sync]);
 
   useEffect(() => {
+    mountedRef.current = true;
     clock(initial);
     setRemaining(deadlineRef.current);
 
@@ -188,7 +191,7 @@ export function ExamAttempt({ initial }: { initial: Attempt }) {
   }
 
   return <section className="soft-card space-y-4 p-4" dir="rtl">
-    <Link className="inline-flex min-h-11 items-center text-primary underline" href="/exam-management">إدارة الاختبارات والتقارير</Link>
+    <Link className="inline-flex min-h-11 items-center text-primary underline" href="/exams">العودة إلى الاختبارات والنتائج</Link>
     <h1 className="text-xl font-bold">{attempt.title}</h1>
     <p className="whitespace-pre-wrap">{attempt.instructions}</p>
     {attempt.submitted_at ? <p role="status">تم تسليم الاختبار.</p> : <>

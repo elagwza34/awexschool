@@ -1,23 +1,11 @@
-import { notFound } from "next/navigation";
-import { PortalShell } from "@/dashboards/shared/portal-shell";
-import { DashboardView } from "@/dashboards/shared/dashboard-view";
-import { studentFixtures as children } from "@/features/enrollments/data";
+import { redirect } from "next/navigation";
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return children.map((child) => ({ childId: child.id }));
-}
-
+// Keep bookmarks on the same session-scoped learner selector as the parent dashboard.
 export default async function ParentChildCoursesPage({
   params,
 }: {
   params: Promise<{ childId: string }>;
 }) {
   const { childId } = await params;
-  if (!children.some((child) => child.id === childId)) notFound();
-  return (
-    <PortalShell role="parent">
-      <DashboardView role="parent" section="courses" childId={childId} />
-    </PortalShell>
-  );
+  redirect(`/parent/courses?student=${encodeURIComponent(childId.toLowerCase())}`);
 }

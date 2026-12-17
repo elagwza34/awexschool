@@ -7,7 +7,7 @@ registerHooks({
     if (specifier === "@/lib/supabase/server") {
       return { url: "data:text/javascript,export const ownerClient = () => globalThis.attendanceFixture;", shortCircuit: true };
     }
-    if (specifier === "./attendance-period" || specifier === "./embedded-relation") {
+    if (["./attendance-period", "./embedded-relation", "./reports-data"].includes(specifier)) {
       return nextResolve(specifier + ".ts", context);
     }
     return nextResolve(specifier, context);
@@ -15,9 +15,10 @@ registerHooks({
 });
 
 const { loadReports } = await import("../../src/features/attendance/lib/reports-data.ts");
+const { loadStudentList, loadTeacherList } = await import("../../src/features/attendance/lib/student-teacher-data.ts");
 const dates = { from: "2026-12-06", to: "2026-12-12" };
 
-function fixture(failedTable, extraRecords = 0) {
+function fixture(failedTable, extraRecords = 0, prepare = () => {}) {
   const sessions = [
     { id: "regular", status: "completed", starts_at: "2026-12-05T22:30:00Z", teacher_id: "teacher" },
     { id: "remedial", status: "completed", starts_at: "2026-12-08T09:00:00Z", teacher_id: "teacher", remedial_class_id: "class" },
@@ -33,10 +34,21 @@ function fixture(failedTable, extraRecords = 0) {
     records.push({ session_id: "regular", student_id: `extra-${id}`, status: "present" });
   }
   const tables = {
-    class_sessions: sessions,
-    session_attendance: records,
+    profiles: ["teacher", "other"].map(user_id => ({ user_id, status: "active", "account_roles.role_code": "teacher" })),
+    group_members: ["a", "b"].map(group_id => ({
+      group_id, student_id: "first", "learning_groups.active": true, "profiles.status": "active",
+      learning_groups: { name: group_id },
+    })),
+    class_sessions: sessions.map(row => ({ ...row, group_id: row.id === "regular" ? "a" : null })),
+    session_attendance: records.map(record => ({ ...record, marked_at: "2026-12-09T06:00:00Z" })),
     session_roster_entries: records.filter(({ student_id }) => student_id !== "unrelated"),
   };
+  if (failedTable?.startsWith("student:")) {
+    failedTable = failedTable.slice(8);
+    tables.class_sessions.push({ ...sessions[0], id: "other", group_id: "b" });
+    tables.session_roster_entries.push({ session_id: "other", student_id: "first" });
+  }
+  prepare(tables);
   return {
     from(table) {
       let rows = tables[table];
@@ -47,7 +59,7 @@ function fixture(failedTable, extraRecords = 0) {
         lt(key, value) { rows = rows.filter((row) => row[key] < value); return query; },
         eq(key, value) { rows = rows.filter((row) => row[key] === value); return query; },
         in(key, values) { rows = rows.filter((row) => values.includes(row[key])); return query; },
-        range(start, end) { rows = rows.slice(start, end + 1); return query; },
+        range(start, end) { rows = rows.slice(start, end + 1); if (start && failedTable === table + ":later") rows = null; return query; },
         then(resolve, reject) {
           return Promise.resolve({ data: rows, error: table === failedTable }).then(resolve, reject);
         },
@@ -56,6 +68,31 @@ function fixture(failedTable, extraRecords = 0) {
     },
   };
 }
+
+test("teacher list batches completed sessions and counts each marked session once", async () => {
+  const db = fixture();
+  const reads = [];
+  globalThis.attendanceFixture = { from(table) { reads.push(table); return db.from(table); } };
+  const result = await loadTeacherList({ customRange: dates, page: 1, pageSize: 10 });
+  assert.deepEqual(reads, ["profiles", "class_sessions", "session_attendance"]);
+  assert.deepEqual(result.teachers.map(t => [t.sessionsHeld, t.submittedRecords]), [[2, 2], [0, 0]]);
+  for (const table of ["class_sessions", "session_attendance"]) {
+    globalThis.attendanceFixture = fixture(table);
+    assert.equal((await loadTeacherList({ customRange: dates, page: 1, pageSize: 10 })).error, true);
+  }
+});
+
+test("student summaries isolate groups and preserve unmarked eligibility", async () => {
+  globalThis.attendanceFixture = fixture("student:");
+  const result = await loadStudentList({ customRange: dates, page: 1, pageSize: 10 });
+  assert.equal(result.error, false);
+  assert.deepEqual(result.students.map(s => [s.groupName, s.totalEligible, s.presentCount, s.unmarkedCount, s.absentCount]),
+    [["a", 1, 1, 0, 0], ["b", 1, 0, 1, 0]]);
+  for (const table of ["class_sessions", "session_roster_entries", "session_attendance"]) {
+    globalThis.attendanceFixture = fixture("student:" + table);
+    assert.equal((await loadStudentList({ customRange: dates, page: 1, pageSize: 10 })).error, true);
+  }
+});
 
 test("report derives weekly totals and class comparison from held-session rosters", async () => {
   globalThis.attendanceFixture = fixture();
@@ -83,4 +120,43 @@ test("report includes attendance and roster rows beyond the first API page", asy
   assert.equal(report.error, false);
   assert.equal(report.rows[0].eligibleRecords, 208);
   assert.equal(report.rows[0].presentRecords, 206);
+});
+
+test("student rows keep distinct group identity and exclude cancelled sessions and other groups", async () => {
+  globalThis.attendanceFixture = fixture("student:", 0, tables => {
+    for (const session_id of ["other", "cancelled"]) {
+      tables.session_attendance.push({ session_id, student_id: "first", status: "absent", marked_at: "2026-12-19" });
+    }
+    tables.class_sessions.find(s => s.id === "cancelled").group_id = "b";
+    tables.session_roster_entries.push({ session_id: "cancelled", student_id: "first" });
+  });
+  const filters = { customRange: dates, page: 1, pageSize: 10 };
+  const result = await loadStudentList(filters);
+  assert.deepEqual(result.students.map(s => [s.groupId, s.presentCount, s.absentCount]), [["a", 1, 0], ["b", 0, 1]]);
+  const scoped = await loadStudentList({ ...filters, groupId: "b" });
+  assert.deepEqual(scoped.students.map(s => [s.groupId, s.totalEligible, s.absentCount]), [["b", 1, 1]]);
+});
+
+test("frozen roster survives membership removal and Cairo midnight is half-open", async () => {
+  globalThis.attendanceFixture = fixture(undefined, 0, tables => {
+    tables.group_members.length = 0;
+    tables.class_sessions[0].starts_at = "2026-12-05T22:00:00Z";
+    tables.class_sessions.push({ ...tables.class_sessions[0], id: "after", starts_at: "2026-12-12T22:00:00Z" });
+    tables.session_attendance = tables.session_attendance.filter(mark => mark.session_id !== "remedial");
+  });
+  const report = await loadReports("custom", dates);
+  assert.equal(report.error, false);
+  assert.equal(report.rows[0].sessionsHeld, 2);
+  assert.equal(report.rows[0].eligibleRecords, 3);
+  assert.equal(report.rows[0].absentRecords, 0);
+  assert.equal(report.sessionsMissingAttendance, 1);
+});
+
+test("report discards partial results on later pages", async () => {
+  for (const table of ["session_attendance", "session_roster_entries"]) {
+    globalThis.attendanceFixture = fixture(table + ":later", 205);
+    const report = await loadReports("custom", dates);
+    assert.equal(report.error, true);
+    assert.deepEqual(report.rows, []);
+  }
 });

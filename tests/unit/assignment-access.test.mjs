@@ -80,7 +80,7 @@ test("parent assignment scope uses active linked students with current student r
   assert.deepEqual(result.students, [childId]);
   assert.deepEqual(client.calls, [
     ["from", "guardian_links"],
-    ["select", "student_id,profiles!inner(status)"],
+    ["select", "student_id,profiles!guardian_links_student_id_fkey!inner(status)"],
     ["eq", "guardian_id", parentId],
     ["eq", "profiles.status", "active"],
     ["from", "account_roles"],
@@ -144,7 +144,7 @@ test("parent assignment scope does not query enrollments without active linked s
   assert.deepEqual(result, { ids: [], students: [], error: false });
   assert.deepEqual(client.calls, [
     ["from", "guardian_links"],
-    ["select", "student_id,profiles!inner(status)"],
+    ["select", "student_id,profiles!guardian_links_student_id_fkey!inner(status)"],
     ["eq", "guardian_id", parentId],
     ["eq", "profiles.status", "active"],
   ]);

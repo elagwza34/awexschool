@@ -12,8 +12,8 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:3100",
     browserName: "chromium",
-    trace: "retain-on-failure",
-    screenshot: "only-on-failure",
+    trace: "off",
+    screenshot: "off",
   },
   webServer: {
     command: "npm run build:test && npm run start -- --port 3100",
@@ -21,6 +21,14 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 180_000,
     env: {
+      LIVESCHOOL_SIGNUP_VERIFICATION_SECRET: "local-playwright-signup-verification-secret",
+      TEACHER_INTAKE_CAPTCHA_SECRET: "",
+      NEXT_PUBLIC_TEACHER_INTAKE_CAPTCHA_SITE_KEY: "",
+      TEACHER_INTAKE_CAPTCHA_VERIFY_URL: "",
+      TEACHER_INTAKE_CAPTCHA_HOSTNAMES: "",
+      LIVESCHOOL_TRUSTED_PROXY_SECRET: "local-playwright-proxy-secret",
+      LIVESCHOOL_TRUSTED_PROXY_IPS: "10.0.0.1",
+      TEACHER_INTAKE_TRUSTED_PROXY_IPS: "",
       LIVESCHOOL_ENV: "test",
       NEXT_PUBLIC_LIVESCHOOL_ENV: "test",
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",

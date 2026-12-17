@@ -74,6 +74,7 @@ export async function LiveAttendance({
   role: AttendanceRole;
   searchParams: Promise<{
     session?: string;
+    student?: string | string[];
     message?: string;
   }>;
 }) {
@@ -92,6 +93,7 @@ export async function LiveAttendance({
         role,
         userId: account.user.id,
         sessionId: params.session,
+        requestedLearner: params.student,
         now: new Date(),
       }).catch(() => ({ state: "error" as const }))
     : { state: "error" as const };
@@ -104,6 +106,8 @@ export async function LiveAttendance({
         {client && role === "teacher" && isPreviewFixtureEnvironment() && previewAttendance()}
       </>
     );
+  } else if (data.state === "unavailable") {
+    body = <p className="soft-card p-4" role="alert">الطالب المحدد غير متاح لهذا الحساب.</p>;
   } else if (data.state === "empty") {
     body = (
       <p className="soft-card p-4">
@@ -325,6 +329,9 @@ export async function LiveAttendance({
         الحضور والغياب
       </h1>
 
+      {role === "parent" && params.student !== undefined && (
+        <Link className="inline-flex min-h-11 items-center text-primary underline" href="/parent/attendance">حضور كل الأبناء</Link>
+      )}
       {body}
     </main>
   );

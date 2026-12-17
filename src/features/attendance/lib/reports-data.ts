@@ -24,7 +24,7 @@ export interface ReportData {
   error: boolean;
 }
 
-async function readReportPages<T>(query: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
+export async function readReportPages<T>(query: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
   const pageSize = 200;
   const rows: T[] = [];
   for (let offset = 0; ; offset += pageSize) {

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2, Menu } from "lucide-react";
 import { adminNavigationDomains, adminRelatedSections, dashboardLinks, dashboardRoles, isAdminWorkspace, messagesPath, type DashboardRole } from "@/features/auth/dashboard-roles";
+import { examDestination } from "@/features/exams/access";
 import { MessageShortcut } from "@/features/messaging/message-shortcut";
 import { reportingDashboardHref } from "@/features/reporting/activity";
 import { Brand } from "@/shared/components/shared";
@@ -66,9 +67,10 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   if (!current || pathname === "/owner") return children;
 
   const sections = dashboardLinks(current.role);
+  const exams = examDestination(roles);
   const links = [...sections,
-    ...(children && roles.some((role) => ["student", "parent", "teacher", "admin", "owner", "manager"].includes(role))
-      ? [{ href: "/exams", label: "الاختبارات" }] : []),
+    ...(children && exams && !sections.some(section => section.href === exams)
+      ? [{ href: exams, label: "الاختبارات" }] : []),
     ...(children && current.role !== "student" && !roles.every((role) => role === "support")
       ? [{ href: "/finance", label: "الاشتراكات والمالية" }] : []),
     ...(children || current.role === "student" ? [{ href: reportingDashboardHref(current.role === "student" ? ["student"] : roles), label: "التقارير" }] : []),

@@ -1,5 +1,6 @@
 "use server";
 
+import { examId } from "./access";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { parseOperationTime } from "@/features/sessions/session-time";
@@ -8,9 +9,9 @@ export async function beginExam(form: FormData) {
   const account = await getAccount();
   const client = await sessionClient(true);
   const exam = form.get("exam");
-  if (!account?.roles.includes("student") || !client || typeof exam !== "string") redirect("/exams?error=start");
+  if (!account?.roles.includes("student") || !client || typeof exam !== "string" || !examId.test(exam)) redirect("/exams?error=start");
   const result = await client.rpc("exam_begin", { p_exam: exam });
-  if (result.error || typeof result.data !== "string") redirect("/exams?error=start");
+  if (result.error || typeof result.data !== "string" || !examId.test(result.data)) redirect("/exams?error=start");
   redirect(`/exams/${result.data}`);
 }
 

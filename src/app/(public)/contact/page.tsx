@@ -6,7 +6,7 @@ export const metadata = { title: "تواصل معنا" };
 
 export default async function ContactPage() {
   return <div className="container-shell py-8">
-    <PageIntro title="تواصل معنا" description="???? ???تواصل معنا? LiveSchool." />
+    <PageIntro title="تواصل معنا" description="تواصل مع فريق LiveSchool عبر قنواتنا الرسمية." />
     <SocialLinks showLabels links={await getSocialLinks()} />
   </div>;
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 export interface StudentTableRow {
+  groupId: string;
   studentId: string;
   studentName: string;
   stageName: string | null;
@@ -24,6 +25,7 @@ export interface AttendanceStudentsTableProps {
   total: number;
   page: number;
   pageSize: number;
+  period: string;
   pageHref: string;
   loading?: boolean;
   error?: boolean;
@@ -34,6 +36,7 @@ export function AttendanceStudentsTable({
   total,
   page,
   pageSize,
+  period,
   pageHref,
   loading,
   error,
@@ -80,6 +83,7 @@ export function AttendanceStudentsTable({
               <th scope="col" className="text-center p-3">حاضر</th>
               <th scope="col" className="text-center p-3">غائب</th>
               <th scope="col" className="text-center p-3">متأخر</th>
+              <th scope="col" className="text-center p-3">غير مسجل</th>
               <th scope="col" className="text-center p-3">نسبة الحضور</th>
               <th scope="col" className="text-center p-3">آخر حضور</th>
               <th scope="col" className="text-center p-3">تنبيه</th>
@@ -89,7 +93,7 @@ export function AttendanceStudentsTable({
           <tbody className="divide-y divide-border">
             {students.map((student) => (
               <tr
-                key={student.studentId}
+                key={student.groupId + ":" + student.studentId}
                 className={`border-b border-border hover:bg-muted/50 ${student.repeatedAbsence ? "bg-[#fbeaea]/30" : ""}`}
               >
                 <td className="p-3 font-semibold">{student.studentName}</td>
@@ -101,6 +105,7 @@ export function AttendanceStudentsTable({
                 <td className="text-center p-3 tabular-nums text-[#3d6b35]">{student.presentCount}</td>
                 <td className="text-center p-3 tabular-nums text-[#8f2d2d]">{student.absentCount}</td>
                 <td className="text-center p-3 tabular-nums text-[#8a6d1b]">{student.lateCount}</td>
+                <td className="text-center p-3 tabular-nums">{student.unmarkedCount}</td>
                 <td className="text-center p-3">
                   <div className="flex items-center justify-center gap-1">
                     <span className="text-[11px] font-bold tabular-nums">{student.attendanceRate.toFixed(1)}%</span>
@@ -119,12 +124,12 @@ export function AttendanceStudentsTable({
                   )}</td>
                 <td className="text-center p-3">
                   <Link
-                    href={`/admin/attendance/students/${student.studentId}`}
+                    href={{ pathname: "/admin/attendance", query: { tab: "sessions", group: student.groupId, period } }}
                     className="min-h-10 min-w-10 flex items-center justify-center rounded-md border border-border text-[10px] text-primary hover:bg-primary hover:text-white transition-colors"
-                    title="عرض تفاصيل الطالب"
-                    aria-label={`عرض تفاصيل ${student.studentName}`}
+                    title="عرض حصص المجموعة"
+                    aria-label={`عرض حصص مجموعة ${student.groupName} للطالب ${student.studentName}`}
                   >
-                    عرض
+                    حصص المجموعة
                   </Link>
                 </td>
               </tr>

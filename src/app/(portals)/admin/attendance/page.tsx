@@ -60,6 +60,7 @@ export default async function AttendancePage({
       groupId: group || undefined,
     }) : null,
     tab === "students" ? loadStudentList({
+      groupId: group || undefined,
       period,
       page,
       pageSize,
@@ -158,6 +159,7 @@ export default async function AttendancePage({
 
       {studentsResult && (
         <AttendanceStudentsTable
+          period={period}
           students={studentsResult.error ? [] : studentsResult.students}
           total={studentsResult.error ? 0 : studentsResult.total}
           page={page}

@@ -39,8 +39,8 @@ const tabs = [
   { key: "operations", label: "عمليات مباشرة" },
 ];
 
-export async function FinanceWorkspace({ searchParams, embedded = false }: { searchParams?: Promise<{ from?: string; until?: string; tab?: string; status?: string }>; embedded?: boolean }) {
-  const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams ?? Promise.resolve({ from: undefined, until: undefined, tab: undefined, status: undefined })]);
+export async function FinanceWorkspace({ searchParams, embedded = false }: { searchParams?: Promise<{ from?: string; until?: string; tab?: string }>; embedded?: boolean }) {
+  const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams ?? Promise.resolve({ from: undefined, until: undefined, tab: undefined })]);
   if (!account || !client) redirect("/login?next=%2Ffinance");
   if (embedded && !account.roles.includes("student")) return null;
   if (!embedded && dashboardFor(account.roles) === "/student") redirect("/account#payments");
@@ -50,9 +50,11 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   const teacher = roles.includes("teacher");
   if (!customer && !staff && !teacher) notFound();
   const report = roles.some(role => ["admin", "manager"].includes(role));
-  const clock = report && (query.from === undefined || query.until === undefined)
+  const activeTab = tabs.find((t) => t.key === query.tab)?.key ?? "overview";
+  const showReports = report && activeTab === "reports";
+  const clock = showReports && (query.from === undefined || !query.until)
     ? await client.rpc("finance_report_clock") : null;
-  const range = report ? financeReportRange(query.from, query.until,
+  const range = showReports ? financeReportRange(query.from, query.until === "" ? undefined : query.until,
     clock && !clock.error && clock.data != null ? Number(clock.data) : null) : null;
   const bounds = range ? { p_from: range.from, p_until: range.until } : null;
   const [catalogResult, ordersResult, queueResult, statementResult, reportResult, txResult, accountingResult] = await Promise.all([
@@ -74,10 +76,11 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   const csv = report && !txResult?.error && transactions.length ? financeTransactionsCsv(transactions) : null;
   const failed = [catalogResult, ordersResult, queueResult, statementResult, reportResult, txResult, accountingResult].some(result => result?.error);
 
-  const activeTab = tabs.find((t) => t.key === query.tab)?.key ?? "overview";
   const allTabs = [
-    ...(customer ? [{ key: "overview", label: "نظرة عامة" }, { key: "orders", label: "طلبات اشتراكات" }] : []),
-    ...(staff ? [{ key: "claims", label: "طلبات دفع" }, { key: "reports", label: "تقارير مالية" }] : []),
+    tabs[0],
+    ...(customer && !embedded ? [{ key: "orders", label: "طلبات اشتراكات" }] : []),
+    ...(staff ? [{ key: "claims", label: "طلبات دفع" }] : []),
+    ...(report ? [{ key: "reports", label: "تقارير مالية" }] : []),
     ...(teacher ? [{ key: "earnings", label: "مستحقات" }] : []),
     ...(staff ? [{ key: "operations", label: "عمليات مباشرة" }] : []),
   ];
@@ -95,20 +98,17 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
         </div>
       </div>
 
-      {(failed || query.status === "failed") && (
+      {failed && (
         <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
           تعذر إعداد الطلب. يرجى مراجعة طلبات الدفع.</p>
       )}
-      {query.status === "saved" && (
-        <p role="status" className="rounded-lg border border-success/50 bg-success/10 p-3 text-sm text-success">تم الحفظ.</p>
-      )}
-      {report && !range && <p role="alert">تعذر تحديد فترة التقرير. اختر تاريخ بداية ونهاية صحيحة.</p>}
+      {showReports && !range && <p role="alert">تعذر تحديد فترة التقرير. اختر تاريخ بداية ونهاية صحيحة.</p>}
 
       <nav aria-label="أقسام التبويب" className="flex gap-2 overflow-x-auto border-b border-border">
         {allTabs.map((t) => (
           <Link
             key={t.key}
-            href={`/finance?tab=${t.key}${query.from ? `&from=${query.from}` : ""}${query.until ? `&until=${query.until}` : ""}`}
+            href={embedded ? "#payments" : { pathname: "/finance", query: { tab: t.key, from: query.from, until: query.until } }}
             aria-current={activeTab === t.key ? "page" : undefined}
             className={cn(
               "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-3 text-sm font-semibold transition-colors",
@@ -164,7 +164,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       )}
 
       {/* Orders Tab (Customer) */}
-      {activeTab === "orders" && customer && (
+      {(embedded || activeTab === "orders") && customer && (
         <section className="space-y-5">
           <div className="soft-card space-y-4 p-4">
             <h2 className="font-bold">عروض متاحة</h2>
@@ -266,13 +266,14 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
             <h2 className="font-bold">تحصيلات ومستحقات مالية حسب الفترة</h2>
             <p className="text-sm text-muted-foreground">يتم عرض البيانات المالية والإيرادات المعترف بها.</p>
             <form className="flex flex-wrap gap-2">
+              <input type="hidden" name="tab" value="reports" />
               <label className="grid gap-1">
                 <span className="text-sm font-semibold">من</span>
                 <input type="date" name="from" className="field" defaultValue={range?.from.slice(0, 10) ?? query.from} required />
               </label>
               <label className="grid gap-1">
                 <span className="text-sm font-semibold">إلى (اختياري)</span>
-                <input type="date" name="until" className="field" defaultValue={range?.until.slice(0, 10) ?? query.until} required />
+                <input type="date" name="until" className="field" defaultValue={range?.until.slice(0, 10) ?? query.until} />
               </label>
               <button className={button}>تطبيق الفترة</button>
             </form>
@@ -341,7 +342,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
                         </label>
                       )
                     )}
-                    <button className={button}>*#CJ/ 'D9EDJ)</button>
+                    <button className={button}>تأكيد العملية</button>
                   </FinanceOperationForm>
                 </details>
               ))}

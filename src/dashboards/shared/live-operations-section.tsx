@@ -1,4 +1,5 @@
-﻿import { redirect } from "next/navigation";
+﻿import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   getAccount,
   ownerClient,
@@ -105,10 +106,12 @@ const money = new Intl.NumberFormat("ar-EG", {
 export async function LiveOperationsSection({
   role,
   section,
+  requestedLearner,
   children,
 }: {
   role: Role;
   section: Section;
+  requestedLearner?: string | string[];
   children?: ReactNode;
 }) {
   const account = await getAccount();
@@ -163,6 +166,7 @@ export async function LiveOperationsSection({
   }
 
   let error = false;
+  let unavailableLearner = false;
 
   let calendarLessons: CalendarLesson[] = [];
   let scheduleToday = "";
@@ -396,9 +400,10 @@ export async function LiveOperationsSection({
       if (role === "parent") {
         const guardianClient = await sessionClient();
         if (guardianClient) {
-          const scope = await activeLinkedStudentIds(guardianClient, account.user.id);
+          const scope = await activeLinkedStudentIds(guardianClient, account.user.id, requestedLearner);
           error ||= scope.error;
           studentIds = scope.ids;
+          unavailableLearner = requestedLearner !== undefined && !studentIds.length;
         } else {
           error = true;
         }
@@ -534,6 +539,9 @@ export async function LiveOperationsSection({
           : labels[section]}
       </Title>
 
+      {role === "parent" && section === "schedule" && requestedLearner !== undefined && (
+        <Link className="inline-flex min-h-11 items-center text-primary underline" href="/parent/schedule">جدول كل الأبناء</Link>
+      )}
       {error ? (
         <p
           role="alert"
@@ -542,6 +550,8 @@ export async function LiveOperationsSection({
           تعذّر تحميل البيانات حاليًا.
           برجاء المحاولة مرة أخرى.
         </p>
+      ) : unavailableLearner ? (
+        <p role="alert" className="soft-card p-4">الطالب المحدد غير متاح لهذا الحساب.</p>
       ) : section === "schedule" ? (
         <>
           {role === "admin" ? (

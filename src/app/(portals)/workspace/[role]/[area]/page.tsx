@@ -13,7 +13,7 @@ export default async function DelegatedWorkspacePage({
 }: { params: Promise<{ role: string; area: string }>; searchParams: Promise<{ group?: string | string[] }> }) {
   const { role: requestedRole, area } = await params;
   const role = dashboardProfiles.find((profile) => profile.role === requestedRole)?.role;
-  if (!role || (area !== "content" && area !== "curricula" && area !== "users" && area !== "group-chat" && area !== "group-requests") ||
+  if (!role || role === "owner" || (area !== "content" && area !== "curricula" && area !== "users" && area !== "group-chat" && area !== "group-requests") ||
     !permissionSections(role).some(({ href }) => href === `/workspace/${role}/${area}`)) {
     notFound();
   }

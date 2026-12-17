@@ -93,8 +93,13 @@ export async function MyCourses({
   const guardians = guardianResult.status === "fulfilled" && guardianResult.value?.state === "ready"
     ? guardianResult.value.data : null;
   const learner = selectGuardianLearner(guardians ?? [], requestedLearner);
-  if (role === "parent") requests = learner
-    ? requests.filter(({ student_id }) => student_id === learner.student_id) : [];
+  if (role === "parent") {
+    requests = learner ? requests.filter(({ student_id }) => student_id === learner.student_id) : [];
+  } else if (!usingFixtures) {
+    // A session may also be a guardian or staff member with wider read access.
+    requests = requests.filter(({ student_id, requester_id }) =>
+      (student_id ?? requester_id) === account.user.id);
+  }
 
   const titles = new Map(
     courses.map(({ id, title }) => [id, title])

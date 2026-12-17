@@ -1,12 +1,10 @@
 import { loadReports, type ReportData } from "./reports-data";
 import { embeddedRelation } from "./embedded-relation";
-import { ownerClient, sessionClient, getAccount } from "@/lib/supabase/server";
+import { ownerClient, getAccount } from "@/lib/supabase/server";
 
 import { attendanceQueryBounds, resolveDateRange, type AttendancePeriod, type DateRange } from "./attendance-period";
 
 export { resolveDateRange, type AttendancePeriod, type DateRange } from "./attendance-period";
-
-export type AttendanceStatus = "present" | "absent" | "late" | "excused" | "unmarked";
 
 const attendanceLabels: Record<string, string> = {
   present: "حاضر",
@@ -132,6 +130,7 @@ export interface SessionSummary {
 }
 
 export interface StudentAttendanceSummary {
+  groupId: string;
   studentId: string;
   studentName: string;
   stageName: string | null;
@@ -500,74 +499,6 @@ export async function loadSessionDetail(sessionId: string): Promise<SessionDetai
     }),
     error: false,
   };
-}
-
-// ==========================================
-// Attendance actions (correct, reopen, submit)
-// ==========================================
-
-export interface CorrectionResult {
-  success: boolean;
-  error: string | null;
-}
-
-export async function correctAttendanceRecord(
-  sessionId: string,
-  studentId: string,
-  newStatus: AttendanceStatus,
-  reason: string,
-): Promise<CorrectionResult> {
-  const account = await requireCapability("attendance.correct");
-  if (!account) return { success: false, error: "غير مخول بتصحيح سجلات الحضور" };
-
-  const client = await sessionClient();
-  if (!client) return { success: false, error: "تعذر إنشاء اتصال آمن" };
-
-  const { error } = await client.rpc("record_session_attendance", {
-    p_session: sessionId,
-    p_student: studentId,
-    p_status: newStatus,
-  });
-
-  if (error) return { success: false, error: error.message };
-
-  return { success: true, error: null };
-}
-
-export async function reopenAttendance(sessionId: string): Promise<CorrectionResult> {
-  const account = await requireCapability("attendance.reopen");
-  if (!account) return { success: false, error: "غير مخول بإعادة فتح الحضور" };
-
-  const client = await sessionClient();
-  if (!client) return { success: false, error: "تعذر إنشاء اتصال آمن" };
-
-  const { error } = await client
-    .from("class_sessions")
-    .update({ status: "scheduled" })
-    .eq("id", sessionId)
-    .eq("status", "completed");
-
-  if (error) return { success: false, error: error.message };
-
-  return { success: true, error: null };
-}
-
-export async function submitAttendance(sessionId: string): Promise<CorrectionResult> {
-  const account = await requireCapability("attendance.submit");
-  if (!account) return { success: false, error: "غير مخول بتسجيل الحضور" };
-
-  const client = await sessionClient();
-  if (!client) return { success: false, error: "تعذر إنشاء اتصال آمن" };
-
-  const { error } = await client
-    .from("class_sessions")
-    .update({ status: "completed" })
-    .eq("id", sessionId)
-    .eq("status", "scheduled");
-
-  if (error) return { success: false, error: error.message };
-
-  return { success: true, error: null };
 }
 
 // ==========================================

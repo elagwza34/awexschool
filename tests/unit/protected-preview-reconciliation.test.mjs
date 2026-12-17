@@ -193,7 +193,7 @@ registerHooks({
                     {
                       course_id: 'real-course',
                       requester_id: 'parent-1',
-                      student_id: 'student-1',
+                      student_id: globalThis.__previewAccountRoles?.includes('parent') ? 'student-1' : '22222222-2222-4222-8222-222222222222',
                       learner_name: 'Stale Learner',
                       student: {
                         display_name: 'Authoritative Learner'
@@ -201,8 +201,15 @@ registerHooks({
                       status: 'active'
                     },
                     {
+                      course_id: 'sibling-course',
+                      requester_id: '22222222-2222-4222-8222-222222222222',
+                      student_id: 'another-learner',
+                      student: { display_name: 'Other Learner' },
+                      status: 'active'
+                    },
+                    {
                       course_id: 'legacy-course',
-                      requester_id: 'parent-1',
+                      requester_id: '22222222-2222-4222-8222-222222222222',
                       student_id: null,
                       learner_name: 'Legacy Learner',
                       student: null,
@@ -467,7 +474,7 @@ test(
 
     assert.doesNotMatch(
       textOf(element),
-      /Stale Learner/
+      /Stale Learner|Other Learner/
     );
 
     assert.doesNotMatch(

@@ -25,8 +25,8 @@ function localAdmin() {
   });
 }
 
-async function login(page: Page, email: string, password: string, destination: "/student" | "/admin") {
-  await page.goto("/login");
+async function login(page: Page, email: string, password: string, destination: string) {
+  await page.goto("/login?next=" + encodeURIComponent(destination));
   await page.getByLabel("البريد الإلكتروني").fill(email);
   await page.getByLabel("كلمة المرور", { exact: true }).fill(password);
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
@@ -43,6 +43,7 @@ for (const kind of ["student", "parent"] as const) {
       await page.goto("/register");
       await page.getByLabel("الاسم الكامل").fill("Local QA Learner");
       await page.getByLabel("البريد الإلكتروني").fill(email);
+      await page.locator('input[name="phone"]').fill("2025550146");
       await page.getByLabel("نوع الحساب").selectOption(kind);
       await page.getByLabel("كلمة المرور", { exact: true }).fill(password);
       await page.getByLabel("تأكيد كلمة المرور").fill(password);
@@ -55,6 +56,24 @@ for (const kind of ["student", "parent"] as const) {
       expect(user).toBeDefined();
       userId = user!.id;
       expect(user!.user_metadata).toMatchObject({ display_name: "Local QA Learner", account_kind: kind });
+      expect(user!.email_confirmed_at).toBeFalsy();
+      let code = "";
+      await expect.poll(async () => {
+        const mail = "http://127.0.0.1:54324/api/v1";
+        const response = await fetch(mail + "/search?query=" + encodeURIComponent("to:" + email), { redirect: "error" });
+        if (!response.ok) throw new Error("Local Mailpit search unavailable");
+        const result: { messages: { ID: string, To: { Address: string }[] }[] } = await response.json();
+        const hit = result.messages.find(m => m.To.some(t => t.Address === email));
+        if (!hit) return false;
+        const body = await fetch(mail + "/message/" + encodeURIComponent(hit.ID), { redirect: "error" });
+        const { HTML } = await body.json();
+        code = HTML.match(/<bdi[^>]*>([0-9]{6,10})<\/bdi>/)?.[1] ?? "";
+        return Boolean(code);
+      }, { timeout: 15000 }).toBe(true);
+      await page.getByLabel("كود التفعيل").fill(code);
+      await page.getByRole("button", { name: "تفعيل الحساب", exact: true }).click();
+      await expect(page).toHaveURL(url => url.pathname !== "/register" && url.pathname !== "/login");
+      expect((await admin.auth.admin.getUserById(userId)).data.user?.email_confirmed_at).toBeTruthy();
       const roles = await admin.from("account_roles").select("role_code").eq("user_id", userId);
       expect(roles.error).toBeNull();
       expect(roles.data).not.toBeNull();
@@ -137,3 +156,51 @@ test("local role gates protect administration and inbox attachment controls", as
     if (adminId) await admin.auth.admin.deleteUser(adminId);
   }
 });
+
+for (const role of ["admin", "manager", "teacher", "student", "parent", "customer_service", "support"]) {
+  test("real session, RPC boundary and suspension for " + role, async ({ page }) => {
+    if (!localEnvironment) throw new Error("Missing disposable environment");
+    const admin = localAdmin();
+    const client = createClient(localEnvironment.url, localEnvironment.key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const password = "Qa!" + randomUUID();
+    const email = randomUUID() + "@example.test";
+    const created = await admin.auth.admin.createUser({
+      email, password, email_confirm: true,
+      user_metadata: { account_kind: "student", display_name: "Synthetic QA" },
+    });
+    expect(created.error).toBeNull();
+    const id = created.data.user!.id;
+    try {
+      const assigned = await admin.from("account_roles").update({ role_code: role })
+        .eq("user_id", id).eq("role_code", "student").select("role_code").single();
+      expect(assigned.error).toBeNull();
+      expect(assigned.data?.role_code).toBe(role);
+      const signed = await client.auth.signInWithPassword({ email, password });
+      expect(signed.error).toBeNull();
+      const refreshed = await client.auth.refreshSession();
+      expect(refreshed.error).toBeNull();
+      expect(refreshed.data.user?.id).toBe(id);
+      expect((await client.auth.getUser()).data.user?.id).toBe(id);
+      const roles = await client.from("account_roles").select("role_code").eq("user_id", id);
+      expect(roles.data).toEqual([{ role_code: role }]);
+      const forbidden = await client.rpc("assign_created_account_role", { account_id: id, assigned_role: "admin" });
+      expect(forbidden.error?.code).toBe("42501");
+      const own = "/" + role.replace("_", "-");
+      await login(page, email, password, own);
+      const navigation = page.getByRole("navigation", { name: /أقسام الإدارة|أقسام لوحة التحكم/ });
+      await expect(navigation.first()).toBeVisible();
+      await page.goto(["manager", "admin"].includes(role) ? "/customer-service" : "/admin");
+      await expect(page).toHaveURL(url => url.pathname === "/" && url.searchParams.get("message") === "denied");
+      const disabled = await admin.from("profiles").update({ status: "disabled" }).eq("user_id", id).select("status").single();
+      expect(disabled.data?.status).toBe("disabled");
+      await page.goto(own);
+      await expect(page).toHaveURL(url => ["/", "/login"].includes(url.pathname));
+      await expect(navigation).toHaveCount(0);
+    } finally {
+      const deleted = await admin.auth.admin.deleteUser(id);
+      expect(deleted.error).toBeNull();
+    }
+  });
+}

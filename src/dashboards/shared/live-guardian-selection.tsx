@@ -26,6 +26,10 @@ export function LiveGuardianSelection({ learners, selected, progress }: {
     </Link>}
     {selected && <Link className="inline-flex min-h-11 items-center text-primary underline"
       href={`/parent/assignments?student=${encodeURIComponent(selected.student_id)}`}>واجبات الطالب</Link>}
+    {selected && <Link className="inline-flex min-h-11 items-center text-primary underline"
+      href={`/parent/attendance?student=${encodeURIComponent(selected.student_id)}`}>حضور الطالب</Link>}
+    {selected && <Link className="inline-flex min-h-11 items-center text-primary underline"
+      href={`/parent/schedule?student=${encodeURIComponent(selected.student_id)}`}>جدول الطالب</Link>}
     {!selected && <p role="alert">الطالب المحدد غير متاح لهذا الحساب.</p>}
   </div>;
 }

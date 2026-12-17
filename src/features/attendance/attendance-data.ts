@@ -36,6 +36,7 @@ type StudentAttendanceRecord = {
 };
 
 export type AttendanceData =
+  | { state: "unavailable" }
   | { state: "empty" }
   | { state: "error" }
   | {
@@ -74,11 +75,13 @@ export async function loadAttendanceData(client: SupabaseClient, {
   role,
   userId,
   sessionId,
+  requestedLearner,
   now,
 }: {
   role: AttendanceRole;
   userId: string;
   sessionId?: string;
+  requestedLearner?: string | string[];
   now: Date;
 }): Promise<AttendanceData> {
   if (sessionId !== undefined && (typeof sessionId !== "string" || !isUuid(sessionId))) return { state: "error" };
@@ -121,8 +124,9 @@ export async function loadAttendanceData(client: SupabaseClient, {
 
   let studentIds = role === "student" ? [userId] : [];
   if (role === "parent") {
-    const scope = await activeLinkedStudentIds(client, userId);
+    const scope = await activeLinkedStudentIds(client, userId, requestedLearner);
     if (scope.error) return { state: "error" };
+    if (requestedLearner !== undefined && !scope.ids.length) return { state: "unavailable" };
     studentIds = scope.ids;
   }
   if (!studentIds.length) return { state: "empty" };

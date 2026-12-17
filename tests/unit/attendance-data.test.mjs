@@ -291,3 +291,17 @@ test("attendance deep links filter only within authenticated learner scope", asy
   await loadAttendanceData(invalid, { role: "student", userId: studentId, sessionId: "invalid", now });
   assert.equal(invalid.calls.length, 0);
 });
+
+test("parent attendance intersects the requested learner with the current family before fetching records", async () => {
+  const links = { data: [{ student_id: childId }, { student_id: studentId }], error: null };
+  const client = attendanceClient({ guardian_links: links, session_attendance: { data: records, error: null } });
+  const input = { role: "parent", userId: teacherId, now, sessionId };
+  const result = await loadAttendanceData(client, { ...input, requestedLearner: studentId });
+  assert.equal(result.state, "ready");
+  assert.deepEqual(client.calls[1].filters, [["in", "student_id", [studentId]], ["eq", "session_id", sessionId]]);
+  for (const requestedLearner of [otherSessionId, "", [studentId, childId], studentId]) {
+    const revoked = attendanceClient({ guardian_links: { data: [{ student_id: childId }], error: null } });
+    assert.deepEqual(await loadAttendanceData(revoked, { ...input, requestedLearner }), { state: "unavailable" });
+    assert.deepEqual(revoked.calls.map(call => call.table), ["guardian_links"]);
+  }
+});

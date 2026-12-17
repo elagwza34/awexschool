@@ -61,7 +61,9 @@ test("authenticated browser sends through real Supabase, receives over WebSocket
     await db.query("insert into public.courses values($1,'Realtime fixture','fixture-grade','published',$2)", [course, teacher.id]);
     await db.query("insert into public.course_enrollments values($1,$2,$2,'active')", [course, student.id]);
 
-    const own = await join(teacher.client, inbox(teacher.id), () => {});
+    const received = [];
+    const capture = ({ payload }) => received.push(payload);
+    const own = await join(teacher.client, inbox(teacher.id), capture);
     assert.equal(own.status, "SUBSCRIBED");
     let outsiderSignals = 0;
     const other = await join(outsider.client, inbox(teacher.id), () => { outsiderSignals++; });
@@ -77,8 +79,24 @@ test("authenticated browser sends through real Supabase, receives over WebSocket
     await studentPage.waitForURL((url) => url.searchParams.has("thread"));
     const thread = new URL(studentPage.url()).searchParams.get("thread");
     const message = "Realtime isolated fixture " + randomUUID();
+    const unread = async () => {
+      const rows = value(await teacher.client.rpc("messaging_thread_list"));
+      return Number(rows.find(row => row.id === thread).unread);
+    };
+    const waitForSignal = async () => {
+      for (let i = 0; i < 100 && !received.length; i++) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      assert.ok(received.length, "no private WebSocket refresh received");
+      for (const payload of received) assert.deepEqual(payload, {});
+    };
+    received.length = 0;
     await studentPage.getByLabel("رسالتك").fill(message);
     await studentPage.getByRole("button", { name: "إرسال", exact: true }).click();
+    await waitForSignal();
+    assert.equal(await unread(), 1);
+    const persisted = value(await teacher.client.from("chat_messages").select("body").eq("thread_id", thread));
+    assert.deepEqual(persisted, [{ body: message }]);
     await teacherPage.getByRole("link", { name: /QA student · Realtime fixture/ }).waitFor({ timeout: 10000 });
     await teacherPage.getByRole("link", { name: /QA student · Realtime fixture/ }).click();
     await teacherPage.getByText(message, { exact: true }).waitFor();
@@ -87,6 +105,23 @@ test("authenticated browser sends through real Supabase, receives over WebSocket
     assert.equal(value(await outsider.client.from("in_app_notifications").select("id")).length, 0);
     await teacherPage.reload();
     await teacherPage.getByText(message, { exact: true }).waitFor();
+    assert.equal(await unread(), 0);
+    await teacher.client.removeChannel(own.channel);
+    await teacher.client.realtime.disconnect();
+    const resumed = await join(teacher.client, inbox(teacher.id), capture);
+    assert.equal(resumed.status, "SUBSCRIBED");
+    received.length = 0;
+    const second = "After reconnect " + randomUUID();
+    value(await student.client.rpc("send_message", { p_thread: thread, p_request: randomUUID(), p_body: second }));
+    await waitForSignal();
+    await teacherPage.getByText(second, { exact: true }).waitFor();
+    assert.equal(outsiderSignals, 0);
+    await db.query("update public.profiles set status='disabled' where user_id=$1", [teacher.id]);
+    assert.equal(value(await teacher.client.from("chat_messages").select("id").eq("thread_id", thread)).length, 0);
+    const suspended = await teacher.client.rpc("send_message", { p_thread: thread, p_request: randomUUID(), p_body: "Suspended" });
+    assert.equal(suspended.error?.code, "42501");
+    await db.query("update public.profiles set status='active' where user_id=$1", [teacher.id]);
+    assert.equal(value(await teacher.client.from("chat_messages").select("id").eq("thread_id", thread)).length, 2);
     await db.query("update public.course_enrollments set status='declined' where course_id=$1", [course]);
     assert.equal(value(await teacher.client.from("chat_messages").select("id").eq("thread_id", thread)).length, 0);
     const blocked = await student.client.rpc("send_message", { p_thread: thread, p_request: randomUUID(), p_body: "Denied after relationship revocation" });

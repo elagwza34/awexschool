@@ -87,7 +87,11 @@ test("production migration enforces eight-role isolation, retry safety, and noti
     assert.ok(signals.rowCount > 0);
     assert.ok(signals.rows.every((row) => row.topic === "liveschool:inbox:" + teacher && !Object.keys(row.payload).length));
     assert.equal((await as(parent, "select topic from realtime.messages where topic=$1", ["liveschool:inbox:" + teacher], teacher)).rowCount, 0);
+    const unread = async () => Number((await as(teacher,
+      "select unread from public.messaging_thread_list() where id=$1", [thread])).rows[0].unread);
+    assert.equal(await unread(), 1);
     await as(teacher, "select public.mark_message_thread_read($1,$2)", [thread, id]);
+    assert.equal(await unread(), 0);
     assert.equal((await as(teacher, "select id from public.in_app_notifications where source_id=$1 and read_at is not null", [id])).rowCount, 1);
     assert.equal((await as(teacher, "select * from public.messaging_thread_history($1,null,null)", [thread])).rowCount, 1);
     assert.equal((await as(unrelated, "select * from public.messaging_thread_history($1,null,null)", [thread])).rowCount, 0);
@@ -113,6 +117,32 @@ test("production migration enforces eight-role isolation, retry safety, and noti
     assert.equal((await as(service, "select id from public.in_app_notifications where source_id=$1", [ticket])).rowCount, 1);
     await as(manager, "select public.messaging_reply_to_ticket($1,$2,'escalated reply')", [ticket, randomUUID()]);
     assert.equal((await as(student, "select id from public.in_app_notifications where source_id=$1", [ticket])).rowCount, 1);
+
+    // Positive control, then independently remove assignment, category and active status.
+    const serviceReply = () => as(service, "select public.messaging_reply_to_ticket($1,$2,'case update')", [ticket, randomUUID()]);
+    const serviceHistory = () => as(service, "select * from public.messaging_ticket_history($1,null,null)", [ticket]);
+    await serviceReply();
+    const visible = (await serviceHistory()).rowCount;
+    assert.ok(visible > 1);
+    for (const [field, change, restore] of [
+      ["assigned_staff_id", support, service],
+      ["service_category", "technical", "general"],
+    ]) {
+      await pool.query("update public.support_requests set " + field + "=$1 where id=$2", [change, ticket]);
+      assert.equal((await serviceHistory()).rowCount, 0);
+      await assert.rejects(serviceReply(), denied);
+      await pool.query("update public.support_requests set " + field + "=$1 where id=$2", [restore, ticket]);
+      assert.equal((await serviceHistory()).rowCount, visible);
+    }
+    await pool.query("update public.profiles set status='disabled' where user_id=$1", [service]);
+    assert.equal((await serviceHistory()).rowCount, 0);
+    await assert.rejects(serviceReply(), denied);
+    await pool.query("update public.profiles set status='active' where user_id=$1", [service]);
+    assert.equal((await serviceHistory()).rowCount, visible);
+    await assert.rejects(as(service, "select public.assign_message_case($1,$2)", [administration, service]), denied);
+    await assert.rejects(as(service, "select public.publish_in_app_announcement('user',$1,'denied',$2)", [student, randomUUID()]), denied);
+    await assert.rejects(as(service, "update public.account_roles set role_code='admin' where user_id=$1", [service]), denied);
+    assert.equal((await pool.query("select role_code from public.account_roles where user_id=$1", [service])).rows[0].role_code, "customer_service");
 
     await assert.rejects(as(manager, "select public.publish_in_app_announcement('user',$1,'denied',$2)", [student, randomUUID()]), denied);
     for (const [publisher, audience, target, expected] of [

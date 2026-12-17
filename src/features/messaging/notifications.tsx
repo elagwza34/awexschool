@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { examDestination } from "@/features/exams/access";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { dashboardFor } from "@/features/auth/dashboard-roles";
@@ -30,7 +31,7 @@ function destination(notice: Notice, roles: string[]) {
   if (notice.event_type === "support_reply" && notice.source_id) return conversationHref({ ticket: notice.source_id });
   if (notice.event_type === "teacher_application" && notice.source_id) return `/teachers/track?reference=${encodeURIComponent(notice.source_id)}`;
   if (notice.event_type.startsWith("finance_")) return dashboardFor(roles) === "/student" ? "/account#payments" : "/finance";
-  if (notice.event_type.startsWith("exam_")) return "/exams";
+  if (notice.event_type.startsWith("exam_")) return examDestination(roles);
   if (notice.event_type === "announcement") return null;
   const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));
   if (academicRole && notice.event_type.startsWith("remedial_") && notice.source_id) {

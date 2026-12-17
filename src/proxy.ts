@@ -242,7 +242,10 @@ async function continueRoutedRequest(
     const access = verifiedAccess ?? await continueRequest(request);
     return redirectWithCookies(request, "/account?portal=student", access.response);
   }
-  if (portalPath.test(pathname) && !liveDashboardPaths.has(pathname) && !/^\/exams\/[a-f0-9-]{36}$/.test(pathname)) {
+  // The retired root has a dedicated access check and redirects admins to /admin.
+  const attendanceDetail = /^\/admin\/attendance\/sessions\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(pathname);
+  const guardianCourses = /^\/parent\/courses\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(pathname);
+  if (!attendanceDetail && !guardianCourses && pathname !== "/owner" && portalPath.test(pathname) && !liveDashboardPaths.has(pathname) && !/^\/exams\/[a-f0-9-]{36}$/.test(pathname)) {
     const access = verifiedAccess ?? await continueRequest(request);
     const destination = new URL("/account", request.url);
     destination.searchParams.set("message", "section-unavailable");

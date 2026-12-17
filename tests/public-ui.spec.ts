@@ -238,7 +238,7 @@ test("grade finder and mobile navigation work", async ({ page }) => {
 });
 
 test("course search, filters, query URLs, and unavailable results work", async ({ page }) => {
-  await page.goto("/courses");
+  await page.goto("/courses?page=4");
   const search = page.getByRole("searchbox", { name: "ابحث عن مقرر", exact: true });
   const track = page.getByRole("combobox", { name: "المسار", exact: true });
   const unavailable = page.getByRole("main").getByRole("alert");

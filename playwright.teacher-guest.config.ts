@@ -2,6 +2,9 @@ import { defineConfig } from "@playwright/test";
 
 const localKey = "liveschool-teacher-guest-preview";
 
+// Dummy value accepted only by the in-process HTTP fixture on loopback.
+const fixtureServerKey = "liveschool-fixture-server-only";
+
 export default defineConfig({
   testDir: "./tests",
   testMatch: "teacher-guest-preview.spec.ts",
@@ -18,7 +21,9 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: localKey,
       NEXT_PUBLIC_LIVESCHOOL_TEST_ALLOWED_PUBLISHABLE_KEY: localKey,
-      SUPABASE_SECRET_KEY: "",
+      SUPABASE_SECRET_KEY: fixtureServerKey,
+      LIVESCHOOL_TEST_ALLOWED_SECRET_KEY: fixtureServerKey,
+      LIVESCHOOL_TEST_ALLOW_SERVICE_ROLE: "1",
       SUPABASE_SERVICE_ROLE_KEY: "",
       SUPABASE_ACCESS_TOKEN: "",
       SUPABASE_DB_PASSWORD: "",

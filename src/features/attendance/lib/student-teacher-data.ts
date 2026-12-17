@@ -1,3 +1,4 @@
+import { readReportPages } from "./reports-data";
 import { embeddedRelation } from "./embedded-relation";
 import { ownerClient } from "@/lib/supabase/server";
 import { attendanceQueryBounds, resolveDateRange, type AttendancePeriod, type DateRange } from "./attendance-period";
@@ -38,7 +39,7 @@ export async function loadStudentList(filters: StudentListFilters): Promise<Stud
   let query = client
     .from("group_members")
     .select(
-      `student_id, profiles!inner(display_name,status), learning_groups!inner(id,name,active,courses!inner(grades!inner(id,name,stage_id,stages(name))))`,
+      `student_id, group_id, profiles!inner(display_name,status), learning_groups!inner(id,name,active,courses!inner(grades!inner(id,name,stage_id,stages(name))))`,
       { count: "exact" }
     )
     .eq("learning_groups.active", true).eq("profiles.status", "active");
@@ -60,52 +61,65 @@ export async function loadStudentList(filters: StudentListFilters): Promise<Stud
   const summaries: StudentAttendanceSummary[] = [];
 
   if (studentIds.length > 0) {
-    const { data: att, error: attError } = await client
-      .from("session_attendance")
-      .select("session_id, student_id, status, marked_at")
-      .in("student_id", studentIds)
-      .gte("marked_at", attendanceQueryBounds(from, to).start)
-      .lt("marked_at", attendanceQueryBounds(from, to).end);
-
-    if (!attError) {
-      const records = (att ?? []) as Array<{ session_id: string; student_id: string; status: string; marked_at: string }>;
-      const studentStats = new Map<string, { present: number; absent: number; late: number; excused: number; total: number; lastMarked: string | null }>();
-      for (const r of records) {
-        const existing = studentStats.get(r.student_id) ?? { present: 0, absent: 0, late: 0, excused: 0, total: 0, lastMarked: null };
-        existing.total += 1;
-        if (r.status === "present") existing.present += 1;
-        else if (r.status === "absent") existing.absent += 1;
-        else if (r.status === "late") existing.late += 1;
-        else if (r.status === "excused") existing.excused += 1;
-        if (r.marked_at && (!existing.lastMarked || r.marked_at > existing.lastMarked)) {
-          existing.lastMarked = r.marked_at;
-        }
-        studentStats.set(r.student_id, existing);
+    const failure = { students: [], total: 0, page, pageSize, error: true };
+    const bounds = attendanceQueryBounds(from, to);
+    const groups = [...new Set(rows.map((row) => row.group_id))];
+    const sessions = await readReportPages((lo, hi) => client.from("class_sessions")
+      .select("id, group_id").in("group_id", groups).eq("status", "completed")
+      .gte("starts_at", bounds.start).lt("starts_at", bounds.end).order("id").range(lo, hi));
+    if (!sessions) return failure;
+    const groupBySession = new Map(sessions.map((session) => [session.id, session.group_id]));
+    const empty = () => ({ present: 0, absent: 0, late: 0, excused: 0, total: 0, unmarked: 0, lastMarked: null as string | null });
+    const studentStats = new Map<string, ReturnType<typeof empty>>();
+    for (let offset = 0; offset < sessions.length; offset += 50) {
+      const ids = sessions.slice(offset, offset + 50).map((session) => session.id);
+      const [roster, marks] = await Promise.all([
+        readReportPages((lo, hi) => client.from("session_roster_entries")
+          .select("session_id, student_id").in("session_id", ids).in("student_id", studentIds)
+          .order("session_id").order("student_id").range(lo, hi)),
+        readReportPages((lo, hi) => client.from("session_attendance")
+          .select("session_id, student_id, status, marked_at").in("session_id", ids).in("student_id", studentIds)
+          .order("session_id").order("student_id").range(lo, hi)),
+      ]);
+      if (!roster || !marks) return failure;
+      const byStudent = new Map(marks.map((mark) => [mark.session_id + ":" + mark.student_id, mark]));
+      for (const entry of roster) {
+        const key = groupBySession.get(entry.session_id) + ":" + entry.student_id;
+        const stats = studentStats.get(key) ?? empty();
+        stats.total++;
+        const mark = byStudent.get(entry.session_id + ":" + entry.student_id);
+        const status = mark?.status;
+        if (status === "present" || status === "late" || status === "absent" || status === "excused") {
+          stats[status as "present" | "late" | "absent" | "excused"]++;
+        } else stats.unmarked++;
+        if (mark?.marked_at && (!stats.lastMarked || mark.marked_at > stats.lastMarked)) stats.lastMarked = mark.marked_at;
+        studentStats.set(key, stats);
       }
+    }
 
-      for (const row of rows) {
-        const stats = studentStats.get(row.student_id) ?? { present: 0, absent: 0, late: 0, excused: 0, total: 0, lastMarked: null };
-        const totalEligible = stats.total;
-        const attendanceRate = totalEligible > 0 ? (stats.present / totalEligible) * 100 : 0;
-        const repeatedAbsence = stats.absent >= 3;
+    for (const row of rows) {
+      const stats = studentStats.get(row.group_id + ":" + row.student_id) ?? empty();
+      const totalEligible = stats.total;
+      const attendanceRate = totalEligible > 0 ? (stats.present / totalEligible) * 100 : 0;
+      const repeatedAbsence = stats.absent >= 3;
 
-        summaries.push({
-          studentId: row.student_id,
-          studentName: embeddedRelation(row.profiles)?.display_name ?? "طالب",
-          stageName: embeddedRelation(embeddedRelation(embeddedRelation(embeddedRelation(row.learning_groups)?.courses)?.grades)?.stages)?.name ?? null,
-          gradeName: embeddedRelation(embeddedRelation(embeddedRelation(row.learning_groups)?.courses)?.grades)?.name ?? null,
-          groupName: embeddedRelation(row.learning_groups)?.name ?? null,
-          totalEligible,
-          presentCount: stats.present,
-          absentCount: stats.absent,
-          lateCount: stats.late,
-          excusedCount: stats.excused,
-          unmarkedCount: 0,
-          attendanceRate,
-          lastAttendance: stats.lastMarked ?? null,
-          repeatedAbsence,
-        });
-      }
+      summaries.push({
+        groupId: row.group_id,
+        studentId: row.student_id,
+        studentName: embeddedRelation(row.profiles)?.display_name ?? "طالب",
+        stageName: embeddedRelation(embeddedRelation(embeddedRelation(embeddedRelation(row.learning_groups)?.courses)?.grades)?.stages)?.name ?? null,
+        gradeName: embeddedRelation(embeddedRelation(embeddedRelation(row.learning_groups)?.courses)?.grades)?.name ?? null,
+        groupName: embeddedRelation(row.learning_groups)?.name ?? null,
+        totalEligible,
+        presentCount: stats.present,
+        absentCount: stats.absent,
+        lateCount: stats.late,
+        excusedCount: stats.excused,
+        unmarkedCount: stats.unmarked,
+        attendanceRate,
+        lastAttendance: stats.lastMarked ?? null,
+        repeatedAbsence,
+      });
     }
   }
 
@@ -167,7 +181,7 @@ export async function loadTeacherList(filters: TeacherListFilters): Promise<Teac
 
   const rows = data ?? [];
   const teachers: TeacherAttendanceSummary[] = [];
-  const now = new Date();
+
 
   const teacherMap = new Map<string, { name: string; subject: string | null; groups: Set<string> }>();
   for (const row of rows) {
@@ -177,49 +191,32 @@ export async function loadTeacherList(filters: TeacherListFilters): Promise<Teac
     teacherMap.set(tid, existing);
   }
 
+  if (!teacherMap.size) return { teachers, total: count ?? 0, page, pageSize, error: false };
+  const failure = { teachers: [], total: 0, page, pageSize, error: true };
+  const bounds = attendanceQueryBounds(from, to);
+  const sessions = await readReportPages((lo, hi) => client.from("class_sessions")
+    .select("id, teacher_id").in("teacher_id", [...teacherMap.keys()]).eq("status", "completed")
+    .gte("starts_at", bounds.start).lt("starts_at", bounds.end).order("id").range(lo, hi));
+  if (!sessions) return failure;
+  const latest = new Map<string, string>();
+  for (let offset = 0; offset < sessions.length; offset += 50) {
+    const ids = sessions.slice(offset, offset + 50).map((session) => session.id);
+    const marks = await readReportPages((lo, hi) => client.from("session_attendance")
+      .select("session_id, marked_at").in("session_id", ids)
+      .order("session_id").order("student_id").range(lo, hi));
+    if (!marks) return failure;
+    for (const mark of marks) {
+      const previous = latest.get(mark.session_id) ?? "";
+      if (mark.marked_at > previous) latest.set(mark.session_id, mark.marked_at);
+    }
+  }
+
   for (const [teacherId, info] of teacherMap) {
-    const { data: sessions, error: sessionsError } = await client
-      .from("class_sessions")
-      .select("id, starts_at, status")
-      .eq("teacher_id", teacherId)
-      .gte("starts_at", attendanceQueryBounds(from, to).start)
-      .lt("starts_at", attendanceQueryBounds(from, to).end);
-
-    if (sessionsError) continue;
-
-    const sessionList = (sessions ?? []) as Array<{ id: string; starts_at: string; status: string }>;
-    const sessionIds = sessionList.map((s) => s.id);
-
-    let sessionsHeld = 0;
-    let submittedRecords = 0;
-    let lastSubmission: string | null = null;
-
-    if (sessionIds.length > 0) {
-      const { data: att, error: attError } = await client
-        .from("session_attendance")
-        .select("session_id, marked_at")
-        .in("session_id", sessionIds);
-
-      if (!attError) {
-        const records = (att ?? []) as Array<{ session_id: string; marked_at: string | null }>;
-        const submittedSessionIds = new Set<string>();
-        for (const r of records) {
-          submittedSessionIds.add(r.session_id);
-          if (r.marked_at && (!lastSubmission || r.marked_at > lastSubmission)) {
-            lastSubmission = r.marked_at;
-          }
-        }
-        submittedRecords = submittedSessionIds.size;
-      }
-    }
-
-    for (const s of sessionList) {
-      const startsAt = new Date(s.starts_at);
-      if (startsAt <= now || s.status === "completed") {
-        sessionsHeld += 1;
-      }
-    }
-
+    const held = sessions.filter(session => session.teacher_id === teacherId);
+    const sessionsHeld = held.length;
+    const submissions = held.flatMap(session => latest.get(session.id) ?? []).sort();
+    const submittedRecords = submissions.length;
+    const lastSubmission = submissions.at(-1) ?? null;
     const pendingRecords = Math.max(0, sessionsHeld - submittedRecords);
     const complianceRate = sessionsHeld > 0 ? (submittedRecords / sessionsHeld) * 100 : 0;
 

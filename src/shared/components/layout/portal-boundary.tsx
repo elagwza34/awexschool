@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { DashboardRole } from "@/dashboards/shared/types";
+import type { DashboardRole } from "@/features/auth/dashboard-roles";
 import { redirect } from "next/navigation";
 import { getAccount } from "@/lib/supabase/server";
 export type PortalRole = DashboardRole;

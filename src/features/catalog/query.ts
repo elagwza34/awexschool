@@ -17,3 +17,10 @@ export function parseCatalogQuery(params: CatalogSearchParams) {
     track: courseTrack,
   };
 }
+
+export function catalogPage(value: CatalogSearchParams[string], count: number, size: number) {
+  const raw = singleValue(value);
+  const requested = /^[1-9][0-9]*$/.test(raw) ? Number(raw) : 1;
+  const last = Math.max(1, Math.ceil(count / size));
+  return Number.isSafeInteger(requested) ? Math.min(requested, last) : 1;
+}

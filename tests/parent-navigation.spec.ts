@@ -88,7 +88,10 @@ test("parent routes render directly and pass accessibility checks", async ({
       .analyze();
     expect(results.violations).toEqual([]);
   }
-  expect((await page.goto("/parent/courses/unknown-child"))?.status()).toBe(
-    404,
-  );
+  const response = await page.request.get("/parent/courses/unknown-child", { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  const destination = new URL(response.headers().location!, response.url());
+  expect(destination.pathname).toBe("/account");
+  expect(destination.searchParams.get("message")).toBe("section-unavailable");
+  expect(destination.searchParams.get("portal")).toBe("parent");
 });

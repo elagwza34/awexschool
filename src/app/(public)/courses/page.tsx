@@ -4,7 +4,7 @@ import LoadingState from "@/shared/components/loading-state";
 import { PublishedCourseCard } from "@/shared/components/published-course-card";
 import { listCatalogOptions, listPublishedCourses } from "@/features/catalog/live-catalog";
 import { filterPublishedCatalog } from "@/features/catalog/catalog-data";
-import { parseCatalogQuery } from "@/features/catalog/query";
+import { catalogPage, parseCatalogQuery } from "@/features/catalog/query";
 import Link from "next/link";
 import { Button } from "@/shared/components/ui/button";
 
@@ -31,7 +31,7 @@ async function CoursesContent({ searchParams }: CoursesPageProps) {
   const enrollmentUnavailable = query.enrollment === "unavailable";
   const visible = filterPublishedCatalog(courses, filters);
 
-  const page = typeof query.page === "string" ? Math.max(1, parseInt(query.page, 10)) : 1;
+  const page = catalogPage(query.page, visible.length, PAGE_SIZE);
   const start = (page - 1) * PAGE_SIZE;
   const pageCourses = visible.slice(start, start + PAGE_SIZE);
   const hasNext = start + PAGE_SIZE < visible.length;
@@ -45,7 +45,6 @@ async function CoursesContent({ searchParams }: CoursesPageProps) {
       {unavailable && <p>تعذّر تحميل بيانات المقررات حاليًا.</p>}
     </div>}
     <form action="/courses" method="get" className="soft-card mb-5 grid items-end gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
-      <input type="hidden" name="page" value={page === 1 ? "" : String(page)} />
       <label className="grid min-w-0 gap-2 text-sm font-semibold">ابحث عن مقرر
         <input className="field" name="q" defaultValue={q} maxLength={120} type="search" />
       </label>

@@ -24,7 +24,7 @@ export async function assignmentScope(
   let scopeError = false;
   if (role === "parent") {
     const guardians = await client.from("guardian_links")
-      .select("student_id,profiles!inner(status)")
+      .select("student_id,profiles!guardian_links_student_id_fkey!inner(status)")
       .eq("guardian_id", userId).eq("profiles.status", "active");
     scopeError = !!guardians.error;
     students = [...new Set((guardians.data ?? [])
