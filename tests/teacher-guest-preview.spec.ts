@@ -32,6 +32,8 @@ const fixtureAttempt = {
 const family = ["30000000-0000-4000-8000-000000000001", "30000000-0000-4000-8000-000000000002"]
   .map((student_id, i) => ({ student_id, profiles: { display_name: "Learner " + (i + 1), status: "active" } }));
 let linked = family;
+let financeOrder: Record<string, unknown> | undefined;
+let statementUnavailable = false;
 const rpcCalls: string[] = [];
 const fixtures = createServer((request, response) => {
   const { pathname: path, searchParams } = new URL(request.url ?? "/", "http://127.0.0.1");
@@ -93,6 +95,19 @@ const fixtures = createServer((request, response) => {
         maximum: 2, title: "نتيجة منشورة", passed: true, effective: true, details: [] }],
       exam_author_scopes: [], exam_staff_versions: [], exam_reports: [], exam_bank: [],
       service_escalation_targets: [], finance_learning_access: true,
+      finance_catalog: {
+        students: portal.role === "parent" ? linked.map(child => ({ id: child.student_id, name: child.profiles.display_name }))
+          : [{ id: applicant.id, name: "Student" }],
+        offers: [{ id: examId, title: "Monthly plan", course_title: "Math", price_minor: "12000", duration_days: 30 }],
+        methods: [{ id: examId, label: "Bank", instructions: "Test only", kind: "bank" }],
+      },
+      finance_my_orders: [{ id: attemptId, title: "Current order", price_minor: 12000, discount_minor: 1000,
+        payable_minor: 11000, payment_state: "none", subscription_state: "pending_payment", ends_at: null }],
+      finance_staff_queue: [],
+      finance_teacher_statement: [
+        { id: examId, course_title: "Math", status: "approved", amount_minor: "12000", payout_minor: null },
+        { id: attemptId, course_title: "Art", status: "pending", amount_minor: "1500", payout_minor: null },
+      ],
       read_lesson_progress: family.map(({ student_id, profiles }, i) => ({
         student_id, student_name: profiles.display_name, course_title: "Progress " + (i + 1),
         course_id: catalog["/rest/v1/courses"][i].id, total_lessons: 4, completed_lessons: i,
@@ -102,6 +117,16 @@ const fixtures = createServer((request, response) => {
     request.on("data", chunk => { body += chunk; });
     request.on("end", () => {
       const args = JSON.parse(body || "{}");
+      if (action === "finance_teacher_statement" && statementUnavailable) {
+        response.writeHead(503, { "Content-Type": "application/json" });
+        response.end(JSON.stringify({ message: "Fixture unavailable" }));
+        return;
+      }
+      if (action === "finance_place_order" && portal?.role === "parent" &&
+          linked.some(child => child.student_id === args.p_student)) {
+        financeOrder = args;
+        responses.finance_place_order = attemptId;
+      }
       if (action === "exam_begin" && args.p_exam === examId) responses.exam_begin = attemptId;
       if (action === "exam_attempt_view") responses.exam_attempt_view = args.p_attempt === attemptId ? fixtureAttempt : null;
       response.writeHead(Object.hasOwn(responses, action) ? 200 : 404, { "Content-Type": "application/json" });
@@ -439,6 +464,113 @@ test("the student account link switches from the public header to portal navigat
     await expect(page).toHaveURL("/student");
     await expect(header).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "أقسام لوحة التحكم" })).toBeVisible();
+  } finally {
+    portal = undefined;
+  }
+});
+
+for (const role of ["admin", "manager", "teacher", "parent", "student", "customer_service", "support"]) {
+  test("finance navigation and scoped data for " + role, async ({ page, baseURL }) => {
+    portal = { role, active: true };
+    rpcCalls.length = 0;
+    try {
+      await signInFixture(page, baseURL!);
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto("/finance");
+      const financeCalls = () => [...new Set(rpcCalls.filter(name => name.startsWith("finance_")))].sort();
+      const tabs = page.getByRole("navigation", { name: "أقسام التبويب" });
+      if (role === "support") {
+        await expect(tabs).toHaveCount(0);
+        expect(financeCalls()).toEqual([]);
+        return;
+      }
+      await expect(tabs).toBeVisible();
+      await expect(tabs.getByText("عمليات مباشرة")).toHaveCount(role === "admin" ? 1 : 0);
+      await expect(tabs.getByText("تقارير مالية")).toHaveCount(["admin", "manager"].includes(role) ? 1 : 0);
+      if (role === "teacher") {
+        expect(financeCalls()).toEqual(["finance_teacher_statement"]);
+        await expect(page.getByText("135.00 EGP")).toBeVisible();
+        statementUnavailable = true;
+        await page.reload();
+        await expect(page.getByText(/تعذّر تحميل بعض البيانات المالية/)).toBeVisible();
+        await expect(page.getByText("0.00 EGP", { exact: true })).toHaveCount(0);
+      } else if (role === "parent" || role === "student") {
+        expect(financeCalls()).toEqual(["finance_catalog", "finance_my_orders"]);
+        if (role === "student") {
+          await expect(page).toHaveURL("/account#payments");
+          await expect(page.locator("#payments")).toBeVisible();
+        } else {
+          await tabs.getByText("طلبات اشتراكات").click();
+          await expect(page.locator('[name="p_student"]')).toHaveValue("");
+        }
+        await expect(page.getByText(/مستحق 110.00 EGP/)).toBeVisible();
+      } else {
+        expect(financeCalls()).toEqual(["finance_staff_queue"]);
+        await tabs.getByText("طلبات دفع").click();
+        await expect(page.getByText("لا توجد طلبات في الانتظار.")).toBeVisible();
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    } finally {
+      portal = undefined;
+      statementUnavailable = false;
+    }
+  });
+}
+
+test("a parent must choose the beneficiary before submitting an order", async ({ page, baseURL }) => {
+  portal = { role: "parent", active: true };
+  financeOrder = undefined;
+  try {
+    await signInFixture(page, baseURL!);
+    await page.goto("/finance?tab=orders");
+    const submit = page.getByRole("button", { name: "تسجيل طلب" });
+    await submit.click();
+    expect(financeOrder).toBeUndefined();
+    await page.getByRole("combobox", { name: "الطالب المستفيد" }).selectOption(family[1].student_id);
+    await page.getByLabel("كود الخصم (اختياري)").fill(" SAVE ");
+    await submit.click();
+    await expect(page.getByText(/تمت معالجة العملية/)).toBeVisible();
+    expect(financeOrder).toMatchObject({ p_student: family[1].student_id, p_code: "SAVE", p_renewal: null, p_offer: examId });
+  } finally {
+    portal = undefined;
+    financeOrder = undefined;
+  }
+});
+
+test("student payments never submit a stale receipt and reuse the same request on retry", async ({ page, baseURL }) => {
+  portal = { role: "student", active: true };
+  const claims: Record<string, string>[] = [];
+  let stored = "old";
+  try {
+    await signInFixture(page, baseURL!);
+    await page.route("http://127.0.0.1:54321/storage/v1/**", route =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 409, json: { message: "Duplicate" } })
+        : route.fulfill({ body: stored, contentType: "application/pdf" }));
+    await page.route("http://127.0.0.1:54321/rest/v1/rpc/finance_submit_payment", route => {
+      claims.push(route.request().postDataJSON());
+      return claims.length === 1 ? route.fulfill({ status: 400, json: { message: "Retry" } })
+        : route.fulfill({ json: examId });
+    });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/student");
+    await page.getByRole("link", { name: "المدفوعات", exact: true }).click();
+    await expect(page).toHaveURL("/account?portal=student#payments");
+    await page.getByLabel("وسيلة الدفع").selectOption(examId);
+    await page.locator('[name="reference"]').fill("demo 123");
+    await page.locator('[name="receipt"]').setInputFiles({ name: "receipt.pdf", mimeType: "application/pdf", buffer: Buffer.from("new") });
+    const submit = page.getByRole("button", { name: "إرسال للمراجعة" });
+    await submit.click();
+    await expect(page.getByText(/يوجد إيصال مختلف/)).toBeVisible();
+    expect(claims).toHaveLength(0);
+    stored = "new";
+    await submit.click();
+    await expect(page.getByText(/تعذّر تسجيل الطلب/)).toBeVisible();
+    await submit.click();
+    await expect(page.getByText("تم تسجيل الطلب للمراجعة.")).toBeVisible();
+    expect(claims).toHaveLength(2);
+    expect(claims[1]).toEqual(claims[0]);
+    expect(claims[1].p_reference).toBe("DEMO123");
   } finally {
     portal = undefined;
   }

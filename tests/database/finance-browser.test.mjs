@@ -85,7 +85,7 @@ test("isolated financial browser, receipt authorization, concurrency and teacher
     await page.goto(desktop+"/login?next=%2Ffinance");
     await page.locator('[name=email]').fill(student.email);
     await page.locator('[name=password]').fill(student.password);
-    await Promise.all([page.waitForURL(desktop+"/finance"),page.locator('form button[type=submit]').click()]);
+    await Promise.all([page.waitForURL(desktop+"/account#payments"),page.locator('form button[type=submit]').click()]);
     await page.getByRole("main").getByText("نشط · الدفع مسترد جزئيًا",{exact:true}).waitFor();
     await db.query("update finance.entitlements set starts_at=now()-interval '2 days',ends_at=now()-interval '1 day',grace_ends_at=now()-interval '1 day' where order_id=$1",[order]);
     assert.equal(read(await student.client.rpc("finance_learning_access",{p_course:course})),false);

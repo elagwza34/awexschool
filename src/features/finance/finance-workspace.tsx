@@ -76,13 +76,15 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   const csv = report && !txResult?.error && transactions.length ? financeTransactionsCsv(transactions) : null;
   const failed = [catalogResult, ordersResult, queueResult, statementResult, reportResult, txResult, accountingResult].some(result => result?.error);
 
+  const operations = staff ? financialOperations.filter(operation =>
+    operation.name !== "finance_place_order" && operation.roles.some(role => roles.includes(role))) : [];
   const allTabs = [
     tabs[0],
     ...(customer && !embedded ? [{ key: "orders", label: "طلبات اشتراكات" }] : []),
     ...(staff ? [{ key: "claims", label: "طلبات دفع" }] : []),
     ...(report ? [{ key: "reports", label: "تقارير مالية" }] : []),
     ...(teacher ? [{ key: "earnings", label: "مستحقات" }] : []),
-    ...(staff ? [{ key: "operations", label: "عمليات مباشرة" }] : []),
+    ...(operations.length ? [{ key: "operations", label: "عمليات مباشرة" }] : []),
   ];
 
   const Container = embedded ? "section" : "main";
@@ -100,7 +102,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
 
       {failed && (
         <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
-          تعذر إعداد الطلب. يرجى مراجعة طلبات الدفع.</p>
+          تعذّر تحميل بعض البيانات المالية. أعد المحاولة قبل إجراء أي عملية.</p>
       )}
       {showReports && !range && <p role="alert">تعذر تحديد فترة التقرير. اختر تاريخ بداية ونهاية صحيحة.</p>}
 
@@ -128,11 +130,11 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
             <>
               <div className="soft-card p-4">
                 <p className="text-sm text-muted-foreground">عروض متاحة</p>
-                <p className="text-2xl font-bold">{catalog?.offers.length ?? 0}</p>
+                <p className="text-2xl font-bold">{catalogResult?.error ? "—" : catalog?.offers.length ?? 0}</p>
               </div>
               <div className="soft-card p-4">
                 <p className="text-sm text-muted-foreground">طلبات</p>
-                <p className="text-2xl font-bold">{orders.length}</p>
+                <p className="text-2xl font-bold">{ordersResult?.error ? "—" : orders.length}</p>
               </div>
             </>
           )}
@@ -140,11 +142,11 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
             <>
               <div className="soft-card p-4">
                 <p className="text-sm text-muted-foreground">طلبات دفع</p>
-                <p className="text-2xl font-bold">{claims.length}</p>
+                <p className="text-2xl font-bold">{queueResult?.error ? "—" : claims.length}</p>
               </div>
               <div className="soft-card p-4">
                 <p className="text-sm text-muted-foreground">قيد المراجعة</p>
-                <p className="text-2xl font-bold">{claims.filter((c) => c.payment_state === "under_review").length}</p>
+                <p className="text-2xl font-bold">{queueResult?.error ? "—" : claims.filter((c) => c.payment_state === "under_review").length}</p>
               </div>
             </>
           )}
@@ -152,11 +154,11 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
             <>
               <div className="soft-card p-4">
                 <p className="text-sm text-muted-foreground">مستحقات</p>
-                <p className="text-2xl font-bold">{earnings.length}</p>
+                <p className="text-2xl font-bold">{statementResult?.error ? "—" : earnings.length}</p>
               </div>
               <div className="soft-card p-4">
                 <p className="text-sm text-muted-foreground">إجمالي المستحقات</p>
-                <p className="text-2xl font-bold">{egpMinor(earnings.reduce((sum, e) => sum + e.amount_minor, 0))}</p>
+                <p className="text-2xl font-bold">{statementResult?.error ? "—" : egpMinor(earnings.reduce((sum, e) => sum + BigInt(e.amount_minor), BigInt(0)))}</p>
               </div>
             </>
           )}
@@ -168,37 +170,38 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
         <section className="space-y-5">
           <div className="soft-card space-y-4 p-4">
             <h2 className="font-bold">عروض متاحة</h2>
-            {!catalog?.offers.length && <p className="text-sm text-muted-foreground">لا توجد عروض متاحة.</p>}
+            {!catalogResult?.error && !catalog?.offers.length && <p className="text-sm text-muted-foreground">لا توجد عروض متاحة.</p>}
             {catalog?.offers.map((offer) => (
               <article key={offer.id} className="space-y-2 border-b border-border py-3">
                 <h3 className="font-semibold">{offer.title} · {offer.course_title}</h3>
-                <p>{egpMinor(offer.price_minor)} · {offer.duration_days} مدة</p>
+                <p>{egpMinor(offer.price_minor)} · مدة الاشتراك {offer.duration_days} يوم</p>
                 <FinanceOperationForm>
                   <input type="hidden" name="operation" value="finance_place_order" />
                   <input type="hidden" name="p_offer" value={offer.id} />
                   <input type="hidden" name="p_request" value={randomUUID()} />
                   <label className="grid gap-1">
-                    <span className="text-sm font-semibold">المبلغ</span>
-                    <select className="field" name="p_student" required>
+                    <span className="text-sm font-semibold">الطالب المستفيد</span>
+                    <select className="field" name="p_student" required defaultValue={catalog.students.length === 1 ? catalog.students[0].id : ""}>
+                      <option value="" disabled>{catalog.students.length ? "اختر الطالب" : "لا يوجد طالب متاح"}</option>
                       {catalog.students.map((student) => (
                         <option key={student.id} value={student.id}>{student.name}</option>
                       ))}
                     </select>
                   </label>
                   <label className="grid gap-1">
-                    <span className="text-sm font-semibold">رقم الطلب المختار</span>
+                    <span className="text-sm font-semibold">كود الخصم (اختياري)</span>
                     <input className="field" name="p_code" />
                   </label>
                   <label className="grid gap-1">
                     <span className="text-sm font-semibold">تجديد طلب سابق</span>
                     <select className="field" name="p_renewal">
-                      <option value="">تجديد طلب</option>
+                      <option value="">اشتراك جديد</option>
                       {orders.map((order) => (
                         <option key={order.id} value={order.id}>{order.title} · {order.id}</option>
                       ))}
                     </select>
                   </label>
-                  <button type="submit" className={button}>تسجيل طلب</button>
+                  <button type="submit" className={button} disabled={!catalog.students.length || !!ordersResult?.error}>تسجيل طلب</button>
                 </FinanceOperationForm>
               </article>
             ))}
@@ -206,14 +209,14 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
 
           <div className="soft-card space-y-3 p-4">
             <h2 className="font-bold">طلبات اشتراكات</h2>
-            {!orders.length && <p className="text-sm text-muted-foreground">لا توجد طلبات مسجلة.</p>}
+            {!ordersResult?.error && !orders.length && <p className="text-sm text-muted-foreground">لا توجد طلبات مسجلة.</p>}
             {orders.map((order) => (
               <article key={order.id} className="space-y-2 border-b border-border py-3">
                 <h3 className="font-semibold">{order.title}</h3>
-                <p>{status(order.subscription_state)} · دفع {status(order.payment_state)}</p>
+                <p>{status(order.subscription_state)} · الدفع {status(order.payment_state)}</p>
                 <p>سعر {egpMinor(order.price_minor)} · خصم {egpMinor(order.discount_minor)} · مستحق {egpMinor(order.payable_minor)}</p>
-                <bdi>{order.id}</bdi>
-                {order.ends_at && <p>مدة الانتهاء<time dateTime={order.ends_at}>{order.ends_at}</time></p>}
+                <bdi className="break-all">{order.id}</bdi>
+                {order.ends_at && <p>تاريخ الانتهاء <time dateTime={order.ends_at}>{order.ends_at}</time></p>}
                 {order.subscription_state === "pending_payment" &&
                   (order.payment_state === "none" || order.payment_state === "rejected") &&
                   !!catalog?.methods.length && (
@@ -229,7 +232,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
         <section className="space-y-5">
           <div className="soft-card space-y-3 p-4">
             <h2 className="font-bold">طلبات دفع في انتظار المراجعة</h2>
-            {!claims.length && <p className="text-sm text-muted-foreground">لا توجد طلبات في الانتظار.</p>}
+            {!queueResult?.error && !claims.length && <p className="text-sm text-muted-foreground">لا توجد طلبات في الانتظار.</p>}
             {claims.map((claim) => (
               <article key={claim.claim} className="space-y-2 border-b border-border py-3">
                 <h3 className="font-semibold">{claim.title}</h3>
@@ -249,7 +252,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
         <section className="space-y-5">
           <div className="soft-card space-y-3 p-4">
             <h2 className="font-bold">مستحقات مدرسين</h2>
-            {!earnings.length && <p className="text-sm text-muted-foreground">لا توجد مستحقات في هذا السجل.</p>}
+            {!statementResult?.error && !earnings.length && <p className="text-sm text-muted-foreground">لا توجد مستحقات في هذا السجل.</p>}
             {earnings.map((earning) => (
               <p key={earning.id} className="text-sm">
                 {earning.course_title} · {status(earning.status)} · {egpMinor(earning.amount_minor)}
@@ -308,12 +311,11 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       )}
 
       {/* Operations Tab (Staff) */}
-      {activeTab === "operations" && staff && (
+      {activeTab === "operations" && operations.length > 0 && (
         <section className="space-y-5">
           <div className="soft-card space-y-3 p-4">
             <h2 className="font-bold">عمليات مباشرة</h2>
-            {financialOperations
-              .filter((operation) => operation.roles.some((role) => roles.includes(role)) && operation.name !== "finance_place_order")
+            {operations
               .map((operation) => (
                 <details key={operation.name} className="border-b border-border py-3">
                   <summary className="cursor-pointer font-semibold">{operation.label}</summary>
@@ -355,7 +357,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
         (activeTab === "claims" && !staff) ||
         (activeTab === "earnings" && !teacher) ||
         (activeTab === "reports" && !report) ||
-        (activeTab === "operations" && !staff)
+        (activeTab === "operations" && !operations.length)
         ? (
           <div className="soft-card p-4 rounded-lg border border-destructive/50 bg-destructive/5">
             <p className="text-sm text-destructive">غير متاح لدورك.</p>

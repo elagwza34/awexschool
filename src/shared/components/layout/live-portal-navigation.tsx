@@ -21,6 +21,7 @@ function portalDomains(role: DashboardRole, links: NavigationLink[]) {
     const path = link.href.split("?")[0];
     let label = staff ? "الطلبات والنشاط" : "التعليم والمتابعة";
     if (path === home) label = link.label;
+    else if (link.href.endsWith("#payments")) label = "المالية";
     else if (path === "/account" || path === "/teacher/profile") label = "الحساب";
     else if (path === "/finance" || path === "/teacher/finance") label = "المالية";
     else if (role === "student" && path === messagesPath) label = "المحادثات";
@@ -71,6 +72,8 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   const links = [...sections,
     ...(children && exams && !sections.some(section => section.href === exams)
       ? [{ href: exams, label: "الاختبارات" }] : []),
+    ...(children && current.role === "student"
+      ? [{ href: "/account?portal=student#payments", label: "المدفوعات" }] : []),
     ...(children && current.role !== "student" && !roles.every((role) => role === "support")
       ? [{ href: "/finance", label: "الاشتراكات والمالية" }] : []),
     ...(children || current.role === "student" ? [{ href: reportingDashboardHref(current.role === "student" ? ["student"] : roles), label: "التقارير" }] : []),
