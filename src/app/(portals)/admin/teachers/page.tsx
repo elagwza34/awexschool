@@ -27,7 +27,7 @@ export default async function AdminTeachersPage({ searchParams }: {
     !assignments ? client.from("subjects").select("id,name").order("name") : null,
     !assignments ? client.from("grades").select("id,name").order("stage_id").order("position") : null,
     !assignments && application && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(application)
-      ? client.from("teacher_applications").select("id,full_name,email,subject_id,details")
+      ? client.from("teacher_applications").select("id,full_name,email,subject_id,details,created_at")
         .eq("id", application).in("status", ["pending", "accepted"]).is("teacher_user_id", null)
         .maybeSingle().overrideTypes<TeacherApplicationDraft, { merge: false }>()
       : null,

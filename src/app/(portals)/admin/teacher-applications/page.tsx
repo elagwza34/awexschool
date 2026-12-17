@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TeacherApplicationTime } from "@/features/teachers/teacher-application-time";
 import { redirect } from "next/navigation";
 import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { reviewTeacherApplication } from "@/features/teachers/application-actions";
@@ -10,7 +11,7 @@ export default async function TeacherApplications({ searchParams }: { searchPara
   if (!client || !account?.roles.some((role) => role === "owner" || role === "admin")) redirect("/account");
   const { status, filter } = await searchParams;
   const pendingOnly = filter === "pending";
-  const query = client.from("teacher_applications").select("id, full_name, email, details, status, teacher_user_id")
+  const query = client.from("teacher_applications").select("id, full_name, email, details, status, teacher_user_id, created_at")
     .order("created_at", { ascending: false }).limit(50);
   const { data, error } = await (pendingOnly ? query.eq("status", "pending") : query);
   return (
@@ -24,6 +25,7 @@ export default async function TeacherApplications({ searchParams }: { searchPara
         {(status === "failed" || error) && <p role="alert" className="text-destructive">تعذّر تحميل الطلبات أو حفظ المراجعة.</p>}
         {data?.length ? data.map((application) => <article key={application.id} className="soft-card space-y-3 p-5">
           <h2 className="font-bold">{application.full_name}</h2>
+          <TeacherApplicationTime createdAt={application.created_at} />
           <p className="text-sm"><bdi>{application.email}</bdi> · <bdi>{application.details?.phone}</bdi></p>
           <p className="text-sm">{application.details?.qualification} · {application.details?.experience} سنوات خبرة</p>
           <p className="whitespace-pre-line text-sm leading-7">{application.details?.bio}</p>

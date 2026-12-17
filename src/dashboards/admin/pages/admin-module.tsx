@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TeacherApplicationTime } from "@/features/teachers/teacher-application-time";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
@@ -183,6 +184,7 @@ export default async function AdministrationModule({ module, searchParams }: {
                     <Link href={`/admin/teacher-applications?application=${app.id}`} className="font-semibold underline">
                       {app.full_name}
                     </Link>
+                    <TeacherApplicationTime createdAt={app.created_at} />
                     <p className="text-sm text-muted-foreground">
                       {app.email} · {statuses[app.status] ?? app.status}
                     </p>

@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
 import { PasswordField } from "@/features/auth/form-controls";
+import { TeacherApplicationTime } from "./teacher-application-time";
 import { onboardTeacher } from "./teacher-onboarding-actions";
 
 export type TeacherApplicationDraft = {
   id: string;
   full_name: string;
+  created_at: string;
   email: string;
   subject_id: string;
   details: {
@@ -39,6 +41,7 @@ export function TeacherOnboardingDialog({ application, subjects, grades }: {
           <DialogDescription>{usesApplicantAccount ? "راجع بيانات الطلب لتفعيل حساب المتقدم الحالي كمدرس."
             : application ? "راجع بيانات الطلب وحدّد كلمة مرور للحساب قبل الحفظ."
             : "احفظ بيانات الحساب والملف الشخصي للمدرس في خطوة واحدة."}</DialogDescription>
+          {application && <TeacherApplicationTime createdAt={application.created_at} />}
         </DialogHeader>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <form className="grid gap-4" onSubmit={(event) => {
