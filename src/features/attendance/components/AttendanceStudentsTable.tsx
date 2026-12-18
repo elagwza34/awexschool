@@ -15,7 +15,7 @@ export interface StudentTableRow {
   lateCount: number;
   excusedCount: number;
   unmarkedCount: number;
-  attendanceRate: number;
+  attendanceRate: number | null;
   lastAttendance: string | null;
   repeatedAbsence: boolean;
 }
@@ -107,12 +107,12 @@ export function AttendanceStudentsTable({
                 <td className="text-center p-3 tabular-nums text-[#8a6d1b]">{student.lateCount}</td>
                 <td className="text-center p-3 tabular-nums">{student.unmarkedCount}</td>
                 <td className="text-center p-3">
-                  <div className="flex items-center justify-center gap-1">
+                  {student.attendanceRate === null ? "غير متاح" : (<div className="flex items-center justify-center gap-1">
                     <span className="text-[11px] font-bold tabular-nums">{student.attendanceRate.toFixed(1)}%</span>
                     <div className="h-1 w-8 rounded-full overflow-hidden bg-[#e5e7eb]" title={`نسبة الحضور: ${student.attendanceRate.toFixed(1)}%`}>
                       <div className="h-full" style={{ width: `${Math.max(0, Math.min(100, student.attendanceRate))}%`, backgroundColor: student.attendanceRate >= 80 ? "#4ade80" : student.attendanceRate >= 60 ? "#facc15" : "#f87171" }} />
                     </div>
-                  </div>
+                  </div>)}
                 </td>
                 <td className="text-center p-3 text-[11px] text-muted-foreground">{student.lastAttendance ? (
                     <span>{new Date(student.lastAttendance).toLocaleDateString("ar-EG", { timeZone: "Africa/Cairo" })}</span>

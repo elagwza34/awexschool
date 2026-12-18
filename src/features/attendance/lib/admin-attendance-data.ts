@@ -1,3 +1,4 @@
+import { attendanceMetrics } from "./attendance-metrics";
 import { loadReports, type ReportData } from "./reports-data";
 import { embeddedRelation } from "./embedded-relation";
 import { ownerClient, getAccount } from "@/lib/supabase/server";
@@ -96,8 +97,8 @@ export async function requireCapability(capability: AdminCapability): Promise<Ac
 // ==========================================
 
 export interface AttendanceKPIs {
-  attendanceRate: number;
-  absenceRate: number;
+  attendanceRate: number | null;
+  absenceRate: number | null;
   sessionsHeld: number;
   sessionsMissingAttendance: number;
   eligibleRecords: number;
@@ -142,7 +143,7 @@ export interface StudentAttendanceSummary {
   lateCount: number;
   excusedCount: number;
   unmarkedCount: number;
-  attendanceRate: number;
+  attendanceRate: number | null;
   lastAttendance: string | null;
   repeatedAbsence: boolean;
 }
@@ -187,8 +188,7 @@ export function summarizeAttendanceKPIs({ rows, sessionsMissingAttendance, error
   const unmarkedRecords = eligibleRecords - presentRecords - absentRecords - lateRecords - excusedRecords;
   return {
     kpis: {
-      attendanceRate: eligibleRecords ? (presentRecords / eligibleRecords) * 100 : 0,
-      absenceRate: eligibleRecords ? (absentRecords / eligibleRecords) * 100 : 0,
+      ...attendanceMetrics(presentRecords, lateRecords, absentRecords, eligibleRecords),
       sessionsHeld, sessionsMissingAttendance, eligibleRecords, presentRecords, absentRecords,
       lateRecords, excusedRecords, unmarkedRecords,
     },
@@ -527,7 +527,7 @@ export async function exportAttendanceCSV(
       row.absentRecords,
       row.lateRecords,
       row.excusedRecords,
-      row.attendanceRate.toFixed(2),
+      row.attendanceRate?.toFixed(2) ?? "",
     ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
   }
 

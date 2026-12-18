@@ -26,7 +26,7 @@ export function DeleteUserControl({
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [typed, setTyped] = useState("");
-  const confirmed = typed.trim() === name && name.trim().length > 0;
+  const confirmed = typed.trim() === name.trim() && name.trim().length > 0;
 
   const reset = (value: boolean) => {
     setOpen(value);
@@ -46,7 +46,7 @@ export function DeleteUserControl({
           className="text-destructive hover:bg-destructive/10 hover:text-destructive"
         >
           <Trash2 aria-hidden="true" />
-          حذف
+          {tab === "teacher" ? "حذف المدرس" : "حذف"}
         </Button>
       </DialogTrigger>
       <DialogContent dir="rtl">
@@ -54,7 +54,7 @@ export function DeleteUserControl({
           <DialogTitle>حذف نهائي للمستخدم</DialogTitle>
           <DialogDescription>
             {step === 1
-              ? `سيتم حذف «${name}» نهائيًا مع جميع بياناته المرتبطة. لا يمكن التراجع عن هذا الإجراء.`
+              ? `سيتم حذف حساب «${name}» نهائيًا. لا يمكن التراجع عن هذا الإجراء. قد تمنع السجلات المرتبطة حذف الحساب.`
               : `لتأكيد الحذف، اكتب اسم المستخدم «${name}» حرفيًا.`}
           </DialogDescription>
         </DialogHeader>
@@ -81,6 +81,7 @@ export function DeleteUserControl({
               اسم المستخدم
               <input
                 className="field"
+                name="typedName"
                 value={typed}
                 onChange={(event) => setTyped(event.target.value)}
                 autoComplete="off"

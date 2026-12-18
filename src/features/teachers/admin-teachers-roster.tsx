@@ -68,7 +68,7 @@ export function AdminTeachersRoster({
               </details>
             )}
             {manage && (
-              <div className="flex items-center gap-1 pt-1">
+              <div className="flex flex-wrap items-center gap-1 pt-1">
                 <AccountStatusControl userId={user_id} tab="teacher" name={name} status={status} />
                 <DeleteUserControl userId={user_id} tab="teacher" name={name} />
               </div>

@@ -93,11 +93,11 @@ export function calendarDateLabel(
 }
 
 // Assign visual lanes for intersecting events, including minimum touch-target height.
-export function calendarEventLanes(events: CalendarLesson[]) {
+export function calendarEventLanes<T extends Pick<CalendarLesson, "time" | "duration">>(events: T[]) {
   const sorted = [...events].sort(
     (a, b) => calendarMinutes(a.time) - calendarMinutes(b.time),
   );
-  const groups: CalendarLesson[][] = [];
+  const groups: T[][] = [];
   let end = -1;
   for (const event of sorted) {
     const start = calendarMinutes(event.time);

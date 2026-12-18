@@ -1,10 +1,8 @@
 ﻿"use server";
 
-import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
-import { mutationOutcome } from "@/shared/utils/mutation-result";
 import { applyEnrollmentReview, readCoursePublication, readEnrollmentReview, editCourse, deleteCourse, clearCatalogCache } from "./catalog-mutations";
 
 export { editCourse, deleteCourse, clearCatalogCache };
@@ -16,26 +14,19 @@ async function requireCatalogAdmin() {
   return client;
 }
 
-export async function publishCourse(form: FormData) {
-  const client = await requireCatalogAdmin();
+export async function assignDraft(form: FormData) {
+  await requireCatalogAdmin();
   const publication = readCoursePublication(form);
-  if (!publication) redirect("/admin/catalog?notice=publish-failed");
+  const client = await sessionClient(true);
+  const teacher = String(form.get("teacher") ?? "");
+  if (!publication || !client || !teacher) redirect("/admin/catalog?notice=publish-failed");
   const { title, description, track, grade, subject } = publication;
-  const [gradeRow, subjectRow] = await Promise.all([
-    client.from("grades").select("id").eq("id", grade).maybeSingle(),
-    client.from("subjects").select("id").eq("id", subject).maybeSingle(),
-  ]);
-  if (gradeRow.error || subjectRow.error || !gradeRow.data || !subjectRow.data) {
-    redirect(`/admin/catalog?track=${track}&notice=publish-failed`);
-  }
-  const slug = randomUUID();
-  const result = await client.from("courses").insert({
-    slug, title, description, track, status: "published",
-    grade_id: grade, subject_id: subject,
-  }).select("id").single();
-  redirect(mutationOutcome(result) === "saved"
-    ? `/admin/catalog?track=${track}&notice=published&published=${slug}`
-    : `/admin/catalog?track=${track}&notice=publish-failed`);
+  const { data, error } = await client.rpc("assign_course_draft", {
+    p_teacher: teacher, p_title: title, p_description: description, p_track: track, p_grade: grade, p_subject: subject,
+  });
+  if (error || !data) redirect(`/admin/catalog?track=${track}&notice=publish-failed`);
+  revalidatePath("/teacher/courses");
+  redirect("/admin/catalog?tab=review&notice=assigned");
 }
 
 export async function archiveCourse(course: string, track: string) {

@@ -105,6 +105,10 @@ registerHooks({
 
           export async function sessionClient() {
             return {
+              async rpc(name,args) {
+                if(name !== "teacher_attendance_history" || args.p_session !== "11111111-1111-4111-8111-111111111111") throw Error("Unexpected history scope");
+                return {data:[{student_name:"Corrected Learner",previous_status:"absent",new_status:"late",marked_at:"2026-01-01T09:10:00Z"}],error:null};
+              },
               from(table) {
                 const builder = {
                   select() { return builder; },
@@ -561,6 +565,7 @@ test(
         textOf(element),
         /Real Attendance Student/
       );
+      assert.match(textOf(element), /Corrected Learner/);
 
       assert.doesNotMatch(
         textOf(element),

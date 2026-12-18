@@ -1,6 +1,7 @@
 import { isIP } from "node:net";
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
+import { applicationRole } from "@/features/auth/application-roles";
 import { liveDashboardPaths } from "@/features/auth/dashboard-roles";
 import { routeAccessRedirect, sessionVerificationMode, type SessionVerificationMode } from "@/features/auth/route-access";
 import { redirectWithCookies } from "@/features/auth/proxy-response";
@@ -228,7 +229,7 @@ async function continueRequest(request: NextRequest, verification: SessionVerifi
   let roles: string[] = [];
   if (user && verification === "roles") {
     const result = await client.from("account_roles").select("role_code").eq("user_id", user.id);
-    roles = result.error ? [] : result.data.map(({ role_code }) => role_code);
+    roles = result.error ? [] : result.data.map(({ role_code }) => role_code).filter(applicationRole);
   }
   return { response, authenticated: Boolean(user), roles };
 }
@@ -238,6 +239,13 @@ async function continueRoutedRequest(
   pathname: string,
   verifiedAccess?: Awaited<ReturnType<typeof continueRequest>>,
 ) {
+  const legacyLesson = /^\/teacher\/learn\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.exec(pathname);
+  if (pathname === "/teacher/content" || legacyLesson) {
+    const access = verifiedAccess ?? await continueRequest(request, "user");
+    const login = routeAccessRedirect(pathname, access, request.nextUrl.search);
+    const destination = legacyLesson ? "/courses/" + legacyLesson[1] : "/teacher/courses";
+    return redirectWithCookies(request, login ?? destination, access.response);
+  }
   if (pathname === "/student/profile") {
     const access = verifiedAccess ?? await continueRequest(request);
     return redirectWithCookies(request, "/account?portal=student", access.response);

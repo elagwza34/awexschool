@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { TeacherStatement } from "@/dashboards/teacher/components/teacher-statement";
 import { redirect } from "next/navigation";
 import {
   getAccount,
@@ -107,11 +108,13 @@ export async function LiveOperationsSection({
   role,
   section,
   requestedLearner,
+  requestedPage,
   children,
 }: {
   role: Role;
   section: Section;
   requestedLearner?: string | string[];
+  requestedPage?: string;
   children?: ReactNode;
 }) {
   const account = await getAccount();
@@ -165,6 +168,9 @@ export async function LiveOperationsSection({
     redirect("/account");
   }
 
+  const page = typeof requestedPage === "string" && /^[1-9]\d{0,5}$/.test(requestedPage) ? Number(requestedPage) : 1;
+  const offset = (page - 1) * 25;
+  let more = false;
   let error = false;
   let unavailableLearner = false;
 
@@ -201,20 +207,21 @@ export async function LiveOperationsSection({
   if (section === "groups" && role === "teacher") {
     const result = await client
       .from("learning_groups")
-      .select("id,name,capacity,active")
+      .select("id,name,capacity,active,group_members(count)")
       .eq("teacher_id", account.user.id)
-      .order("name")
-      .limit(50);
+      .order("name").order("id")
+      .range(offset, offset + 25);
 
     error = !!result.error;
+    more = (result.data?.length ?? 0) > 25;
 
     rows =
-      result.data?.map((r) => ({
+      result.data?.slice(0, 25).map((r) => ({
         id: r.id,
         title: r.name,
         details: `${
           r.active ? "نشطة" : "غير نشطة"
-        } · السعة ${r.capacity}`,
+        } · عدد الطلاب ${r.group_members?.[0]?.count ?? 0} · السعة ${r.capacity}`,
       })) ?? [];
   }
 
@@ -309,24 +316,26 @@ export async function LiveOperationsSection({
       .order("approved_at", {
         ascending: false,
       })
-      .limit(50);
+      .order("session_id");
 
     if (role === "teacher") {
-      query = query.eq(
+      query = query.range(offset, offset + 25).eq(
         "class_sessions.teacher_id",
         account.user.id
       );
     }
 
+    if (role === "admin") query = query.limit(50);
     const result = await query.overrideTypes<
       TeacherEarning[],
       { merge: false }
     >();
 
     error = !!result.error;
+    more = role === "teacher" && (result.data?.length ?? 0) > 25;
 
     rows =
-      result.data?.map((r) => ({
+      result.data?.slice(0, role === "teacher" ? 25 : 50).map((r) => ({
         id: r.session_id,
 
         title: [
@@ -539,6 +548,11 @@ export async function LiveOperationsSection({
           : labels[section]}
       </Title>
 
+      {role === "teacher" && section === "finance" && <TeacherStatement />}
+      {role === "teacher" && section === "finance" && <div className="space-y-2">
+        <Link href="/finance?tab=earnings" className="inline-flex min-h-11 items-center font-semibold text-primary underline">كشف مستحقات المقررات والصرف</Link>
+        <h2 className="text-lg font-bold">سجل الحصص المعتمدة</h2>
+      </div>}
       {role === "parent" && section === "schedule" && requestedLearner !== undefined && (
         <Link className="inline-flex min-h-11 items-center text-primary underline" href="/parent/schedule">جدول كل الأبناء</Link>
       )}
@@ -580,7 +594,7 @@ export async function LiveOperationsSection({
               className="soft-card p-4"
             >
               <RowTitle className="font-bold">
-                {row.title}
+                {role === "teacher" && section === "groups" ? <Link className="inline-flex min-h-11 items-center text-primary underline" href={"/teacher/groups?group=" + row.id}>{row.title}</Link> : row.title}
               </RowTitle>
 
               <p className="mt-1 text-sm text-muted-foreground">
@@ -594,6 +608,11 @@ export async function LiveOperationsSection({
           لا توجد سجلات متاحة حاليًا.
         </p>
       )}
+      {!error && role === "teacher" && (section === "groups" || section === "finance") && (more || page > 1) &&
+        <nav aria-label="صفحات السجل" className="flex gap-4 text-primary underline">
+          {page > 1 && <Link className="inline-flex min-h-11 items-center" href={`/teacher/${section}?page=${page - 1}`}>السابق</Link>}
+          {more && <Link className="inline-flex min-h-11 items-center" href={`/teacher/${section}?page=${page + 1}`}>التالي</Link>}
+        </nav>}
     </main>
   );
 }

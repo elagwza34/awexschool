@@ -1,3 +1,4 @@
+import { formatRate } from "../lib/attendance-metrics";
 import Link from "next/link";
 import { loadAttendanceKPIs } from "@/features/attendance/lib/admin-attendance-data";
 
@@ -26,7 +27,7 @@ export default async function AttendanceOverviewCard() {
         <div className="p-3 rounded-xl border border-border bg-[#d8e6cf]/40">
           <p className="text-[10px] font-semibold text-[#3d6b35]">نسبة الحضور</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-[#3d6b35]">
-            {error ? "–" : kpis.attendanceRate.toFixed(1)}%
+            {error ? "غير متاح" : formatRate(kpis.attendanceRate)}
           </p>
         </div>
         <div className="p-3 rounded-xl border border-border bg-[#fbeaea]/40">

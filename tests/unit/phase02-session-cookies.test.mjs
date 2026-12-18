@@ -7,6 +7,7 @@ globalThis.__phase02CookieState = state;
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "@/features/auth/application-roles") return {url:new URL("../../src/features/auth/application-roles.ts",import.meta.url).href,shortCircuit:true};
     if (specifier === "server-only") {
       return { url: "data:text/javascript,export {}", shortCircuit: true };
     }

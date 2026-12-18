@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
-import { mutationOutcome, type MutationOutcome } from "@/shared/utils/mutation-result";
+import { type MutationOutcome } from "@/shared/utils/mutation-result";
 
 const catalogId = /^[a-z0-9-]{1,120}$/i;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -13,46 +13,6 @@ async function requireCatalogAdmin() {
   const client = ownerClient();
   if (!client || !account?.roles.some((role) => role === "owner" || role === "admin")) redirect("/account");
   return client;
-}
-
-export async function publishCourse(form: FormData) {
-  "use server";
-  const client = await requireCatalogAdmin();
-  const publication = readCoursePublication(form);
-  if (!publication) redirect("/admin/catalog?notice=publish-failed");
-  const { title, description, track, grade, subject } = publication;
-  const [gradeRow, subjectRow] = await Promise.all([
-    client.from("grades").select("id").eq("id", grade).maybeSingle(),
-    client.from("subjects").select("id").eq("id", subject).maybeSingle(),
-  ]);
-  if (gradeRow.error || subjectRow.error || !gradeRow.data || !subjectRow.data) {
-    redirect(`/admin/catalog?track=${track}&notice=publish-failed`);
-  }
-
-  const coverFile = form.get("cover");
-  let coverPath: string | undefined;
-  if (coverFile instanceof File && coverFile.size > 0) {
-    if (!["image/webp", "image/png", "image/jpeg"].includes(coverFile.type) || coverFile.size > 2 * 1024 * 1024) {
-      redirect(`/admin/catalog?track=${track}&notice=publish-failed`);
-    }
-    const ext = coverFile.type === "image/webp" ? "webp" : coverFile.type === "image/png" ? "png" : "jpg";
-    const key = `course-covers/${randomUUID()}.${ext}`;
-    const upload = await client.storage.from("course-covers").upload(key, coverFile, { upsert: false, contentType: coverFile.type });
-    if (upload.error) {
-      redirect(`/admin/catalog?track=${track}&notice=publish-failed`);
-    }
-    coverPath = `/${key}`;
-  }
-
-  const slug = randomUUID();
-  const result = await client.from("courses").insert({
-    slug, title, description, track, status: "published",
-    grade_id: grade, subject_id: subject,
-    ...(coverPath ? { cover_path: coverPath } : {}),
-  }).select("id").single();
-  redirect(mutationOutcome(result) === "saved"
-    ? `/admin/catalog?track=${track}&notice=published&published=${slug}`
-    : `/admin/catalog?track=${track}&notice=publish-failed`);
 }
 
 export async function archiveCourse(course: string, track: string) {

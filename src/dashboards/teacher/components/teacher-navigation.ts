@@ -1,21 +1,16 @@
 export const teacherSections = [
-  { id: "overview", href: "/teacher", label: "نظرة عامة" },
-  { id: "profile", href: "/teacher/profile", label: "بروفايل المدرس" },
+  { id: "overview", href: "/teacher", label: "الرئيسية" },
   { id: "courses", href: "/teacher/courses", label: "مقرراتي" },
-  { id: "content", href: "/teacher/content", label: "إدارة المحتوى" },
-  { id: "groups", href: "/teacher/groups", label: "مجموعاتي وطلابي" },
-  { id: "sessions", href: "/teacher/sessions", label: "الحصص والاجتماعات" },
-  { id: "finance", href: "/teacher/finance", label: "مستحقاتي" },
-  { id: "schedule", href: "/teacher/schedule", label: "الجدول الأسبوعي" },
+  { id: "groups", href: "/teacher/groups", label: "مجموعاتي" },
+  { id: "remedial", href: "/teacher/remedial-classes", label: "فصول التقوية" },
+  { id: "sessions", href: "/teacher/sessions", label: "الجدول والحصص" },
   { id: "attendance", href: "/teacher/attendance", label: "الحضور والغياب" },
-  {
-    id: "assignments",
-    href: "/teacher/assignments",
-    label: "الواجبات والتكليفات",
-  },
-  { id: "progress", href: "/teacher/progress", label: "التقدّم والنشاط" },
-  { id: "reviews", href: "/teacher/reviews", label: "أعمال للمراجعة" },
-  { id: "chat", href: "/messages", label: "الشات" },
+  { id: "assignments", href: "/teacher/assignments", label: "الاختبارات والواجبات" },
+  { id: "progress", href: "/teacher/progress", label: "تقدم الطلاب" },
+  { id: "finance", href: "/teacher/finance", label: "المستحقات" },
+  { id: "chat", href: "/messages", label: "المحادثات" },
+  { id: "help", href: "/teacher/help", label: "المساعدة" },
+  { id: "account", href: "/account?portal=teacher", label: "حسابي" },
 ] as const;
 
 export type TeacherOverviewSection =

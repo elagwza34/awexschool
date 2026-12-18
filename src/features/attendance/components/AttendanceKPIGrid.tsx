@@ -1,10 +1,11 @@
 "use client";
 
+import { attendanceMetrics, formatRate } from "../lib/attendance-metrics";
 import { AttendanceKPICard } from "./AttendanceKPICard";
 
 export interface AttendanceKPIGridProps {
-  attendanceRate: number;
-  absenceRate: number;
+  attendanceRate: number | null;
+  absenceRate: number | null;
   sessionsHeld: number;
   sessionsMissingAttendance: number;
   eligibleRecords: number;
@@ -27,6 +28,7 @@ export function AttendanceKPIGrid({
   excusedRecords,
   unmarkedRecords,
 }: AttendanceKPIGridProps) {
+  const totals = attendanceMetrics(presentRecords, lateRecords, absentRecords, eligibleRecords);
   return (
     <div
       className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
@@ -35,13 +37,13 @@ export function AttendanceKPIGrid({
     >
       <AttendanceKPICard
         label="نسبة الحضور"
-        value={eligibleRecords > 0 ? attendanceRate.toFixed(1) + "%" : "—"}
-        note={eligibleRecords > 0 ? `${presentRecords} من ${eligibleRecords}` : "لا توجد بيانات"}
+        value={formatRate(attendanceRate)}
+        note={eligibleRecords > 0 ? `${totals.attended} من ${totals.marked} مسجل · منهم ${lateRecords} متأخر` : "لا توجد بيانات"}
         tone="نسبة الحضور"
       />
       <AttendanceKPICard
         label="نسبة الغياب"
-        value={eligibleRecords > 0 ? absenceRate.toFixed(1) + "%" : "—"}
+        value={formatRate(absenceRate)}
         note={eligibleRecords > 0 ? `${absentRecords} غائب · ${lateRecords} متأخر · ${excusedRecords} معذور` : "لا توجد بيانات"}
         tone="نسبة الغياب"
       />
@@ -52,10 +54,10 @@ export function AttendanceKPIGrid({
         tone="الحصص المنعقدة"
       />
       <AttendanceKPICard
-        label="حصص لم يُسجل حضورها"
+        label="حصص غير مكتملة التسجيل"
         value={sessionsMissingAttendance}
-        note={eligibleRecords > 0 ? `${unmarkedRecords} سجل غير مسجل` : "لا توجد سجلات مؤهلة"}
-        tone="حصص لم يُسجل حضورها"
+        note={eligibleRecords > 0 ? `اكتمال التسجيل ${formatRate(totals.completeness)} · ${unmarkedRecords} غير مسجل` : "لا توجد سجلات مؤهلة"}
+        tone="حصص غير مكتملة التسجيل"
       />
     </div>
   );

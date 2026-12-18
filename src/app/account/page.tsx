@@ -132,6 +132,7 @@ export default async function AccountPage({
             </section>
           )}
           {accountRole === "student" && <FinanceWorkspace embedded />}
+          {account.roles.includes("teacher") && <div className="flex flex-wrap items-center gap-3"><span>الحساب نشط</span><Link className="inline-flex min-h-11 items-center text-primary underline" href="/reset-password">إعادة تعيين كلمة المرور</Link><Link className="inline-flex min-h-11 items-center text-primary underline" href="/teacher/profile">الملف المهني للمدرس</Link></div>}
           <form action={signOut}><Button variant="outline">تسجيل الخروج</Button></form>
     </main>
     </>

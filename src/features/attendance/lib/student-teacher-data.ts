@@ -1,3 +1,4 @@
+import { attendanceMetrics } from "./attendance-metrics";
 import { readReportPages } from "./reports-data";
 import { embeddedRelation } from "./embedded-relation";
 import { ownerClient } from "@/lib/supabase/server";
@@ -100,7 +101,7 @@ export async function loadStudentList(filters: StudentListFilters): Promise<Stud
     for (const row of rows) {
       const stats = studentStats.get(row.group_id + ":" + row.student_id) ?? empty();
       const totalEligible = stats.total;
-      const attendanceRate = totalEligible > 0 ? (stats.present / totalEligible) * 100 : 0;
+      const { attendanceRate } = attendanceMetrics(stats.present, stats.late, stats.absent, totalEligible);
       const repeatedAbsence = stats.absent >= 3;
 
       summaries.push({

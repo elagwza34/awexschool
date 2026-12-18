@@ -8,7 +8,7 @@ registerHooks({
       return { url: "data:text/javascript,export function redirect(path) { throw new Error(path); }", shortCircuit: true };
     }
     if (specifier === "@/lib/supabase/server") {
-      return { url: "data:text/javascript,export const getAccount = () => globalThis.assignmentActor, ownerClient = () => globalThis.assignmentClient;", shortCircuit: true };
+      return { url: "data:text/javascript,export const getAccount = () => globalThis.assignmentActor, ownerClient = () => globalThis.assignmentClient, sessionClient = ownerClient;", shortCircuit: true };
     }
     if (specifier === "./live-assignment-access") {
       return { url: "data:text/javascript,export const assignmentScope = () => globalThis.assignmentScope, cairoDate = () => '2026-12-11';", shortCircuit: true };
@@ -20,8 +20,33 @@ registerHooks({
   },
 });
 
-const { submitPortalAssignment } = await import("../../src/features/assignments/live-assignment-actions.ts");
+const { submitPortalAssignment, reviewPortalAssignment } = await import("../../src/features/assignments/live-assignment-actions.ts");
 const id = "11111111-1111-4111-8111-111111111111";
+
+test("teacher feedback checks the exact learner before mutation", async () => {
+  const learner = "22222222-2222-4222-8222-222222222222";
+  const form = new FormData();
+  form.set("feedback","Reviewed");
+  globalThis.assignmentActor = { roles:["teacher"],user:{id:"t"} };
+  let writes = 0;
+  globalThis.assignmentClient = { rpc(fn, args) {
+    assert.equal(fn,"teacher_assignment_write");
+    assert.deepEqual(args,{p_action:"review",p_id:id,p_student:learner,p_feedback:"Reviewed"});
+    writes++;
+    return { data:id,error:null };
+  }, from(table) {
+    return {
+      select() { return this; }, eq() { return this; },
+      update() { assert.fail("no privileged feedback writes"); },
+      maybeSingle() { return { data:table==="course_assignments" ? {course_id:"c"} : {assignment_id:id,student_id:learner},error:null }; },
+    };
+  } };
+  globalThis.assignmentScope = { ids:["c"], canReview:(course,student)=>course==="c" && student===learner };
+  await assert.rejects(reviewPortalAssignment(id,id,form), /message=failed/);
+  assert.equal(writes,0);
+  await assert.rejects(reviewPortalAssignment(id,learner,form), /message=saved/);
+  assert.equal(writes,1);
+});
 
 async function submit(roles, courseIds, archivedAt, dueOn = null) {
   const inserted = [];

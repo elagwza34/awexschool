@@ -1,5 +1,5 @@
-﻿import { LiveOperationsSection } from "@/dashboards/shared/live-operations-section";
+import { TeacherSessions, type TeacherSessionQuery } from "@/dashboards/teacher/pages/teacher-sessions";
 
-export default function Page() {
-  return <LiveOperationsSection role="teacher" section="sessions" />;
+export default function Page({ searchParams }: { searchParams: TeacherSessionQuery }) {
+  return <TeacherSessions searchParams={searchParams} />;
 }

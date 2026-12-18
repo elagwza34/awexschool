@@ -1,4 +1,5 @@
 import "server-only";
+import { applicationRole } from "@/features/auth/application-roles";
 
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
@@ -46,7 +47,8 @@ export const getAccount = cache(async function () {
     client.from("account_roles").select("role_code").eq("user_id", user.id),
   ]);
   if (profile.error || roles.error || profile.data?.status !== "active") return null;
-  const assignedRoles = roles.data.map(({ role_code }) => role_code as string);
+  const assignedRoles = roles.data.map(({ role_code }) => role_code as string)
+    .filter(applicationRole);
   // Owner-free: admin is the highest application role; no owner normalization.
   return { user, name: profile.data.display_name as string, roles: assignedRoles };
 });

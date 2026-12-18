@@ -125,10 +125,10 @@ export async function deleteUser(form: FormData) {
   const { account, admin } = await requireAdmin();
   const userId = text(form, "userId");
   const tab = /^[a-z]{3,12}$/.test(text(form, "tab")) ? text(form, "tab") : "student";
-  const destination = `/admin/people?tab=${tab}`;
+  const destination = tab === "teacher" ? "/admin/teachers?" : `/admin/people?tab=${tab}&`;
   if (!uuid.test(userId) || form.get("confirmed") !== "on" || form.get("confirmName") !== "on")
-    redirect(`${destination}&message=invalid`);
-  if (userId === account.user.id) redirect(`${destination}&message=self`);
+    redirect(`${destination}message=invalid`);
+  if (userId.toLowerCase() === account.user.id.toLowerCase()) redirect(`${destination}message=self`);
 
   const [roles, target, blockers] = await Promise.all([
     admin.from("account_roles").select("role_code").eq("user_id", userId),
@@ -136,21 +136,38 @@ export async function deleteUser(form: FormData) {
     admin.rpc("delete_blockers", { p_user: userId }),
   ]);
   if (roles.error || target.error || !target.data.user || blockers.error)
-    redirect(`${destination}&message=delete-failed`);
+    redirect(`${destination}message=delete-failed`);
   const roleCodes = roles.data.map(({ role_code }) => role_code);
   if (roleCodes.includes("owner") ||
     target.data.user.email?.toLowerCase() === process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase())
-    redirect(`${destination}&message=delete-failed`);
-  const blocking = (blockers.data as string[] | null) ?? [];
+    redirect(`${destination}message=delete-failed`);
+  if (!Array.isArray(blockers.data)) redirect(`${destination}message=delete-failed`);
+  const blocking = blockers.data;
   if (blocking.length > 0)
-    redirect(`${destination}&message=blocked&blocked=${encodeURIComponent(blocking.join(","))}`);
+    redirect(`${destination}message=blocked&blocked=${encodeURIComponent(blocking.join(","))}`);
+
+  if (tab === "teacher" || roleCodes.includes("teacher")) {
+    if (tab !== "teacher" || roleCodes.length !== 1 || roleCodes[0] !== "teacher")
+      redirect(`${destination}message=delete-failed`);
+    const profile = await admin.from("profiles").select("display_name,teacher_profiles(full_name)")
+      .eq("user_id", userId).maybeSingle()
+      .overrideTypes<{ display_name: string; teacher_profiles: { full_name: string } | null }, { merge: false }>();
+    const expected = profile.data?.teacher_profiles?.full_name ?? profile.data?.display_name;
+    if (profile.error || !expected?.trim() || text(form, "typedName") !== expected.trim())
+      redirect(`${destination}message=invalid`);
+    const links = await Promise.all(["courses", "learning_groups", "class_sessions"].map((table) =>
+      admin.from(table).select("id").eq("teacher_id", userId).limit(1)));
+    if (links.some(({ error }) => error)) redirect(`${destination}message=delete-failed`);
+    if (links.some(({ data }) => data?.length)) redirect(`${destination}message=blocked`);
+  }
 
   const result = await admin.auth.admin.deleteUser(userId);
   if (result.error) {
-    if (result.error.message?.includes("last active admin")) redirect(`${destination}&message=last-admin`);
-    redirect(`${destination}&message=delete-failed`);
+    if (result.error.message?.includes("last active admin")) redirect(`${destination}message=last-admin`);
+    redirect(`${destination}message=delete-failed`);
   }
   await audit(admin, account.user.id, userId, "delete");
   revalidatePath("/admin/people");
-  redirect(`${destination}&message=deleted`);
+  if (tab === "teacher") revalidatePath("/admin/teachers");
+  redirect(`${destination}message=deleted`);
 }

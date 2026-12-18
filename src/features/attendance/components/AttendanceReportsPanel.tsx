@@ -1,5 +1,6 @@
 "use client";
 
+import { attendanceMetrics, formatRate } from "../lib/attendance-metrics";
 import type { ReportData } from "../lib/reports-data";
 
 export function AttendanceReportsPanel({ data }: { data: ReportData }) {
@@ -40,10 +41,7 @@ export function AttendanceReportsPanel({ data }: { data: ReportData }) {
     }
   );
 
-  const overallRate =
-    totals.eligibleRecords > 0
-      ? (totals.presentRecords / totals.eligibleRecords) * 100
-      : 0;
+  const totalsRate = attendanceMetrics(totals.presentRecords, totals.lateRecords, totals.absentRecords, totals.eligibleRecords);
 
   return (
     <section className="soft-card overflow-hidden space-y-4">
@@ -62,7 +60,8 @@ export function AttendanceReportsPanel({ data }: { data: ReportData }) {
         <div className="p-3 rounded-xl border border-border bg-[#d8e6cf]/40">
           <p className="text-[10px] font-semibold text-[#3d6b35]">نسبة الحضور الإجمالية</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-[#3d6b35]">
-            {totals.eligibleRecords ? `${overallRate.toFixed(1)}%` : "لا توجد سجلات مؤهلة"}
+            {formatRate(totalsRate.attendanceRate)}
+            <span className="block text-sm">اكتمال التسجيل {formatRate(totalsRate.completeness)}</span>
           </p>
         </div>
         <div className="p-3 rounded-xl border border-border bg-[#e3f2fd]/40">
@@ -110,7 +109,7 @@ export function AttendanceReportsPanel({ data }: { data: ReportData }) {
                 <td className="text-center p-3 tabular-nums text-[#8a6d1b]">{row.lateRecords}</td>
                 <td className="text-center p-3 tabular-nums text-[#1d4ed8]">{row.excusedRecords}</td>
                 <td className="text-center p-3 tabular-nums font-semibold">
-                  {row.eligibleRecords > 0 ? `${row.attendanceRate.toFixed(1)}%` : "—"}
+                  {formatRate(row.attendanceRate)}
                 </td>
               </tr>
             ))}

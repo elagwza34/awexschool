@@ -7,7 +7,7 @@ registerHooks({
     if (specifier === "@/lib/supabase/server") {
       return { url: "data:text/javascript,export const ownerClient = () => globalThis.attendanceFixture;", shortCircuit: true };
     }
-    if (["./attendance-period", "./embedded-relation", "./reports-data"].includes(specifier)) {
+    if (["./attendance-period", "./embedded-relation", "./reports-data", "./attendance-metrics"].includes(specifier)) {
       return nextResolve(specifier + ".ts", context);
     }
     return nextResolve(specifier, context);
@@ -100,9 +100,9 @@ test("report derives weekly totals and class comparison from held-session roster
   assert.equal(result.error, false);
   assert.deepEqual(result.rows, [{
     period: "2026-12-06", sessionsHeld: 2, eligibleRecords: 3, presentRecords: 1,
-    absentRecords: 1, lateRecords: 1, excusedRecords: 0, attendanceRate: (1 / 3) * 100,
+    absentRecords: 1, lateRecords: 1, excusedRecords: 0, attendanceRate: (2 / 3) * 100,
   }]);
-  assert.deepEqual(result.regularVsRemedial.map(({ rate, sessions }) => [rate, sessions]), [[50, 1], [0, 1]]);
+  assert.deepEqual(result.regularVsRemedial.map(({ rate, sessions }) => [rate, sessions]), [[100, 1], [0, 1]]);
 });
 
 test("report shows a load failure when attendance or roster reads fail", async () => {
@@ -159,4 +159,23 @@ test("report discards partial results on later pages", async () => {
     assert.equal(report.error, true);
     assert.deepEqual(report.rows, []);
   }
+});
+
+test("PD-07 late counts as attended, unmarked does not count as absence", async () => {
+  const {attendanceMetrics} = await import("../../src/features/attendance/lib/attendance-metrics.ts");
+  assert.deepEqual(attendanceMetrics(6,1,1,10), {
+    attended:7,marked:8,attendanceRate:87.5,absenceRate:12.5,completeness:80,
+  });
+  assert.equal(attendanceMetrics(0,0,0,2).attendanceRate,null);
+  assert.equal(attendanceMetrics(0,0,0,0).completeness,null);
+});
+
+test("activity totals use the official rate and distinct recording completeness", async () => {
+  const {activityAttendance} = await import("../../src/features/attendance/lib/attendance-metrics.ts");
+  const totals = new Map([["attendance_present",6n],["attendance_late",1n],["attendance_absent",1n],
+    ["attendance_unmarked",2n],["sessions_cancelled",20n],["lessons_completed",12n]]);
+  assert.deepEqual(activityAttendance(totals), {
+    attended:7,marked:8,attendanceRate:87.5,absenceRate:12.5,completeness:80,
+  });
+  assert.equal(activityAttendance(new Map()).completeness,null);
 });

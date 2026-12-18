@@ -40,6 +40,8 @@ function makeAdmin({
   adminCount = 5,
   deleteError = null,
   blockers = [],
+  linkedTable,
+  deleted = [],
   updateError = null,
   createError = null,
   assignOk = true,
@@ -58,8 +60,15 @@ function makeAdmin({
             };
           },
         };
+      if (["courses", "learning_groups", "class_sessions"].includes(table))
+        return { select: () => ({ eq: () => ({ limit: async () => ({
+          data: table === linkedTable ? [{ id: "linked" }] : [], error: null,
+        }) }) }) };
       if (table === "profiles")
         return {
+          select: () => ({ eq: () => ({ maybeSingle: () => ({
+            overrideTypes: async () => ({ data: { display_name: "Alias", teacher_profiles: { full_name: "Teacher Name" } }, error: null }),
+          }) }) }),
           update: () => ({
             eq: () => ({
               select: () => ({
@@ -81,7 +90,7 @@ function makeAdmin({
     auth: {
       admin: {
         getUserById: () => Promise.resolve({ data: { user: { email } }, error: null }),
-        deleteUser: () => Promise.resolve({ error: deleteError }),
+        deleteUser: async (id) => { deleted.push(id); return { error: deleteError }; },
         updateUserById: () => Promise.resolve({ error: null }),
         createUser: () => Promise.resolve({ data: { user: { id: OTHER } }, error: createError }),
       },
@@ -113,6 +122,29 @@ async function run(state, data, fn = deleteUser) {
   }
 }
 
+test("admin can delete an unlinked teacher after confirming the full name", async () => {
+  const deleted = [];
+  const data = form(OTHER, { tab: "teacher" });
+  data.set("typedName", " Teacher Name ");
+  assert.match(await run({ admin: makeAdmin({ roles: ["teacher"], deleted }) }, data), /\/admin\/teachers\?message=deleted/);
+  assert.deepEqual(deleted, [OTHER]);
+});
+
+test("teacher deletion checks role, confirmation and linked records on the server", async () => {
+  for (const scenario of [
+    { roles: ["student"] }, { roles: ["teacher", "admin"] }, { tab: "student" },
+    { name: "Alias" }, { name: "" }, { blockers: ["public.payments"] },
+    ...["courses", "learning_groups", "class_sessions"].map((linkedTable) => ({ linkedTable })),
+  ]) {
+    const deleted = [];
+    const data = form(OTHER, { tab: scenario.tab ?? "teacher" });
+    data.set("typedName", scenario.name ?? "Teacher Name");
+    const admin = makeAdmin({ roles: ["teacher"], deleted, ...scenario });
+    assert.match(await run({ admin }, data), /message=(invalid|delete-failed|blocked)/);
+    assert.deepEqual(deleted, []);
+  }
+});
+
 test("deleteUser blocks self-deletion", async () => {
   assert.match(await run({}, form(SELF)), /message=self/);
 });
@@ -141,9 +173,9 @@ test("deleteUser blocks the retired owner email", async () => {
 test("deleteUser deletes an ordinary user", async () => {
   const digest = await run(
     { admin: makeAdmin({ roles: ["student"] }) },
-    form(OTHER, { tab: "teacher" }),
+    form(OTHER, { tab: "student" }),
   );
-  assert.match(digest, /\/admin\/people\?tab=teacher&message=deleted/);
+  assert.match(digest, /\/admin\/people\?tab=student&message=deleted/);
 });
 
 test("deleteUser surfaces a delete failure", async () => {

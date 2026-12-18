@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2, Menu } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useRef, type ReactNode } from "react";
+import { LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2 } from "lucide-react";
 import { adminNavigationDomains, adminRelatedSections, dashboardLinks, dashboardRoles, isAdminWorkspace, messagesPath, type DashboardRole } from "@/features/auth/dashboard-roles";
 import { examDestination } from "@/features/exams/access";
 import { MessageShortcut } from "@/features/messaging/message-shortcut";
@@ -24,9 +24,8 @@ function portalDomains(role: DashboardRole, links: NavigationLink[]) {
     else if (link.href.endsWith("#payments")) label = "المالية";
     else if (path === "/account" || path === "/teacher/profile") label = "الحساب";
     else if (path === "/finance" || path === "/teacher/finance") label = "المالية";
-    else if (role === "student" && path === messagesPath) label = "المحادثات";
-    else if (role === "student" && path === "/reports") label = "التقارير";
-    else if ([messagesPath, "/reports"].includes(path)) label = "التواصل والتقارير";
+    else if (path === messagesPath) label = "المحادثات";
+    else if (path === "/reports") label = "التقارير";
     const group = groups.get(label);
     if (group) group.push(link);
     else groups.set(label, [link]);
@@ -54,7 +53,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   name: string; roles: readonly string[]; accountRole?: DashboardRole; notifications?: ReactNode; children?: ReactNode;
 }) {
   const pathname = usePathname();
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>();
+  const search = useSearchParams();
   const segment = pathname.split("/")[1];
   const primaryRole = dashboardRoles.find(({ role }) => roles.includes(role))?.role;
   const shared = [messagesPath, "/notifications", "/finance", "/reports", "/exam-management", "/exams"].some(
@@ -67,11 +66,17 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   const current = dashboardRoles.find(({ role }) => role === activeRole && (adminWorkspace || roles.includes(role)));
   if (!current || pathname === "/owner") return children;
 
-  const sections = dashboardLinks(current.role);
+  const students = search.getAll("student");
+  const student = students.length === 1 && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(students[0])
+    ? students[0] : "";
+  const sections = dashboardLinks(current.role).map(link =>
+    current.role === "parent" && students.length &&
+    ["/parent", "/parent/courses", "/parent/progress", "/parent/attendance", "/parent/schedule", "/parent/assignments", "/exams"].includes(link.href)
+      ? { ...link, href: link.href + "?student=" + student } : link);
   const exams = examDestination(roles);
-  const links = [...sections,
-    ...(children && exams && !sections.some(section => section.href === exams)
-      ? [{ href: exams, label: "الاختبارات" }] : []),
+  const links = current.role === "teacher" ? sections : [...sections,
+    ...(children && exams && !sections.some(section => section.href.split("?")[0] === exams)
+      ? [{ href: current.role === "parent" && students.length && exams === "/exams" ? exams + "?student=" + student : exams, label: "الاختبارات" }] : []),
     ...(children && current.role === "student"
       ? [{ href: "/account?portal=student#payments", label: "المدفوعات" }] : []),
     ...(children && current.role !== "student" && !roles.every((role) => role === "support")
@@ -79,8 +84,15 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
     ...(children || current.role === "student" ? [{ href: reportingDashboardHref(current.role === "student" ? ["student"] : roles), label: "التقارير" }] : []),
     { href: `/account?portal=${current.role}`, label: "حسابي" },
   ];
-  const domains = adminWorkspace ? adminNavigationDomains(roles) : portalDomains(current.role, links);
-  const matchingPath = adminWorkspace ? adminRelatedSections[pathname] ?? pathname : pathname;
+  const domains = adminWorkspace ? adminNavigationDomains(roles) : current.role === "teacher"
+    ? links.map(link => ({ label: link.label, links: [link] })) : portalDomains(current.role, links);
+  const teacherParents: Record<string, string> = {
+    "/teacher/schedule": "/teacher/sessions", "/teacher/session-meeting": "/teacher/sessions",
+    "/teacher/reviews": "/teacher/assignments", "/exam-management": "/teacher/assignments",
+    "/teacher/profile": "/account", "/finance": "/teacher/finance", "/reports": "/teacher/progress",
+  };
+  const matchingPath = adminWorkspace ? adminRelatedSections[pathname] ?? pathname :
+    current.role === "teacher" ? teacherParents[pathname] ?? pathname : pathname;
   const activeLink = domains.flatMap(({ links }) => links).reduce<NavigationLink | undefined>((best, link) => {
     const path = link.href.split("?")[0];
     return (matchingPath === path || (path !== "/admin" && matchingPath.startsWith(path + "/")))
@@ -101,18 +113,13 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
             {links.map(({ href, label }) => <Link key={href} href={href}
               aria-current={activeLink?.href === href ? "page" : undefined}
               className={cn("flex min-h-11 items-center rounded-md px-3 text-sm text-[#d7efe6] hover:bg-white/10 hover:text-white",
-                activeLink?.href === href && "bg-[#10b981] font-bold text-white hover:bg-[#10b981]")}>{label}</Link>)}
+                activeLink?.href === href && "bg-[#047857] font-bold text-white hover:bg-[#047857]")}>{label}</Link>)}
           </div>
         </section>;
       })}
     </nav>;
     const adminInitials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
-    const searchBar = <div className="flex min-w-0 flex-1 basis-56 items-center gap-2">
-      <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-secondary lg:hidden"
-        aria-controls="admin-drawer" aria-expanded={sidebarOpen === true}
-        onClick={() => setSidebarOpen(true)}>
-        <Menu size={18} aria-hidden="true" />
-      </button>
+    const searchBar = <div className="order-last flex min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-56 items-center gap-2">
       <form action="/admin/search" className="flex min-w-0 flex-1 gap-2">
         <input type="search" name="q" aria-label="البحث في الإدارة" placeholder="البحث في الإدارة"
           minLength={2} maxLength={80} required className="min-h-11 min-w-0 flex-1 rounded-md border px-3" />
@@ -120,23 +127,6 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
       </form>
     </div>;
     return <div className="min-w-0">
-      {/* Mobile drawer (RTL: slides in from the right) */}
-      <div id="admin-drawer" className={cn("fixed inset-0 z-50 lg:hidden", sidebarOpen === true ? "" : "pointer-events-none")}>
-        <div className={cn("absolute inset-0 bg-black/40 transition-opacity duration-300",
-          sidebarOpen === true ? "opacity-100" : "opacity-0")}
-          onClick={() => setSidebarOpen(false)} aria-hidden="true" />
-        <aside className={cn(
-          "absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-gradient-to-b from-[#064e3b] to-[#053b2d] p-4 shadow-2xl transition-transform duration-300 ease-out",
-          sidebarOpen === true ? "translate-x-0" : "translate-x-full",
-        )}>
-          <div className="mb-3 flex items-center justify-between">
-            <span className="inline-flex rounded-lg bg-white px-2 py-1"><Brand /></span>
-            <button type="button" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-white hover:bg-white/10"
-              onClick={() => setSidebarOpen(false)}>إغلاق</button>
-          </div>
-          {sidebarNav}
-        </aside>
-      </div>
       {/* Desktop: fixed sidebar on the far right (RTL) + content with right padding */}
       <div className="w-full lg:pr-60">
         <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l border-[#0b3b2e] bg-gradient-to-b from-[#064e3b] to-[#053b2d] p-3 [direction:ltr] print:hidden lg:flex">
@@ -146,17 +136,16 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
         <div className="min-w-0 flex-1 bg-white [&_.dashboard-width]:mx-0 [&_.dashboard-width]:max-w-none">
           {/* Sticky search bar (stays at top on scroll) */}
           <div className="sticky top-0 z-20 border-b bg-white print:hidden">
-            <div className="flex items-center gap-2 px-4 py-2 sm:px-6">
+            <div className="flex flex-wrap items-center justify-end gap-2 px-4 py-2 sm:px-6">
               {searchBar}
               <MessageShortcut />
               {notifications}
               <div className="flex items-center gap-2 border-s ps-2">
-                <span
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary"
-                  aria-hidden="true"
+                <Link href="/account" aria-label="حسابي"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary"
                 >
                   {adminInitials}
-                </span>
+                </Link>
                 <span className="hidden min-w-0 flex-col leading-tight sm:flex">
                   <Link href="/account" className="max-w-32 truncate text-sm font-semibold hover:text-primary">
                     {name}
@@ -166,6 +155,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
               </div>
             </div>
           </div>
+          <MobileDashboardNavigation links={domains.flatMap(domain => domain.links)} active={activeLink?.href} />
           {pathname !== "/admin" && <nav aria-label="مسار الصفحة" className="flex flex-wrap gap-2 px-4 pt-4 text-sm sm:px-6 print:hidden">
             <Link href="/admin" className="underline">الإدارة</Link><span aria-hidden="true">/</span>
             <span aria-current="page">{pathname === "/admin/search" ? "البحث" : activeLink?.label ?? "الإدارة"}</span>
@@ -184,7 +174,6 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary" aria-hidden="true">{initials}</span>
           <Link href="/account" className="break-words text-sm font-semibold">{name}</Link>
-          {children && <MessageShortcut />}
           {notifications}
         </div>
       </div>

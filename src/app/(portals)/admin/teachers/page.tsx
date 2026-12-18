@@ -1,3 +1,4 @@
+import { ProfileReviewQueue } from "@/features/teachers/profile-review";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
@@ -36,6 +37,13 @@ export default async function AdminTeachersPage({ searchParams }: {
   const available = roster.filter(({ status, teacher_profiles }) => status === "active" && teacher_profiles);
   const teacherNames = new Map(roster.map((teacher) => [teacher.user_id, teacher.teacher_profiles?.full_name ?? teacher.display_name]));
   const feedback = message === "added" ? "تم إنشاء حساب المدرس." : message === "saved" ? "تم حفظ إسناد المقرر."
+    : message === "reviewed" ? "تم تسجيل قرار مراجعة الملف."
+    : message === "invalid-review" ? "تعذّر حفظ القرار. تأكد من كتابة سبب الرفض وأن الطلب ما زال مفتوحًا."
+    : message === "deleted" ? "تم حذف حساب المدرس."
+    : message === "blocked" ? "تعذّر الحذف لوجود سجلات مرتبطة بالمدرس. راجع المقررات والمجموعات والحصص أو عطّل الحساب."
+    : message === "invalid" ? "راجع اسم المدرس وأكّد الحذف مرة أخرى."
+    : message === "self" ? "لا يمكنك حذف حسابك من هنا."
+    : message === "delete-failed" ? "تعذّر حذف الحساب. راجع أدوار المدرس والسجلات المرتبطة به."
     : message === "cleanup-failed" ? "الحساب اتعمل لكن الدور ما اتحفظش. راجع دليل الحسابات قبل استخدامه."
     : message ? "تعذّر الحفظ. راجع البيانات وحاول مرة تانية." : null;
 
@@ -88,7 +96,8 @@ export default async function AdminTeachersPage({ searchParams }: {
         </div>
         {(subjects?.error || grades?.error) && <p role="alert">تعذّر تحميل المواد والصفوف.</p>}
         {application && !applicationResult?.data && <p role="alert">طلب التقديم ده غير متاح لاستكمال إنشاء الحساب.</p>}
-        {!teachers.error && <AdminTeachersRoster teachers={roster} grades={grades?.data ?? []} />}
+        {account.roles.includes("admin") && <ProfileReviewQueue />}
+        {!teachers.error && <AdminTeachersRoster manage={account.roles.includes("admin")} teachers={roster} grades={grades?.data ?? []} />}
       </>}
     </main>
   );

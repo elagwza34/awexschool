@@ -1,3 +1,4 @@
+import { activityAttendance, formatRate } from "@/features/attendance/lib/attendance-metrics";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
@@ -104,9 +105,18 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     ["التسليم في الموعد", "assignments_completed_on_time", "assignments_due", BigInt(1)],
     ["تقدم التعلم", "progress_completed_lessons", "progress_available_lessons", BigInt(1)],
   ] as const;
-  const comparisonCards = comparisons.map(([label, numerator, denominator, unit]) => ({
+  const comparisonCards: { label: string; current: string | null; previous: string | null }[] = comparisons.map(([label, numerator, denominator, unit]) => ({
     label, current: reportingRate(totals, numerator, denominator, unit), previous: reportingRate(previous, numerator, denominator, unit),
   }));
+  const attendance = activityAttendance(totals);
+  const priorAttendance = activityAttendance(previous);
+  for (const [label, key] of [["الحضور شامل التأخير", "attendanceRate"], ["اكتمال تسجيل الحضور", "completeness"]] as const) {
+    comparisonCards.push({
+      label,
+      current: attendance[key] === null ? null : formatRate(attendance[key]),
+      previous: priorAttendance[key] === null ? null : formatRate(priorAttendance[key]),
+    });
+  }
   const filtered = query.metric ? rows.filter(({ metric }) => metric === query.metric) : rows;
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.max(1, Math.min(Number.parseInt(query.page ?? "1", 10) || 1, pages));

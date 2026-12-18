@@ -4,15 +4,8 @@ import { studentSections } from "@/dashboards/student/components/student-navigat
 import { teacherSections } from "@/dashboards/teacher/components/teacher-navigation";
 import { staffSections } from "@/features/support/staff-data";
 
-export const dashboardRoles = [
-  { role: "admin", label: "الإدارة" },
-  { role: "manager", label: "لوحة المدير" },
-  { role: "support", label: "لوحة دعم العملاء" },
-  { role: "customer_service", label: "لوحة خدمة العملاء" },
-  { role: "teacher", label: "لوحة المدرس" },
-  { role: "parent", label: "لوحة ولي الأمر" },
-  { role: "student", label: "لوحة الطالب" },
-] as const;
+import { dashboardRoles } from "./application-roles.ts";
+export { dashboardRoles };
 
 export type DashboardRole = (typeof dashboardRoles)[number]["role"];
 
@@ -34,18 +27,18 @@ export const adminWorkspaceSections = [
 const sections: Partial<Record<DashboardRole, readonly DashboardLink[]>> = {
   manager: staffSections("manager").filter(({ id }) => id === "requests"),
   support: staffSections("support").filter(({ id }) => id !== "overview"),
-  teacher: teacherSections.filter(({ id }) => ["profile", "courses", "groups", "sessions", "finance", "schedule", "attendance", "progress", "assignments", "reviews"].includes(id)),
   parent: parentSections.filter(({ id }) => ["courses", "schedule", "attendance", "progress", "assignments"].includes(id)),
   student: studentSections.filter(({ id }) => ["courses", "schedule", "attendance", "progress", "assignments"].includes(id)),
 };
 
 export function dashboardLinks(role: DashboardRole) {
   if (role === "admin") return adminWorkspaceSections;
+  if (role === "teacher") return [...teacherSections];
   if (role === "customer_service") return [...staffSections("customer-service"), messagesLink];
   return [
     { href: `/${role}`, label: "نظرة عامة" },
     ...(sections[role] ?? []),
-    ...(["manager", "teacher", "student", "parent"].includes(role)
+    ...(["manager", "student", "parent"].includes(role)
       ? [{ href: `/${role}/remedial-classes`, label: "فصول التقوية" }] : []),
     role === "student" ? { ...messagesLink, label: "المحادثات" } : messagesLink,
   ];
@@ -117,7 +110,8 @@ export const liveDashboardPaths = new Set([
   "/admin/search",
   "/customer-service/remedial-classes",
   "/support/remedial-classes",
-  "/teacher/session-meeting",
+  "/teacher/schedule", "/teacher/profile", "/teacher/reviews",
+  "/teacher/session-meeting", "/teacher/finance/export",
   "/student/session-meeting",
   "/admin/permissions",
   "/admin/settings",

@@ -1,8 +1,9 @@
+import { EditionWorkspace } from "@/features/catalog/edition-workspace";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { AuthSubmit } from "@/features/auth/form-controls";
-import { archiveCourse, publishCourse, reviewEnrollment, editCourse, deleteCourse } from "@/features/catalog/catalog-admin-actions";
+import { archiveCourse, assignDraft, reviewEnrollment, editCourse, deleteCourse } from "@/features/catalog/catalog-admin-actions";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
 import { PublishedCourseCard } from "@/shared/components/published-course-card";
@@ -16,27 +17,29 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
   const activeTrack = track === "languages" ? "languages" : "arabic";
   const showEnrollments = tab === "enrollments";
   const showArchive = tab === "archived";
-  const showCourses = !showEnrollments && !showArchive;
+  const showReview = tab === "review";
+  const showCourses = !showEnrollments && !showArchive && !showReview;
+  const pageNum = typeof page === "string" && /^[1-9]\d{0,6}$/.test(page) ? Number(page) : 1;
+  const start = (pageNum - 1) * 12;
   const courseId = typeof course === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(course) ? course : undefined;
   const editId = typeof edit === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(edit) ? edit : undefined;
-  const publishedCourses = client.from("courses").select("id,title,description,cover_path,grade_id,track,status").eq("track", activeTrack);
-  const [grades, subjects, requests, courses, archived, editCourseData] = await Promise.all([
+  const publishedCourses = client.from("courses").select("id,title,description,cover_path,grade_id,track,status", { count: "exact" }).eq("track", activeTrack);
+  const [grades, subjects, teachers, requests, courses, archived, editCourseData] = await Promise.all([
     showCourses ? client.from("grades").select("id,name").order("stage_id").order("position") : null,
     showCourses ? client.from("subjects").select("id,name").order("name") : null,
+    showCourses ? client.from("teacher_profiles").select("user_id,full_name").order("full_name") : null,
     showEnrollments ? client.from("course_enrollments")
-      .select("course_id, requester_id, student_id, learner_name, student:profiles!course_enrollments_student_id_fkey(display_name)")
-      .eq("status", "pending").order("created_at").limit(50) : null,
-    showCourses ? (courseId ? publishedCourses.eq("id", courseId) : publishedCourses).eq("status", "published").order("title") : null,
-    showArchive ? client.from("courses").select("id,title,description,track").eq("status", "archived").order("title") : null,
+      .select("course_id, requester_id, student_id, learner_name, student:profiles!course_enrollments_student_id_fkey(display_name)", { count: "exact" })
+      .eq("status", "pending").order("created_at").order("course_id").order("requester_id").order("student_id").range(start, start + 11) : null,
+    showCourses ? (courseId ? publishedCourses.eq("id", courseId) : publishedCourses).eq("status", "published").order("title").order("id").range(start, start + 11) : null,
+    showArchive || showReview ? client.from("courses").select("id,title,description,track", { count: "exact" }).eq("status", showReview ? "review" : "archived").order("title").order("id").range(start, start + 11) : null,
     editId ? client.from("courses").select("id,title,description,cover_path,grade_id,subject_id,track").eq("id", editId).maybeSingle() : null,
   ]);
-  const PAGE_SIZE = 12;
-  const pageNum = typeof page === "string" ? Math.max(1, parseInt(page, 10)) : 1;
-  const allCourses = showCourses ? (courses?.data ?? []) : [];
-  const start = (pageNum - 1) * PAGE_SIZE;
-  const pageCourses = allCourses.slice(start, start + PAGE_SIZE);
-  const hasNext = start + PAGE_SIZE < allCourses.length;
-  const hasPrev = pageNum > 1;
+  const pageCourses = courses?.data ?? [];
+  const list = courses ?? requests ?? archived;
+  const hasNext = start + 12 < (list?.count ?? 0);
+  const base = showCourses ? "track=" + activeTrack + (courseId ? "&course=" + courseId : "")
+    : showReview ? "tab=review" : showArchive ? "tab=archived" : "tab=enrollments";
   return (
     <main className="dashboard-width space-y-7 pt-5 pb-10" id="main-content">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -45,19 +48,23 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
           {showCourses && (
             <Dialog key={published ?? "publish"} defaultOpen={notice === "publish-failed"}>
               <DialogTrigger asChild>
-                <Button type="button" className="ms-auto min-h-11">نشر مقرر جديد</Button>
+                <Button type="button" className="ms-auto min-h-11">إسناد مسودة مقرر</Button>
               </DialogTrigger>
               <DialogContent dir="rtl" className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:p-6">
                 <DialogHeader className="pe-12 text-start">
-                  <DialogTitle>نشر مقرر جديد</DialogTitle>
-                  <DialogDescription>أدخل بيانات المقرر عشان يظهر في قائمة المقررات بعد النشر.</DialogDescription>
+                  <DialogTitle>إسناد مسودة مقرر</DialogTitle>
+                  <DialogDescription>اختار مدرس المادة لإعداد الدروس وإرسالها للمراجعة قبل النشر.</DialogDescription>
                 </DialogHeader>
-                {notice === "publish-failed" && <p role="alert" className="text-sm text-destructive">تعذّر نشر المقرر. راجع البيانات وحاول مرة تانية.</p>}
-                <form action={publishCourse} encType="multipart/form-data" className="grid gap-4">
+                {notice === "publish-failed" && <p role="alert" className="text-sm text-destructive">تعذّر إسناد المسودة. تأكد من تخصص المدرس.. راجع البيانات وحاول مرة تانية.</p>}
+                <form action={assignDraft} encType="multipart/form-data" className="grid gap-4">
                   <label className="grid gap-2 text-sm font-semibold">اسم المقرر<input name="title" className="field" minLength={3} maxLength={160} required /></label>
                   <label className="grid gap-2 text-sm font-semibold">الوصف<textarea name="description" className="field min-h-24 py-2" maxLength={3000} /></label>
-                  <label className="grid gap-2 text-sm font-semibold">غلاف المقرر<input name="cover" type="file" accept="image/webp,image/png,image/jpeg" className="field" /></label>
-                  <p className="mt-2 text-[11px] leading-6 text-muted-foreground">PNG / JPG / WebP · حتى ٢ ميجابايت.</p>
+                  <label className="grid gap-2">المدرس
+                    <select className="field" name="teacher" required defaultValue="">
+                      <option value="" disabled>اختر المدرس</option>
+                      {teachers?.data?.map(t => <option key={t.user_id} value={t.user_id}>{t.full_name}</option>)}
+                    </select>
+                  </label>
                   <div className="grid gap-2 text-sm font-semibold">
                     <label htmlFor="publish-course-grade">الصف</label>
                     <select id="publish-course-grade" name="grade" className="field" required defaultValue="">
@@ -79,7 +86,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
                       <option value="languages">لغات</option>
                     </select>
                   </div>
-                  <AuthSubmit>نشر المقرر</AuthSubmit>
+                  <AuthSubmit>إسناد المسودة</AuthSubmit>
                 </form>
               </DialogContent>
             </Dialog>
@@ -131,6 +138,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
       <nav aria-label="أقسام المقررات" className="flex gap-2 overflow-x-auto border-b">
         {[
           { href: "/admin/catalog", label: "المقررات", active: showCourses },
+          { href: "/admin/catalog?tab=review", label: "مقررات قيد المراجعة", active: showReview },
           { href: "/admin/catalog?tab=archived", label: "مقررات مؤرشفة", active: showArchive },
           { href: "/admin/catalog?tab=enrollments", label: "طلبات الالتحاق", active: showEnrollments },
         ].map(({ href, label, active }) => (
@@ -142,7 +150,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
         ))}
       </nav>
       {notice && notice !== "publish-failed" && <p role="status" className="rounded-lg bg-accent p-3">
-        {notice === "published" ? "تم نشر المقرر." : notice === "reviewed" ? "تمت مراجعة الطلب." :
+        {notice === "assigned" ? "تم إسناد المسودة." : notice === "reviewed" ? "تمت مراجعة الطلب." :
           notice === "identity-unresolved" ? "هوية الطالب في طلب الالتحاق القديم غير محسومة، ولا يمكن قبوله." :
           notice === "archived" ? "اتنقل المقرر لتبويب مقررات مؤرشفة." :
           notice === "archive-failed" ? "تعذّرت أرشفة المقرر. حدّث الصفحة وحاول مرة تانية." :
@@ -167,18 +175,18 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
           </nav>
           {courses?.error ? <p role="alert">تعذّر تحميل المقررات المنشورة.</p> : courses?.data?.length ? (
             <>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {pageCourses.map((course) => (
                   <li key={course.id}>
                     <PublishedCourseCard course={course} grade={grades?.data?.find(({ id }) => id === course.grade_id)?.name} cover={course.cover_path ?? undefined} headingLevel={3}
                       actions={
-                        <div className="flex gap-2">
-                          <Link href={`/admin/catalog?track=${activeTrack}&edit=${course.id}`}>
-                            <Button type="button" variant="outline" className="min-h-10 size-10" aria-label={`تعديل ${course.title}`}>تعديل</Button>
+                        <div className="flex flex-wrap gap-2">
+                          <Link href={`/admin/catalog?track=${activeTrack}&page=${pageNum}&edit=${course.id}`}
+                            className="inline-flex min-h-11 items-center rounded-lg border px-3 py-2" aria-label={`تعديل ${course.title}`}>تعديل
                           </Link>
                           <Dialog>
                             <DialogTrigger asChild>
-                              <Button type="button" variant="outline" className="min-h-10 size-10" aria-label={`أرشفة ${course.title}`}>أرشفة</Button>
+                              <Button type="button" variant="outline" className="min-h-11 px-3" aria-label={`أرشفة ${course.title}`}>أرشفة</Button>
                             </DialogTrigger>
                             <DialogContent dir="rtl">
                               <DialogHeader className="pe-12 text-start">
@@ -193,7 +201,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
                           </Dialog>
                           <Dialog>
                             <DialogTrigger asChild>
-                              <Button type="button" variant="outline" className="min-h-10 size-10 text-destructive" aria-label={`حذف ${course.title}`}>حذف</Button>
+                              <Button type="button" variant="outline" className="min-h-11 px-3 text-destructive" aria-label={`حذف ${course.title}`}>حذف</Button>
                             </DialogTrigger>
                             <DialogContent dir="rtl" className="sm:p-6">
                               <DialogHeader className="pe-12 text-start">
@@ -211,18 +219,24 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
                   </li>
                 ))}
               </ul>
-              <div className="mt-6 flex items-center justify-between gap-3">
-                {hasPrev && <Link href={`/admin/catalog?track=${activeTrack}&page=${pageNum - 1}`}>
-                  <Button variant="outline">السابق</Button>
-                </Link>}
-                {hasNext && <Link href={`/admin/catalog?track=${activeTrack}&page=${pageNum + 1}`}>
-                  <Button>التالي</Button>
-                </Link>}
-              </div>
+
             </>
           ) : <p className="text-muted-foreground">مفيش مقررات منشورة في المسار ده حاليًا.</p>}
         </section>
       }
+      {showReview && <EditionWorkspace admin />}
+      {showReview && (
+        <section className="space-y-3" aria-labelledby="review-title">
+          <h2 id="review-title" className="text-lg font-bold">المقررات قيد المراجعة حسب حالة الفهرس</h2>
+          {archived?.error ? <p role="alert">تعذّر تحميل قائمة المراجعة. أعد المحاولة.</p> :
+            archived?.data?.length ? archived.data.map(item => (
+              <article className="soft-card break-words p-4" key={item.id}>
+                <h3 className="font-bold">{item.title} · {item.track === "languages" ? "لغات" : "عربي"}</h3>
+                <p>{item.description}</p>
+              </article>
+            )) : <p>لا توجد مقررات قيد المراجعة في هذه الصفحة.</p>}
+        </section>
+      )}
       {showArchive && (
         <section className="space-y-3" aria-labelledby="archived-courses-title">
           <h2 id="archived-courses-title" className="text-lg font-bold">مقررات مؤرشفة</h2>
@@ -263,6 +277,10 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
           }) : <p className="text-muted-foreground">مفيش طلبات قيد المراجعة.</p>}
         </section>
       )}
+      {(pageNum > 1 || hasNext) && <nav aria-label="صفحات القائمة" className="flex gap-3">
+        {pageNum > 1 && <Link className="rounded-lg border px-4 py-3" href={'/admin/catalog?' + base + '&page=' + (pageNum - 1)}>السابق</Link>}
+        {hasNext && <Link className="rounded-lg border px-4 py-3" href={'/admin/catalog?' + base + '&page=' + (pageNum + 1)}>التالي</Link>}
+      </nav>}
     </main>
   );
 }

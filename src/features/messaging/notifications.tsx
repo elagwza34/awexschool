@@ -27,6 +27,7 @@ const labels: Record<string, string> = {
   remedial_teacher: "إسناد فصل تقوية", remedial_membership: "إضافة إلى فصل تقوية",
 };
 function destination(notice: Notice, roles: string[]) {
+  if (notice.event_type === "course_decision" && roles.includes("teacher")) return "/teacher/courses";
   if (notice.thread_id) return conversationHref({ thread: notice.thread_id });
   if (notice.event_type === "support_reply" && notice.source_id) return conversationHref({ ticket: notice.source_id });
   if (notice.event_type === "teacher_application" && notice.source_id) return `/teachers/track?reference=${encodeURIComponent(notice.source_id)}`;
@@ -54,32 +55,43 @@ function destination(notice: Notice, roles: string[]) {
 
 export function Notifications() {
   const inbox = useInbox();
+  return inbox ? <AccountBell key={inbox.accountId} /> : null;
+}
+
+function AccountBell() {
+  const inbox = useInbox();
+  const accountId = inbox?.accountId;
   const [expanded, setExpanded] = useState(false);
   const showHistory = expanded;
   const revision = inbox?.revision;
   const [notices, setNotices] = useState<Notice[] | null>(null);
-  const [unread, setUnread] = useState(0);
+  const [unread, setUnread] = useState<number | null>(null);
   const [limit, setLimit] = useState(5);
   const [error, setError] = useState(false);
   const [pending, setPending] = useState(false);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
-    if (revision === undefined) return;
+    if (!accountId || revision === undefined) return;
     let ignore = false;
     const client = createClient();
     void Promise.all([
       showHistory ? client.from("in_app_notifications").select("id,event_type,source_id,thread_id,detail,created_at,read_at")
-        .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(limit) : Promise.resolve(null),
-      client.from("in_app_notifications").select("id", { head: true, count: "exact" }).is("read_at", null),
+        .eq("recipient_id", accountId).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(limit) : Promise.resolve(null),
+      client.from("in_app_notifications").select("id", { head: true, count: "exact" }).eq("recipient_id", accountId).is("read_at", null),
     ]).then(([history, count]) => {
       if (ignore) return;
-      setError(Boolean(history?.error || count.error));
+      setError(Boolean(history?.error || count.error || count.count === null));
       if (history) setNotices(history.data ?? []);
-      setUnread(count.count ?? 0);
+      setUnread(count.error ? null : count.count);
+    }).catch(() => {
+      if (ignore) return;
+      setUnread(null);
+      setNotices([]);
+      setError(true);
     });
     return () => { ignore = true; };
-  }, [revision, limit, reload, showHistory]);
+  }, [accountId, revision, limit, reload, showHistory]);
 
   const markAsRead = useCallback(async (id?: string) => {
     setPending(true);
@@ -92,7 +104,7 @@ export function Notifications() {
   if (!inbox) return null;
   const content = <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <span aria-live="polite">{unread} غير مقروء</span>
+      <span aria-live="polite">{unread === null ? "عدد الإشعارات غير متاح" : `${unread} غير مقروء`}</span>
       <button type="button" className="min-h-11 text-primary underline" disabled={pending || !unread}
         onClick={() => void markAsRead()}>قراءة الكل</button>
     </div>
@@ -130,7 +142,7 @@ export function Notifications() {
     <summary aria-label={unread ? `الإشعارات، غير مقروءة: ${unread}` : "الإشعارات"}
       className="relative grid size-11 cursor-pointer list-none place-items-center rounded-lg hover:bg-secondary focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
       <Bell size={21} aria-hidden="true" />
-      {unread > 0 && <span aria-hidden="true" className="absolute end-0 top-0 rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">{unread > 99 ? "99+" : unread}</span>}
+      {unread !== null && unread > 0 && <span aria-hidden="true" className="absolute end-0 top-0 rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">{unread > 99 ? "99+" : unread}</span>}
     </summary>
     <section className="absolute end-0 z-30 max-h-[min(65dvh,32rem)] w-[min(85vw,22rem)] overflow-y-auto rounded-lg border bg-white p-4 shadow-lg max-sm:fixed max-sm:inset-x-3 max-sm:w-auto">{content}</section>
   </details>;

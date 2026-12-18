@@ -2,10 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { deleteRemedialClass, openRemedialConversation, updateRemedialClass } from "@/features/remedial-classes/actions";
+import { TeacherServiceReport, type ServiceFilters } from "@/features/reporting/teacher-service-report";
 import { RemedialSessionSchedule } from "@/features/remedial-classes/session-schedule";
 import { RemedialClassFormDialog } from "@/features/remedial-classes/remedial-class-form-dialog";
 
-export type RemedialQuery = { class?: string; state?: string; q?: string; edit?: string; name?: string; status?: string; page?: string };
+export type RemedialQuery = ServiceFilters & { class?: string; state?: string; q?: string; edit?: string; name?: string; status?: string; page?: string };
 type ClassRow = {
   id: string; name: string; description: string; objectives: string; grade_id: string; subject_id: string;
   teacher_id: string | null; starts_on: string; ends_on: string; capacity: number; status: Status;
@@ -43,6 +44,7 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   const offset = (page - 1) * 25;
   const fields = "id,name,description,objectives,grade_id,subject_id,teacher_id,starts_on,ends_on,capacity,status";
   let listQuery = client.from("remedial_classes").select(fields).order("starts_on", { ascending: false }).order("id").range(offset, offset + 25);
+  if (role === "teacher") listQuery = listQuery.eq("teacher_id",account.user.id);
   if (name) listQuery = listQuery.ilike("name", "%" + name.replace(/[\\%_]/g, "\\$&") + "%");
   if (statusFilter) listQuery = listQuery.eq("status", statusFilter);
   const [listing, record] = await Promise.all([
@@ -188,6 +190,8 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
         </div>)}
       </dl>
       <p>السعة {selected.capacity} · <bdi>{selected.starts_on}</bdi> – <bdi>{selected.ends_on}</bdi></p>
+      {role === "teacher" && teacherCanViewClass && ["scheduled","active","completed"].includes(selected.status) &&
+        <TeacherServiceReport remedial={selected.id} filters={query} />}
       <RemedialSessionSchedule client={client} classId={selected.id} path={path} role={role}
         canSchedule={canScheduleClass} classStatus={selected.status} state={query.state} />
       {canOpenConversation && (

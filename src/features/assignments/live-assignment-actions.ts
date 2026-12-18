@@ -1,12 +1,18 @@
 ﻿"use server";
 
 import { redirect } from "next/navigation";
-import { getAccount, ownerClient } from "@/lib/supabase/server";
+import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { assignmentScope, cairoDate } from "./live-assignment-access";
 import { mutationOutcome } from "@/shared/utils/mutation-result";
 
 const read = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+
+async function writeTask(action: string, id: string | null, fields: Record<string, string | null> = {}) {
+  const actor = await sessionClient(true);
+  const result = await actor?.rpc("teacher_assignment_write", { p_action: action, p_id: id, ...fields });
+  return !!result && !result.error && uuid.test(result.data) && (!id || result.data === id);
+}
 
 type AssignmentRow = { course_id: string };
 type SupabaseError = { message: string; code?: string; details?: string; hint?: string } | null;
@@ -30,7 +36,7 @@ export async function publishPortalAssignment(form: FormData) {
   let scopeOk = false;
   if (isTeacher) {
     const scope = await assignmentScope(client, "teacher", account.user.id);
-    scopeOk = !scope.error && uuid.test(course) && Boolean(scope.ids?.includes(course));
+    scopeOk = !scope.error && uuid.test(course) && Boolean(scope.groups?.some(group => group.id === course));
   } else {
     const { data: courseRow, error: courseError } = await client
       .from("courses").select("id").eq("id", course).eq("status", "published").maybeSingle();
@@ -40,6 +46,10 @@ export async function publishPortalAssignment(form: FormData) {
     instructions.length < 5 || instructions.length > 5000 || (due && !/^\d{4}-\d{2}-\d{2}$/.test(due))) {
     const path = isTeacher ? "/teacher/assignments" : "/admin/assignments";
     redirect(`${path}?message=failed`);
+  }
+  if (isTeacher) {
+    const ok = await writeTask("create", null, { p_group: course, p_title: title, p_instructions: instructions, p_due: due || null });
+    redirect("/teacher/assignments?message=" + (ok ? "saved" : "failed"));
   }
   const result = await client.from("course_assignments").insert({ course_id: course, title, instructions, due_on: due || null })
     .select("id").single();
@@ -70,14 +80,13 @@ export async function reviewPortalAssignment(assignmentId: string, studentId: st
   if (!client || !account?.roles.includes("teacher")) redirect("/account");
   const feedback = read(form, "feedback");
   const [assignment, scope] = await Promise.all([
-    client.from("course_assignments").select("course_id").eq("id", assignmentId).maybeSingle(),
-    assignmentScope(client, "teacher", account.user.id),
+    client.from("course_assignments").select("course_id,group_id").eq("id", assignmentId).maybeSingle(),
+    assignmentScope(client, "teacher", account.user.id, undefined, true),
   ]);
   if (assignment.error || scope.error || !uuid.test(assignmentId) || !uuid.test(studentId) || !assignment.data ||
-      !scope.ids?.includes(assignment.data.course_id) || !feedback || feedback.length > 5000) redirect(assignmentResult("/teacher/reviews", form, assignmentId, "failed"));
-  const result = await client.from("course_assignment_submissions").update({ feedback })
-    .eq("assignment_id", assignmentId).eq("student_id", studentId).select("assignment_id,student_id").maybeSingle();
-  redirect(assignmentResult("/teacher/reviews", form, assignmentId, mutationOutcome(result) === "saved" ? "saved" : "failed"));
+      !scope.canReview?.(assignment.data.course_id, studentId, assignment.data.group_id) || !feedback || feedback.length > 5000) redirect(assignmentResult("/teacher/reviews", form, assignmentId, "failed"));
+  const ok = await writeTask("review", assignmentId, { p_student: studentId, p_feedback: feedback });
+  redirect(assignmentResult("/teacher/reviews", form, assignmentId, ok ? "saved" : "failed"));
 }
 
 export async function updatePortalAssignment(assignmentId: string, form: FormData) {
@@ -100,10 +109,8 @@ export async function updatePortalAssignment(assignmentId: string, form: FormDat
       .from("courses").select("id").eq("id", ass?.data?.course_id).eq("status", "published").maybeSingle();
     canEdit = !ass.error && !courseError && Boolean(courseRow);
   } else {
-    const scope = await assignmentScope(client, "teacher", account.user.id);
-    const ass = (await client.from("course_assignments").select("course_id").eq("id", assignmentId).maybeSingle()) as unknown as AssignmentMaybeSingle;
-    const courseId = ass.data?.course_id;
-    canEdit = !scope.error && !ass.error && Boolean(courseId) && Boolean(scope.ids?.includes(courseId));
+    const ok = await writeTask("edit", assignmentId, { p_title: title, p_instructions: instructions, p_due: due || null });
+    redirect(path + "?message=" + (ok ? "saved" : "failed"));
   }
 
   if (!canEdit || title.length < 3 || title.length > 160 ||
@@ -133,10 +140,8 @@ export async function deletePortalAssignment(assignmentId: string) {
       canDelete = !cErr && Boolean(c);
     }
   } else {
-    const scope = await assignmentScope(client, "teacher", account.user.id);
-    const ass = (await client.from("course_assignments").select("course_id").eq("id", assignmentId).maybeSingle()) as unknown as AssignmentMaybeSingle;
-    const courseId = ass.data?.course_id;
-    canDelete = !scope.error && !ass.error && Boolean(courseId) && Boolean(scope.ids?.includes(courseId));
+    const ok = await writeTask("delete", assignmentId);
+    redirect(path + "?message=" + (ok ? "saved" : "failed"));
   }
 
   if (!canDelete) redirect(`${path}?message=failed`);
@@ -162,10 +167,8 @@ export async function archivePortalAssignment(assignmentId: string, archive: boo
       canArchive = !cErr && Boolean(c);
     }
   } else {
-    const scope = await assignmentScope(client, "teacher", account.user.id);
-    const ass = (await client.from("course_assignments").select("course_id").eq("id", assignmentId).maybeSingle()) as unknown as AssignmentMaybeSingle;
-    const courseId = ass.data?.course_id;
-    canArchive = !scope.error && !ass.error && Boolean(courseId) && Boolean(scope.ids?.includes(courseId));
+    const ok = await writeTask(archive ? "archive" : "restore", assignmentId);
+    redirect(path + "?message=" + (ok ? "saved" : "failed"));
   }
 
   if (!canArchive) redirect(`${path}?message=failed`);

@@ -1,3 +1,4 @@
+import { attendanceMetrics, percentage } from "./attendance-metrics";
 import { ownerClient } from "@/lib/supabase/server";
 import { attendanceQueryBounds, cairoDay, resolveDateRange, shiftAttendanceDay, type AttendancePeriod } from "./attendance-period";
 import { embeddedRelation } from "./embedded-relation";
@@ -10,17 +11,17 @@ export interface ReportRow {
   absentRecords: number;
   lateRecords: number;
   excusedRecords: number;
-  attendanceRate: number;
+  attendanceRate: number | null;
 }
 
 export interface ReportData {
   rows: ReportRow[];
   sessionsMissingAttendance: number;
-  trend: Array<{ date: string; rate: number }>;
-  byStage: Array<{ stage: string; rate: number; students: number }>;
+  trend: Array<{ date: string; rate: number | null }>;
+  byStage: Array<{ stage: string; rate: number | null; students: number }>;
   byTeacher: Array<{ teacher: string; compliance: number; sessions: number }>;
   bySubject: Array<{ subject: string; absenceRate: number; records: number }>;
-  regularVsRemedial: Array<{ type: string; rate: number | null; sessions: number }>;
+  regularVsRemedial: Array<{ type: string; rate: number | null | null; sessions: number }>;
   error: boolean;
 }
 
@@ -105,7 +106,6 @@ export async function loadReports(
 
     const rosterSet = sessionRoster.get(s.id) ?? new Set();
     const atts = (sessionAttendance.get(s.id) ?? []).filter(({ student_id }) => rosterSet.has(student_id));
-    if (rosterSet.size && !atts.length) sessionsMissingAttendance += 1;
 
     let present = 0, absent = 0, late = 0, excused = 0;
     for (const a of atts) {
@@ -115,6 +115,8 @@ export async function loadReports(
       else if (a.status === "excused") excused += 1;
     }
 
+    const { attended, marked } = attendanceMetrics(present, late, absent, rosterSet.size);
+    if (marked < rosterSet.size) sessionsMissingAttendance += 1;
     const weekday = new Date(cairoDateStr + "T00:00:00Z").getUTCDay();
     const weekKey = shiftAttendanceDay(cairoDateStr, -weekday);
     const week = weeks.get(weekKey) ?? { sessions: 0, eligible: 0, present: 0, absent: 0, late: 0, excused: 0 };
@@ -127,12 +129,12 @@ export async function loadReports(
     weeks.set(weekKey, week);
 
     const cohort = s.remedial_class_id ? cohorts.remedial : cohorts.regular;
-    cohort.eligible += rosterSet.size;
-    cohort.present += present;
+    cohort.eligible += marked;
+    cohort.present += attended;
     cohort.sessions += 1;
 
-    dayStats.eligible += rosterSet.size;
-    dayStats.present += present;
+    dayStats.eligible += marked;
+    dayStats.present += attended;
     trendMap.set(cairoDateStr, dayStats);
 
     const academicContext = s.remedial_class_id
@@ -140,28 +142,28 @@ export async function loadReports(
       : embeddedRelation(embeddedRelation(s.learning_groups)?.courses);
     const stageName = embeddedRelation(embeddedRelation(academicContext?.grades)?.stages)?.name ?? "غير محدد";
     const stageStats = stageMap.get(stageName) ?? { present: 0, eligible: 0, students: new Set<string>() };
-    stageStats.present += present;
-    stageStats.eligible += rosterSet.size;
+    stageStats.present += attended;
+    stageStats.eligible += marked;
     for (const sid of rosterSet) stageStats.students.add(sid);
     stageMap.set(stageName, stageStats);
 
     const teacherId = s.teacher_id;
     const teacherName = embeddedRelation(s.teacher_profiles)?.full_name ?? "مدرس";
     const teacherStats = teacherMap.get(teacherId) ?? { submitted: 0, held: 0, name: teacherName };
-    if (atts.length > 0) teacherStats.submitted += 1;
+    if (marked > 0 && marked === rosterSet.size) teacherStats.submitted += 1;
     teacherStats.held += 1;
     teacherMap.set(teacherId, teacherStats);
 
     const subjectName = embeddedRelation(academicContext?.subjects)?.name ?? "غير محدد";
     const subjectStats = subjectMap.get(subjectName) ?? { absent: 0, records: 0, name: subjectName };
     subjectStats.absent += absent;
-    subjectStats.records += atts.length;
+    subjectStats.records += marked;
     subjectMap.set(subjectName, subjectStats);
   }
 
   const rows: ReportRow[] = [];
   for (const [weekKey, w] of weeks) {
-    const rate = w.eligible > 0 ? (w.present / w.eligible) * 100 : 0;
+    const rate = attendanceMetrics(w.present, w.late, w.absent, w.eligible).attendanceRate;
     rows.push({
       period: weekKey,
       sessionsHeld: w.sessions,
@@ -176,18 +178,19 @@ export async function loadReports(
   rows.sort((a, b) => a.period.localeCompare(b.period));
 
   const trend = Array.from(trendMap.entries())
-    .map(([date, stats]) => ({ date, rate: stats.eligible > 0 ? (stats.present / stats.eligible) * 100 : 0 }))
+    .map(([date, stats]) => ({ date, rate: percentage(stats.present, stats.eligible) }))
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const byStage = Array.from(stageMap.entries())
-    .map(([stage, stats]) => ({ stage, rate: stats.eligible > 0 ? (stats.present / stats.eligible) * 100 : 0, students: stats.students.size }))
-    .sort((a, b) => b.rate - a.rate);
+    .map(([stage, stats]) => ({ stage, rate: percentage(stats.present, stats.eligible), students: stats.students.size }))
+    .sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
 
   const byTeacher = Array.from(teacherMap.entries())
     .map(([, stats]) => ({ teacher: stats.name, compliance: stats.held > 0 ? (stats.submitted / stats.held) * 100 : 0, sessions: stats.held }))
     .sort((a, b) => b.compliance - a.compliance);
 
   const bySubject = Array.from(subjectMap.entries())
+    .filter(([, stats]) => stats.records > 0)
     .map(([subject, stats]) => ({ subject, absenceRate: stats.records > 0 ? (stats.absent / stats.records) * 100 : 0, records: stats.records }))
     .sort((a, b) => b.absenceRate - a.absenceRate);
 
@@ -195,7 +198,7 @@ export async function loadReports(
     { type: "?????", ...cohorts.regular },
     { type: "?????", ...cohorts.remedial },
   ].map(({ type, present, eligible, sessions }) => ({
-    type, rate: eligible ? (present / eligible) * 100 : null, sessions,
+    type, rate: percentage(present, eligible), sessions,
   }));
 
   return {

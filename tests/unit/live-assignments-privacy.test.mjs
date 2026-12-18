@@ -57,10 +57,23 @@ registerHooks({
     if (specifier === "@/features/auth/form-controls") {
       return { url: "data:text/javascript,export function AuthSubmit() { return null; }", shortCircuit: true };
     }
+    if (specifier === "@/dashboards/shared/guardian-context") {
+      return { url: new URL("../../src/dashboards/shared/guardian-context.ts", import.meta.url).href, shortCircuit: true };
+    }
+    if (specifier === "@/features/catalog/catalog-data") {
+      return {
+        url: `data:text/javascript,export async function loadEnrollmentLearners() {
+          return { state: 'ready', data: globalThis.__assignmentStudents.map(student_id =>
+            ({ student_id, profiles: { display_name: 'Child', status: 'active' } })) };
+        }`,
+        shortCircuit: true,
+      };
+    }
     if (specifier === "@/lib/supabase/server") {
       return {
         url: `data:text/javascript,
           export async function getAccount() { return { roles: ['parent'], user: { id: '${parentId}' } }; }
+          export async function sessionClient() { return globalThis.__assignmentClient; }
           export function ownerClient() { return globalThis.__assignmentClient; }
         `,
         shortCircuit: true,
@@ -70,8 +83,8 @@ registerHooks({
       return {
         url: `data:text/javascript,
           export function cairoDate() { return '2026-11-25'; }
-          export async function assignmentScope() {
-            return { ids: ['${courseId}'], students: globalThis.__assignmentStudents, error: false };
+          export async function assignmentScope(client, role, userId, selected) {
+            return { ids: ['${courseId}'], students: globalThis.__assignmentStudents.filter(id => id === selected), error: false };
           }
         `,
         shortCircuit: true,
@@ -161,4 +174,10 @@ test("linked parents can still see feedback on archived assignments", async () =
     column === "student_id" && values.length === 1 && values[0] === childId));
   assert.match(JSON.stringify(result), /Historical feedback/);
   assert.doesNotMatch(JSON.stringify(result), /Private response/);
+});
+
+test("unfiltered parent homework chooses one stable learner even with multiple links", async () => {
+  await render(["55555555-5555-4555-8555-555555555555", childId]);
+  assert.ok(globalThis.__assignmentFilters.some(([column, values]) =>
+    column === "student_id" && values.length === 1 && values[0] === childId));
 });

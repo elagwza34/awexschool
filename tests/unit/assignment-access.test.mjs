@@ -161,11 +161,42 @@ test("teacher assignment scope includes published courses from active group assi
 
   const result = await assignmentScope(client, "teacher", teacherId);
 
-  assert.deepEqual(result.ids, [ownedCourse, groupCourse]);
+  assert.deepEqual(result.ids, [groupCourse, ownedCourse]);
   assert.ok(client.calls.some((call) => call[0] === "from" && call[1] === "learning_groups"));
   assert.ok(client.calls.some((call) => call[0] === "eq" && call[1] === "teacher_id" && call[2] === teacherId));
   assert.ok(client.calls.some((call) => call[0] === "eq" && call[1] === "active" && call[2] === true));
   assert.ok(client.calls.some((call) => call[0] === "eq" && call[1] === "courses.status" && call[2] === "published"));
+});
+
+test("group-only reviewers cannot read or grade another course or group", async () => {
+  const client = tableClient({
+    courses: { data: [{id:"own"}] },
+    learning_groups: { data: [{course_id:"a",id:"ga"},{course_id:"b",id:"gb"},{course_id:"empty",id:"ge"}] },
+    group_members: { data: [
+      {student_id:"one",group_id:"ga",learning_groups:{course_id:"a"}},
+      {student_id:"two",group_id:"gb",learning_groups:[{course_id:"b"}]},
+    ] },
+  });
+  const scope = await assignmentScope(client, "teacher", "t", undefined, true);
+  assert.equal(scope.canReview("own","two"),false);
+  assert.equal(scope.canReview("a","one","other"),false);
+  assert.equal(scope.canReview("a","one","ga"),true);
+  assert.equal(scope.submissionFilter([{id:"other",course_id:"a",group_id:"denied"}]),"");
+  assert.equal(scope.canReview("a","one"),true);
+  assert.equal(scope.canReview("a","two"),false);
+  assert.equal(scope.canReview("b","one"),false);
+  assert.equal(scope.canReview("empty","one"),false);
+  assert.equal(scope.submissionFilter([{id:"x",course_id:"a"},{id:"y",course_id:"empty"}]),
+    "and(assignment_id.in.(x),student_id.in.(one))");
+  assert.ok(client.calls.some(([,key,value]) => key === "learning_groups.teacher_id" && value === "t"));
+  assert.ok(client.calls.some(([,key,value]) => key === "learning_groups.active" && value === true));
+  const unavailable = await assignmentScope(tableClient({
+    courses: { data: [] }, learning_groups: { data: [{course_id:"a"}] },
+    group_members: { data: null, error: { message: "unavailable" } },
+  }), "teacher", "t", undefined, true);
+  assert.equal(unavailable.error,true);
+  assert.equal(unavailable.submissionFilter([{id:"x",course_id:"a"}]),"");
+  assert.equal(unavailable.canReview("a","one"),false);
 });
 
 test("a parent assignment deep link cannot choose a learner outside the active scope", async () => {

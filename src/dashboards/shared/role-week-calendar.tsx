@@ -29,6 +29,10 @@ type Role =
   | "support"
   | "customer_service";
 
+export type WeekLesson = Omit<CalendarLesson, "provider" | "status"> & {
+  status?: "scheduled" | "cancelled" | "completed";
+};
+
 export function RoleWeekCalendar({
   role = "student",
   lessons = [],
@@ -36,11 +40,13 @@ export function RoleWeekCalendar({
   studentIds,
   teacherId = "ahmed-hassan",
   date: initialDate,
+  onDateChange,
   today = calendarReferenceDate,
   preFiltered = false,
 }: {
   role?: Role;
-  lessons?: CalendarLesson[];
+  lessons?: WeekLesson[];
+  onDateChange?: (date: string) => void;
   studentId?: string;
   studentIds?: string[];
   teacherId?: string;
@@ -49,7 +55,9 @@ export function RoleWeekCalendar({
   preFiltered?: boolean;
 }) {
   const [view, setView] = useState<"week" | "day">("week");
-  const [date, setDate] = useState(initialDate ?? today);
+  const [localDate, setLocalDate] = useState(initialDate ?? today);
+  const date = onDateChange ? initialDate ?? today : localDate;
+  const setDate = onDateChange ?? setLocalDate;
   const [courseId, setCourseId] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState("");
@@ -109,11 +117,11 @@ export function RoleWeekCalendar({
       ? `${calendarDateLabel(days[0])} — ${calendarDateLabel(days[6], { day: "numeric", month: "long", year: "numeric" })}`
       : calendarDateLabel(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-  const calendarCourses = [...new Set(visible.map((l) => l.courseId))].map((cid) => ({ courseId: cid }));
+  const calendarCourses = [...new Set([...filtered.map((l) => l.courseId), courseId].filter(Boolean))].map((cid) => ({ courseId: cid }));
   const selected = visible.find((l) => l.id === selectedId) ?? null;
 
   return (
-    <section id="main-content" className="soft-card min-w-0 overflow-hidden" aria-label="كالندر الحصص الأسبوعي" dir="rtl">
+    <section id="main-content" className="soft-card min-w-0 overflow-hidden" aria-label="تقويم الحصص الأسبوعي" dir="rtl">
       <div className="border-b p-4 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -143,9 +151,9 @@ export function RoleWeekCalendar({
             <input id="schedule-calendar-date" type="date" className="field text-sm" value={date} dir="ltr" onChange={(e) => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) setDate(e.target.value); }} />
           </div>
           <div>
-            <label htmlFor="schedule-calendar-course" className="mb-2 block text-xs font-bold">تصفية حسب المقرر</label>
+            <label htmlFor="schedule-calendar-course" className="mb-2 block text-xs font-bold">{onDateChange ? "تصفية حسب المجموعة أو الفصل" : "تصفية حسب المقرر"}</label>
             <select id="schedule-calendar-course" className="field text-sm" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
-              <option value="">كل المقررات</option>
+              <option value="">{onDateChange ? "كل المجموعات والفصول" : "كل المقررات"}</option>
               {calendarCourses.map((entry) => <option key={entry.courseId} value={entry.courseId}>{entry.courseId}</option>)}
             </select>
           </div>
@@ -156,6 +164,7 @@ export function RoleWeekCalendar({
                 <option value="">كل الحالات</option>
                 <option value="scheduled">مجدولة</option>
                 <option value="cancelled">ملغاة</option>
+                {onDateChange && <option value="completed">مكتملة</option>}
               </select>
             </div>
           )}
@@ -170,7 +179,7 @@ export function RoleWeekCalendar({
 
       {!visible.length && (
         <p role="status" className="border-b bg-secondary/40 px-4 py-4 text-sm text-muted-foreground">
-          لا توجد حصص في {view === "week" ? "هذا الأسبوع" : "هذا اليوم"}{courseId ? " للمقرر المختار" : ""}.
+          لا توجد حصص في {view === "week" ? "هذا الأسبوع" : "هذا اليوم"}{courseId ? (onDateChange ? " للتصفية المختارة" : " للمقرر المختار") : ""}.
         </p>
       )}
 
@@ -196,7 +205,7 @@ export function RoleWeekCalendar({
                 <div className="sr-only">حصص {calendarDateLabel(day, { weekday: "long", day: "numeric", month: "long" })}</div>
                 {calendarEventLanes(visible.filter((lesson) => lesson.date === day)).map(({ event, lane, lanes }) => (
                   <button type="button" data-calendar-event={event.id} key={event.id} className={cn("absolute overflow-hidden rounded-lg border border-current/15 px-2 py-1.5 text-start shadow-none transition-shadow hover:shadow-none", event.status === "cancelled" && "bg-muted text-muted-foreground")} style={{ top: ((calendarMinutes(event.time) - firstHour * 60) / 60) * 72 + 3, height: Math.max(44, (event.duration / 60) * 72 - 6), insetInlineStart: `calc(${(lane / lanes) * 100}% + 4px)`, width: `calc(${100 / lanes}% - 8px)` }} onClick={() => setSelectedId(event.id)} aria-label={`${event.title}، ${calendarDateLabel(event.date, { weekday: "long", day: "numeric", month: "long" })}، ${calendarTime(calendarMinutes(event.time))}، ${event.duration} دقيقة${event.status === "cancelled" ? "، ملغاة" : ""}`}>
-                    <span className="block truncate text-xs font-semibold">{event.status === "cancelled" && "ملغاة · "}{event.title}</span>
+                    <span className="block truncate text-xs font-semibold">{event.status === "cancelled" ? "ملغاة · " : event.status === "completed" ? "مكتملة · " : ""}{event.title}</span>
                     <span className="mt-0.5 block text-[10px]">{calendarTime(calendarMinutes(event.time))} · {event.duration} د</span>
                   </button>
                 ))}
@@ -238,7 +247,7 @@ export function RoleWeekCalendar({
               )}
               <div>
                 <dt className="mb-1 text-xs text-muted-foreground">الحالة</dt>
-                <dd>{selected.status === "cancelled" ? "ملغاة" : "مجدولة"}</dd>
+                <dd>{selected.status === "cancelled" ? "ملغاة" : selected.status === "completed" ? "مكتملة" : "مجدولة"}</dd>
               </div>
               {selected.joinPath && <div>
                 <dt className="mb-1 text-xs text-muted-foreground">رابط الحصة</dt>

@@ -1,7 +1,8 @@
+import { EditionWorkspace } from "./edition-workspace";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LiveTeacherPhoto } from "@/shared/components/live-teacher-photo";
-import { PortalMetrics } from "@/shared/components/layout/portal-metrics";
+import { TeacherDay } from "@/dashboards/teacher/components/teacher-day";
 import { getAccount, ownerClient } from "@/lib/supabase/server";
 
 export async function TeacherCourses({ overview = false }: { overview?: boolean }) {
@@ -33,13 +34,6 @@ export async function TeacherCourses({ overview = false }: { overview?: boolean 
   ].map((course) => [course.id, course])).values()].sort((a, b) => a.title.localeCompare(b.title));
   const CourseListHeading = overview ? "h2" : "h1";
   const name = profile?.full_name ?? account.name;
-  const courseIds = courses.map(({ id }) => id);
-  const enrollmentCounts = overview && courseIds.length ? await Promise.all(["active", "pending"].map(async (status) => {
-    const result = await client.from("course_enrollments").select("course_id", { count: "exact", head: true })
-      .in("course_id", courseIds).eq("status", status);
-    return { count: result.count, error: result.error };
-  })) : [{ count: 0, error: null }, { count: 0, error: null }];
-
   return <main id="main-content" className="dashboard-width space-y-6 pt-5 pb-10">
     {overview && <div className="soft-card flex items-center gap-4 p-5">
       <LiveTeacherPhoto name={name} path={profile?.portrait_path ?? null} />
@@ -50,18 +44,13 @@ export async function TeacherCourses({ overview = false }: { overview?: boolean 
     </div>}
     {overview && <nav aria-label="إجراءات التدريس" className="grid gap-2 sm:grid-cols-3">
       {[
-        { href: "/teacher/sessions", label: "الحصص القادمة" },
+        { href: "/teacher/sessions", label: "الحصص الحالية والقادمة" },
         { href: "/teacher/assignments", label: "الواجبات والتسليمات" },
         { href: "/exam-management", label: "إدارة الاختبارات والتصحيح" },
       ].map(({ href, label }) => <Link key={href} href={href}
         className="soft-card flex min-h-11 items-center p-3 font-semibold text-primary focus-visible:outline-2">{label}</Link>)}
     </nav>}
-    {enrollmentCounts.some(({ error }) => error) && <p role="alert" className="soft-card p-4 text-destructive">تعذّر تحميل عدد التحاقات المقررات.</p>}
-    {overview && <PortalMetrics items={[
-      { label: "مقررات منشورة", value: courses.length },
-      { label: "التحاقات مؤكدة", value: enrollmentCounts[0].error ? null : enrollmentCounts[0].count },
-      { label: "طلبات قيد المراجعة", value: enrollmentCounts[1].error ? null : enrollmentCounts[1].count },
-    ]} />}
+    {overview && <TeacherDay teacher={{id:account.user.id,name}} />}
     <section className="space-y-3" aria-labelledby="teacher-courses">
       <CourseListHeading id="teacher-courses" className="text-xl font-bold">مقرراتي</CourseListHeading>
       {courses.length ? <ul className="grid gap-3 sm:grid-cols-2">{courses.map((course) => (
@@ -71,5 +60,6 @@ export async function TeacherCourses({ overview = false }: { overview?: boolean 
         </li>
       ))}</ul> : <p className="text-muted-foreground">مفيش مقررات مسندة لحسابك حاليًا.</p>}
     </section>
+    {!overview && <EditionWorkspace />}
   </main>;
 }

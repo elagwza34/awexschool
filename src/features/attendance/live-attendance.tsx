@@ -118,6 +118,7 @@ export async function LiveAttendance({
     );
   } else if ("selected" in data) {
     const { memberships, recorded, selected, sessions: sessionsData } = data;
+    const history = await client?.rpc("teacher_attendance_history",{p_session:selected.id});
     const summary = [
       {
         label: "إجمالي الطلاب",
@@ -211,6 +212,12 @@ export async function LiveAttendance({
             ))}
           </div>
 
+          <details>
+            <summary className="cursor-pointer py-3 font-semibold">سجل تصحيحات الحضور</summary>
+            {!history || history.error || !Array.isArray(history.data) ? <p role="alert">تعذّر تحميل سجل التصحيحات.</p> :
+              !history.data.length ? <p>لا توجد تصحيحات مسجلة.</p> : history.data.map((change:{student_name:string;previous_status:string;new_status:string;marked_at:string},index:number) =>
+                <p key={index} className="py-1 text-sm">{change.student_name} · من {statuses[change.previous_status]} إلى {statuses[change.new_status]} · {date.format(new Date(change.marked_at))}</p>)}
+          </details>
           {params.message && (
             <p role="status">
               {params.message === "saved"

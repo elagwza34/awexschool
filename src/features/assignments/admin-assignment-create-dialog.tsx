@@ -14,7 +14,7 @@ import {
 
 type Course = { id: string; title: string };
 
-export function AdminAssignmentCreateDialog({ courses }: { courses: Course[] }) {
+export function AdminAssignmentCreateDialog({ courses, groups = false }: { courses: Course[]; groups?: boolean }) {
   const [open, setOpen] = useState(false);
   if (!courses.length) return null;
 
@@ -27,14 +27,14 @@ export function AdminAssignmentCreateDialog({ courses }: { courses: Course[] }) 
         <DialogHeader className="text-start">
           <DialogTitle>إضافة واجب جديد</DialogTitle>
           <DialogDescription>
-            أنشئ واجبًا لأحد المقررات المنشورة وحدد عنوانه وتعليماته وآخر يوم للتسليم.
+            أنشئ واجبًا {groups ? "لمجموعتك" : "لأحد المقررات المنشورة"} وحدد عنوانه وتعليماته وآخر يوم للتسليم.
           </DialogDescription>
         </DialogHeader>
         <form action={publishPortalAssignment} className="grid gap-3">
           <label className="grid gap-2 text-sm font-semibold">
-            المقرر
+            {groups ? "المجموعة" : "المقرر"}
             <select className="field" name="course" defaultValue="" required>
-              <option value="" disabled>اختر المقرر</option>
+              <option value="" disabled>{groups ? "اختر المجموعة" : "اختر المقرر"}</option>
               {courses.map((course) => (
                 <option value={course.id} key={course.id}>{course.title}</option>
               ))}
