@@ -1,0 +1,7 @@
+interface:
+  display_name: "LiveSchool Production First"
+  short_description: "Implement and verify scoped LiveSchool releases"
+  default_prompt: "Use $liveschool-production-first to implement the requested LiveSchool change and verify the production result."
+
+policy:
+  allow_implicit_invocation: true
