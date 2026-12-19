@@ -699,7 +699,7 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     const headerBounds=new Map<number,{width:number;x:number}>();
     for(const width of [1920,1440,1024,768,375]){
       await page.setViewportSize({width,height:900});
-      headerBounds.set(width,(await page.locator('header[data-home-header]').boundingBox())!);
+      headerBounds.set(width,(await page.locator('header[data-home-header] > .site-header-width').boundingBox())!);
     }
     await page.setViewportSize({width:1280,height:720});
     await page.getByRole("button",{name:"المتابعة باستخدام Google"}).click();
@@ -1106,6 +1106,22 @@ test("subject teacher cards scroll horizontally within the mobile row", async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await cards.last().click();
   await expect(page).toHaveURL("/teachers/"+publicTeacherId("mahmoud-samir"));
+});
+
+test("public header spans the viewport and stays at the top while scrolling",async({page})=>{
+  await page.goto("/teachers");
+  const header=page.locator("header[data-home-header]");
+  for(const width of [375,1280,1440,1920]){
+    await page.setViewportSize({width,height:650});
+    await page.evaluate(()=>window.scrollTo({top:350,behavior:"instant"}));
+    await expect(header).toHaveCSS("position","fixed");
+    expect(await header.boundingBox()).toMatchObject({x:0,y:0,width});
+    if(width<1280)await header.locator("#mobile-toggle").click();
+    await expect(header.getByRole("link",{name:"المجموعات",exact:true})).toHaveAttribute("href","/groups");
+    if(width<1280)await header.locator("#mobile-toggle").click();
+    else await expect(header.getByRole("navigation",{name:"التنقل الرئيسي"})).toHaveCSS("column-gap","24px");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
 });
 
 test("teachers directory combines stage, year and subject and resets pagination",async({page})=>{

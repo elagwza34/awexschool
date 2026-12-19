@@ -14,7 +14,7 @@ const navigation = [
   { href: "/stages", title: "المراحل الدراسية" },
   { href: "/subjects", title: "المواد التعليمية" },
   { href: "/courses", title: "المقررات" },
-  { href: "/groups", title: "المجموعات الدراسية" },
+  { href: "/groups", title: "المجموعات" },
   { href: "/teachers", title: "المدرسين" },
   { href: "/faq", title: "الأسئلة الشائعة" },
 ];
@@ -56,14 +56,15 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
   return (
       <header
         data-home-header=""
-        className="site-header-width fixed inset-x-0 top-3 z-30 rounded-[1rem] border border-emerald-950/10 bg-white shadow-md"
+        className="fixed inset-x-0 top-0 z-30 border-b border-emerald-950/10 bg-white shadow-sm"
       >
+      <div className="site-header-width">
       <div className={cn("container-shell flex min-h-17 items-center justify-between gap-4",
         dashboardHref && "max-sm:gap-1 max-sm:[&>a]:min-w-0 max-sm:[&>a]:shrink max-sm:[&>a>img]:max-w-full")}>
         <Brand />
         <nav
           aria-label="التنقل الرئيسي"
-          className="hidden items-center gap-3 2xl:flex"
+          className="hidden items-center gap-6 xl:flex"
         >
           {navigation.map(({ href, title }) => (
             <Link
@@ -100,7 +101,7 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
             aria-controls="mobile-navigation"
             variant="outline"
             size="icon"
-            className="2xl:hidden"
+            className="xl:hidden"
             onClick={() => setOpen(!open)}
           >
             {open ? <X /> : <Menu />}
@@ -112,7 +113,7 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
           id="mobile-navigation"
           data-lenis-prevent=""
           aria-label="التنقل على الهاتف"
-          className="container-shell max-h-[75svh] overflow-y-auto border-t py-4 2xl:hidden"
+          className="container-shell grid max-h-[75svh] gap-1 overflow-y-auto border-t py-4 xl:hidden"
         >
           {(dashboardHref ? navigation : [
             ...navigation,
@@ -138,6 +139,7 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
           </div>}
         </nav>
       )}
+      </div>
       {isHome && (
         <span
           aria-hidden="true"
