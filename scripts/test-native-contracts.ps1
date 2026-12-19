@@ -439,6 +439,14 @@ try {
   }
   & node tests/database/status-race.mjs $FixturePort
   if ($LASTEXITCODE -ne 0) { throw 'Account transition race failed' }
+  # Exercise the current client signature after the legacy nine-argument contracts.
+  Invoke-FixtureSql transfer_race @('-f','supabase/migrations/20261208140000_remedial_class_delete_and_teacher.sql')
+  Invoke-FixtureSql transfer_race @('-f','tests/database/remedial-overload.sql')
+  if ($CaptureCatalog) {
+    foreach ($database in 'transfer_race','status_checks','public_teacher_intake','editions_fixture','account_lifecycle') {
+      Invoke-FixtureSql $database @('-A','-t','-o',"$results/rpc-$database.jsonl",'-f','docs/teacher-dashboard-v2/08_SQL_HANDOFF/75-rpc-catalog.sql')
+    }
+  }
 
   # Round trip only the synthetic accounts in the disposable loopback cluster.
   $clock = [Diagnostics.Stopwatch]::StartNew()
