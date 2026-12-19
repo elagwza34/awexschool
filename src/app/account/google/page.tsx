@@ -30,12 +30,11 @@ export default async function GooglePage({searchParams}:{searchParams:Promise<{l
           <option value="" disabled>{en?"Choose":"اختر نوع الحساب"}</option>
           <option value="student">{en?"Student":"طالب"}</option>
           <option value="parent">{en?"Parent":"ولي أمر"}</option>
-          <option value="teacher_applicant">{en?"Teacher applicant (requires approval)":"متقدم للتدريس تحت مراجعة الإدارة"}</option>
+          <option value="teacher_applicant">{en?"Teacher":"مدرس"}</option>
         </select></label>
         <label><input type="checkbox" name="consent" value="yes" required/> {en?"I agree to the":"أوافق على"} <a className="underline" target="_blank" rel="noreferrer" href={config.terms}>{en?"terms":"الشروط"}</a> {en?"and":"و"} <a className="underline" target="_blank" rel="noreferrer" href={config.privacy}>{en?"privacy policy":"سياسة الخصوصية"}</a></label>
         <button className="min-h-11 rounded-lg bg-primary text-white">{en?"Continue":"متابعة"}</button>
       </form>
-      <form action={signOut}><button className="mt-3 min-h-11 underline">{en?"Sign out":"تسجيل الخروج"}</button></form>
     </AuthCard>
   </div>;
 }

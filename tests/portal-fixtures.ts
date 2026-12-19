@@ -617,6 +617,9 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     await page.goto("/teachers/apply");
     await page.getByRole("button",{name:"المتابعة باستخدام Google"}).click();
     await expect(page.locator("select[name=kind]")).toHaveValue("teacher_applicant");
+    await expect(page.locator("select[name=kind] option:checked")).toHaveText("مدرس");
+    await expect(page.getByRole("button",{name:"متابعة",exact:true})).toBeVisible();
+    await expect(page.getByRole("button",{name:"تسجيل الخروج"})).toHaveCount(0);
     await expect(page.locator("input[name=name]")).toHaveValue("Test Applicant");
     await page.reload();
     await expect(page.getByText(applicant.email,{exact:true}).first()).toBeVisible();
@@ -625,9 +628,13 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     expect(session).toBeTruthy();
     expect(Buffer.from(session!.value.slice(7),"base64url").toString()).not.toContain("never-persist-this-fixture");
     expect(cookies.some(c=>c.name==="liveschool-google-pkce")).toBe(false);
+    // Sign out remains available on the recovery screen when identity verification fails.
+    googleUser.identities[0].identity_data.email_verified=false;
+    await page.reload();
+    await expect(page.getByRole("heading",{name:"تعذّر استكمال التسجيل"})).toBeVisible();
     await page.getByRole("button",{name:"تسجيل الخروج"}).click();
     await expect.poll(async()=> (await page.context().cookies()).some(c=>c.name==="sb-127-auth-token")).toBe(false);
-  } finally {googleFixture=false;}
+  } finally {googleUser.identities[0].identity_data.email_verified=true;googleFixture=false;}
 });
 
 test.beforeAll(async () => {
