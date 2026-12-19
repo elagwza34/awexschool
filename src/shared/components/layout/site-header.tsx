@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Brand } from "@/shared/components/shared";
@@ -24,6 +24,18 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const isHome = path === "/";
+  const router = useRouter();
+  useEffect(() => {
+    if (!isHome) return;
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) router.refresh(); };
+    const revisit = () => { if (document.visibilityState === "visible") router.refresh(); };
+    window.addEventListener("pageshow", restore);
+    document.addEventListener("visibilitychange", revisit);
+    return () => {
+      window.removeEventListener("pageshow", restore);
+      document.removeEventListener("visibilitychange", revisit);
+    };
+  }, [isHome, router]);
   const showLogin = path !== "/login" && path !== "/register";
   useEffect(() => {
     maintainAuthDrafts(Boolean(dashboardHref) || path === "/account" || path.startsWith("/account/"));
@@ -47,7 +59,8 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
         data-home-header=""
         className="site-header-width fixed inset-x-0 top-3 z-30 rounded-[1rem] border border-emerald-950/10 bg-white shadow-md"
       >
-      <div className="container-shell flex min-h-17 items-center justify-between gap-4">
+      <div className={cn("container-shell flex min-h-17 items-center justify-between gap-4",
+        dashboardHref && "max-sm:gap-1 max-sm:[&>a]:min-w-0 max-sm:[&>a]:shrink max-sm:[&>a>img]:max-w-full")}>
         <Brand />
         <nav
           aria-label="التنقل الرئيسي"
@@ -71,7 +84,7 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
         <div className="flex items-center gap-2">
           {dashboardHref ? (
             <>
-              <Button asChild variant="ghost" className="hidden rounded-full sm:inline-flex">
+              <Button asChild variant="ghost" className="whitespace-nowrap rounded-full max-sm:px-2">
                 <Link href={dashboardHref} onClick={() => setOpen(false)}>لوحة التحكم</Link>
               </Button>
               <form action={signOut} className="inline">

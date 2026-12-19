@@ -37,11 +37,18 @@ export function ownerClient() {
   }) : null;
 }
 
-export const getAccount = cache(async function () {
+export const getVerifiedSession = cache(async function () {
   const client = await sessionClient();
   if (!client) return null;
-  const { data: { user } } = await client.auth.getUser();
-  if (!user?.email_confirmed_at) return null;
+  const { data: { user }, error } = await client.auth.getUser();
+  if (error || !user?.email_confirmed_at) return null;
+  return { client, user };
+});
+
+export const getAccount = cache(async function () {
+  const session = await getVerifiedSession();
+  if (!session) return null;
+  const {client, user} = session;
   const [profile, roles] = await Promise.all([
     client.from("profiles").select("display_name,status").eq("user_id", user.id).maybeSingle(),
     client.from("account_roles").select("role_code").eq("user_id", user.id),

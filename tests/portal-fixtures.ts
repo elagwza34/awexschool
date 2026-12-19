@@ -830,7 +830,18 @@ for (const width of [375, 768, 1440]) {
 
 test("confirmed roleless applicants reach the application even when profile RLS hides the row", async ({ page, baseURL }) => {
   await signInFixture(page, baseURL!);
-  await page.goto("/account/teacher");
+  await page.goto("/");
+  const header=page.locator("header[data-home-header]");
+  for (const width of [1440, 375, 320]) {
+    await page.setViewportSize({width,height:850});
+    const dashboard=header.getByRole("link",{name:"لوحة التحكم"});
+    await expect(dashboard).toBeVisible();
+    await expect(dashboard).toHaveAttribute("href","/account/teacher");
+    await expect(header.locator('a[href="/login"]')).toHaveCount(0);
+    expect(await header.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  }
+  await page.setViewportSize({width:1440,height:900});
+  await header.getByRole("link",{name:"لوحة التحكم"}).click();
   await expect(page.getByRole("link", {name:/استكمال طلب التدريس/})).toBeVisible();
   const logout = page.getByRole("button", {name:"تسجيل الخروج"});
   await expect(logout).toHaveCount(0);

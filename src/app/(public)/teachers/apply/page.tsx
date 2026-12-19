@@ -10,8 +10,6 @@ import { readTeacherSessionAccount } from "@/features/teachers/teacher-session";
 import { TeacherApplicantSignupForm } from "@/features/teachers/teacher-applicant-signup-form";
 import { GoogleButton } from "@/features/auth/google-button";
 import { googleConfig } from "@/features/auth/google-config";
-import { signOut } from "@/features/auth/account-actions";
-import { Button } from "@/shared/components/ui/button";
 
 export const metadata = { title: "انضم كمدرس" };
 
@@ -59,7 +57,6 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
         </fieldset>
         <ApplicationFields subjects={subjects.data??[]} grades={grades.data??[]} stages={stages?.data??[]}/>
       </LiveApplicationForm>}
-      {applicant && <form action={signOut} className="mt-3"><Button variant="outline">تسجيل الخروج</Button></form>}
     </section>
   </div>;
 }
