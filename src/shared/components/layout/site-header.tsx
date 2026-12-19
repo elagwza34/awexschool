@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { Brand } from "@/shared/components/shared";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/utils/class-names";
-import { signOut } from "@/features/auth/account-actions";
 import { maintainAuthDrafts } from "@/features/auth/auth-draft";
 import { isAdminWorkspace } from "@/features/auth/dashboard-roles";
 
@@ -83,22 +82,17 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
         </nav>
         <div className="flex items-center gap-2">
           {dashboardHref ? (
-            <>
-              <Button asChild variant="ghost" className="whitespace-nowrap rounded-full max-sm:px-2">
-                <Link href={dashboardHref} onClick={() => setOpen(false)}>لوحة التحكم</Link>
-              </Button>
-              <form action={signOut} className="inline">
-                <Button variant="ghost" className="hidden rounded-full sm:inline-flex">تسجيل الخروج</Button>
-              </form>
-            </>
+            <Button asChild variant="ghost" className="whitespace-nowrap rounded-full max-sm:px-2">
+              <Link href={dashboardHref} onClick={() => setOpen(false)}>لوحة التحكم</Link>
+            </Button>
           ) : showLogin && (
             <Button asChild variant="ghost" className="hidden rounded-full sm:inline-flex">
               <Link href="/login">تسجيل الدخول</Link>
             </Button>
           )}
-          <Button asChild className="hidden rounded-full sm:inline-flex">
+          {!dashboardHref && <Button asChild className="hidden rounded-full sm:inline-flex">
             {isHome ? <a href="#trial">احجز حصة مجانية</a> : <Link href="/#trial">احجز حصة مجانية</Link>}
-          </Button>
+          </Button>}
           <Button
             id="mobile-toggle"
             aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}
@@ -120,25 +114,10 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
           aria-label="التنقل على الهاتف"
           className="container-shell max-h-[75svh] overflow-y-auto border-t py-4 2xl:hidden"
         >
-          {[
+          {(dashboardHref ? navigation : [
             ...navigation,
             { href: isHome ? "#trial" : "/#trial", title: "احجز حصة مجانية" },
-            ...(dashboardHref
-                ? [
-                    { href: dashboardHref, title: "لوحة التحكم" },
-                    { href: "/account", title: "تسجيل الخروج", logout: true },
-                  ]
-                : []),
-          ].map((item) => {
-            const { href, title } = item;
-            const logout = "logout" in item && item.logout;
-            return logout ? (
-              <form key="logout" action={signOut} className="w-full">
-                <Button variant="outline" className="w-full">
-                  {title}
-                </Button>
-              </form>
-            ) : (
+          ]).map(({href, title}) => (
               <Link
                 key={href}
                 href={href}
@@ -148,8 +127,7 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
               >
                 {title}
               </Link>
-            )
-          })}
+          ))}
           {!dashboardHref && <div className={cn("mt-3 grid gap-2 border-t pt-4",showLogin && "grid-cols-2")}>
             {showLogin && <Button asChild variant="outline" className="min-h-11">
               <Link href="/login" onClick={() => setOpen(false)}>تسجيل الدخول</Link>

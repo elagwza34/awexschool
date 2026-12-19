@@ -838,6 +838,15 @@ test("confirmed roleless applicants reach the application even when profile RLS 
     await expect(dashboard).toBeVisible();
     await expect(dashboard).toHaveAttribute("href","/account/teacher");
     await expect(header.locator('a[href="/login"]')).toHaveCount(0);
+    await expect(header.getByText("تسجيل الخروج")).toHaveCount(0);
+    await expect(header.getByText("احجز حصة مجانية")).toHaveCount(0);
+    if (width === 375) {
+      await header.locator("#mobile-toggle").click();
+      await expect(header.locator("#mobile-navigation")).toBeVisible();
+      await expect(header.getByText("تسجيل الخروج")).toHaveCount(0);
+      await expect(dashboard).toHaveCount(1);
+      await header.locator("#mobile-toggle").click();
+    }
     expect(await header.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   }
   await page.setViewportSize({width:1440,height:900});
@@ -854,7 +863,7 @@ test("confirmed roleless applicants reach the application even when profile RLS 
   await expect(page.getByRole("button", { name: "إنشاء حساب متقدم وتأكيد البريد" })).toHaveCount(0);
   await expect(page.locator("main input[name=email]")).toHaveCount(0);
   await expect(page.locator('input[name="captchaToken"], script[src*="turnstile"]')).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "تسجيل الخروج" })).toBeVisible();
+  await expect(logout).toHaveCount(0);
 });
 
 test("retired teacher tracking URL never renders a public lookup form", async ({page})=>{
