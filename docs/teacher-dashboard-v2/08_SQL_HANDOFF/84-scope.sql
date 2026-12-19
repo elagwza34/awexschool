@@ -1,0 +1,1 @@
+select pg_get_functiondef('liveschool_internal.qualified(uuid,text,text)'::regprocedure) qualified,(select array_agg(id) from storage.buckets where not public) buckets,(select array_agg(tablename) from pg_publication_tables where pubname='supabase_realtime') rt;

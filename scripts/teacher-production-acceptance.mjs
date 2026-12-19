@@ -15,7 +15,7 @@ const admin = createClient(url, secret, {auth:{persistSession:false, autoRefresh
 const paths = ["","/courses","/groups","/remedial-classes","/sessions","/attendance","/assignments","/progress","/finance","/inbox","/help"].map(s=>"/teacher"+s).concat("/account?portal=teacher");
 const roles = ["teacher","student","parent"];
 const [mode, run] = process.argv.slice(2);
-check(/^[0-9a-f-]{36}$/.test(run) && ["preflight","start","parent-only","close"].includes(mode), "arguments");
+check(/^[0-9a-f-]{36}$/.test(run) && ["preflight","start","parent-only","teacher-only","close"].includes(mode), "arguments");
 const file = "test-results/qa-"+run+".json";
 const parentOnly = mode==="parent-only";
 const ids = mode==="close"||parentOnly?JSON.parse(readFileSync(file,"utf8")):{};
@@ -77,6 +77,114 @@ async function cleanup(role,id) {
     }
   }
 }
+const observations=[];
+function observe(label,ok){
+  console.log(label,ok?"pass":"failed");
+  if(!ok){process.exitCode=1;observations.push(label);}
+}
+function syntheticQuery(query){
+  const ref="ttldhvtrhsaiqxddcdwa";
+  check(readFileSync("supabase/.temp/project-ref","utf8").trim()===ref && /^[0-9a-f-]{36}$/.test(ids.teacher),"project");
+  const cli=process.platform==="win32"?process.env.APPDATA+"/npm/node_modules/supabase/node_modules/@supabase/cli-windows-x64/bin/supabase.exe":"supabase";
+  const sql=`begin; set local lock_timeout='3s'; set local statement_timeout='8s';
+    do $$ begin if not exists(select from auth.users where id='${ids.teacher}' and email='${email("teacher")}' and raw_app_meta_data->>'qa_run'='${run}') then raise exception 'ownership'; end if; end $$;
+    ${query}
+    commit;`;
+  execFileSync(cli,["db","query","--linked","--project-ref",ref,"-o","json",sql],{stdio:"pipe",timeout:30000});
+}
+const fileKey=()=>ids.teacher+"/"+run+".png";
+const storage=admin.storage.from("portal-private");
+async function clearFile(){
+  syntheticQuery(`delete from liveschool_internal.portal_files where name='${fileKey()}' and owner_id='${ids.teacher}' and message_id is null and reviewed_at is null;
+    do $$ begin if exists(select from liveschool_internal.portal_files where name='${fileKey()}') then raise exception 'file changed';end if;end $$;`);
+  const removed=await storage.remove([fileKey()]);
+  observe("private object removed",!removed.error && (await storage.exists(fileKey())).data===false);
+}
+async function liveChecks(role,db){
+  const teacher=role==="teacher";
+  const hours={p_day:3,p_start:600,p_end:630,p_remove:null};
+  const read=async()=>db.rpc("teacher_hours",{p_teacher:ids.teacher});
+  const mutation=await db.rpc("change_teacher_hours",hours);
+  if(teacher){
+    try {
+      const ref="ttldhvtrhsaiqxddcdwa";
+      check(readFileSync("supabase/.temp/project-ref","utf8").trim()===ref,"project");
+      const sql=readFileSync("docs/teacher-dashboard-v2/08_SQL_HANDOFF/84-drafts.sql","utf8")
+        .replace(/^--[^\n]*\n/,"").replaceAll("__teacher__",ids.teacher).replaceAll("__run__",run);
+      check(!/\bcommit\b/i.test(sql)&&sql.includes("rollback;"),"transaction");
+      const cli=process.platform==="win32"?process.env.APPDATA+"/npm/node_modules/supabase/node_modules/@supabase/cli-windows-x64/bin/supabase.exe":"supabase";
+      const contract="test-results/qa-drafts-"+run+".sql";
+      writeFileSync(contract,sql,{flag:"wx"});
+      const proof=JSON.parse(execFileSync(cli,["db","query","--linked","--project-ref",ref,"-o","json","--file",contract],{encoding:"utf8",stdio:"pipe",timeout:40000}));
+      observe("rolled back course edit and remedial proposal",proof.rows[0]?.clean===true);
+    }catch(error){
+      console.log("draft contract",String(error.stderr).match(/SQLSTATE [A-Z0-9]{5}/)?.[0]??"no result");
+      observe("rolled back drafts",false);
+    }
+    const slot=(await read()).data?.[0];
+    observe("availability persisted",mutation.data===true&&slot?.start===600&&slot?.end===630);
+    if(slot){
+      observe("overlap rejected",(await db.rpc("change_teacher_hours",hours)).data===false);
+      observe("availability withdrawn",(await db.rpc("change_teacher_hours",{...hours,p_remove:slot.id})).data===true && (await read()).data?.length===0);
+    }
+    const permission=await db.rpc("can_submit_file",{p_thread:null});
+    console.log("teacher permission",permission.data===true,permission.error?.code??"ok");
+    const form=new FormData();
+    form.set("request",run);
+    form.set("file",new Blob([Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=","base64")],{type:"image/png"}),"qa.png");
+    const denied=await fetch(origin+"/api/portal-file",{method:"POST",headers:{origin:"https://other.invalid",cookie:cookies.teacher},body:form,redirect:"manual"});
+    check(denied.status===403,"origin");
+    console.log("foreign origin blocked",denied.status);
+    const tab=await browser.newContext({serviceWorkers:"block"});
+    await tab.addCookies(cookies.teacher.split("; ").map(c=>({name:c.slice(0,c.indexOf("=")),value:c.slice(c.indexOf("=")+1),url:origin,secure:true})));
+    const page=await tab.newPage();
+    await page.goto(origin+"/account?portal=teacher",{waitUntil:"domcontentloaded"});
+    check(new URL(page.url()).origin===origin,"browser target");
+    const upload=await page.evaluate(async ({run,bytes})=>{
+      const data=new FormData();
+      data.set("request",run);
+      data.set("file",new Blob([new Uint8Array(bytes)],{type:"image/png"}),"qa.png");
+      const response=await fetch("/api/portal-file",{method:"POST",body:data,redirect:"error"});
+      return {status:response.status,type:response.headers.get("content-type"),size:(await response.arrayBuffer()).byteLength};
+    },{run,bytes:Array.from(new Uint8Array(await form.get("file").arrayBuffer()))});
+    console.log("browser",upload);
+    await tab.close();
+    console.log("upload status",upload.status);
+    observe("teacher upload",upload.status===204);
+    if(upload.status!==204){
+      const saved=await storage.upload(fileKey(),form.get("file"),{upsert:false,contentType:"image/png"});
+      const submitted=await db.rpc("submit_portal_file",{p_thread:null,p_request:run,p_body:null,p_name:fileKey()});
+      observe("storage and RPC outside web upload",!saved.error && submitted.data===true);
+    }
+  }else{
+    check(mutation.data===false&&(await read()).data?.length===0,"teacher mutation");
+    const mark=await db.rpc("teacher_review_mark",{p_session:run,p_student:ids.student,p_status:"present",p_previous:null,p_reason:"QA"});
+    const homework=await db.rpc("publish_group_homework",{p_group:run,p_title:"QA",p_instructions:"QA",p_due:"2030-01-01",p_late:false});
+    const denied=r=>r.error?r.error.code==="42501":!r.data;
+    check(denied(mark)&&denied(homework),"teacher actions");
+    console.log(role,"teacher hours, mark and homework denied");
+  }
+  const download=await db.storage.from("portal-private").download(fileKey());
+  const web=await fetch(origin+"/api/portal-file?key="+encodeURIComponent(fileKey()),{headers:{cookie:cookies[role]},redirect:"manual"});
+  console.log(role,"file",web.status,!!download.data);
+  if(!teacher)check(!download.data&&[401,403,404].includes(web.status),"foreign file");
+  else observe("file read",!!download.data&&web.status===200);
+  await db.realtime.setAuth(sessions[role].access_token);
+  let received=false;
+  const channel=db.channel("liveschool:inbox:"+ids.teacher,{config:{private:true}}).on("broadcast",{event:"refresh"},()=>{received=true;});
+  try{
+    const status=await new Promise(resolve=>channel.subscribe(resolve,10000));
+    console.log(role,"private inbox",status);
+    if(teacher&&status==="SUBSCRIBED"){
+      syntheticQuery(`select realtime.send('{}'::jsonb,'refresh','liveschool:inbox:${ids.teacher}',true);`);
+      for(let i=0;i<25&&!received;i++)await new Promise(r=>setTimeout(r,200));
+      observe("realtime delivery",received);
+    }else if(!teacher){
+      check(status!=="SUBSCRIBED","foreign inbox");
+      observe("foreign channel refused",status==="CHANNEL_ERROR");
+    }else observe("realtime connection",false);
+  }finally{await db.removeChannel(channel);db.realtime.disconnect();}
+}
 let browser;
 let step = "preflight";
 try {
@@ -86,9 +194,9 @@ try {
     browser = await chromium.launch({headless:true});
     console.log("preflight OK");
   }
-  if(mode==="start"||parentOnly){
+  if(mode==="start"||mode==="teacher-only"||parentOnly){
     if(!parentOnly) writeFileSync(file,"{}",{flag:"wx"});
-    for(const role of parentOnly?["parent"]:roles){
+    for(const role of parentOnly?["parent"]:mode==="teacher-only"?["teacher"]:roles){
       step = role+" create";
       const password = randomBytes(32).toString("hex")+"-A9a!";
       const created = await admin.auth.admin.createUser({email:email(role),password,email_confirm:true,user_metadata:{display_name:"QA "+role},app_metadata:{qa_run:run}});
@@ -124,6 +232,10 @@ try {
         check(parentOnly?linked.data?.length===0:linked.data?.length===1 && linked.data[0].student_id===ids.student,"linked");
         console.log(parentOnly?"disabled learner hidden":"active learner visible");
       }
+      if(!parentOnly){
+        step=role+" operations";
+        await liveChecks(role,ssr);
+      }
       const context = await browser.newContext({serviceWorkers:"block"});
       await context.addCookies([...jar].map(([name,value])=>({name,value,url:origin,secure:true})));
       const page = await context.newPage();
@@ -131,13 +243,18 @@ try {
         const req=route.request();
         return [origin,url].includes(new URL(req.url()).origin) && ["GET","HEAD"].includes(req.method())?route.continue():route.abort();
       });
-      for(const path of role==="teacher"?paths:["/"+role,"/teacher"]){
+      for(const path of role==="teacher"?paths:role==="student"?["/student",...paths]:["/parent","/teacher"]){
         step=role+" "+path;
         const res=await page.goto(origin+path,{waitUntil:"domcontentloaded",timeout:45000});
-        const denied=role!=="teacher"&&path==="/teacher";
+        const denied=role!=="teacher"&&path.startsWith("/teacher");
         if(denied && res.status()===200)
           await page.waitForURL(u=>u.origin===origin&&u.pathname==="/account",{timeout:12000}).catch(()=>{});
         const dest=new URL(page.url()).pathname;
+        if(path==="/account?portal=teacher"){
+          const agreements=await page.getByText("مراجعة اتفاقيات أجر الحصص",{exact:true}).count();
+          check(role==="teacher"?agreements===1:agreements===0,"account isolation");
+          console.log(role,"account scope verified");
+        }
         const heading=await page.locator("h1").count();
         const errors=await page.getByText(/تعذر تحميل|حدث خطأ|Application error|Internal Server Error/).count();
         let fit=true;
@@ -158,6 +275,7 @@ try {
   console.log("stopped",step);
   process.exitCode=1;
 } finally {
+  if(!parentOnly&&ids.teacher)try{await clearFile();}catch{console.log("check file cleanup");process.exitCode=1;}
   if(ids.parent && ids.student)try{linkSyntheticPair(false);}catch{console.log("verify unlink");process.exitCode=1;}
   for(const [role,id] of Object.entries(ids)){
     if(parentOnly&&role!=="parent")continue;

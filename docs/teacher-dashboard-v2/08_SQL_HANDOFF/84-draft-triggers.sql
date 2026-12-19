@@ -1,0 +1,1 @@
+select c.relname,t.tgname,p.proname from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_proc p on p.oid=t.tgfoid where c.relnamespace='public'::regnamespace and c.relname in ('courses','teacher_profiles','course_editions','remedial_classes','remedial_activity') and not t.tgisinternal;
