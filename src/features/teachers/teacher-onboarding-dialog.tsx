@@ -32,7 +32,7 @@ export function TeacherOnboardingDialog({ application, subjects, grades }: {
   const label = application ? "استكمال قبول المدرس" : "إنشاء حساب مدرس";
   return (
     <Dialog defaultOpen={!!application} onOpenChange={(open) => {
-      if (!open && application) router.replace("/admin/teachers", { scroll: false });
+      if (!open && application) router.replace("/admin/people?tab=teacher", { scroll: false });
     }}>
       <DialogTrigger asChild><Button type="button" className="ms-auto min-h-11">{label}</Button></DialogTrigger>
       <DialogContent dir="rtl" className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:max-w-2xl sm:p-6">

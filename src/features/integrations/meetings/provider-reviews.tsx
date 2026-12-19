@@ -14,7 +14,7 @@ async function approve(form: FormData) {
   "use server";
   if (!(await getAccount())?.roles.includes("admin")) redirect("/account");
   const provider = String(form.get("provider"));
-  const failed = "/admin/approvals?message=provider-error";
+  const failed = "/admin/schedule?message=provider-error";
   if (!Object.hasOwn(names, provider) || form.get("confirm") !== "yes") redirect(failed);
   try {
     meetingHost(provider as Provider);
@@ -25,9 +25,9 @@ async function approve(form: FormData) {
     p_provider: provider, p_reason: form.get("reason"),
   });
   if (saved?.data !== true) redirect(failed);
-  revalidatePath("/admin/approvals");
+  revalidatePath("/admin/schedule");
   revalidatePath("/teacher/sessions");
-  redirect("/admin/approvals?message=provider-pending");
+  redirect("/admin/schedule?message=provider-pending");
 }
 
 export async function ProviderReviews({ message }: { message?: string }) {

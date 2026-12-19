@@ -5,11 +5,11 @@ import { timestamp } from "./workspace";
 
 type Row={id:string;actor:string;learner?:string;title?:string;kind:keyof typeof operationLabels;at:string;reviewed?:string;
   body:string;recommendation?:string;decision:boolean|null;reply?:string;obligations?:{groups:number;classes:number;sessions:number;unpaid:number}};
-export async function OperationHistory({view,student,resource,kind}:{view:"admin"|"teacher"|"family"|"executor";student?:string;resource?:string;kind?:Row["kind"]}){
+export async function OperationHistory({view,student,resource,kind,service}:{view:"admin"|"teacher"|"family"|"executor";student?:string;resource?:string;service?:boolean;kind?:Row["kind"]}){
   const db=await sessionClient();
   const result=await db?.rpc("operation_history",{p_view:view,p_student:student??null,p_resource:resource??null});
   if(!Array.isArray(result?.data)) return <p role="status">تعذر تحميل سجل المتابعة.</p>;
-  const rows:Row[]=result.data.filter((r:Row)=>!kind||r.kind===kind);
+  const rows:Row[]=result.data.filter((r:Row)=>service ? !["termination","inquiry","recommend","excuse"].includes(r.kind) : !kind||r.kind===kind);
   if(!rows.length&&view!=="admin") return null;
   return <section className="soft-card space-y-3 p-4">
     <h2 className="font-bold">{view==="admin"?"مراجعة الطلبات والقرارات":view==="family"?"تقارير وملاحظات الطالب":"سجل المتابعة والردود"}</h2>
@@ -31,5 +31,5 @@ export async function OperationHistory({view,student,resource,kind}:{view:"admin
 export async function AdminOperations(){
   const rules=await (await sessionClient())?.rpc("followup_rules");
   return <>{rules?.data&&<section className="soft-card p-4"><OperationForm policy={rules.data}/></section>}
-    <OperationHistory view="admin"/></>;
+    <OperationHistory view="admin" service/></>;
 }

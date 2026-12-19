@@ -1,3 +1,5 @@
+import { TeacherReviews } from "@/features/teachers/teacher-reviews";
+import { EditionWorkspace } from "@/features/catalog/edition-workspace";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, ownerClient } from "@/lib/supabase/server";
@@ -176,6 +178,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
           ) : <p className="text-muted-foreground">مفيش مقررات منشورة في المسار ده حاليًا.</p>}
         </section>
       }
+      {showReview && <><EditionWorkspace admin /><TeacherReviews admin area="content" /></>}
       {showReview && (
         <section className="space-y-3" aria-labelledby="review-title">
           <h2 id="review-title" className="text-lg font-bold">المقررات قيد المراجعة حسب حالة الفهرس</h2>

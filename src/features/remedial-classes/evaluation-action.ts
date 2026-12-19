@@ -28,6 +28,6 @@ export async function updateEvaluation(_:string,form:FormData){
    result=await db.rpc("exam_release",{p_attempt:field("id")});
  }
  if(!result||result.error||result.data===false)return "failed";
- for(const path of ["/teacher/remedial-classes","/admin/approvals","/student/exams","/parent/progress","/student/progress"])revalidatePath(path);
+ for(const path of ["/teacher/remedial-classes","/admin/remedial-classes","/student/exams","/parent/progress","/student/progress"])revalidatePath(path);
  return "saved";
 }

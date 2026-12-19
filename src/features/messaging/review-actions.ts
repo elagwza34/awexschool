@@ -18,6 +18,6 @@ export async function reviewMessage(_: ReviewResult, form: FormData): Promise<Re
     : await db.rpc("review_held_message",{p_id:id,p_reason:reason,p_allow:action==="read"?null:action==="allow"});
   if (result.error || !result.data) return { note: "تعذر إتمام الإجراء. تحقق من التفويض وحالة الرسالة." };
   if (action === "read") return { id, note:"تم تسجيل الاطلاع.", content: result.data };
-  revalidatePath("/admin/approvals");
+  revalidatePath("/admin/service");
   return { note: "تم تسجيل القرار." };
 }

@@ -50,7 +50,7 @@ export function IntakeSummary({records,id,accepted,labels}:{records:RecordRow[];
   return <section className="grid gap-2 rounded-xl border p-3 text-sm">
     {Object.entries(extraFields).map(([key,label])=>details[key]&&<p key={key}>{label} · {details[key]}</p>)}
     <p>{Array.isArray(details.availability)&&details.availability.join("، ")}</p>
-    {additional.map(row=><p key={row.subject}>تخصص إضافي مطلوب · {labels.get(row.subject)} · {row.grades.map(id=>labels.get(id)).join("، ")} · يحتاج اعتمادًا مستقلًا</p>)}
+    {additional?.map(row=><p key={row.subject}>تخصص إضافي مطلوب · {labels.get(row.subject)} · {row.grades.map(id=>labels.get(id)).join("، ")} · يحتاج اعتمادًا مستقلًا</p>)}
     <div>{["photo","cv"].map(key=>details[key]&&<Evidence key={key} kind="application" id={id} item={key} label={key==="photo"?"الصورة":"السيرة الذاتية"}/>)}</div>
     {review&&<p>تقييم المقابلة · {review.details.interview}</p>}
     {accepted&&!review&&<IntakeForm id={id} kind="review" label="إتاحة الاتفاقية وطلب المستندات">

@@ -47,7 +47,6 @@ export function dashboardLinks(role: DashboardRole) {
 const administrativeGroups = [
   { label: "الإدارة العامة", links: [
     { href: "/admin", label: "نظرة عامة" },
-    { href: "/admin/approvals", label: "الطلبات والموافقات" },
     { href: "/admin/people", label: "إدارة المستخدمين" },
   ] },
   { label: "الإدارة التعليمية", links: [
@@ -85,8 +84,8 @@ export function adminNavigationDomains(roles: readonly string[]) {
 }
 
 export const adminRelatedSections: Record<string, string> = {
-  "/admin/teacher-applications": "/admin/approvals",
-  "/admin/group-requests": "/admin/approvals",
+  "/admin/teacher-applications": "/admin/people",
+  "/admin/group-requests": "/admin/groups",
   "/admin/teachers": "/admin/people",
   "/admin/finance": "/finance",
   "/exams": "/exam-management",
@@ -107,6 +106,7 @@ export const liveDashboardPaths = new Set([
   "/exam-management",
   ...dashboardRoles.flatMap(({ role }) => dashboardLinks(role).map(({ href }) => href)),
   ...administrativeGroups.flatMap(({ links }) => links.map(({ href }) => href)),
+  "/admin/approvals",
   "/admin/search",
   "/customer-service/remedial-classes",
   "/support/remedial-classes",

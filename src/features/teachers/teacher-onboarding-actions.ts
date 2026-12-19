@@ -47,7 +47,7 @@ export async function onboardTeacher(applicationId: string | null, _previous: st
       p_application: applicationId, p_email: email, p_profile: profile,
     });
     if (error || typeof data !== "string" || !uuid.test(data)) return "يتعذّر تفعيل حساب المتقدم. راجع حالة الطلب والحساب.";
-    redirect(`/admin/teachers?message=added&created=${data}`);
+    redirect(`/admin/people?tab=teacher&message=added&created=${data}`);
   }
 
   const owner = ownerClient();
@@ -62,7 +62,7 @@ export async function onboardTeacher(applicationId: string | null, _previous: st
       ? "البريد مربوط بحساب موجود بالفعل." : "تعذّر إنشاء حساب المدرس.";
   }
   const userId = data.user.id;
-  const destination = `/admin/teachers?message=added&created=${userId}`;
+  const destination = `/admin/people?tab=teacher&message=added&created=${userId}`;
   const result = await client.rpc("complete_teacher_onboarding", {
     p_user: userId, p_application: applicationId, p_profile: profile,
   });

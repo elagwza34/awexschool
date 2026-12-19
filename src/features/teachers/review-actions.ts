@@ -62,6 +62,6 @@ export async function processReview(_:string,form:FormData){
    }
  }
  if(!result?.data||result.error)return "failed";
- for(const path of ["/admin/approvals","/account","/teacher/courses","/teacher/finance","/teacher/remedial-classes","/finance"])revalidatePath(path);
+ for(const path of ["/admin/people","/admin/catalog","/account","/teacher/courses","/teacher/finance","/teacher/remedial-classes","/finance"])revalidatePath(path);
  return "saved";
 }

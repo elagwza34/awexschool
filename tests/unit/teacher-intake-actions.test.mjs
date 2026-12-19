@@ -331,7 +331,7 @@ test("admin acceptance is persisted through the JWT RPC before redirect", async 
 
   await assert.rejects(
     () => actions.reviewTeacherApplication(applicationId, form({ status: "accepted" })),
-    new RegExp(`redirect:/admin/teachers\\?application=${applicationId}`),
+    new RegExp(`redirect:/admin/people\\?tab=teacher&view=applications&application=${applicationId}`),
   );
 
   assert.deepEqual(globalThis.__teacherSessionCalls, [true]);
@@ -347,7 +347,7 @@ test("admin rejection is persisted through the JWT RPC before redirect", async (
 
   await assert.rejects(
     () => actions.reviewTeacherApplication(applicationId, form({ status: "rejected" })),
-    /redirect:\/admin\/teacher-applications$/,
+    /redirect:\/admin\/people\?tab=teacher&view=applications$/,
   );
 
   assert.deepEqual(session.calls.filter(([name]) => name === "rpc"), [[
@@ -376,7 +376,7 @@ test("onboarding delegates active-role verification to the canonical RPC and use
 
   await assert.rejects(
     () => onboardTeacher(applicationId, "", applicationForm({ email: "teacher@example.com", grades: ["primary-1"] })),
-    /redirect:\/admin\/teachers\?message=added&created=/,
+    /redirect:\/admin\/people\?tab=teacher&message=added&created=/,
   );
 
   assert.deepEqual(globalThis.__teacherSessionCalls, [true]);
@@ -404,7 +404,7 @@ test("administrator onboarding reuses an accepted applicant account without call
   reset({ session, currentAccount: account(["admin"]) });
   await assert.rejects(
     () => onboardTeacher(applicationId, "", applicationForm({ email: "applicant@example.test", password: "", grades: ["primary-1"] })),
-    /redirect:\/admin\/teachers\?message=added&created=/,
+    /redirect:\/admin\/people\?tab=teacher&message=added&created=/,
   );
   const [, rpc, payload] = session.calls.find(([name]) => name === "rpc");
   assert.equal(rpc, "complete_verified_teacher_applicant");
@@ -461,7 +461,7 @@ test("onboarding preserves ambiguous-failure and successful-profile compensation
     });
     reset({ session, owner, currentAccount: account(["admin"]) });
     const pending = onboardTeacher(null, "", application);
-    if (scenario.redirect) await assert.rejects(pending, /redirect:\/admin\/teachers\?message=added&created=/);
+    if (scenario.redirect) await assert.rejects(pending, /redirect:\/admin\/people\?tab=teacher&message=added&created=/);
     else assert.match(await pending, scenario.deleted ? /حاول مرة تانية/ : /راجع دليل الحسابات/);
     assert.equal(owner.calls.some(([name]) => name === "auth.admin.deleteUser"), scenario.deleted);
     assert.equal(owner.calls.some(([name, table]) => name === "from" && table === "teacher_profiles"), false);

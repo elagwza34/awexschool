@@ -158,7 +158,7 @@ function buildPending(input: {
       title: "اعتماد المعلمين",
       description: "طلبات تدريس بانتظار المراجعة",
       count: input.teachers,
-      href: "/admin/teacher-applications?filter=pending",
+      href: "/admin/people?tab=teacher&view=applications&filter=pending",
       tone: "warning",
     },
     {
@@ -336,7 +336,7 @@ async function loadActivity(client: SupabaseClient): Promise<ActivityItem[] | nu
       description: "طلب تدريس جديد",
       entity: record.full_name,
       at: record.created_at,
-      href: "/admin/teacher-applications",
+      href: "/admin/people?tab=teacher&view=applications",
     });
   }
   for (const row of groups.data ?? []) {

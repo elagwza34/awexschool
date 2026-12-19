@@ -64,7 +64,7 @@ function destination(notice: Notice, roles: string[]) {
     return roles.includes("parent")?"/parent/progress"+student:"/student/progress";
   }
   if(notice.event_type==="group_allocated") return roles.includes("teacher")?"/teacher/groups":"/student/courses";
-  if(notice.event_type==="schedule_request") return "/admin/approvals";
+  if(notice.event_type==="schedule_request") return "/admin/schedule";
   if(notice.event_type==="schedule_reply") return "/teacher/sessions";
   if(notice.event_type==="schedule_cancelled") return "/student/schedule";
   if (roles.includes("teacher")) {
@@ -80,7 +80,7 @@ function destination(notice: Notice, roles: string[]) {
   }
   if (notice.thread_id) return conversationHref({ thread: notice.thread_id });
   if (notice.event_type === "support_reply" && notice.source_id) return conversationHref({ ticket: notice.source_id });
-  if (notice.event_type === "teacher_application") return roles.includes("admin") ? "/admin/teacher-applications" : "/account/teacher";
+  if (notice.event_type === "teacher_application") return roles.includes("admin") ? "/admin/people?tab=teacher&view=applications" : "/account/teacher";
   if (notice.event_type.startsWith("finance_")) return dashboardFor(roles) === "/student" ? "/account#payments" : "/finance";
   if (notice.event_type.startsWith("exam_")) return examDestination(roles) ?? detail;
   const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));

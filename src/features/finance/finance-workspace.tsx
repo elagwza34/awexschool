@@ -1,3 +1,5 @@
+import { OperationHistory } from "@/features/teachers/operation-history";
+import { TeacherReviews } from "@/features/teachers/teacher-reviews";
 
 import { SettlementQueue } from "./settlement-queue";
 import { TransferStatement } from "./transfer-statement";
@@ -342,7 +344,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       {/* Operations Tab (Staff) */}
       {activeTab === "operations" && roles.includes("admin") && <><TermForm admin packages={[]}/><SettlementQueue /></>}
       {activeTab === "operations" && roles.includes("admin") && <PeriodReconciliation />}
-      {activeTab === "operations" && roles.includes("admin") && <TransferStatement admin />}
+      {activeTab === "operations" && roles.includes("admin") && <><TransferStatement admin /><TeacherReviews admin area="destination" /><OperationHistory view="admin" kind="inquiry" /></>}
       {activeTab === "operations" && operations.length > 0 && (
         <section className="space-y-5">
           <div className="soft-card space-y-3 p-4">

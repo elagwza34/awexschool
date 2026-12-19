@@ -101,11 +101,13 @@ export async function LiveOperationsSection({
   role,
   section,
   requestedLearner,
+  reviews,
   children,
 }: {
   role: Role;
   section: Section;
   requestedLearner?: string | string[];
+  reviews?: ReactNode;
   children?: ReactNode;
 }) {
   const account = await getAccount();
@@ -491,6 +493,7 @@ export async function LiveOperationsSection({
           ? "مستحقات المدرسين"
           : labels[section]}
       </Title>
+      {reviews}
 
       {role === "parent" && section === "schedule" && requestedLearner !== undefined && (
         <Link className="inline-flex min-h-11 items-center text-primary underline" href="/parent/schedule">جدول كل الأبناء</Link>

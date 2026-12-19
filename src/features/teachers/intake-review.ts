@@ -42,7 +42,7 @@ export async function recordIntake(_:string,form:FormData){
   }
   const result=await owner.from("teacher_intake_records").insert({kind,actor,reference,details,files});
   if(result.error)return "لم يتم الحفظ. حدّث الصفحة وراجع حالة الطلب.";
-  for(const path of ["/account","/teachers/apply","/account/teacher","/admin/teacher-applications"])revalidatePath(path);
+  for(const path of ["/account","/teachers/apply","/account/teacher","/admin/people"])revalidatePath(path);
   return "تم الحفظ.";
 }
 

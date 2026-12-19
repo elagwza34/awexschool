@@ -104,7 +104,7 @@ function buildPending(): PendingRequest[] {
       title: "اعتماد المعلمين",
       description: "طلبات تدريس بانتظار المراجعة",
       count: 5,
-      href: "/admin/teacher-applications?filter=pending",
+      href: "/admin/people?tab=teacher&view=applications&filter=pending",
       tone: "warning",
     },
     {
@@ -219,7 +219,7 @@ function buildManagement(range: RangeKey): ManagementCard[] {
 
 function buildActivity(): ActivityItem[] {
   return [
-    { id: "a1", description: "طلب تدريس جديد", entity: "سارة أحمد", at: "منذ 12 دقيقة", href: "/admin/teacher-applications" },
+    { id: "a1", description: "طلب تدريس جديد", entity: "سارة أحمد", at: "منذ 12 دقيقة", href: "/admin/people?tab=teacher&view=applications" },
     { id: "a2", description: "مجموعة تعليمية جديدة", entity: "الصف الثالث الثانوي", at: "منذ ساعة", href: "/admin/groups" },
     { id: "a3", description: "حساب جديد", entity: "محمد علي", at: "منذ 3 ساعات", href: "/admin/people" },
     { id: "a4", description: "تغيير حالة حساب", entity: "حساب 8f2a1c", at: "أمس", href: "/admin/people" },

@@ -132,11 +132,11 @@ export async function reviewTeacherApplication(id: string, form: FormData) {
   const account = client ? await readTeacherSessionAccount(client) : null;
   if (!client || !account?.roles.some((role) => role === "owner" || role === "admin")) redirect("/account");
   const status = field(form, "status");
-  if (!uuid.test(id) || (status !== "accepted" && status !== "rejected")) redirect("/admin/teacher-applications?status=failed");
+  if (!uuid.test(id) || (status !== "accepted" && status !== "rejected")) redirect("/admin/people?tab=teacher&view=applications&status=failed");
 
   const { data, error } = await client.rpc("review_teacher_application_as_admin", {
     p_application: id, p_status: status,
   });
-  if (error || data !== true) redirect("/admin/teacher-applications?status=failed");
-  redirect(status === "accepted" ? `/admin/teachers?application=${id}` : "/admin/teacher-applications");
+  if (error || data !== true) redirect("/admin/people?tab=teacher&view=applications&status=failed");
+  redirect(status === "accepted" ? `/admin/people?tab=teacher&view=applications&application=${id}` : "/admin/people?tab=teacher&view=applications");
 }

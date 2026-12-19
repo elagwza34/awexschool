@@ -39,16 +39,18 @@ test("admin receives administrative links and the proxy enforces the admin bound
   assert.equal(routeAccessRedirect("/admin", { authenticated: true, roles: ["owner"] }), "/?message=denied");
 });
 
-test("the administrative sidebar has five ordered groups and nineteen unique admin destinations", () => {
+test("the administrative sidebar has five ordered groups and eighteen unique admin destinations", () => {
   const groups = adminNavigationDomains(["admin"]);
   assert.deepEqual(groups.map(({ label, links }) => [label, links.length]), [
-    ["الإدارة العامة", 3], ["الإدارة التعليمية", 8], ["الإدارة المالية", 1],
+    ["الإدارة العامة", 2], ["الإدارة التعليمية", 8], ["الإدارة المالية", 1],
     ["التواصل والعمليات", 2], ["الرقابة والإدارة", 5],
   ]);
   const routes = groups.flatMap(({ links }) => links.map(({ href }) => href));
-  assert.equal(new Set(routes).size, 19);
+  assert.equal(new Set(routes).size, 18);
+  assert.ok(!routes.includes("/admin/approvals"));
+  assert.ok(liveDashboardPaths.has("/admin/approvals"));
   assert.ok(!routes.includes("/notifications"));
-  assert.deepEqual(routes.slice(5, 8), ["/admin/groups", "/admin/remedial-classes", "/admin/schedule"]);
+  assert.deepEqual(routes.slice(4, 7), ["/admin/groups", "/admin/remedial-classes", "/admin/schedule"]);
   assert.ok(routes.every((href) => liveDashboardPaths.has(href)));
 });
 

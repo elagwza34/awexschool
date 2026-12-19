@@ -1,3 +1,5 @@
+import { OperationHistory } from "@/features/teachers/operation-history";
+import { Evaluations } from "@/features/remedial-classes/evaluations";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
@@ -244,5 +246,6 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
         <button name="granted" value="1" className={button}>منح</button><button name="granted" value="0" className={button}>سحب</button>
       </form>
     </details>}
+    {role === "admin" && account.roles.includes("admin") && <><Evaluations view="admin" /><OperationHistory view="admin" kind="recommend" /></>}
   </main>;
 }

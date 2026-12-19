@@ -15,20 +15,21 @@ export async function extraGrades(){
  return (rows.data as Entry[]).filter(r=>r.accepted).map(r=>({id:"@"+r.id,name:r.grade_name+" · "+r.subject_name}));
 }
 
-export async function TeacherReviews({admin=false}:{admin?:boolean}){
+export async function TeacherReviews({admin=false,area}:{admin?:boolean;area?:"specialization"|"destination"|"content"}){
  const db=await sessionClient();
  if(!db)return null;
+ const include = (kind: typeof area) => !area || area === kind;
  const [spec,pay,work,docs,grades,subjects]=await Promise.all([
-   db.rpc("specialization_history",{p_admin:admin}),db.rpc("destination_history",{p_admin:admin}),
-   db.rpc("production_history",{p_admin:admin}),admin?null:db.rpc("qualification_files",{p_admin:false}),
+   include("specialization") ? db.rpc("specialization_history",{p_admin:admin}) : null, include("destination") ? db.rpc("destination_history",{p_admin:admin}) : null,
+   include("content") ? db.rpc("production_history",{p_admin:admin}) : null,admin?null:db.rpc("qualification_files",{p_admin:false}),
    admin?null:db.from("grades").select("id,name,stage_id"),admin?null:db.from("subjects").select("id,name")
  ]);
- const ids=admin&&Array.isArray(pay.data)?pay.data.map(row=>row.id):[];
+ const ids=admin&&Array.isArray(pay?.data)?pay.data.map(row=>row.id):[];
  const proofs=ids.length?await ownerClient()?.from("teacher_intake_records").select("reference,details").eq("kind","destination").in("reference",ids):null;
  const allowed=Object.keys(channels).filter(c=>process.env.TEACHER_DESTINATION_CHANNELS?.split(",").includes(c));
  const evidence:{key:string;approved:boolean}[]=Array.isArray(docs?.data)?docs.data.filter((f:{approved:boolean})=>f.approved):[];
  return <section className="soft-card grid min-w-0 gap-4 break-words p-4">
-  <h2 className="font-bold">التخصصات وإنتاج المحتوى ووسائل الاستلام</h2>
+  <h2 className="font-bold">{area ? {specialization:"طلبات التخصص", content:"اعتماد إنتاج المحتوى", destination:"اعتماد وسائل استلام المستحقات"}[area] : "التخصصات وإنتاج المحتوى ووسائل الاستلام"}</h2>
   {!admin&&<>{evidence.length?<ReviewForm mode="specialization" label="طلب تخصص إضافي">
    <label>المرحلة والصف<select name="grade" required className="field">{grades?.data?.map(g=><option key={g.id} value={g.id}>{g.stage_id} · {g.name}</option>)}</select></label>
    <label>المادة<select name="subject" required className="field">{subjects?.data?.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
@@ -42,6 +43,7 @@ export async function TeacherReviews({admin=false}:{admin?:boolean}){
    <label>معرّف الاستلام فقط دون رقم بطاقة أو كلمة مرور<input className="field" dir="ltr" type="password" autoComplete="off" required name="destination" minLength={8} maxLength={100}/></label>
   </ReviewForm>:<p>تغيير وسيلة الاستلام ينتظر تهيئة الوسائل والتشفير.</p>}</>}
   {([["specialization",spec],["content",work],["destination",pay]] as const).map(([kind,res])=>{
+   if(!res)return null;
    if(!Array.isArray(res.data))return <p key={kind} role="status">تعذر تحميل سجل {kind==="content"?"الإنتاج":kind==="destination"?"الاستلام":"التخصصات"}.</p>;
    return (res.data as Entry[]).map(r=>{
     const status=kind==="content"?r.approved:r.accepted;

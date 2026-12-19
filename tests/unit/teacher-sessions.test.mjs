@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const read = path => readFileSync(new URL("../../src/" + path, import.meta.url), "utf8");
 
 test("teacher account management retains onboarding without academic assignment or profile review", () => {
-  const source = read("app/(portals)/admin/teachers/page.tsx");
+  const source = read("dashboards/admin/pages/teacher-accounts.tsx");
   assert.match(source,/TeacherOnboardingDialog/);
   assert.match(source,/AdminTeachersRoster/);
   assert.doesNotMatch(source,/assignCourseTeacher|ProfileReviewQueue|learning_groups/);

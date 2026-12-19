@@ -8,7 +8,7 @@ async function verify(form:FormData){
   const saved=await (await sessionClient(true))?.rpc("verify_qualification",{
     p_name:form.get("key"),p_reason:form.get("reason"),p_approved:form.get("decision")==="yes"
   });
-  redirect("/admin/approvals?message="+(saved?.data?"qualification-saved":"qualification-error"));
+  redirect("/admin/people?tab=teacher&view=reviews&message="+(saved?.data?"qualification-saved":"qualification-error"));
 }
 
 type DocumentRow={teacher:string;key:string;approved:boolean|null;reason:string|null};

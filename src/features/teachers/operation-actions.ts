@@ -13,7 +13,8 @@ export async function saveOperation(_:string,form:FormData) {
     const result=await db.rpc("recommend_excuse",{p_id:form.get("id"),p_note:form.get("body")});
     if(!result.data||result.error)return "failed";
     revalidatePath("/teacher/attendance");
-    revalidatePath("/admin/approvals");
+    revalidatePath("/admin", "layout");
+    revalidatePath("/finance");
     return "saved";
   }
   const number=(key:string)=>form.get(key)?Number(form.get(key)):null;
@@ -26,6 +27,6 @@ export async function saveOperation(_:string,form:FormData) {
     p_body:form.get("body"),p_token:form.get("token")
   });
   if(response.error||!response.data) return "failed";
-  for(const path of ["/teacher","/admin/approvals","/account","/student","/parent"]) revalidatePath(path,"layout");
+  for(const path of ["/teacher","/admin","/finance","/account","/student","/parent"]) revalidatePath(path,"layout");
   return "saved";
 }

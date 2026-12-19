@@ -10,7 +10,7 @@ async function approve(form:FormData) {
   "use server";
   if(!(await getAccount())?.roles.includes("admin")) redirect("/account");
   const client=await sessionClient(true);
-  const path="/admin/approvals?message=";
+  const path="/admin/groups?tab=allocation&message=";
   const booking=String(form.get("booking")??"");
   const orders=form.getAll("order").map(String);
   const slots:Record<string,{day?:number;time?:string}>={};
@@ -31,7 +31,7 @@ async function approve(form:FormData) {
         :null;
   revalidatePath("/account");
   revalidatePath("/finance");
-  revalidatePath("/admin/approvals");
+  revalidatePath("/admin/groups");
   revalidatePath("/teacher","layout");
   revalidatePath("/admin/groups");
   revalidatePath("/student/courses");

@@ -1,3 +1,5 @@
+import { AdminRules } from "@/features/attendance/admin-rules";
+import { OperationHistory } from "@/features/teachers/operation-history";
 import { getAccount } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { AttendanceKPIGrid } from "@/features/attendance/components/AttendanceKPIGrid";
@@ -12,6 +14,7 @@ import { loadReports } from "@/features/attendance/lib/reports-data";
 import Link from "next/link";
 
 const tabs = [
+  { key: "rules", label: "قواعد الحضور والأعذار" },
   { key: "sessions", label: "الحصص" },
   { key: "students", label: "الطلاب" },
   { key: "teachers", label: "المدرسون" },
@@ -28,7 +31,7 @@ export const dynamic = "force-dynamic";
 export default async function AttendancePage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; period?: string; page?: string; q?: string; group?: string }>;
+  searchParams: Promise<{ message?: string; tab?: string; period?: string; page?: string; q?: string; group?: string }>;
 }) {
   const account = await getAccount();
   if (!account?.roles.some((r) => r === "admin" || r === "owner")) {
@@ -181,6 +184,11 @@ export default async function AttendancePage({
           error={teachersResult.error}
         />
       )}
+
+      {tab === "rules" && <>
+        <AdminRules message={params.message} />
+        <OperationHistory view="admin" kind="excuse" />
+      </>}
 
       {tab === "reports" && (
         <AttendanceReportsPanel

@@ -1,17 +1,12 @@
 import Link from "next/link";
-import { TeacherApplicationTime } from "@/features/teachers/teacher-application-time";
+import { TeacherApplications } from "./teacher-applications";
+import { TeacherAccounts } from "./teacher-accounts";
 import { ProfileReviewQueue } from "@/features/teachers/profile-review";
-import { EditionWorkspace } from "@/features/catalog/edition-workspace";
 import { GroupAllocation } from "@/features/enrollments/group-allocation";
 import { ChatReviewQueue } from "@/features/messaging/review-queue";
-import { AdminRules } from "@/features/attendance/admin-rules";
-import {Evaluations} from "@/features/remedial-classes/evaluations";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
-import { AdminOperations } from "@/features/teachers/operation-history";
-import { Recordings } from "@/features/integrations/meetings/recordings";
+import { AdminOperations, OperationHistory } from "@/features/teachers/operation-history";
 import { ServiceControls } from "@/features/support/service-controls";
-import { SessionRequests } from "@/features/sessions/session-requests";
-import { ProviderReviews } from "@/features/integrations/meetings/provider-reviews";
 import { Qualifications } from "@/features/teachers/qualification-review";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -19,7 +14,6 @@ import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { DeleteUserControl } from "@/dashboards/admin/components/delete-user-control";
 import { AccountStatusControl } from "@/dashboards/admin/components/account-status-control";
 import { AdminTabNav } from "@/dashboards/admin/components/admin-tab-nav";
-import { AdminTeachersRoster, teacherAccountSelect, type TeacherAccount } from "@/features/teachers/admin-teachers-roster";
 import { teacherNavLinks } from "@/features/teachers/admin-teachers-nav";
 import { AddUserDialog } from "@/dashboards/admin/components/add-user-dialog";
 import { formatCount, formatMinorCurrency } from "@/dashboards/admin/components/overview/format";
@@ -77,7 +71,7 @@ const structureTabs = [
 
 type Item = { id: string; label: string; detail?: string; href?: string; userId?: string; tab?: string; status?: string; reviewGroup?: boolean };
 
-export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string; view?: string; saved?: string };
+export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string; view?: string; application?: string; created?: string; filter?: string; status?: string; saved?: string };
 
 export default async function AdministrationModule({ module, searchParams }: {
   module: "approvals" | "people" | "structure" | "groups" | "attendance" | "service" | "system" | "search";
@@ -125,12 +119,22 @@ export default async function AdministrationModule({ module, searchParams }: {
     const boxes = [
       { id: "review", title: "مقررات قيد المراجعة", value: formatCount(review?.count ?? null), href: "/admin/catalog?tab=review" },
       { id: "dues", title: "إجمالي مستحقات المدرسين", value: formatMinorCurrency(duesMinor), href: "/finance" },
-      { id: "teachers", title: "طلبات المدرسين", value: formatCount(teacherApps?.count ?? null), href: "/admin/teacher-applications?filter=pending" },
+      { id: "teachers", title: "طلبات المدرسين", value: formatCount(teacherApps?.count ?? null), href: "/admin/people?tab=teacher&view=applications&filter=pending" },
       { id: "enrollments", title: "طلبات الالتحاق", value: formatCount(enrollments?.count ?? null), href: "/admin/catalog?tab=enrollments" },
       { id: "groups", title: "طلبات الانضمام للمجموعات", value: formatCount(groupRequests?.count ?? null), href: "/admin/group-requests" },
       { id: "remedial", title: "طلبات الانضمام لفصول التقوية", value: formatCount(remedialMembers?.count ?? null), href: "/admin/remedial-classes" },
     ];
+    const reviewLinks = [
+      ["/admin/people?tab=teacher&view=reviews", "الملفات والمؤهلات والتخصصات"],
+      ["/admin/people?tab=teacher&view=cooperation", "إنهاء التعاون"],
+      ["/admin/groups?tab=allocation", "توزيع الطلاب"],
+      ["/admin/schedule", "الحصص والمزودون والتسجيلات"],
+      ["/admin/attendance?tab=rules", "قواعد الحضور والأعذار"],
+      ["/admin/service", "المحادثات والشكاوى والمتابعة"],
+      ["/finance?tab=operations", "وسائل الاستلام والاستفسارات المالية"],
+    ];
     custom = (
+      <>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-3">
         {boxes.map((box) => (
           <li key={box.id} className="min-w-0">
@@ -145,6 +149,10 @@ export default async function AdministrationModule({ module, searchParams }: {
           </li>
         ))}
       </ul>
+      <nav aria-label="مراجعات الأقسام" className="flex flex-wrap gap-2">
+        {reviewLinks.map(([href, label]) => <Link className="rounded-lg border bg-white px-4 py-3 text-sm font-semibold hover:bg-secondary" key={href} href={href}>{label}</Link>)}
+      </nav>
+      </>
     );
   } else if (module === "people") {
     title = "إدارة المستخدمين";
@@ -152,84 +160,22 @@ export default async function AdministrationModule({ module, searchParams }: {
     links = directoryTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/people?tab=" + key }));
     activeLink = "tab-" + tab.key;
     if (tab.key === "teacher") {
-      const view = ["accounts", "applications", "finance"].includes(query.view ?? "")
-        ? (query.view as string)
-        : "accounts";
-      const innerNav = (
-        <AdminTabNav
-          label="أقسام إدارة المدرسين"
-          items={teacherNavLinks
-            .filter((link) => link.id !== "finance")
-            .map((link) => ({ ...link, href: `/admin/people?tab=teacher&view=${link.id}` }))}
-          active={view}
-        />
+      const view = teacherNavLinks.find(item => item.id === query.view)?.id ?? "accounts";
+      custom = (
+        <div className="min-w-0 space-y-4">
+          <AdminTabNav label="أقسام إدارة المدرسين" items={teacherNavLinks} active={view} />
+          {view === "applications" ? <TeacherApplications searchParams={searchParams} /> :
+            view === "reviews" ? <>
+              {query.message === "invalid-review" && <p role="alert">تعذر حفظ القرار. تحقق من سبب الرفض وحالة الطلب.</p>}
+              {query.message === "reviewed" && <p role="status">تم تسجيل قرار المراجعة.</p>}
+              <ProfileReviewQueue />
+              <Qualifications admin message={query.message} />
+              <TeacherReviews admin area="specialization" />
+            </> : view === "cooperation" ? <OperationHistory view="admin" kind="termination" /> :
+            view === "finance" ? <Link href="/finance?tab=operations">عرض المستحقات</Link> :
+            <TeacherAccounts searchParams={searchParams} />}
+        </div>
       );
-      if (view === "applications") {
-        const apps = await privileged?.from("teacher_applications")
-          .select("id,full_name,email,status,created_at").eq("status", "pending")
-          .order("created_at", { ascending: false }).range(start, start + pageSize);
-        failed = !apps || Boolean(apps.error);
-        more = (apps?.data?.length ?? 0) > pageSize;
-        custom = (
-          <div className="space-y-4">
-            {innerNav}
-            {apps?.data?.length ? (
-              <ul className="divide-y rounded-lg border bg-white">
-                {apps.data.map((app) => (
-                  <li key={app.id} className="p-4">
-                    <Link href={`/admin/teacher-applications?application=${app.id}`} className="font-semibold underline">
-                      {app.full_name}
-                    </Link>
-                    <TeacherApplicationTime createdAt={app.created_at} />
-                    <p className="text-sm text-muted-foreground">
-                      {app.email} · {statuses[app.status] ?? app.status}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted-foreground">مفيش طلبات تقديم.</p>
-            )}
-          </div>
-        );
-      } else if (view === "finance") {
-        const teachers = await privileged?.from("profiles").select(teacherAccountSelect)
-          .eq("account_roles.role_code", "teacher").order("display_name")
-          .overrideTypes<TeacherAccount[], { merge: false }>();
-        failed = !teachers || Boolean(teachers.error);
-        const roster = teachers?.data ?? [];
-        custom = (
-          <div className="space-y-4">
-            {innerNav}
-            <div className="soft-card p-4">
-              <p className="mb-3 text-sm text-muted-foreground">عرض مستحقات المدرسين والمحاسبة المالية.</p>
-              <ul className="divide-y">
-                {roster.map((teacher) => (
-                  <li key={teacher.user_id} className="flex items-center justify-between gap-3 py-2">
-                    <span className="font-semibold">{teacher.teacher_profiles?.full_name ?? teacher.display_name}</span>
-                    <Link href="/finance" className="text-sm text-primary underline">عرض المستحقات</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        );
-      } else {
-        let read = privileged?.from("profiles").select(teacherAccountSelect)
-          .eq("account_roles.role_code", "teacher").order("display_name");
-        if (term) read = read?.ilike("display_name", pattern);
-        const [teachers, grades] = await Promise.all([
-          read?.overrideTypes<TeacherAccount[], { merge: false }>(),
-          session?.from("grades").select("id,name").order("stage_id").order("position"),
-        ]);
-        failed = !teachers || Boolean(teachers.error);
-        custom = (
-          <div className="space-y-4">
-            {innerNav}
-            <AdminTeachersRoster teachers={teachers?.data ?? []} grades={grades?.data ?? []} manage />
-          </div>
-        );
-      }
     } else if (tab.key === "archived") {
       let read = privileged?.from("profiles")
         .select("user_id,display_name,status,created_at,account_roles(role_code)")
@@ -283,14 +229,17 @@ export default async function AdministrationModule({ module, searchParams }: {
     );
   } else if (module === "groups") {
     title = "المجموعات التعليمية";
-    const tab = query.tab === "requests" ? "requests" : "groups";
+    const tab = query.tab === "allocation" ? "allocation" : query.tab === "requests" ? "requests" : "groups";
     links = [
       { id: "groups", href: "/admin/groups", label: "المجموعات" },
       { id: "requests", href: "/admin/groups?tab=requests", label: "طلبات الانضمام" },
     ];
-    activeLink = tab === "requests" ? "requests" : "groups";
+    links.push({ id: "allocation", href: "/admin/groups?tab=allocation", label: "توزيع الطلاب" });
+    activeLink = tab;
     showSearch = false;
-    if (tab === "requests") {
+    if (tab === "allocation") {
+      custom = <GroupAllocation message={query.message} />;
+    } else if (tab === "requests") {
       const result = await privileged?.from("group_join_requests")
         .select("id,status,fee_minor,created_at,expires_at,reviewed_at,learning_groups(name),student:profiles!group_join_requests_student_id_fkey(display_name)")
         .order("created_at", { ascending: false }).order("id").range(start, start + pageSize);
@@ -391,7 +340,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-bold">{title}</h1>
       <div className="flex items-center gap-2">
-        {module === "people" && (
+        {module === "people" && query.tab !== "teacher" && (
           <AddUserDialog
             defaultRole={query.tab && ["student", "parent", "teacher", "admin"].includes(query.tab) ? query.tab : "student"}
           />
@@ -408,21 +357,9 @@ export default async function AdministrationModule({ module, searchParams }: {
     ) : null}
     {links.length > 0 && <AdminTabNav label="روابط القسم" items={links} active={activeLink} />}
     {module==="service"&&account.roles.includes("admin")&&<ServiceControls message={query.message}/>}
-    {module==="approvals"&&<>
-      {query.message==="invalid-review"&&<p role="alert">تعذر حفظ القرار. أدخل سبب الرفض وتحقق أن الطلب ما زال قيد المراجعة.</p>}
-      {query.message==="reviewed"&&<p role="status">تم تسجيل قرار المراجعة.</p>}
-      <ProfileReviewQueue/>
-      <GroupAllocation message={query.message}/>
-      <AdminRules message={query.message}/>
-      <AdminOperations/>
-      {account.roles.includes("admin") && <ChatReviewQueue/>}
-      <TeacherReviews admin/>
-      <Evaluations view="admin"/>
-      <Recordings admin message={query.message}/>
-      <SessionRequests admin message={query.message}/>
-      <ProviderReviews message={query.message}/>
-      <Qualifications admin message={query.message}/>
-      <EditionWorkspace admin/>
+    {module === "service" && account.roles.includes("admin") && <>
+      <ChatReviewQueue />
+      <AdminOperations />
     </>}
     {showSearch && <form action={path} className="flex flex-wrap gap-2">
       {query.tab && <input type="hidden" name="tab" value={query.tab} />}

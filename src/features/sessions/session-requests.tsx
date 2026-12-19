@@ -36,8 +36,8 @@ async function submit(data:FormData){
     :admin?await db?.rpc("review_session_request",{p_request:data.get("request"),p_action:decision,p_reply:data.get("reply")}):
     await db?.rpc("request_session_change",{p_session:data.get("session"),p_kind:data.get("kind"),p_reason:data.get("reason")});
   revalidatePath("/teacher/sessions");
-  revalidatePath("/admin/approvals");
-  redirect((admin?"/admin/approvals?message=":"/teacher/sessions?result=")+(saved?.data?"session-saved":"session-error"));
+  revalidatePath("/admin/schedule");
+  redirect((admin?"/admin/schedule?message=":"/teacher/sessions?result=")+(saved?.data?"session-saved":"session-error"));
 }
 
 export function SessionChange({id}:{id:string}){

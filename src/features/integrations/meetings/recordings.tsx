@@ -6,9 +6,9 @@ import {redirect} from "next/navigation";
 async function approve(form:FormData){
   "use server";
   const result=await (await sessionClient(true))?.rpc("approve_recording",{p_id:form.get("id"),p_allow:form.get("allow")==="yes"});
-  revalidatePath("/admin/approvals");
+  revalidatePath("/admin/schedule");
   revalidatePath("/student/schedule");
-  redirect("/admin/approvals?message="+(result?.data===true?"recording-saved":"recording-error"));
+  redirect("/admin/schedule?message="+(result?.data===true?"recording-saved":"recording-error"));
 }
 export async function Recordings({admin=false,message}:{admin?:boolean;message?:string}){
   const response=await (await sessionClient())?.rpc("session_recordings",{p_admin:admin});

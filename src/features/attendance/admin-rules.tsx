@@ -7,7 +7,7 @@ async function save(form:FormData){
   const result=await (await sessionClient(true))?.rpc("attendance_rules",{
     p_min:Number(form.get("minimum")),p_grace:Number(form.get("grace")),p_hours:Number(form.get("hours"))
   });
-  redirect("/admin/approvals?message="+(result?.data?"rules-saved":"rules-error"));
+  redirect("/admin/attendance?tab=rules&message="+(result?.data?"rules-saved":"rules-error"));
 }
 
 export async function AdminRules({message}:{message?:string}){

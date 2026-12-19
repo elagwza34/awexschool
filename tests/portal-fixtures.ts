@@ -319,6 +319,21 @@ const fixtures = createServer((request, response) => {
     response.end(JSON.stringify({user:googleUser,expires_in:3600,access_token:token,token_type:"bearer",refresh_token:"local-only",provider_token:"never-persist-this-fixture"}));
     return;
   }
+  if(portal?.role==="admin"){
+    if(path==="/rest/v1/profiles" && searchParams.get("account_roles.role_code")==="eq.teacher"){
+      responses[path]=[{user_id:attemptId,display_name:"Fixture Teacher",status:"active",teacher_profiles:{
+        full_name:"مدرس تجريبي",subjects:{name:"الرياضيات"},qualification:"بكالوريوس",experience_years:4,onboarding_details:{phone:"01000000000"}
+      }}];
+    }
+    if(path==="/rest/v1/teacher_applications"){
+      const record={details:{grades:[]},email:"fixture@example.test",created_at:"2026-12-19T15:00:00Z"};
+      responses[path]=[
+        {...record,id:attemptId,full_name:"طلب تجريبي",status:"pending"},
+        {...record,id:examId,full_name:"طلب مقبول",status:"accepted"}
+      ].filter(row=>!searchParams.has("status")||searchParams.get("status")==="eq."+row.status);
+    }
+    if(path==="/rest/v1/teacher_intake_records")responses[path]=[{reference:examId,kind:"application",details:{additional:[]}}];
+  }
   if(!portal&&!googleFixture&&path==="/rest/v1/teacher_applications") responses[path]=[];
   if(googleFixture&&path==="/rest/v1/teacher_applications"){
     const filter=searchParams.get("or");
@@ -521,6 +536,7 @@ const fixtures = createServer((request, response) => {
           order_id, booking: family[0].student_id, first_paid_item: examId, total_minor: "300", items: 2
         }));
       }
+      if (portal?.role==="admin" && action==="attendance_rules") responses[action]={minimum:75,grace:15,hours:24};
       if (moderationFixture && action === "chat_review_queue") {
         responses[action] = [{id:examId, created:"2026-12-18T09:00:00Z",has_file:false}];
       }
@@ -2096,17 +2112,30 @@ test("teacher accessibility audit for every dashboard destination",async({page,b
   } finally {teachingFixture=false;portal=undefined;}
 });
 
-test("admin retains teacher accounts and catalog without teacher workflows",async ({page,baseURL})=>{
+test("admin retains teacher accounts and reviews applications inside user management",async ({page,baseURL})=>{
   portal={role:"admin",active:true};
   try {
     await signInFixture(page,baseURL!);
     await page.goto("/admin/catalog?tab=review");
     await expect(page.getByRole("heading",{name:"إدارة المقررات"})).toBeVisible();
-    await expect(page.getByRole("region",{name:"نسخ المقررات"})).toHaveCount(0);
+    await expect(page.getByText("اعتماد إنتاج المحتوى")).toBeVisible();
     await page.goto("/admin/teachers?view=assignments");
     await expect(page.getByRole("heading",{name:"حسابات وملفات المدرسين"})).toBeVisible();
     await expect(page.locator('select[name="teacher"]')).toHaveCount(0);
-    await expect(page.getByText("طلبات تعديل الملفات المهنية")).toHaveCount(0);
+    await expect(page.getByRole("table").getByText("مدرس تجريبي")).toBeVisible();
+    await expect(page.getByRole("cell",{name:"01000000000"})).toBeVisible();
+    await page.getByRole("link",{name:"طلبات التقديم",exact:true}).click();
+    await expect(page).toHaveURL(/people[?]tab=teacher&view=applications/);
+    await expect(page.getByRole("button",{name:"قبول مبدئي"})).toBeVisible();
+    await expect(page.getByRole("button",{name:"رفض الطلب"})).toBeVisible();
+    await page.getByRole("link",{name:"المقبولة",exact:true}).click();
+    await expect(page.getByRole("button",{name:"إتاحة الاتفاقية وطلب المستندات"})).toBeVisible();
+    await expect(page.getByRole("button",{name:"قبول مبدئي"})).toHaveCount(0);
+    await expect(page.getByRole("link",{name:"استكمال إنشاء حساب المدرس"})).toHaveCount(0);
+    await page.getByRole("link",{name:"تعديلات الملف والتخصصات"}).click();
+    await expect(page.getByText("طلبات التخصص",{exact:true})).toBeVisible();
+    await page.goto("/admin/attendance?tab=rules");
+    await expect(page.getByRole("heading",{name:"سياسة الحصص الجديدة"})).toBeVisible();
     await page.goto("/admin/groups");
     await expect(page.locator('select[name="teacher"]')).toHaveCount(0);
   } finally { portal=undefined; }
@@ -2141,7 +2170,7 @@ test("administrative message review requires recorded access before a decision",
   moderationFixture=true;
   try {
     await signInFixture(page,baseURL!);
-    await page.goto("/admin/approvals");
+    await page.goto("/admin/service");
     const item=page.locator("details").filter({hasText:"رسالة قيد المراجعة"}).last();
     await item.locator("summary").first().click();
     await expect(page.getByText("تمرين مراجعة تجريبي")).toHaveCount(0);
@@ -2380,7 +2409,7 @@ test("admin checks eligibility once and submits separate alternative slots for t
   combinedFixture=true;
   try {
     await signInFixture(page,baseURL!);
-    await page.goto("/admin/approvals");
+    await page.goto("/admin/groups?tab=allocation");
     const review=page.locator("form").filter({hasText:"تحققت من أهلية الطالب"});
     await expect(review).toHaveCount(1);
     await expect(review.locator("fieldset")).toHaveCount(2);

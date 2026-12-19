@@ -49,7 +49,7 @@ export async function changeEdition(_: string, form: FormData) {
   }
   if (result.error || !result.data) return result.error?.code === "42501"
     ? "راجع صلاحيات الحساب والتفويض لهذا المقرر." : "تعذّر الحفظ. راجع بيانات النسخة وحالتها.";
-  for (const path of ["/admin/approvals", "/teacher/courses", "/courses", "/student/courses"]) revalidatePath(path);
+  for (const path of ["/admin/catalog", "/teacher/courses", "/courses", "/student/courses"]) revalidatePath(path);
   revalidatePath("/courses/[id]", "page");
   return "تم الحفظ.";
 }

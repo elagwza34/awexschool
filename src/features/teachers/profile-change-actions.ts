@@ -36,7 +36,7 @@ export async function requestProfileChange(form: FormData) {
     p_phone: String(form.get("phone") ?? "").trim(),
     p_qualification: String(form.get("qualification") ?? "").trim(),
   });
-  revalidatePath("/admin/approvals");
+  revalidatePath("/admin/people");
   revalidatePath("/account");
   redirect("/account?portal=teacher&message=profile-" + (result?.data && !result.error ? "sent" : "failed"));
 }
@@ -46,12 +46,12 @@ export async function decideProfileChange(id: string, form: FormData) {
   if (!account?.roles.includes("admin")) redirect("/account");
   const db = await sessionClient(true);
   const decision = form.get("decision");
-  if (decision !== "approve" && decision !== "reject") redirect("/admin/approvals?message=invalid-review");
+  if (decision !== "approve" && decision !== "reject") redirect("/admin/people?tab=teacher&view=reviews&message=invalid-review");
   const result = await db?.rpc("review_teacher_profile", {
     p_id: id, p_approve: decision === "approve", p_reason: String(form.get("reason") ?? "").trim() || null,
   });
-  revalidatePath("/admin/approvals");
+  revalidatePath("/admin/people");
   revalidatePath("/account");
   revalidatePath("/teachers");
-  redirect("/admin/approvals?message=" + (result?.data === true && !result.error ? "reviewed" : "invalid-review"));
+  redirect("/admin/people?tab=teacher&view=reviews&message=" + (result?.data === true && !result.error ? "reviewed" : "invalid-review"));
 }
