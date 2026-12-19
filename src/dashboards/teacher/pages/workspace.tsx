@@ -1,3 +1,5 @@
+import { Records } from "../records";
+import { GraduationCap, Inbox, Wallet, NotebookPen, ArrowLeft, ClipboardList, LibraryBig, ChartNoAxesCombined, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { OperationForm } from "@/features/teachers/operation-form";
 import { TeacherAssessments } from "@/features/exams/teacher-assessments";
@@ -26,8 +28,21 @@ export type Query = {thread?:string;ticket?:string;result?:string;group?:string;
   assess?:string;bank?:string;version?:string;attempt?:string;status?:string};
 type Section = typeof teacherNavigation[number]["id"];
 const card="soft-card min-w-0 space-y-2 break-words p-5";
-const action="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4";
-const empty=<p className={card}>لا توجد سجلات في هذا النطاق حاليًا.</p>;
+const action="ts-action";
+function Heading({icon:Icon,children}:{icon:LucideIcon;children:React.ReactNode}) {
+  return <h2 className="ts-heading"><Icon aria-hidden size={21}/>{children}</h2>;
+}
+function Empty({children}:{children:React.ReactNode}) {
+  return <div className="ts-empty"><Inbox size={48} aria-hidden/><p>{children}</p></div>;
+}
+const empty=<Empty>لا توجد سجلات في هذا النطاق حاليًا.</Empty>;
+function Balances({entries}:{entries:Earning[]}) {
+  const totals=earningTotals(entries);
+  return <dl className="ts-summary">
+    {([["قيد المراجعة",totals.pending],["متاح للتسوية",totals.available],["محجوز للصرف",totals.reserved],["مصروف فعليًا",totals.paid]] as const)
+      .map(([title,value])=><div key={title}><dt>{title}</dt><dd>{money(value)}</dd></div>)}
+  </dl>;
+}
 const unavailable=<p role="alert" className={card}>تعذر تحميل البيانات. أعد المحاولة أو تواصل مع الدعم.</p>;
 const states:Record<string,string>={published:"منشور",draft:"مسودة",pending:"قيد المراجعة",active:"نشط",scheduled:"مجدولة",completed:"مكتملة",cancelled:"ملغاة",archived:"مؤرشف",rejected:"مرفوض"};
 const grid="grid gap-4 md:grid-cols-2 xl:grid-cols-3";
@@ -37,39 +52,58 @@ function Overview({data,entries}:{data:TeacherData;entries:Earning[]|null}) {
   const {summary:m}=data;
   const now=new Date();
   const {next,today:lessons}=dailySchedule(data.sessions,now);
-  const balances=entries?earningTotals(entries):null;
+
   const metrics=[
-    ["طلاب نشطون",m.students,"progress",Users],["مقررات من تأليفي",data.courses.length,"courses",BookOpen],
+    ["طلاب نشطون",m.students,"progress",Users],["مقررات من تأليفي",data.courses.length,"courses",LibraryBig],
     ["مجموعات نشطة",m.groups,"groups",Users],["تقوية نشطة",data.classes.filter(c=>c.status==="active").length,"remedial-classes",BookOpen],
     ["حصص اليوم",lessons.length,"sessions",CalendarDays],["الحضور المسجل",attendanceRate(m),"attendance",CircleCheck],
     ["بانتظار التصحيح",m.grading,"assignments",Clock],["اختبارات قادمة",m.exams,"assignments",CalendarDays],
-    ["مستحقات قيد المراجعة",balances?money(balances.pending):"تعذر التحميل","finance",Clock],
-    ["معتمد متاح للتسوية",balances?money(balances.available):"تعذر التحميل","finance",CircleCheck],
-    ["محجوز للصرف",balances?money(balances.reserved):"تعذر التحميل","finance",Clock],
-    ["مصروف فعليًا",balances?money(balances.paid):"تعذر التحميل","finance",CircleCheck],
   ] as const;
   return <>
-    <section className="space-y-3 rounded-2xl bg-[#103e35] p-6 text-white">
+    <section className="ts-hero">
+      <div className="space-y-3">
       <h2 className="flex items-center gap-2 font-bold"><CalendarDays aria-hidden size={20}/>الحصة الأقرب</h2>
       {next?<><h3 className="text-xl font-bold">{next.title} · {next.service}</h3>
         <p>{timestamp(next.starts_at)} — {timestamp(next.ends_at)}</p>
         {Date.parse(next.starts_at)-now.getTime()<=900000?<TeacherJoin session={next.id}/>:<p>يفتح الانضمام قبل البداية بربع ساعة.</p>}</>:<p>لا توجد حصص قادمة في جدولك.</p>}
-      <Link className="inline-flex min-h-11 items-center underline" href="/teacher/sessions">عرض الجدول</Link>
+      <Link className={action} href="/teacher/sessions">عرض الجدول <ArrowLeft size={16}/></Link>
+      </div>
+      <div className="hidden rounded-2xl border border-white/30 bg-white/10 px-7 py-4 text-center sm:block">
+        <p>{now.toLocaleDateString("ar-EG",{weekday:"long",timeZone:"Africa/Cairo"})}</p>
+        <strong className="block text-4xl">{now.toLocaleDateString("ar-EG",{day:"numeric",timeZone:"Africa/Cairo"})}</strong>
+        {now.toLocaleDateString("ar-EG",{month:"long",timeZone:"Africa/Cairo"})}
+      </div>
     </section>
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{metrics.map(([label,value,path,Icon])=>
-      <Link key={label} className={card+" hover:shadow-md"} href={"/teacher/"+path}>
-        <Icon aria-hidden size={19} className="text-primary"/><span className="block text-sm">{label}</span>
-        <strong className="block text-xl">{value}</strong>
+    <div className="flex flex-wrap gap-2">
+      <Link className={action} href="/teacher/assignments"><NotebookPen size={18}/>إعداد واجب أو اختبار</Link>
+      <Link className={action} href="/teacher/attendance"><ClipboardList size={18}/>مراجعة الحضور</Link>
+      <Link className={action} href="/teacher/progress"><ChartNoAxesCombined size={18}/>تقدم الطلاب</Link>
+    </div>
+    <div className="ts-stats">{metrics.map(([label,value,path,Icon])=>
+      <Link key={label} className="soft-card" href={"/teacher/"+path}>
+        <Icon aria-hidden size={42}/><span>{label}</span><strong>{value}</strong>
       </Link>)}</div>
+    <div className="grid items-start gap-4 xl:grid-cols-2">
+      <section className={card}>
+        <Heading icon={CalendarDays}>حصص اليوم</Heading>
+        {!lessons.length&&<p>لا توجد حصص اليوم.</p>}
+        {lessons.map(s=><p key={s.id} className="border-t py-2">{s.title} · {s.service} · {timestamp(s.starts_at)} <span className="ts-pill">{sessionPhase(s,now.getTime())}</span></p>)}
+      </section>
+      <section className={card}>
+        <Heading icon={Wallet}>المستحقات المالية</Heading>
+        {entries?<Balances entries={entries}/>:unavailable}
+        <Link href="/teacher/finance" className={action}>كشف المستحقات</Link>
+      </section>
+    </div>
   </>;
 }
 
 async function Report({data,query}:{data:TeacherData;query:Query}) {
   const group=data.groups.find(g=>g.id===query.group);
   const room=data.classes.find(r=>r.id===query.room);
-  if(!query.group&&!query.room) return <div className={grid}>
+  if(!query.group&&!query.room) return <><Heading icon={ChartNoAxesCombined}>اختر المجموعة أو الفصل لعرض تقرير الطلاب</Heading><div className={grid}>
     {[...data.groups,...data.classes].map(s=><Link key={s.id} className={card} href={"/teacher/progress?"+("starts_on" in s?"room":"group")+"="+s.id}>{s.name}</Link>)}
-    {!data.groups.length&&!data.classes.length&&empty}</div>;
+    {!data.groups.length&&!data.classes.length&&<Empty>تظهر التقارير عند إسناد مجموعة أو فصل لك.</Empty>}</div></>;
   if(!group===!room || (query.group&&query.room)) return <p role="alert">هذا التقرير غير متاح لحسابك.</p>;
   const period=reportPeriod(query.from,query.to);
   const filter=<form className="flex flex-wrap items-end gap-3 print:hidden">
@@ -90,7 +124,7 @@ async function Report({data,query}:{data:TeacherData;query:Query}) {
     {!res.data.length&&empty}
     {res.data.length>0&&<ReportExport title={title} group={group?.id} room={room?.id}
       start={period.start} until={period.until}/>}
-    <div className={grid}>{res.data.map((row:LearningRecord&{name:string;id:string})=>
+    {!!res.data.length&&<Records label="بحث باسم الطالب" labels={res.data.map((r:{name:string})=>r.name)}>{res.data.map((row:LearningRecord&{name:string;id:string})=>
       <article className={card} key={row.id}><h3 className="font-bold">{row.name}</h3>
         <p>الحضور {attendanceRate(row)} · التأخير {row.late} · الغياب {row.absent}</p>
         {row.eligible>row.late+row.present+row.absent&&<p>توجد حالات غير محسوبة في النسبة.</p>}
@@ -98,7 +132,7 @@ async function Report({data,query}:{data:TeacherData;query:Query}) {
         {group&&<p>واجبات مسلّمة {row.submitted} من {row.due}</p>}
         {row.grades?.map((g,i)=><p key={i}>{g.title} · {g.score} من {g.maximum}</p>)}
         <OperationForm resource={service} student={row.id}/>
-      </article>)}</div>
+      </article>)}</Records>}
     <OperationHistory view="teacher" resource={service}/></>;
 }
 
@@ -118,17 +152,20 @@ async function Reviews({task,group}:{task:string;group?:string}) {
     </form>);
 }
 
-async function Academic({section,data,query}:{section:Section;data:TeacherData;query:Query}) {
+async function Academic({section,data:workspace,query}:{section:Section;data:TeacherData;query:Query}) {
+  let data=workspace;
   if(section==="progress") return <Report data={data} query={query}/>;
   if(section==="courses") return <><EditionWorkspace/>
     {!!data.courses.length&&<details><summary className={action}>فهرس المقررات وحالة النشر</summary>
       {data.courses.map(c=><p key={c.id}>{c.title} · {states[c.status]??"غير مصنف"}</p>)}</details>}</>;
-  if(section==="groups") return <div className={grid}>{!data.groups.length&&empty}
+  if(section==="groups") return !data.groups.length?<Empty>لا توجد مجموعات مسندة إليك حاليًا.</Empty>:
+    <Records label="بحث بالمجموعة أو المقرر" labels={data.groups.map(g=>g.name+" "+(g.course_title??""))}>
     {data.groups.map(group=><article key={group.id} className={card}>
-      <h2 className="font-bold">{group.name}</h2>
+      <Heading icon={Users}>{group.name}</Heading>
       {group.course_title&&<p>{group.course_title}</p>}
       {group.member_count!=null&&<>
         <p>{groupSchedule(group)}</p>
+        {!!group.capacity&&<progress className="w-full accent-emerald-700" aria-label="سعة المجموعة" value={group.member_count} max={group.capacity}/>}
         <p>عدد الطلاب {group.member_count} من {group.capacity}</p>
         <div className="flex flex-wrap gap-2">
           <Link className={action} href={"/teacher/sessions?group="+group.id}>حصص المجموعة</Link>
@@ -137,12 +174,13 @@ async function Academic({section,data,query}:{section:Section;data:TeacherData;q
         </div>
       </>}
       <Link className={action} href={"/teacher/progress?group="+group.id}>تقدم الطلاب</Link>
-    </article>)}</div>;
-  if(section==="remedial") return <><TeacherProposal result={query.result}/><Evaluations view="teacher"/><div className={grid}>
+    </article>)}</Records>;
+  if(section==="remedial") return <><Heading icon={GraduationCap}>المقترحات والتقييمات</Heading><TeacherProposal result={query.result}/><Evaluations view="teacher"/><div className={grid}>
     {!data.classes.length&&empty}{data.classes.map(r=><article key={r.id} className={card}>
-      <h2 className="font-bold">{r.name}</h2><p>{states[r.status]} · {r.starts_on} — {r.ends_on}</p>
+      <h2 className="font-bold">{r.name}</h2><p><span className="ts-pill" data-state={r.status}>{states[r.status]??"غير مصنف"}</span> · {r.starts_on} — {r.ends_on}</p>
       <Link className={action} href={"/teacher/progress?room="+r.id}>تقدم الطلاب</Link>
     </article>)}</div></>;
+  const allGroups=data.groups;
   if(query.group) {
     const scoped=groupContext(data,query.group);
     if(!scoped) return <p role="alert">المجموعة غير متاحة لحسابك.</p>;
@@ -155,10 +193,14 @@ async function Academic({section,data,query}:{section:Section;data:TeacherData;q
   const scope=query.group?"&group="+data.groups[0].id:"";
   if(section==="assignments") return <>
     {context}
+    <div className="flex flex-wrap gap-2">
+      <a className={action} href="#homework">الواجبات</a><a className={action} href="#exams">الاختبارات</a>
+    </div>
     {query.assess==="1"?<TeacherAssessments query={query}/>:<Link prefetch={false} className={action} href={"/teacher/assignments?assess=1"+scope}>بنك الأسئلة وإعداد الاختبارات وتصحيحها</Link>}
     {query.result==="saved"&&<p role="status">تم نشر الواجب.</p>}
     {query.result==="reviewed"&&<p role="status">تم حفظ تعليق التصحيح.</p>}
     {query.result==="invalid"&&<p role="alert">تعذر الحفظ. راجع التكليف والموعد والحقول.</p>}
+    <div id="homework"/>
     {!!data.groups.length&&<form action={publishHomework} className={card}>
       {query.group&&<input type="hidden" name="contextGroup" value={query.group}/>}
       <h2 className="font-bold">واجب جديد</h2>
@@ -177,7 +219,7 @@ async function Academic({section,data,query}:{section:Section;data:TeacherData;q
       <Link className={action} href={"/teacher/assignments?task="+t.id+scope}>مراجعة التسليمات</Link>
       {query.task===t.id&&<Reviews task={t.id} group={query.group}/>}
     </article>)}
-    <h2 className="font-bold">الاختبارات المفتوحة والقادمة</h2>{!data.exams.length&&empty}
+    <h2 id="exams" className="font-bold">الاختبارات المفتوحة والقادمة</h2>{!data.exams.length&&empty}
     {data.exams.map(t=><article className={card} key={t.id}>{t.title} · {t.service} · {timestamp(t.opens_at)} — {timestamp(t.closes_at)}</article>)}
   </>;
   const attendance=section==="attendance";
@@ -187,19 +229,31 @@ async function Academic({section,data,query}:{section:Section;data:TeacherData;q
   const history=selected?await (await sessionClient())?.rpc("teacher_attendance_history",{p_session:selected.id}):null;
   return <>
     {context}
-    <form className="flex flex-wrap items-end gap-3">
-      {query.group&&<input type="hidden" name="group" value={query.group}/>}
+    <form className="soft-card flex flex-wrap items-end gap-3 p-4">
+      {!!allGroups.length&&<label>المجموعة<select name="group" className="field" defaultValue={query.group??""}>
+        <option value="">كل المجموعات</option>{allGroups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}
       <label>تاريخ الحصة<input type="date" className="field" name="day" defaultValue={query.day}/></label>
       <button className={action}>تصفية</button><Link className={action} href={(attendance?"/teacher/attendance":"/teacher/sessions")+scope.replace("&","?")}>كل التواريخ</Link></form>
-    <p>يعرض السجل آخر ٩٣ يومًا والحصص القادمة بتوقيت القاهرة.</p>
+    {!attendance&&<div className="grid grid-cols-4 gap-2 sm:grid-cols-7">{Array.from({length:7},(_,i)=>{
+      const day=new Date(today()+"T12:00:00Z");
+      day.setUTCDate(day.getUTCDate()+i);
+      const date=localDate(day);
+      return <Link key={date} href={"/teacher/sessions?day="+date+scope} aria-current={query.day===date?"date":undefined}
+        className="rounded-xl border bg-white p-2 text-center text-sm hover:bg-emerald-50 aria-current:border-primary aria-current:bg-emerald-100">
+        {i?day.toLocaleDateString("ar-EG",{weekday:"short",timeZone:"Africa/Cairo"}):"اليوم"}
+        <strong className="block text-lg">{day.getUTCDate()}</strong>
+        {data.sessions.filter(s=>localDate(s.starts_at)===date&&s.status!=="cancelled").length} حصص
+      </Link>;
+    })}</div>}
+    <p className="text-sm text-muted-foreground">يعرض السجل آخر ٩٣ يومًا والحصص القادمة بتوقيت القاهرة.</p>
     {selected&&<TeacherReview session={selected.id} result={query.result} group={query.group} day={query.day}/>}
     {!attendance&&(query.group?<Link className={action} href="/teacher/sessions">متابعة طلبات الجدول لكل المجموعات</Link>:<SessionRequests message={query.result}/>)}
     {selected&&<section className={card}><h2 className="font-bold">سجل التعديلات · {selected.title}</h2>
       {!Array.isArray(history?.data)?unavailable:!history.data.length?empty:history.data.map((event:{student_name:string;new_status:string;marked_at:string},i:number)=>
         <p key={i}>{event.student_name} · {({present:"حاضر",absent:"غائب",late:"متأخر"} as Record<string,string>)[event.new_status]??"غير مسجل"} · {timestamp(event.marked_at)}</p>)}</section>}
-    <div className={grid}>{!rows.length&&empty}{rows.map(s=><article key={s.id} className={card}>
+    <div className={grid}>{!rows.length&&<Empty>{attendance?"لا توجد حصص مكتملة لمراجعة حضورها في هذا النطاق.":"لا توجد حصص ضمن الاختيار الحالي."}</Empty>}{rows.map(s=><article key={s.id} className={card}>
       <h2 className="font-bold">{s.title} · {s.service}</h2><p>{timestamp(s.starts_at)} — {timestamp(s.ends_at)}</p>
-      <p>{sessionPhase(s,now)} {s.substitute&&"· أنت بديل لهذه الحصة فقط"}</p>
+      <p><span className="ts-pill" data-state={s.status}>{sessionPhase(s,now)}</span> {s.substitute&&"· أنت بديل لهذه الحصة فقط"}</p>
       {s.pending&&<p>{s.pending==="change"?"تعديل الموعد قيد المراجعة":s.pending==="cancel"?"طلب الإلغاء قيد المراجعة":"الاعتذار واختيار البديل قيد المراجعة"}</p>}
       {s.status==="scheduled"&&!s.pending&&!s.substitute&&Date.parse(s.ends_at)>now&&<SessionChange id={s.id}/>}
       {s.status==="scheduled"&&!s.pending&&Date.parse(s.ends_at)<=now&&<FinishSession id={s.id}/>}
@@ -221,10 +275,11 @@ export async function TeacherWorkspace({section,query}:{section:Section;query:Qu
   const entries:Earning[]|null=Array.isArray(ledger?.data)?ledger.data:null;
   const data:TeacherData|null=result?.data?.summary?result.data:null;
   const {ticket,thread}=conversationSelection(query);
-  return <main id="main-content" tabIndex={-1} dir="rtl" className="dashboard-width space-y-5 py-6">
-    <h1 className="text-2xl font-bold">{section==="overview"?"لوحة المدرس":teacherNavigation.find(item=>item.id===section)?.label}</h1>
+  return <main id="main-content" tabIndex={-1} dir="rtl" data-area={section} className="dashboard-width space-y-5 py-6">
+    <h1 className="sr-only print:not-sr-only">{section==="overview"?"لوحة المدرس":teacherNavigation.find(item=>item.id===section)?.label}</h1>
     {messaging?<MessageWorkspace key={ticket??thread??section} roles={account.roles} supportOnly={section==="help"} ticketId={ticket} threadId={thread}/>:
     section==="finance"?(!entries?unavailable:<>
+      <section className={card}><Heading icon={Wallet}>ملخص المستحقات</Heading><Balances entries={entries}/></section>
       <TeacherAgreements result={query.result}/>
       <TransferStatement />
       <p>كشف القيود المسجلة، بما فيها القيود التاريخية. المعتمد غير المصروف {money(outstanding(entries))}</p>

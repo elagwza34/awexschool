@@ -18,7 +18,10 @@ export function OperationForm({resource,student,id,kind,policy,recommendation}:P
   const label=policy?"مؤشرات المتابعة":id?"مراجعة الطلب":kind?operationLabels[kind]:"ملاحظة أو تقرير أو ترشيح";
   return <details className="my-2">
     <summary className="cursor-pointer py-2 font-semibold">{label}</summary>
-    <form className="grid gap-2 py-2" action={submit} onChange={()=>{token.current="";}}>
+    <form className="grid gap-2 py-2" action={submit}
+      onSubmit={event=>{
+        if(kind==="termination"&&!id&&!window.confirm("إرسال طلب إنهاء التعاون إلى الإدارة للمراجعة؟")) event.preventDefault();
+      }} onChange={()=>{token.current="";}}>
       {policy?<><input type="hidden" name="policy" value="1"/>
         <p>اقترح المتابعة عند انخفاض النسبة عن الحد. اترك الحقل فارغًا لتعطيله. لا تنتج التوصية تسجيلًا تلقائيًا.</p>
         {(["attendance","homework","exam"] as const).map((name,i)=><label key={name}>{["الحضور","تسليم الواجبات","نتيجة كل اختبار منشور"][i]} ٪

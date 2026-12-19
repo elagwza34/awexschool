@@ -249,12 +249,12 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
       <aside className="soft-card flex min-h-[28rem] flex-col gap-4 p-4">
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold">صندوق المحادثات</h2>
+            <h2 className="text-base font-bold">{supportOnly?"طلبات الدعم":"صندوق المحادثات"}</h2>
             {unreadTotal > 0 && <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">{unreadLabel(unreadTotal)} غير مقروء</span>}
           </div>
           <label className="grid gap-1">
             <span className="text-sm font-semibold">بحث</span>
-            <input type="search" className="field" placeholder="ابحث باسم المحادثة..." value={filter} onChange={(event) => { setFilter(event.target.value); setVisibleCount(conversationPageSize); }} />
+            <input type="search" className="field" aria-label={supportOnly?"بحث في الطلبات":"بحث في المحادثات"} placeholder={supportOnly?"ابحث بعنوان الطلب...":"ابحث باسم المحادثة..."} value={filter} onChange={(event) => { setFilter(event.target.value); setVisibleCount(conversationPageSize); }} />
           </label>
           <div className="flex flex-wrap gap-2">
             {filters.map((item) => (

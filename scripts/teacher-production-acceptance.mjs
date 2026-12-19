@@ -15,6 +15,7 @@ const admin = createClient(url, secret, {auth:{persistSession:false, autoRefresh
 const paths = ["","/courses","/groups","/remedial-classes","/sessions","/attendance","/assignments","/progress","/finance","/inbox","/help"].map(s=>"/teacher"+s).concat("/account?portal=teacher");
 const roles = ["teacher","student","parent"];
 const [mode, run] = process.argv.slice(2);
+const visual=mode==="teacher-only"&&["before","after"].includes(process.argv[4])?process.argv[4]:null;
 check(/^[0-9a-f-]{36}$/.test(run) && ["preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
 const connected=mode==="connected";
 const file = "test-results/qa-"+run+".json";
@@ -249,7 +250,7 @@ try {
         check(parentOnly?linked.data?.length===0:linked.data?.length===1 && linked.data[0].student_id===ids.student,"linked");
         console.log(parentOnly?"disabled learner hidden":"active learner visible");
       }
-      if(!parentOnly){
+      if(!parentOnly&&!visual){
         step=role+" operations";
         await liveChecks(role,ssr);
       }
@@ -259,6 +260,10 @@ try {
       const page = await context.newPage();
       await page.route("**/*",route=>{
         const req=route.request();
+        const target=new URL(req.url());
+        const isInboxRead=visual && target.origin===url && req.method()==="POST" &&
+          ["/rest/v1/rpc/messaging_thread_list","/rest/v1/rpc/messaging_contact_list","/rest/v1/rpc/messaging_tickets"].includes(target.pathname);
+        if(isInboxRead)return route.continue();
         return [origin,url].includes(new URL(req.url()).origin) && ["GET","HEAD"].includes(req.method())?route.continue():route.abort();
       });
       for(const path of role==="teacher"?paths:role==="student"?["/student",...paths]:["/parent","/teacher"]){
@@ -276,14 +281,65 @@ try {
         const heading=await page.locator("h1").count();
         const errors=await page.getByText(/تعذر تحميل|حدث خطأ|Application error|Internal Server Error/).count();
         let fit=true;
-        for(const width of [375,1440]){
+        if(visual)check(res.status()===200&&dest===path.split("?")[0]&&heading>0,"capture scope");
+        for(const width of visual?[375,768,1024,1440,1920]:[375,1440]){
           await page.setViewportSize({width,height:900});
+          if(visual){
+            await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+            const index=String(paths.indexOf(path)+1).padStart(2,"0");
+            if(visual==="after"){
+              const menu=page.getByRole("navigation",{name:"أقسام لوحة المدرس"});
+              const toggle=page.getByRole("button",{name:"فتح القائمة"});
+              if(width<1024){
+                await toggle.click({timeout:6000});
+                await page.locator("dialog.ts-rail[open]").waitFor({timeout:3000});
+                check(await page.evaluate(()=>document.activeElement.closest("dialog")!==null),"dialog focus");
+              }
+              check(await menu.getByRole("link").count()===12,"teacher links");
+              check(await menu.locator('[aria-current="page"]').count()===1,"current page");
+              check(await page.locator('summary[aria-label^="الإشعارات"]:visible').count()===1,"canonical bell");
+              if(width<1024){
+                await page.keyboard.press("Escape");
+                check(await toggle.evaluate(el=>document.activeElement===el),"restore focus");
+              }
+              if(width===375){
+                const bell=page.locator('summary[aria-label^="الإشعارات"]:visible');
+                await bell.click();
+                check(await bell.evaluate(el=>el.parentElement.open),"notifications");
+                await bell.click();
+                if(index==="12"){
+                  for(const summary of await page.locator(".ts-settings>details>summary").all()){
+                    await summary.click();
+                    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"account fit");
+                    await summary.click();
+                  }
+                }
+                if(index==="10"||index==="11"){
+                  const field=page.locator('main input[type=search]').first();
+                  await field.fill("QA",{timeout:4000});
+                  await field.fill("");
+                }
+                await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+              }
+            }
+            if(visual==="after" && [375,1440].includes(width)){
+              const {default:AxeBuilder}=await import("@axe-core/playwright");
+              const scan=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
+              console.log("axe",index,width,JSON.stringify(scan.violations.map(v=>[v.id,v.nodes.length,v.nodes[0].target])));
+            }
+            const metrics=await page.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.dir,Array.from(document.querySelectorAll('[aria-current=page]')).filter(e=>e.getClientRects().length).length]);
+            console.log(index,width,...metrics);
+            if([375,1440].includes(width)){
+              await page.screenshot({path:`docs/teacher-dashboard-v2/ui-ux-review/screenshots/${visual}/${index}-${width}.png`,fullPage:true,animations:"disabled",mask:[page.getByText(/@example\.com/i),page.locator('input[type="email"]')],maskColor:"#b4c3ba"});
+            }
+          }
           fit &&= await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
         }
         const pass=denied?(dest==="/account"||[401,403].includes(res.status())):
           res.status()===200&&dest===path.split("?")[0]&&heading>0&&!errors&&fit;
         console.log(step,res.status(),dest,{heading,errors,fit,pass});
         if(!pass)process.exitCode=1;
+        if(visual)console.log("alerts",await page.locator("main [role=alert]:visible").count());
         if(denied)check(pass,"route scope");
       }
       await context.close();
@@ -297,7 +353,7 @@ try {
     const removed=await materials.remove([fileKey()]);
     observe("private lesson removed",!removed.error&&(await materials.exists(fileKey())).data===false);
   }catch{console.log("verify lesson cleanup");process.exitCode=1;}
-  if(!parentOnly&&ids.teacher)try{await clearFile();}catch{console.log("check file cleanup");process.exitCode=1;}
+  if(!visual&&!parentOnly&&ids.teacher)try{await clearFile();}catch{console.log("check file cleanup");process.exitCode=1;}
   if(ids.parent && ids.student)try{linkSyntheticPair(false);}catch{console.log("verify unlink");process.exitCode=1;}
   for(const [role,id] of Object.entries(ids)){
     if(parentOnly&&role!=="parent")continue;

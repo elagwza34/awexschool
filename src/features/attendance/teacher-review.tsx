@@ -30,6 +30,11 @@ export async function TeacherReview({session,result,group,day}:{session:string;r
   if(!Array.isArray(rows?.data)) return <p>لا يتوفر كشف حضور معتمد لهذه الحصة.</p>;
   return <section className="soft-card space-y-3 p-4">
     <h2 className="font-bold">مراجعة الحضور</h2>
+    <dl className="ts-summary">
+      {Object.entries({present:"حاضر",late:"متأخر",absent:"غائب",excused:"بعذر",pending:"غير محسوم"}).map(([key,label])=>
+        <div key={key}><dt>{label}</dt><dd>{rows.data.filter((r:{reviewed:string|null;status:string|null})=>
+          (r.reviewed&&r.status?r.status:"pending")===key).length}</dd></div>)}
+    </dl>
     <OperationHistory view="executor" resource={session} kind="excuse"/>
     {rows.data.some((r:{reviewed:string|null})=>!r.reviewed)&&<p role="status">الكشف غير مكتمل. نسبة الحضور مؤقتة حتى حسم السجلات المتبقية.</p>}
     {result==="marked"&&<p role="status">تم حفظ المراجعة.</p>}

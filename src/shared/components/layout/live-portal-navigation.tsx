@@ -1,4 +1,5 @@
 "use client";
+import { TeacherShell } from "@/dashboards/teacher/teacher-shell";
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -161,6 +162,8 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
     </div>;
   }
 
+  if (current.role === "teacher") return <TeacherShell name={name} notifications={notifications}>{children}</TeacherShell>;
+
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
   return <div className="min-w-0">
     <div className="border-b bg-white">
@@ -174,8 +177,8 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
       </div>
     </div>
 
-    <MobileDashboardNavigation links={links} active={activeLink?.href} allWidths={current.role==="teacher"} />
-    {current.role!=="teacher" && <div className="hidden border-b bg-white lg:block">
+    <MobileDashboardNavigation links={links} active={activeLink?.href} />
+    <div className="hidden border-b bg-white lg:block">
       <nav aria-label="أقسام لوحة التحكم" className="dashboard-width flex flex-wrap items-start gap-4 py-3">
         {domains.map((domain) => (
           <Link key={domain.label} href={domain.links[0].href}
@@ -184,7 +187,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
               domain === activeDomain && "bg-accent text-primary")}>{domain.label}</Link>
         ))}
       </nav>
-    </div>}
+    </div>
     {activeDomain && activeDomain.links.length > 1 && (
       <div className="hidden border-b bg-white lg:block">
         <nav aria-label={activeDomain.label} className="dashboard-width flex flex-wrap gap-x-4">

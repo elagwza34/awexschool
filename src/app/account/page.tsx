@@ -111,7 +111,7 @@ export default async function AccountPage({
             <div className="min-w-0"><dt className="text-sm text-muted-foreground">البريد الإلكتروني</dt><dd className="mt-1 break-all font-semibold"><bdi>{account.user.email ?? "—"}</bdi></dd></div>
             <div className="min-w-0"><dt className="text-sm text-muted-foreground">الأدوار</dt><dd className="mt-1 font-semibold">{account.roles.map((role) => labels[role] ?? role).join("، ") || "لم يُحدد دور"}</dd></div>
           </dl>
-          {!isOwner && <div className="flex flex-wrap gap-2">
+          {!isOwner && (accountRole!=="teacher"||account.roles.length>1) && <div className="flex flex-wrap gap-2">
             {dashboardRoles.filter(({ role }) => account.roles.includes(role)).map(({ role, label }) => (
               <Button asChild key={role} variant="outline"><Link href={dashboardFor([role])}>{label}</Link></Button>
             ))}
@@ -157,18 +157,36 @@ export default async function AccountPage({
               )}
             </section>
           )}
+          {accountRole==="teacher"&&<h2 className="ts-heading">أمان الحساب</h2>}
           {(account.roles.includes("teacher")||isOwner)&&<Link className="inline-flex min-h-11 items-center underline" href="/account/mfa">إدارة تطبيق المصادقة</Link>}
           {isOwner&&typeof policy?.data==="boolean"&&<SecurityPolicy mandatory={policy.data}/>}
           {accountRole === "student" && <FinanceWorkspace embedded />}
           {accountRole === "teacher" && account.roles.includes("teacher") && <>
-            <TeacherReviews/>
-            <OperationForm resource={account.user.id} kind="termination"/>
-            <OperationHistory view="teacher" kind="termination"/>
-            <OperationHistory view="teacher" kind="complaint"/>
-            <Availability result={hours} />
-            <Link href="/teacher/finance" className="inline-flex min-h-11 items-center underline">مراجعة اتفاقيات أجر الحصص</Link>
-            <ProfileChangeForm userId={account.user.id} />
-            <Qualifications/>
+            <div className="ts-settings space-y-3">
+              <details className="soft-card p-4">
+                <summary>الملف التعليمي وطلبات التعديل</summary>
+                <ProfileChangeForm userId={account.user.id} />
+              </details>
+              <details className="soft-card p-4">
+                <summary>التخصصات والمؤهلات والمستندات</summary>
+                <Qualifications/>
+              </details>
+              <details className="soft-card p-4" open={!!hours}>
+                <summary>التوفر الأسبوعي</summary>
+                <Availability result={hours} />
+              </details>
+              <details className="soft-card p-4">
+                <summary>الاتفاقيات المالية وطلبات المراجعة</summary>
+                <Link href="/teacher/finance" className="ts-action">مراجعة اتفاقيات أجر الحصص</Link>
+                <TeacherReviews/>
+              </details>
+              <details className="soft-card p-4">
+                <summary>متابعة الشكاوى وإنهاء التعاون</summary>
+                <OperationHistory view="teacher" kind="complaint"/>
+                <OperationForm resource={account.user.id} kind="termination"/>
+                <OperationHistory view="teacher" kind="termination"/>
+              </details>
+            </div>
           </>}
           {account.roles.includes("teacher") && <div className="flex flex-wrap items-center gap-3"><span>الحساب نشط</span><Link className="inline-flex min-h-11 items-center text-primary underline" href="/reset-password">إعادة تعيين كلمة المرور</Link></div>}
           <form action={signOut}><Button variant="outline">تسجيل الخروج</Button></form>

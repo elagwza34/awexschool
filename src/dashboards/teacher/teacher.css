@@ -1,0 +1,98 @@
+.teacher-shell {
+  --ink:#163d36;
+  --line:#dae6e1;
+  display:flex;
+  align-items:flex-start;
+  min-height:100dvh;
+  background:#f5f8f7;
+  color:#213e38;
+  line-height:1.7;
+}
+.teacher-shell .ts-rail {
+  width:min(254px,88vw);
+  height:100dvh;
+  max-height:none;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  background:white;
+  border-inline-end:1px solid var(--line);
+  color:var(--ink);
+  padding:0 14px 18px;
+}
+aside.ts-rail {position:sticky;top:0;flex:none}
+dialog.ts-rail {margin:0;inset:0 0 auto auto}
+dialog.ts-rail::backdrop {background:#092b28a6}
+body:has(dialog.ts-rail[open]) {overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+  dialog.ts-rail[open]{animation:ts-in .19s ease-out}
+  @keyframes ts-in {from{transform:translateX(100%)}}
+  .teacher-shell a {transition:color .15s, background-color .15s, box-shadow .15s}
+}
+.ts-brand,.ts-bar,.ts-rail nav a {display:flex;align-items:center;gap:12px}
+.ts-brand {height:74px;padding-inline:8px;border-bottom:1px solid var(--line);font-size:18px}
+.ts-rail section h2 {font-size:13px;font-weight:700;color:#587069;margin:17px 12px 5px}
+.ts-rail nav a {padding:8px 13px;min-height:45px;border-radius:11px;font-size:15px;font-weight:650;margin-block:2px}
+.ts-rail nav a:hover {background:#edf7f2}
+.ts-rail nav a[aria-current] {background:#14634e;color:white;box-shadow:0 3px 9px #0a45351c}
+.ts-bar {position:sticky;top:0;z-index:25;background:white;min-height:74px;border-bottom:1px solid var(--line);padding:9px clamp(12px,2.5vw,40px);font-size:20px}
+.teacher-shell :is(.ts-brand,.ts-bar)>button {width:44px;height:44px;flex:none;border-radius:12px;background:#eff6f3;padding:10px}
+.teacher-shell main.dashboard-width {width:100%;max-width:1450px;margin-inline:auto;padding:clamp(16px,2.4vw,36px);overflow-wrap:anywhere;min-width:0}
+.teacher-shell :is(button,summary,select) {cursor:pointer}
+.teacher-shell summary {min-height:44px;align-content:center;color:var(--ink)}
+.teacher-shell :disabled {cursor:not-allowed;opacity:.65}
+.teacher-shell :focus-visible {outline:3px solid #1476b1;outline-offset:2px}
+.teacher-shell main :is(input,select,textarea,form,label,fieldset,article,.grid>*) {min-width:0;max-width:100%}
+.teacher-shell main :is([id],:focus) {scroll-margin-top:90px}
+.teacher-shell main .field {background:white;min-height:44px;margin-top:5px;border-color:#aabfb7}
+.teacher-shell main .soft-card {background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 9px #06392905}
+.teacher-shell main details.soft-card[open]>summary {margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.teacher-shell main [role=alert] {color:#91282d;background:#fff2f2;border-radius:10px;padding:12px}
+.teacher-shell main p[role=status] {background:#e3f5ec;color:#075538;padding:12px;border-radius:10px}
+.ts-heading {display:flex;align-items:center;gap:9px;font-size:18px;font-weight:750;color:var(--ink)}
+.ts-heading svg {color:#168266}
+.ts-action {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px;font-weight:bold;border-radius:10px;background:#e8f5ee;color:#145c49;padding:8px 14px}
+.ts-action:hover {background:#d4eedf}
+button.ts-action {background:#17614c;color:white}
+button.ts-action:hover {background:#103e35}
+.ts-empty {grid-column:1/-1;display:grid;justify-items:center;gap:10px;padding:36px 16px;text-align:center;background:white;border:1px dashed #bdd2ca;border-radius:16px;color:#48635a}
+.ts-empty svg {color:#24775d;background:#edf7f2;padding:10px;border-radius:16px}
+.ts-hero {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:clamp(18px,2vw,30px);border-radius:20px;background:radial-gradient(circle at 9% 120%,#20765b 0 23%,transparent 23.2%),linear-gradient(115deg,#13634e,#103e35);color:white}
+.ts-hero a {background:white}
+.ts-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ts-stats>a {padding:16px;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;color:#47645b;font-size:14px}
+.ts-stats>a:hover {border-color:#73af99!important}
+.ts-stats strong {color:#143b32;font-size:20px}
+.ts-stats svg {grid-row:span 2;color:#17614c;background:#def5e9;padding:10px;border-radius:14px}
+.ts-stats a:nth-child(4n+2) svg {color:#2c609d;background:#eaf3ff}
+.ts-stats a:nth-child(4n+3) svg {color:#9b5009;background:#fff2dc}
+.ts-stats a:nth-child(4n) svg {color:#644b94;background:#f0ecff}
+.ts-summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;font-variant-numeric:tabular-nums}
+.ts-summary dt{font-size:14px;color:#506a62}
+.ts-summary dd{font-weight:bold}
+.ts-pill {display:inline-block;padding:3px 11px;border-radius:20px;background:#edf3f9;color:#30587a;font-size:14px;font-weight:bold}
+.ts-pill[data-state=completed],.ts-pill[data-state=published],.ts-pill[data-state=active]{background:#ddf6e8;color:#17583e}
+.ts-pill[data-state=pending],.ts-pill[data-state=review]{background:#fff3da;color:#874807}
+.ts-pill[data-state=rejected],.ts-pill[data-state=cancelled]{background:#feecec;color:#902934}
+.teacher-shell main table {width:100%;font-size:14px;text-align:start}
+.teacher-shell main :is(th,td){padding:10px;border-bottom:1px solid var(--line);text-align:start}
+.teacher-shell main th {background:#edf5f0}
+.teacher-shell .ts-settings>details>summary {font-weight:bold}
+.teacher-shell .ts-settings>details:has([role=alert])>summary {color:#902934}
+@media(max-width:1200px){
+  .ts-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .teacher-shell main[data-area] aside.soft-card {min-height:0}
+  .teacher-shell main[data-area] div.grid:has(>aside.soft-card) {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+  .ts-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ts-stats>a {grid-template-columns:1fr;padding:12px;gap:4px}
+  .ts-bar {min-height:64px;font-size:16px;gap:6px}
+  .teacher-shell main .field {font-size:16px}
+  .teacher-shell main .soft-card {padding:14px}
+  .teacher-shell main form>label {width:100%}
+  .teacher-shell main input[type=date] {width:100%;appearance:none}
+}
+@media print {
+  .teacher-shell {display:block;background:white}
+  .teacher-shell .ts-bar,.teacher-shell .ts-rail {display:none}
+}

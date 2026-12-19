@@ -33,10 +33,12 @@ export async function TeacherProposal({result}:{result?:string}){
     <details className="soft-card p-4"><summary className="cursor-pointer font-bold">اقتراح فصل تقوية</summary>
       <form action={propose} className="mt-4 grid gap-3 sm:grid-cols-2">
         <input type="hidden" name="id" value={randomUUID()}/>
+        <h3 className="font-bold sm:col-span-2">بيانات الفصل</h3>
         <label>اسم الفصل<input name="name" className="field" required minLength={3} maxLength={120}/></label>
         <label>الصف<select name="grade" className="field" required>{grades.data.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
         <label>نوع الفصل<select name="mode" className="field"><option value="individual">فردي</option><option value="group">جماعي</option></select></label>
-        <label>الأهداف<textarea name="goals" className="field" required maxLength={2000}/></label>
+        <h3 className="border-t pt-3 font-bold sm:col-span-2">المحتوى وفترة التدريس المقترحة</h3>
+        <label className="sm:col-span-2">الأهداف<textarea name="goals" className="field" required maxLength={2000}/></label>
         <label className="sm:col-span-2">خطة التدريس<textarea name="plan" className="field" required maxLength={2000}/></label>
         <label>البداية<input name="start" type="date" className="field" required/></label>
         <label>النهاية<input name="end" type="date" className="field" required/></label>

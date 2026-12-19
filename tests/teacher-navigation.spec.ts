@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { sessionTest as test } from "./portal-fixtures";
 import AxeBuilder from "@axe-core/playwright";
-// Horizontal navigation cases run in teacher-guest-preview.spec.ts using the isolated role session.
+// Responsive sidebar coverage lives in teacher-guest-preview.spec.ts.
 
 test("teacher sections navigate independently and preserve browser history", async ({
   page,
@@ -11,7 +11,7 @@ test("teacher sections navigate independently and preserve browser history", asy
     page.getByRole("link", { name: "مراجعة التسليمات", exact: true }),
   ).toHaveCount(0);
   const nav = page.getByRole("navigation", {
-    name: "أقسام لوحة التحكم",
+    name: "أقسام لوحة المدرس",
     exact: true,
   });
   await nav.getByRole("link", { name: "مقرراتي", exact: true }).click();

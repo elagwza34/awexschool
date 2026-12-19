@@ -106,7 +106,17 @@ for (const [role, dashboard] of Object.entries(acceptanceRoutes)) {
           await page.setViewportSize({ width, height: 900 });
           await expect(page.getByLabel(/^الإشعارات/)).toBeVisible();
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-          if (width < 1024) {
+          if (role === "teacher") {
+            const trigger = page.getByRole("button", {name:"فتح القائمة"});
+            if (width < 1024) await trigger.click();
+            const menu = page.getByRole("navigation",{name:"أقسام لوحة المدرس"});
+            await expect(menu.getByRole("link")).toHaveCount(12);
+            await expect(menu.locator('[aria-current="page"]')).toHaveCount(1);
+            if (width < 1024) {
+              await page.keyboard.press("Escape");
+              await expect(trigger).toBeFocused();
+            }
+          } else if (width < 1024) {
             const nav = page.getByRole("navigation", { name: "أقسام لوحة التحكم", exact: true });
             await expect(nav).toHaveCSS("white-space", "nowrap");
           }

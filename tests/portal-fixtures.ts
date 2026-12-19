@@ -1897,7 +1897,7 @@ test("a student sees refund decisions and requests only an amount within the ava
 });
 
 for (const width of [375, 768, 1440]) {
-  test(`teacher pages use horizontal top navigation at ${width}px`, async ({
+  test(`teacher pages use RTL side navigation at ${width}px`, async ({
     page, baseURL,
   }) => {
     test.setTimeout(120000);
@@ -1911,14 +1911,11 @@ for (const width of [375, 768, 1440]) {
     page.on("pageerror", (error) => errors.push(error.message));
     for (const section of teacherSections) {
       expect((await page.goto(section.href))?.status()).toBe(200);
-      await expect(
-        page.getByRole("navigation", { name: "القائمة الجانبية", exact: true }),
-      ).toHaveCount(0);
-      await expect(
-        page.getByRole("button", { name: "فتح قائمة اللوحة", exact: true }),
-      ).toHaveCount(0);
+      const trigger = page.getByRole("button",{name:"فتح القائمة"});
+      if(width<1024) await trigger.click();
+      else await expect(trigger).toBeHidden();
       const nav = page.getByRole("navigation", {
-        name: "أقسام لوحة التحكم",
+        name: "أقسام لوحة المدرس",
         exact: true,
       });
       await expect(nav.getByRole("link")).toHaveCount(teacherSections.length);
@@ -1927,13 +1924,18 @@ for (const width of [375, 768, 1440]) {
         exact: true,
       });
       await expect(active).toHaveAttribute("aria-current", "page");
+      await active.scrollIntoViewIfNeeded();
       await expect(active).toBeInViewport();
       const positions = await nav
         .getByRole("link")
         .evaluateAll((links) =>
           links.map((link) => link.getBoundingClientRect().top),
         );
-      expect(new Set(positions).size).toBe(1);
+      expect(new Set(positions).size).toBe(teacherSections.length);
+      if(width<1024){
+        await page.keyboard.press("Escape");
+        await expect(trigger).toBeFocused();
+      }
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
         section.href,

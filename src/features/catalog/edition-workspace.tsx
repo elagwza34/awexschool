@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {extraGrades} from "@/features/teachers/teacher-reviews";
 import {ReviewForm} from "@/features/teachers/review-form";
 import { storagePublicUrl } from "@/shared/utils/storage-urls";
@@ -31,12 +32,21 @@ export async function EditionWorkspace({ admin = false }: { admin?: boolean }) {
       <summary className="min-h-11 cursor-pointer font-semibold">إنشاء مقرر جديد</summary>
       <EditionEditor grades={choices} id={randomUUID()} />
     </details>}
-    {!rows.length && <p>{admin ? "لا توجد نسخ تنتظر قرارًا." : "لم تُنشئ نسخة حتى الآن."}</p>}
+    {!rows.length && <p>{admin ? "لا توجد نسخ تنتظر قرارًا." : <span className="ts-empty">لم تُنشئ نسخة حتى الآن.</span>}</p>}
     {rows.map(row => {
       const course = courses?.data?.find(c => c.id === row.course_id);
       const latest = rows.find(r => r.course_id === row.course_id) === row;
       return <details key={row.id + row.state} className="soft-card break-words p-4">
-        <summary className="min-h-11 cursor-pointer font-bold">{row.title} · نسخة {row.revision} · {states[row.state]}</summary>
+        <summary className="min-h-11 cursor-pointer font-bold">
+          {admin?<>{row.title} · نسخة {row.revision} · {states[row.state]}</>:<>
+            {storagePublicUrl(row.cover_path)&&<Image alt="" src={storagePublicUrl(row.cover_path)!} unoptimized width={96} height={64} className="me-3 inline-block h-16 rounded-lg object-cover"/>}
+            {row.title} · نسخة {row.revision} <span className="ts-pill" data-state={row.state}>{states[row.state]}</span>
+            <span className="mt-2 block text-sm font-normal text-muted-foreground">
+              {[choices.find(g=>g.id===course?.grade_id)?.name,course?.track,"الوحدات "+row.units.length,
+                "الدروس "+row.units.reduce((n,u)=>n+u.lessons.length,0)].filter(Boolean).join(" · ")}
+            </span>
+          </>}
+        </summary>
         <p>{row.description}</p>
         {row.state==="published"&&<ReviewForm mode="content" id={row.id} label="طلب تعويض استثنائي عن إنتاج النسخة">
           <label>مرجع التكليف<input className="field" name="reference" required minLength={2} maxLength={100}/></label>
