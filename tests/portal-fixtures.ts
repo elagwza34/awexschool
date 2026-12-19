@@ -324,7 +324,7 @@ const fixtures = createServer((request, response) => {
       const args=JSON.parse(body);
       const register=path.endsWith("finish_google_registration");
       const valid=register ? args.p_kind==="teacher_applicant"&&args.p_consent===true&&args.p_name==="Test Applicant"&&args.p_phone==="01000000000"
-        : args.p_actor===applicant.id&&args.p_profile.fullName==="Test Applicant"&&args.p_profile.phone==="01000000000"&&args.p_profile.grades.length===1;
+        : args.p_actor===applicant.id&&args.p_profile.fullName==="Test Applicant"&&args.p_profile.phone==="01000000000"&&args.p_profile.grades.join(",")==="primary-1,secondary-2";
       if(valid)googleSubmissions.push(register?"register":"apply");
       response.writeHead(valid?200:400,{"Content-Type":"application/json"});
       response.end(JSON.stringify(register?true:examId));
@@ -694,7 +694,11 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     await page.getByRole("button",{name:"إرسال طلب الانضمام"}).click();
     await expect(page.locator("main").getByRole("alert")).toContainText("اختر المادة");
     expect(googleSubmissions).toEqual([]);
-    await page.locator('[name="grades"]').first().check();
+    for(const [stage,count] of [["الحضانة",2],["المرحلة الابتدائية",6],["المرحلة الإعدادية",3],["المرحلة الثانوية",3]] as const){
+      await expect(page.getByRole("group",{name:stage,exact:true}).getByRole("checkbox")).toHaveCount(count);
+    }
+    await page.getByRole("group",{name:"المرحلة الابتدائية"}).getByRole("checkbox",{name:"الصف الأول الابتدائي"}).check();
+    await page.getByRole("group",{name:"المرحلة الثانوية"}).getByRole("checkbox",{name:"الصف الثاني الثانوي"}).check();
     await page.getByRole("button",{name:"إرسال طلب الانضمام"}).click();
     await expect(page).toHaveURL(/teachers\/track\?reference=/);
     expect(googleSubmissions).toEqual(["register","apply"]);

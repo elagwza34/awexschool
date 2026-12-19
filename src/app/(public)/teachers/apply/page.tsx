@@ -25,8 +25,9 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
   const account = client ? await readTeacherSessionAccount(client, true) : null;
   const linkedAccount = account?.roles.some((role) => role === "student" || role === "parent");
   const applicant = account?.applicant === true;
-  const [subjects, grades] = client && (linkedAccount || applicant) ? await Promise.all([
+  const [subjects, stages, grades] = client && (linkedAccount || applicant) ? await Promise.all([
     client.from("subjects").select("id,name").order("name"),
+    client.from("stages").select("id,name").order("position"),
     client.from("grades").select("id,name,stage_id,position").order("stage_id").order("position"),
   ]) : [];
   const available = !!subjects?.data?.length && !!grades?.data?.length;
@@ -52,7 +53,7 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
               maxLength={maxLength} className="field" required defaultValue={name==="fullName"?account.name||undefined:undefined} />
           </label>)}
         </fieldset>
-        <ApplicationFields subjects={subjects.data??[]} grades={grades.data??[]}/>
+        <ApplicationFields subjects={subjects.data??[]} grades={grades.data??[]} stages={stages?.data??[]}/>
       </LiveApplicationForm>}
       <Link className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary underline" href="/teachers/track">متابعة طلب تقديم</Link>
       {applicant && <form action={signOut} className="mt-3"><Button variant="outline">تسجيل الخروج</Button></form>}

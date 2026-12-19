@@ -50,7 +50,7 @@ function Portrait({role}:{role:typeof roles[number]}) {
 
 type Props=TeachingOptions & {en:boolean; intent?:string; invalid:boolean; name:string; email:string; terms:string; privacy:string};
 
-export function GoogleAccountSetup({en,intent,invalid,name,email,terms,privacy,subjects,grades}:Props) {
+export function GoogleAccountSetup({en,intent,invalid,name,email,terms,privacy,subjects,grades,stages}:Props) {
   const [kind,setKind]=useState(roles.find(role=>role.id===intent)?.id);
   const [consent,setConsent]=useState(false);
   const [profile,setProfile]=useState(false);
@@ -107,7 +107,7 @@ export function GoogleAccountSetup({en,intent,invalid,name,email,terms,privacy,s
         <input type="hidden" name="consent" value={consent?"yes":""}/>
         <label className="grid gap-2 text-sm font-semibold">{en?"Full name":"الاسم الكامل"}<input name="name" className="field" required minLength={2} maxLength={100} autoComplete="name" value={fullName} onChange={event=>setFullName(event.target.value)}/></label>
         <label className="grid gap-2 text-sm font-semibold">{en?"Phone number":"رقم الهاتف"}<input name="phone" className="field" type="tel" dir="ltr" autoComplete="tel" maxLength={25} required pattern={registrationPhonePattern} value={phone} onChange={event=>setPhone(event.target.value)}/></label>
-        {teacher&&available&&<ApplicationFields wide subjects={subjects} grades={grades} en={en}/>}
+        {teacher&&available&&<ApplicationFields wide stages={stages} subjects={subjects} grades={grades} en={en}/>}
         {!available&&<p className="col-span-full" role="alert">{en?"Teaching options could not be loaded. Please reload.":"تعذر تحميل المواد والصفوف. أعد تحميل الصفحة."}</p>}
         {error&&<p role="alert" className="col-span-full text-destructive">{error}</p>}
         <div className="col-span-full flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-4 sm:[&>button]:w-auto sm:[&>button]:px-8">

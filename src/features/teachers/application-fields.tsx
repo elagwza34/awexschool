@@ -1,7 +1,11 @@
 type Option = {id:string;name:string};
-export type TeachingOptions = {subjects: Option[]; grades: Option[]};
+export type TeachingOptions = {subjects: Option[]; stages: Option[]; grades: (Option & {stage_id:string})[]};
 
-export function ApplicationFields({subjects,grades,en=false,wide=false}:TeachingOptions & {en?:boolean;wide?:boolean}) {
+export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:TeachingOptions & {en?:boolean;wide?:boolean}) {
+  const stageNames = new Map(stages.map(stage => [stage.id, stage.name]));
+  for (const grade of grades) {
+    if (!stageNames.has(grade.stage_id)) stageNames.set(grade.stage_id, grade.stage_id);
+  }
   return <>
         <fieldset className={wide?"contents":"grid gap-4 sm:grid-cols-2"}>
           <legend className={wide?"sr-only":"mb-3 font-bold"}>{en?"Qualifications and experience":"المؤهل والخبرة"}</legend>
@@ -23,11 +27,26 @@ export function ApplicationFields({subjects,grades,en=false,wide=false}:Teaching
               {subjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </label>
-          <fieldset className={wide?"col-span-full grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2":"grid grid-cols-1 gap-2 sm:grid-cols-2"}>
+          <fieldset className="col-span-full min-w-0 space-y-2">
             <legend className="mb-2 text-sm font-semibold">{en?"Grades you teach (choose at least one)":"الصفوف اللي بتدرّسها (اختر صف واحد على الأقل)"}</legend>
-            {grades.map((item) => <label key={item.id} className={"flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm"+(wide?" cursor-pointer hover:bg-accent has-checked:border-primary has-checked:bg-emerald-50":"")}>
-              <input type="checkbox" name="grades" value={item.id} className="size-4 shrink-0 accent-primary" />{item.name}
-            </label>)}
+            {Array.from(stageNames, ([id, name]) => {
+              const options = grades.filter(grade => grade.stage_id === id);
+              if (!options.length) return null;
+              return (
+                <div key={id} role="group" aria-labelledby={"stage-"+id}
+                  className={"grid items-center gap-2 rounded-xl bg-muted/50 p-2"+(wide?" lg:grid-cols-[9rem_1fr]":"")}>
+                  <h2 id={"stage-"+id} className="px-1 text-sm font-bold text-primary">{name}</h2>
+                  <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))] gap-2">
+                    {options.map(item => (
+                      <label key={item.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border bg-background px-2 text-sm hover:border-primary has-checked:border-primary has-checked:bg-emerald-50">
+                        <input type="checkbox" name="grades" value={item.id} className="size-4 shrink-0 accent-primary" />
+                        {item.name}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </fieldset>
         </fieldset>
         <label className="grid gap-2 text-sm font-semibold">{en?"About you":"نبذة عنك"}
