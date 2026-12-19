@@ -6,7 +6,8 @@ import { financialOperations } from "../src/features/finance/operations.ts";
 const read=p=>readFileSync(p,"utf8").replace(/^\uFEFF/,"").replaceAll("\r","");
 const dir="docs/teacher-dashboard-v2/08_SQL_HANDOFF/";
 const legacy=new Set(read(dir+"74-rpc-consumers.csv").trim().split("\n").slice(1).map(l=>l.split(",")[0]));
-const prod=JSON.parse(read("test-results/rpc-production.json")).rows.map(x=>x.entry);
+const postflight=process.argv.includes("--postflight");
+const prod=JSON.parse(read(postflight?"test-results/rpc-82.json":"test-results/rpc-production.json")).rows.map(x=>x.entry);
 const live=prod.filter(x=>x.schema==="public");
 const git=(...args)=>execFileSync("git",args,{encoding:"utf8",maxBuffer:16000000});
 const files=git("ls-files","src").trim().split("\n").filter(f=>/\.tsx?$/.test(f));
@@ -86,7 +87,7 @@ for(const file of git("ls-files","supabase/migrations").trim().split("\n").filte
 }
 const versions=key=>[...(definitions.get(key)||[])].join(";");
 const unique=a=>[...new Set(a)].sort();
-const csv=(file,rows)=>writeFileSync(dir+file,rows.map(row=>row.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\n")+"\n");
+const csv=(file,rows)=>writeFileSync(dir+(postflight?file.replace(/^75-/,"82-"):file),rows.map(row=>row.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\n")+"\n");
 const fn=(db,name,schema="public")=>db.filter(x=>x.schema===schema&&x.name===name);
 function fits(f,k){
   return k.every(x=>f.names.includes(x))&&f.names.slice(0,f.names.length-f.defaults).every(x=>k.includes(x));
@@ -99,7 +100,9 @@ const rows=[],problems=[];
 for(const name of names){
  const use=called(name),actual=fn(prod,name);
  const fixture=fixtures.findIndex(db=>fn(db,name).length>0);
- const target=fixture<0?[]:fn(fixtures[fixture],name);
+ // Earlier fixture snapshots include obsolete, private overloads.
+ const target=fixture<0?[]:fn(fixtures[fixture],name).filter(f=>
+   !postflight || !["prepare_remedial_pair","request_production"].includes(name) || f.roles.length>0);
  const aliases=prod.filter(x=>x.name===name&&x.schema!=="public").map(signature);
  const roots=unique(use.flatMap(c=>[...routes.get(c.file)||[]]));
  const state=!reachable(name)?"unreachable":!actual.length?"missing":!target.length?"no-fixture":
@@ -107,7 +110,8 @@ for(const name of names){
   target.some(f=>!actual.some(a=>a.args===f.args&&a.hash===f.hash&&a.definer===f.definer))?"definition":
   target.some(f=>!actual.some(a=>a.args===f.args&&a.roles.join()===f.roles.join()))?"grants":"matched";
  const known=use.filter(c=>c.keys);
- const issues=known.filter(c=>!(target.length?target:actual).some(f=>fits(f,c.keys)));
+ const candidates=postflight?actual:target.length?target:actual;
+ const issues=known.filter(c=>!candidates.some(f=>fits(f,c.keys)));
  if(issues.length)problems.push([name,issues.map(c=>c.keys),(target.length?target:actual).map(t=>t.names)]);
  const refs=unique((target.length?target:actual).flatMap(f=>f.refs));
  rows.push([name,legacy.has(name)?"74":"additional",state,actual.map(signature).join(";"),aliases.join(";"),
@@ -172,6 +176,14 @@ csv("75-dependencies.csv",[["object","kind","defining_versions","candidate_acl_o
 })]);
 csv("75-dependency-edges.csv",[["caller","reference"],...[...edges].sort().map(x=>x.split("|"))]);
 console.log("unresolved", [...sources.keys()].filter(k=>!graph.has(k)&&!tables.has(k)));
+if(postflight){
+ const keyOf=t=>t.relation||t.schema+"."+t.name;
+ const absent=[...sources.keys()].filter(k=>!prod.some(t=>keyOf(t)===k));
+ console.log("absent dependencies",absent);
+ for(const state of ["missing","signature","definition","grants"])console.log(state,rows.filter(r=>r[2]===state).map(r=>r[0]).join(" "));
+ if(absent.length||names.some(missing)||problems.length||rows.some(r=>r[10]!=="matched"))process.exitCode=1;
+ process.exit(process.exitCode||0);
+}
 // The archive on Hostinger has no source SHA. Pin this comparison to Git only.
 const base="4a558480e83f07ebb50316707cec20292f2fd93c";
 const oldSource=git("grep","-F",".rpc",base,"--","src");

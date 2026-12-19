@@ -1,0 +1,1 @@
+select conname,pg_get_constraintdef(oid) definition from pg_constraint where conrelid in ('finance.agreements'::regclass,'finance.earnings'::regclass) and conname in ('agreements_check','agreements_mode_check','earnings_check','earnings_teacher_order_id_session_id_key');

@@ -1,0 +1,4 @@
+select has_column_privilege('service_role','public.profiles','status','update') disable_role,has_function_privilege('service_role','public.assign_created_account_role(uuid,text)','execute') role_grant, (select array_agg(tgname) from pg_trigger where tgrelid='auth.users'::regclass and not tgisinternal) signup,
+(select array_agg(tgname) from pg_trigger where tgrelid='public.account_roles'::regclass and not tgisinternal) assignment,(select array_agg(attname) from pg_attribute where attrelid='public.guardian_links'::regclass and attnum>0) links,
+(select array_agg(policyname) from pg_policies where schemaname='public' and tablename='profiles') visibility,
+(select json_agg(json_build_object('status',status,'count',n)) from (select status,count(*) n from cron.job_run_details d join cron.job j using(jobid) where j.jobname='liveschool-support-deadlines' group by status) a) scheduler;

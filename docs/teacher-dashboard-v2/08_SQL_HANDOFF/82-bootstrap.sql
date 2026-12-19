@@ -1,0 +1,3 @@
+select (select count(*) from public.profiles where status='pending') pending,(select count(*) from auth.sessions s join auth.users u on u.id=s.user_id join public.profiles p on p.user_id=u.id where p.status='active' and (u.banned_until>now() or u.deleted_at is not null)) invalid_users,
+(select array_agg(p.proname||':'||substring(p.prosrc from '(?i)insert into public.profiles[^;]{1,250}')) from pg_trigger t join pg_proc p on p.oid=t.tgfoid where tgrelid='auth.users'::regclass and not tgisinternal) creation,
+(select column_default from information_schema.columns where table_schema='public' and table_name='profiles' and column_name='status') default_status;

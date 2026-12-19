@@ -1,0 +1,1 @@
+select proname,position('''admin''' in prosrc)>0 as admin,position('''owner''' in prosrc)>0 as legacy from pg_proc where pronamespace='public'::regnamespace and proname in ('finance_delegate','finance_method','finance_enable_course','assign_created_account_role');
