@@ -9,14 +9,14 @@ const fixture={
   "@/features/auth/google-config":"export const flowCookie='test';export function googleConfig(){return {origin:'https://school.example',secret:'fixture'}}",
   "@/features/auth/signup-verification":"export async function clearSignupVerification(){}",
   "@/lib/supabase/google-pkce":"export function googlePkce(){return globalThis.googleClient}",
-  "@/lib/supabase/server":"export async function sessionClient(){throw Error('unexpected session write')}",
+  "@/lib/supabase/server":"export async function sessionClient(){if(!globalThis.googleDb)throw Error('unexpected session write');return globalThis.googleDb}",
 };
 registerHooks({resolve(name,context,next){
   if(Object.hasOwn(fixture,name)) return {shortCircuit:true,url:"data:text/javascript,"+encodeURIComponent(fixture[name])};
   if(name==="@/features/auth/google-flow") return {shortCircuit:true,url:new URL("../../src/features/auth/google-flow.ts",import.meta.url).href};
   return next(name,context);
 }});
-const {GET}=await import("../../src/app/account/google/callback/route.ts");
+const {GET,POST}=await import("../../src/app/account/google/callback/route.ts");
 for(const query of ["code=expired","code=a&code=b","code=a&next=//evil.example","code=a&redirect_to=https://evil.example","error=access_denied","code=blocked"]){
   test("Google callback rejects "+query.split("=")[0]+" without copying untrusted parameters",async()=>{
     let consumed=false,exchanges=0,revoked=false;
@@ -33,5 +33,43 @@ for(const query of ["code=expired","code=a&code=b","code=a&next=//evil.example",
     assert.equal(consumed,true);
     assert.equal(exchanges,["code=expired","code=blocked"].includes(query)?1:0);
     assert.equal(revoked,query==="code=blocked");
+  });
+}
+
+for(const scenario of ["foreign","expired","malformed","nonce mismatch","denied","unverified","teacher","parent","forged role"]){
+  test("Google Identity Services: "+scenario,async()=>{
+    const origin="https://school.example";
+    const raw="a".repeat(64);
+    const user={id:"actor",email:"user@example.test",email_confirmed_at:"now",identities:[
+      {provider:"google",identity_data:{email:"user@example.test",email_verified:scenario!=="unverified"}}
+    ]};
+    let consumed=false,revoked=false,writes=0,exchange;
+    const value=sealFlow({intent:"register",en:false,expires:Date.now()+(scenario==="expired"?-1:60000),verifier:{raw}},"fixture");
+    globalThis.googleJar={get:key=>key==="test-gis"&&!consumed?{value}:undefined,delete:key=>{consumed=key==="test-gis";}};
+    globalThis.googleClient={auth:{
+      signInWithIdToken:async options=>{
+        exchange=options;
+        return scenario==="nonce mismatch"?{error:{}}:{data:{session:{user,access_token:"access",refresh_token:"refresh"}}};
+      },
+      getUser:async()=>({data:{user}}),signOut:async()=>{revoked=true;}
+    },rpc:async()=>({data:["teacher","denied"].includes(scenario)?scenario:"incomplete"})};
+    globalThis.googleDb={auth:{setSession:async()=>{writes++;return {data:{session:{user}}};}}};
+    const request=()=>new Request(origin+"/account/google/callback",{
+      method:"POST",headers:{origin:scenario==="foreign"?"https://other.example":origin,"content-type":"application/json"},
+      body:JSON.stringify({credential:scenario==="malformed"?"bad":"test.token.signature",kind:scenario==="parent"?"parent":"admin"})
+    });
+    const result=await POST(request());
+    const target=({teacher:"/teacher",parent:"/account/google?intent=parent","forged role":"/account/google?intent=register"})[scenario];
+    assert.equal(result.status,target?200:scenario==="foreign"?403:400);
+    assert.equal(consumed,scenario!=="foreign");
+    assert.equal(revoked,["denied","unverified"].includes(scenario));
+    if(["foreign","expired","malformed"].includes(scenario)) assert.equal(exchange,undefined);
+    else assert.deepEqual(exchange,{provider:"google",nonce:raw,token:"test.token.signature"});
+    if(target){
+      assert.deepEqual(await result.json(),{path:target});
+      assert.equal((await POST(request())).status,400);
+    }
+    assert.equal(writes,target?1:0);
+    delete globalThis.googleDb;
   });
 }
