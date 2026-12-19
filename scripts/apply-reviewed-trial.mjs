@@ -1,0 +1,16 @@
+import {execFileSync} from "node:child_process";
+import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+const [step,digest]=process.argv.slice(2);
+const ref="ttldhvtrhsaiqxddcdwa";
+if(!["period","teacher","workspace","identity","role","export","attendance","academic"].includes(step)||readFileSync("supabase/.temp/project-ref","utf8").trim()!==ref)throw Error("Wrong step or project");
+const file=readFileSync("docs/teacher-dashboard-v2/08_SQL_HANDOFF/81-"+step+"-trial.sql");
+if(createHash("sha256").update(file).digest("hex")!==digest)throw Error("Trial changed");
+const parts=file.toString("utf8").split(/^rollback;\s*$/im);
+if(parts.length!==2||/\bcommit\s*;/i.test(parts[0])||!/^begin;/im.test(parts[0]))throw Error("Unexpected transaction");
+const args=["db","query","--linked","--project-ref",ref,"-o","json"];
+const cli=process.platform==="win32"?process.env.APPDATA+"/npm/node_modules/supabase/node_modules/@supabase/cli-windows-x64/bin/supabase.exe":"supabase";
+const run=sql=>JSON.parse(execFileSync(cli,[...args,sql.replace(/^--[^\n]*\n/,"")],{encoding:"utf8",timeout:60000})).rows;
+if(run(file.toString("utf8"))[0]?.rolled_back!==true)throw Error("Rehearsal failed");
+run(parts[0]+"\nnotify pgrst,'reload schema';\ncommit;");
+console.log("Committed",step);

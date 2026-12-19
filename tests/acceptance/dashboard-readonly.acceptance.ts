@@ -3,6 +3,23 @@ import { isAbsolute, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { acceptanceRoutes, isReadOnlyRequest } from "../../scripts/read-only-acceptance.mjs";
 
+const teacherPaths = [
+  "/teacher", "/teacher/courses", "/teacher/groups", "/teacher/remedial-classes",
+  "/teacher/sessions", "/teacher/attendance", "/teacher/assignments", "/teacher/progress",
+  "/teacher/finance", "/teacher/inbox", "/teacher/help", "/account?portal=teacher",
+];
+
+for (const path of teacherPaths) {
+  test(`guest cannot enter ${path}`, async ({ request, baseURL }) => {
+    const response = await request.get(path, { maxRedirects: 0 });
+    if (baseURL === "https://liveschool.awexen.com" && response.status() === 401) return;
+    expect(response.status()).toBe(307);
+    const login = new URL(response.headers().location, baseURL);
+    expect(login.origin).toBe(baseURL);
+    expect(login.pathname).toBe("/login");
+  });
+}
+
 test("guest boundary preserves Site Lock and dashboard protection", async ({ request, baseURL }) => {
   if (baseURL === "https://liveschool.awexen.com") {
     expect((await request.get("/", { maxRedirects: 0 })).status()).toBe(401);

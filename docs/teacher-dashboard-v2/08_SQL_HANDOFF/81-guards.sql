@@ -1,0 +1,1 @@
+select proname,md5(replace(prosrc,chr(13),'')) normalized, pg_get_function_identity_arguments(oid) args,case when proname in ('allowed','messaging_active') then prosrc end as checks from pg_proc where pronamespace in ('finance'::regnamespace,'liveschool_internal'::regnamespace) and proname in ('allowed','messaging_active','has_active_role','log','immutable');
