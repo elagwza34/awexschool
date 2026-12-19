@@ -362,7 +362,7 @@ export async function proxy(request: NextRequest) {
       const account = await continueRequest(request, "user");
       if (account.authenticated && !account.challenge) return account.response;
     }
-    if (!globalAuthorized && globalLock && portalPath.test(pathname)) {
+    if (!globalAuthorized && globalLock && (portalPath.test(pathname) || pathname === "/account/teacher")) {
       const access = await continueRequest(request, sessionVerificationMode(pathname));
       if (access.authenticated) {
         globalAuthorized = true;

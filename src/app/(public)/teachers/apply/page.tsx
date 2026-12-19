@@ -1,5 +1,5 @@
 import {TeacherPhone,TeacherPhoto} from "@/features/teachers/teacher-contact";
-import {IdentityRequests} from "@/features/teachers/intake-panels";
+import {currentApplication} from "@/features/teachers/current-application";
 import { ApplicationFields } from "@/features/teachers/application-fields";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -23,6 +23,11 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
   const account = client ? await readTeacherSessionAccount(client, true) : null;
   const linkedAccount = account?.roles.some((role) => role === "student" || role === "parent");
   const applicant = account?.applicant === true;
+  if(account?.roles.includes("teacher"))redirect("/teacher");
+  if(linkedAccount||applicant){
+    const current=await currentApplication();
+    if(current.state==="submitted"&&current.status!=="rejected")redirect("/account/teacher");
+  }
   const [subjects, stages, grades] = client && (linkedAccount || applicant) ? await Promise.all([
     client.from("subjects").select("id,name").order("name"),
     client.from("stages").select("id,name").order("position"),
@@ -31,8 +36,7 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
   const available = !!subjects?.data?.length && !!grades?.data?.length;
   return <div className="container-shell max-w-3xl py-10">
     <h1 className="text-3xl font-bold">انضم كمدرس</h1>
-    <p className="mt-3 text-sm leading-7 text-muted-foreground">عرّفنا بتخصصك وخبرتك. بعد الإرسال هتستلم رقم متابعة للطلب.</p>
-    <IdentityRequests/>
+    <p className="mt-3 text-sm leading-7 text-muted-foreground">عرّفنا بتخصصك وخبرتك. بعد الإرسال هتظهر حالة الموافقة في لوحة المدرس.</p>
     <section className="soft-card mt-6 p-5 sm:p-8">
       {!client ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
         : !account ? <div className="grid gap-4">
@@ -55,7 +59,6 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
         </fieldset>
         <ApplicationFields subjects={subjects.data??[]} grades={grades.data??[]} stages={stages?.data??[]}/>
       </LiveApplicationForm>}
-      <Link className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary underline" href="/teachers/track">متابعة طلب تقديم</Link>
       {applicant && <form action={signOut} className="mt-3"><Button variant="outline">تسجيل الخروج</Button></form>}
     </section>
   </div>;

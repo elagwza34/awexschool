@@ -202,7 +202,7 @@ test("verified applicants, students, and parents submit without CAPTCHA or reque
     globalThis.__teacherApplicant = roles.length === 0;
     await assert.rejects(actions.submitTeacherApplication("", applicationForm({
       email: "other@example.test", captchaToken: "", requester_id: "other", ip: "203.0.113.55",
-    })), /redirect:\/teachers\/track\?reference=/);
+    })), /redirect:\/account\/teacher$/);
     assert.equal(session.calls.some(([name]) => name === "rpc"), false);
     assert.equal(owner.calls.length, 1);
     const [[method, rpc, input]] = owner.calls;

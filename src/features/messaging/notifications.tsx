@@ -64,7 +64,7 @@ function destination(notice: Notice, roles: string[]) {
   }
   if (notice.thread_id) return conversationHref({ thread: notice.thread_id });
   if (notice.event_type === "support_reply" && notice.source_id) return conversationHref({ ticket: notice.source_id });
-  if (notice.event_type === "teacher_application" && notice.source_id) return `/teachers/track?reference=${encodeURIComponent(notice.source_id)}`;
+  if (notice.event_type === "teacher_application") return roles.includes("admin") ? "/admin/teacher-applications" : "/account/teacher";
   if (notice.event_type.startsWith("finance_")) return dashboardFor(roles) === "/student" ? "/account#payments" : "/finance";
   if (notice.event_type.startsWith("exam_")) return examDestination(roles);
   if (notice.event_type === "announcement") return null;

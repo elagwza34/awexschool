@@ -36,7 +36,7 @@ export function SiteHeader({ socialLinks, dashboardHref }: { socialLinks: Social
     return () => window.removeEventListener("keydown", escape);
   }, [open]);
   const dashboardPath = /^\/(?:account|owner|admin|manager|support|customer-service|teacher|student|parent|workspace|messages|notifications|finance|reports|exam-management|exams)(?:\/|$)/;
-  if (dashboardHref && (dashboardPath.test(path) || isAdminWorkspace(path))) {
+  if (path === "/account/teacher" || (dashboardHref && (dashboardPath.test(path) || isAdminWorkspace(path)))) {
     return null;
   }
   return (

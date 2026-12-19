@@ -15,10 +15,10 @@ test("apply page offers applicant signup to guests and uses confirmed account em
   assert.doesNotMatch(page, /name="email"/);
 });
 
-test("tracking page performs no application SELECT and delegates submission to the CAPTCHA form", () => {
+test("legacy tracking links redirect without forwarding an application reference", () => {
   const page = read("src/app/(public)/teachers/track/page.tsx");
-  assert.match(page, /LiveTrackingForm/);
-  assert.match(page, /readTeacherCaptchaPublicConfig/);
+  assert.match(page, /redirect\("\/account\/teacher"\)/);
+  assert.doesNotMatch(page,/LiveTrackingForm|searchParams/);
   assert.doesNotMatch(page, /ownerClient|from\("teacher_applications"\)|\.select\("status"\)/);
 });
 

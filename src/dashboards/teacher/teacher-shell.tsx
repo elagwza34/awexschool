@@ -13,11 +13,13 @@ const icons = { overview: LayoutDashboard, courses: LibraryBig, groups: Users, r
   sessions: CalendarDays, attendance: ClipboardCheck, assignments: NotebookPen, progress: ChartNoAxesCombined,
   finance: Wallet, chat: MessagesSquare, help: LifeBuoy, account: UserRound };
 
-export function TeacherShell({name, notifications, children}: {
-  name: string; notifications: ReactNode; children: ReactNode;
+export function TeacherShell({name, notifications, children, applicantSection}: {
+  applicantSection?:typeof teacherNavigation[number]["id"]; name: string; notifications: ReactNode; children: ReactNode;
 }) {
   const path = usePathname();
-  const active = teacherNavigation.findLast(item => path === item.href.split("?")[0] || path.startsWith(item.href+"/"));
+  const href=(item:typeof teacherNavigation[number])=>applicantSection?
+    (item.id==="overview"?"/account/teacher":"/account/teacher?section="+item.id):item.href;
+  const active = applicantSection?teacherNavigation.find(item=>item.id===applicantSection):teacherNavigation.findLast(item => path === item.href.split("?")[0] || path.startsWith(item.href+"/"));
   const panel = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const desktop = matchMedia("(min-width:1024px)");
@@ -36,7 +38,7 @@ export function TeacherShell({name, notifications, children}: {
         <h2>{title}</h2>
         {teacherNavigation.slice(i*4,i*4+4).map(item=>{
           const Icon = icons[item.id];
-          return <Link key={item.id} href={item.href} aria-current={active===item?"page":undefined}
+          return <Link key={item.id} href={href(item)} prefetch={applicantSection?false:undefined} aria-current={active===item?"page":undefined}
             onClick={()=>panel.current?.close()}><Icon size={20} aria-hidden/>{item.label}</Link>;
         })}
       </section>)}
@@ -52,7 +54,7 @@ export function TeacherShell({name, notifications, children}: {
         <button aria-label="فتح القائمة" aria-haspopup="dialog" className="lg:hidden" onClick={()=>{panel.current?.showModal();panel.current?.querySelector("[aria-current]")?.scrollIntoView({block:"nearest"});}}><Menu/></button>
         <strong className="me-auto">{active?.label}</strong>
         {notifications}
-        <Link href="/account?portal=teacher" className="flex items-center gap-2 sm:border-s sm:ps-4">
+        <Link href={applicantSection?"/account/teacher?section=account":"/account?portal=teacher"} className="flex items-center gap-2 sm:border-s sm:ps-4">
           <span className="sr-only">حسابي، </span>
           <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-emerald-50 font-bold text-primary"><UserRound size={22}/></span>
           <span className="max-sm:sr-only max-w-44 truncate text-sm font-bold">{name}</span>

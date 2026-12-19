@@ -6,7 +6,7 @@ import {useEffect,useRef,useState} from "react";
 
 export function TeacherPhone({en=false}:{en?:boolean}){
   return <label className="grid gap-2 text-sm font-semibold">
-    {en?"Phone number (8–12 digits)":"رقم الهاتف (٨–١٢ رقمًا)"}
+    {en?"Phone number":"رقم الهاتف"}
     <input name="phone" className="field" type="tel" dir="ltr" autoComplete="tel" inputMode="numeric" minLength={8} maxLength={12} pattern="[0-9]{8,12}" required
       onInput={event=>{
         const input=event.currentTarget;

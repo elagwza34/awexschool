@@ -64,20 +64,18 @@ export async function submitTeacherApplication(_previous: string, form: FormData
   if(!details)return "راجع سنة التخرج ومواعيد التوفر والبيانات المطلوبة.";
   const files=await intakeFiles(form,["photo","cv"]);
   if(!files)return "راجع صيغة الصورة والسيرة الذاتية وحجمهما.";
-  let reference: string;
   try {
     const { data, error } = await owner.rpc("submit_extended_teacher_application", {
       p_details:{...details,photo:!!files.photo,cv:!!files.cv},p_files:files,
       p_actor: account.user.id, p_subject_id: subject_id, p_profile: profile,
     });
     if (error || typeof data !== "string" || !uuid.test(data)) {
-      return "تعذّر إرسال الطلب. راجع البيانات أو تابع طلبك إذا كنت قد أرسلته من قبل.";
+      return "تعذّر إرسال الطلب. راجع البيانات أو افتح لوحة المدرس إذا كنت قد أرسلت الطلب من قبل.";
     }
-    reference = data;
   } catch {
     return applicationUnavailable;
   }
-  redirect(`/teachers/track?reference=${reference}`);
+  redirect("/account/teacher");
 }
 
 export async function trackTeacherApplication(_previous: string, form: FormData) {

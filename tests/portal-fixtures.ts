@@ -65,6 +65,7 @@ let teachingFixture = false;
 let extraTeachingGroups = 0;
 let requiresFactor=false;
 let googleFixture = false;
+let applicationState:"pending"|"accepted"|"rejected"|"unrelated"="pending";
 let savedTeacherDraft:Record<string,string[]>|null=null;
 const googleSubmissions: string[]=[];
 const googleUser = { ...applicant, identities: [{provider:"google",identity_data:{email:applicant.email,email_verified:true,full_name:"Test Applicant"}}] };
@@ -181,7 +182,7 @@ const fixtures = createServer((request, response) => {
   const responses: Record<string, unknown> = {
     "/auth/v1/user": googleFixture?googleUser:sessionUser,
     "/rest/v1/account_roles": portal ? [{ role_code: portal.role }] : [],
-    "/rest/v1/profiles": portal ? [{ user_id: sessionUser.id, created_at: "2026-12-01T08:00:00Z", display_name: "Fixture", status: portal.active ? "active" : "disabled" }] : [],
+    "/rest/v1/profiles": googleFixture&&googleSubmissions.includes("apply")?[{user_id:applicant.id,status:"active",display_name:"Test Applicant"}]:portal ? [{ user_id: sessionUser.id, created_at: "2026-12-01T08:00:00Z", display_name: "Fixture", status: portal.active ? "active" : "disabled" }] : [],
     "/rest/v1/support_requests": [{
       id: examId, created_at: "2026-12-01T08:00:00Z", title: "طلب مسند للتجربة", details: "متابعة", status: "new", contact_name: "QA",
       contact_email: "staff@example.test", support_replies: [], escalated_manager_id: null,
@@ -317,6 +318,16 @@ const fixtures = createServer((request, response) => {
     response.writeHead(200,{"Content-Type":"application/json"});
     response.end(JSON.stringify({user:googleUser,expires_in:3600,access_token:token,token_type:"bearer",refresh_token:"local-only",provider_token:"never-persist-this-fixture"}));
     return;
+  }
+  if(googleFixture&&path==="/rest/v1/teacher_applications"){
+    const filter=searchParams.get("or");
+    const scoped=filter==="(requester_id.eq."+applicant.id+",details->>verified_applicant.eq."+applicant.id+")"&&
+      searchParams.get("teacher_user_id")==="is.null"&&searchParams.get("email_verified_at")==="not.is.null";
+    response.writeHead(scoped?200:403,{"Content-Type":"application/json"});
+    response.end(JSON.stringify(scoped&&googleSubmissions.includes("apply")?[{
+      applicant:applicationState==="unrelated"?attemptId:applicant.id,requester_id:null,full_name:"Test Applicant",subjects:{name:"الرياضيات"},
+      created_at:"2026-12-19T15:00:00Z",status:applicationState==="unrelated"?"pending":applicationState
+    }]:[]));return;
   }
   if(googleFixture&&path==="/rest/v1/teacher_intake_records"){
     if(request.method==="POST"){
@@ -742,8 +753,34 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     await page.getByRole("button",{name:"استرجاع المسودة"}).click();
     await expect(city).toHaveValue("جدة");
     await page.getByRole("button",{name:"إرسال طلب الانضمام"}).click();
-    await expect(page).toHaveURL(/teachers\/track\?reference=/);
+    await expect(page).toHaveURL(/\/account\/teacher$/);
+    await expect(page.getByRole("heading",{name:"موافقة الإدارة قيد الانتظار"})).toBeVisible();
+    await expect(page.getByText("رقم المتابعة")).toHaveCount(0);
+    await expect(page.locator('[name="national"]')).toHaveCount(0);
+    await page.setViewportSize({width:1440,height:900});
+    const sidebar=page.locator("aside").getByRole("navigation",{name:"أقسام لوحة المدرس"});
+    await expect(sidebar.getByRole("link")).toHaveCount(12);
+    await page.screenshot({path:"test-results/teacher-pending.png",fullPage:true});
+    await sidebar.getByRole("link",{name:"مجموعاتي"}).click();
+    await expect(page.getByRole("heading",{name:"القسم متاح بعد تفعيل حساب المدرس"})).toBeVisible();
+    await sidebar.getByRole("link",{name:"حسابي"}).click();
+    await expect(page.getByRole("button",{name:"تسجيل الخروج"})).toBeVisible();
+    await page.goto("/teachers/track?reference=ignored");
+    await expect(page).toHaveURL(/\/account\/teacher$/);
+    await page.goto("/teachers/apply");
+    await expect(page).toHaveURL(/\/account\/teacher$/);
     expect(googleSubmissions).toEqual(["register","apply"]);
+    applicationState="unrelated";
+    await page.reload();
+    await expect(page.getByRole("alert").filter({hasText:"تعذّر تحميل بيانات طلب التدريس"})).toBeVisible();
+    await expect(page.getByText("Test Applicant")).toHaveCount(0);
+    applicationState="accepted";
+    await page.reload();
+    await expect(page.getByRole("heading",{name:"تم القبول المبدئي"})).toBeVisible();
+    applicationState="rejected";
+    await page.reload();
+    await expect(page.getByRole("heading",{name:"لم تتم الموافقة على الطلب"})).toBeVisible();
+    await expect(page.getByRole("link",{name:"تقديم طلب جديد"})).toHaveAttribute("href","/teachers/apply");
     await page.goto("/account/google");
     await expect(page.getByRole("heading",{name:"اختر نوع الحساب"})).toBeVisible();
     const cookies=await page.context().cookies();
@@ -757,7 +794,7 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     await expect(page.getByRole("heading",{name:"تعذّر استكمال التسجيل"})).toBeVisible();
     await page.getByRole("button",{name:"تسجيل الخروج"}).click();
     await expect.poll(async()=> (await page.context().cookies()).some(c=>c.name==="sb-127-auth-token")).toBe(false);
-  } finally {savedTeacherDraft=null;googleSubmissions.length=0;googleUser.identities[0].identity_data.email_verified=true;googleFixture=false;}
+  } finally {applicationState="pending";savedTeacherDraft=null;googleSubmissions.length=0;googleUser.identities[0].identity_data.email_verified=true;googleFixture=false;}
 });
 
 test.beforeAll(async () => {
@@ -800,21 +837,10 @@ test("confirmed roleless applicants reach the application even when profile RLS 
   await expect(page.getByRole("button", { name: "تسجيل الخروج" })).toBeVisible();
 });
 
-test("teacher application tracking retains its Turnstile action", async ({ page }) => {
-  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", (route) =>
-    route.fulfill({
-      contentType: "application/javascript",
-      body: `window.turnstile = {
-        render(container, options) {
-          container.dataset.fixtureAction = options.action;
-          return "tracking-widget";
-        },
-        remove() {}
-      };`,
-    }));
-  await page.goto("/teachers/track");
-  await expect(page.locator('[data-fixture-action="teacher_track"]')).toHaveCount(1);
-  await expect(page.locator('input[name="captchaToken"]')).toHaveValue("");
+test("retired teacher tracking URL never renders a public lookup form", async ({page})=>{
+  await page.goto("/teachers/track?reference=ignored");
+  await expect(page).not.toHaveURL(/teachers\/track|reference=/);
+  await expect(page.locator('input[name="reference"],input[name="captchaToken"]')).toHaveCount(0);
 });
 
 

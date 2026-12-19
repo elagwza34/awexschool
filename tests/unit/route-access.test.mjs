@@ -84,7 +84,7 @@ test("non-admin live portals allow authenticated users to continue to page-level
 });
 
 test("proxy verifies identities only where it makes an access decision", () => {
-  for (const path of ["/login", "/register", "/student", "/teacher/sessions", "/parent/courses", "/support/activity", "/workspace/student/overview"]) {
+  for (const path of ["/login", "/register", "/account/teacher", "/student", "/teacher/sessions", "/parent/courses", "/support/activity", "/workspace/student/overview"]) {
     assert.equal(sessionVerificationMode(path), "user", path);
   }
   for (const path of ["/admin", "/admin/catalog", "/manager", "/manager/team"]) {
@@ -93,4 +93,9 @@ test("proxy verifies identities only where it makes an access decision", () => {
   for (const path of ["/", "/courses", "/teachers", "/account", "/account/callback", "/reset-password", "/teachers/apply", "/dashboards"]) {
     assert.equal(sessionVerificationMode(path), "none", path);
   }
+});
+
+test("applicant dashboard requires a session without granting the teacher role",()=>{
+  assert.equal(routeAccessRedirect("/account/teacher",{authenticated:false,roles:[]}),"/login?next=%2Faccount%2Fteacher");
+  assert.equal(routeAccessRedirect("/account/teacher",{authenticated:true,roles:[]}),null);
 });

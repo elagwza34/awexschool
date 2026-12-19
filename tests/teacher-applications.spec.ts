@@ -9,23 +9,13 @@ test("teacher application is public and fails closed without the intake configur
   await expect(page.getByText("تقديم المدرسين غير متاح حاليًا.")).toBeVisible();
   await expect(page.getByLabel("البريد الإلكتروني", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "إرسال طلب الانضمام" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "متابعة طلب تقديم", exact: true })).toBeVisible();
+  await expect(page.getByRole("link",{name:"متابعة طلب تقديم"})).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("dir","rtl");
 });
 
-test("tracking fails closed without CAPTCHA configuration and never resolves a bare UUID", async ({ page }) => {
-  await page.goto(`/teachers/track?reference=${reference}`);
-
-  await expect(page.getByRole("heading", { name: "متابعة طلب تقديم مدرس" })).toBeVisible();
-  await expect(page.getByText("متابعة الطلبات غير متاحة حاليًا.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "عرض حالة الطلب" })).toHaveCount(0);
-  await expect(page.getByRole("status")).toHaveCount(0);
-  await expect(page.getByText("الطلب غير موجود أو رقم المتابعة غير صحيح.")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "انضم كمدرس", exact: true })).toBeVisible();
-});
-
-test("teacher intake keeps the Arabic RTL shell and application navigation", async ({ page }) => {
-  await page.goto("/teachers/apply");
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await page.getByRole("link", { name: "متابعة طلب تقديم", exact: true }).click();
-  await expect(page).toHaveURL(/\/teachers\/track$/);
+test("legacy application references never enable guest lookup",async({page})=>{
+  await page.goto("/teachers/track?reference="+reference);
+  await expect(page).not.toHaveURL(/teachers\/track|reference=/);
+  await expect(page.getByRole("heading",{name:"متابعة طلب تقديم مدرس"})).toHaveCount(0);
+  await expect(page.locator('input[name="reference"]')).toHaveCount(0);
 });

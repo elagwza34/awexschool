@@ -74,7 +74,7 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
   return <>
         <fieldset className={wide?"contents":"grid gap-4 sm:grid-cols-2"}>
           <legend className={wide?"sr-only":"mb-3 font-bold"}>{en?"Qualifications and experience":"المؤهل والخبرة"}</legend>
-          <label className="grid gap-2 text-sm font-semibold">{en?"Date of birth (maximum age 40)":"تاريخ الميلاد (بحد أقصى ٤٠ سنة)"}
+          <label className="grid gap-2 text-sm font-semibold">{en?"Date of birth":"تاريخ الميلاد"}
             <input className="field min-w-0" type="date" name="birth" min={earliest} max={latest} required/>
           </label>
           <label className="grid gap-2 text-sm font-semibold">{en?"Country":"الدولة"}
