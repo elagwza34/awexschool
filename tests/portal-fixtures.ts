@@ -344,7 +344,7 @@ const fixtures = createServer((request, response) => {
       const args=JSON.parse(body);
       const register=path.endsWith("finish_google_registration");
       const valid=register ? args.p_kind==="teacher_applicant"&&args.p_consent===true&&args.p_name==="Test Applicant"&&args.p_phone==="01000000000"
-        : args.p_actor===applicant.id&&args.p_profile.fullName==="Test Applicant"&&args.p_profile.phone==="01000000000"&&args.p_profile.grades.join(",")==="primary-1,secondary-2"&&args.p_details.city==="Giza"&&args.p_details.additional[0]?.subject==="science"&&args.p_details.additional[0]?.grades.join(",")==="secondary-1";
+        : args.p_actor===applicant.id&&args.p_profile.fullName==="Test Applicant"&&args.p_profile.phone==="01000000000"&&args.p_profile.grades.join(",")==="primary-1,secondary-2"&&args.p_details.country==="السعودية"&&args.p_details.city==="جدة"&&args.p_details.additional.length===0&&args.p_details.graduation==="2020";
       if(valid)googleSubmissions.push(register?"register":"apply");
       response.writeHead(valid?200:400,{"Content-Type":"application/json"});
       response.end(JSON.stringify(register?true:examId));
@@ -702,12 +702,27 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
       expect(profile?.x).toBeCloseTo(header!.x,0);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       if(width>=1024){
-        expect(await fieldTop("name")).toBe(await fieldTop("governorate"));
+        expect(await fieldTop("name")).toBe(await fieldTop("birth"));
         expect(await fieldTop("bio")).toBe(await fieldTop("approach"));
       }
       if(width===375)expect(await fieldTop("phone")).toBeGreaterThan(await fieldTop("name"));
     }
-    for(const [field,value] of Object.entries({phone:"01000000000",governorate:"Cairo",qualification:"Bachelor",experience:"5",bio:"I teach in a synthetic school fixture.",approach:"Interactive examples"})){
+    const phone=page.locator('[name="phone"]');
+    await phone.fill("abc١٢-34");await expect(phone).toHaveValue("1234");
+    await phone.fill("9665123456789");await expect(phone).toHaveValue("966512345678");
+    const photo=page.locator('input[name="photo"]');
+    await photo.setInputFiles({name:"synthetic.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=","base64")});
+    await expect(page.getByAltText("معاينة الصورة")).toBeVisible();
+    await page.getByRole("button",{name:"حذف",exact:true}).click();
+    await expect(page.getByAltText("معاينة الصورة")).toHaveCount(0);
+    const country=page.locator('select[name="country"]'),region=page.locator('select[name="governorate"]'),city=page.locator('select[name="city"]');
+    await expect(region).toBeDisabled();await expect(city).toBeDisabled();
+    await country.selectOption("الأردن");await region.selectOption("العاصمة");await city.selectOption("عمّان");
+    await country.selectOption("السعودية");await expect(region).toHaveValue("");await expect(city).toBeDisabled();
+    await region.selectOption("مكة المكرمة");await city.selectOption("جدة");
+    await page.locator('select[name="graduation"]').selectOption("2020");
+    await expect(page.getByText("إضافة مادة أخرى")).toHaveCount(0);
+    for(const [field,value] of Object.entries({phone:"01000000000",birth:"1998-03-20",qualification:"Bachelor",experience:"5",bio:"I teach in a synthetic school fixture.",approach:"Interactive examples"})){
       await page.locator('[name="'+field+'"]').fill(value);
     }
     await page.locator('select[name="subject"]').selectOption({index:1});
@@ -719,18 +734,13 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     }
     await page.getByRole("group",{name:"المرحلة الابتدائية"}).getByRole("checkbox",{name:"الصف الأول الابتدائي"}).check();
     await page.getByRole("group",{name:"المرحلة الثانوية"}).getByRole("checkbox",{name:"الصف الثاني الثانوي"}).check();
-    await page.locator('[name="city"]').fill("Giza");
-    await page.getByLabel("إضافة مادة أخرى").selectOption("science");
-    const science=page.locator('[name="extraGrades:science"][value="secondary-1"]');
-    await science.check();
+
     await page.getByRole("button",{name:"حفظ مسودة"}).click();
     await expect(page.getByText("اتحفظت المسودة بدون المرفقات")).toBeVisible();
     expect(savedTeacherDraft).not.toHaveProperty("consent");
-    await page.locator('[name="city"]').fill("Changed");
-    await page.getByRole("button",{name:"إزالة"}).click();
+    await country.selectOption("مصر");
     await page.getByRole("button",{name:"استرجاع المسودة"}).click();
-    await expect(science).toBeChecked();
-    await expect(page.locator('[name="city"]')).toHaveValue("Giza");
+    await expect(city).toHaveValue("جدة");
     await page.getByRole("button",{name:"إرسال طلب الانضمام"}).click();
     await expect(page).toHaveURL(/teachers\/track\?reference=/);
     expect(googleSubmissions).toEqual(["register","apply"]);

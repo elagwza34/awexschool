@@ -1,3 +1,4 @@
+import {TeacherPhone,TeacherPhoto} from "@/features/teachers/teacher-contact";
 import {IdentityRequests} from "@/features/teachers/intake-panels";
 import { ApplicationFields } from "@/features/teachers/application-fields";
 import { redirect } from "next/navigation";
@@ -14,10 +15,6 @@ import { Button } from "@/shared/components/ui/button";
 
 export const metadata = { title: "انضم كمدرس" };
 
-const fields = [
-  ["fullName", "الاسم الكامل", "text", "name", 160],
-  ["phone", "رقم الهاتف", "tel", "tel", 25],
-] as const;
 
 export default async function TeacherApplicationPage({ searchParams }: { searchParams: Promise<{ message?: string; lang?:string }> }) {
   const { message,lang } = await searchParams;
@@ -50,10 +47,11 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
         <p className="rounded-lg border p-3 text-sm leading-7">سيتم تسجيل الطلب بالبريد الإلكتروني المؤكد لحسابك.</p>
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-3 font-bold">البيانات الشخصية</legend>
-          {fields.map(([name, label, type, autoComplete, maxLength]) => <label key={name} className="grid gap-2 text-sm font-semibold">
-            {label}<input name={name} type={type} autoComplete={autoComplete} dir={type === "tel" ? "ltr" : undefined}
-              maxLength={maxLength} className="field" required defaultValue={name==="fullName"?account.name||undefined:undefined} />
-          </label>)}
+          <TeacherPhoto/>
+          <label className="grid gap-2 text-sm font-semibold">الاسم الكامل
+            <input name="fullName" type="text" autoComplete="name" maxLength={160} className="field" required defaultValue={account.name||undefined}/>
+          </label>
+          <TeacherPhone/>
         </fieldset>
         <ApplicationFields subjects={subjects.data??[]} grades={grades.data??[]} stages={stages?.data??[]}/>
       </LiveApplicationForm>}

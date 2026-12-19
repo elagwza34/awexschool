@@ -1,6 +1,6 @@
 ﻿"use server";
 
-import {intakeDetails} from "./intake-values";
+import {intakeDetails,teacherInputError} from "./intake-values";
 import {intakeFiles} from "./intake-files";
 import { redirect } from "next/navigation";
 import { ownerClient, sessionClient } from "@/lib/supabase/server";
@@ -31,6 +31,8 @@ export async function submitTeacherApplication(_previous: string, form: FormData
   }
   const email = account.user.email!.toLowerCase();
 
+  const issue=teacherInputError(form);
+  if(issue)return issue;
   const full_name = field(form, "fullName");
   const subject_id = field(form, "subject");
   const phone = field(form, "phone");
@@ -44,7 +46,6 @@ export async function submitTeacherApplication(_previous: string, form: FormData
   const videoUrl = URL.canParse(video) ? new URL(video) : null;
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "اكتب بريد إلكتروني صحيح.";
   if (full_name.length < 2 || full_name.length > 160 || !subject_id || subject_id.length > 160 ||
-      !/^\+?[\d ()-]{8,25}$/.test(phone) || phone.replace(/\D/g, "").length < 8 ||
       qualification.length < 2 || qualification.length > 160 ||
       governorate.length < 2 || governorate.length > 80 || !/^\d{1,2}$/.test(experience) || Number(experience) > 70 ||
       bio.length < 20 || bio.length > 1500 || approach.length < 10 || approach.length > 1000 ||
@@ -60,7 +61,7 @@ export async function submitTeacherApplication(_previous: string, form: FormData
     bio, approach, grades: gradeIds, video,
   };
   const details=intakeDetails(form);
-  if(!details)return "راجع البيانات، ومواعيد التوفر والصفوف لكل مادة. لا تكرر المادة.";
+  if(!details)return "راجع سنة التخرج ومواعيد التوفر والبيانات المطلوبة.";
   const files=await intakeFiles(form,["photo","cv"]);
   if(!files)return "راجع صيغة الصورة والسيرة الذاتية وحجمهما.";
   let reference: string;

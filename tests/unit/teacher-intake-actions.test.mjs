@@ -105,6 +105,7 @@ function applicationForm(overrides = {}) {
     subject: "math",
     phone: "01000000000",
     qualification: "بكالوريوس تربية",
+    country:"مصر",city:"حلوان",birth:"1998-01-01",
     governorate: "القاهرة",
     experience: "5",
     bio: "أشرح الرياضيات بأمثلة من الحياة اليومية.",

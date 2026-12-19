@@ -1,5 +1,6 @@
 "use server";
 
+import {teacherInputError} from "@/features/teachers/intake-values";
 import { submitTeacherApplication } from "@/features/teachers/application-actions";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -44,6 +45,8 @@ export async function completeGoogle(_previous:string,form:FormData){
     name.length<2||name.length>100||form.get("consent")!=="yes") return failure;
   const teacher=kind==="teacher_applicant";
   if(teacher){
+    const issue=teacherInputError(form);
+    if(issue)return en?"Check your birth date (maximum age 40), phone, location and subject.":issue;
     const count=new Set(form.getAll("grades")).size;
     if(!count||count>20||!form.get("subject")) return en?"Choose a subject and 1–20 grades.":"اختر المادة ومن صف واحد إلى ٢٠ صفًا.";
     form.set("fullName",name);
