@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { changeEdition } from "./edition-actions";
 import { LessonMaterial } from "./lesson-material";
 
@@ -25,7 +25,31 @@ export function EditionEditor({ edition, id, grades, course }: {
   edition?: Edition; id: string; grades: { id: string; name: string }[];
   course?: { grade_id: string; track: string };
 }) {
-  const [message, submit, busy] = useActionState(changeEdition, "");
+  const [dirty,setDirty]=useState(false);
+  const [message, submit, busy] = useActionState(async(previous:string,form:FormData)=>{
+    const result=await changeEdition(previous,form);
+    if(result==="تم الحفظ.") setDirty(false);
+    return result;
+  }, "");
+  useEffect(()=>{
+    if(!dirty) return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=true;};
+    const confirmLeave=(event:MouseEvent)=>{
+      if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!(event.target instanceof Element))return;
+      const link=event.target.closest("a[href]");
+      if(!(link instanceof HTMLAnchorElement)||link.target==="_blank"||link.hasAttribute("download")||link.href.split("#")[0]===location.href.split("#")[0])return;
+      if(!window.confirm("لديك تعديلات غير محفوظة في المقرر. مغادرة الصفحة؟")){
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload",warn);
+    document.addEventListener("click",confirmLeave,true);
+    return ()=>{
+      window.removeEventListener("beforeunload",warn);
+      document.removeEventListener("click",confirmLeave,true);
+    };
+  },[dirty]);
   const [uploading,setUploading]=useState(false);
   const [uploadMessage,setUploadMessage]=useState("");
   const [sequential,setSequential]=useState(edition?.sequential??false);
@@ -42,25 +66,30 @@ export function EditionEditor({ edition, id, grades, course }: {
   function edit(index: number, update: Partial<Unit>) {
     setUnits(units.map((unit, i) => i === index ? { ...unit, ...update } : unit));
   }
-  return <form action={submit} className="grid min-w-0 gap-3 py-3">
+  return <form action={submit} className="ts-editor grid min-w-0 gap-3 py-3"
+    onChange={()=>setDirty(true)}
+    onClick={event=>{if(event.target instanceof Element&&event.target.closest('button[type="button"]:not([data-collapse])'))setDirty(true);}}>
     <input type="hidden" name="edition" value={id} />
     <input type="hidden" name="course" value={edition?.course_id ?? ""} />
     <input type="hidden" name="units" value={JSON.stringify(units.map((u,i)=>i?u:{...u,sequential}))} />
     <label><input type="checkbox" checked={sequential} onChange={e=>setSequential(e.target.checked)}/> فتح الدروس بالتتابع بعد إكمال السابق</label>
     <p role="status">{uploading?"جاري رفع الملف…":uploadMessage||"الحد الأقصى لكل مرفق ٥ ميجابايت أو أقل حسب إعدادات الموقع."}</p>
     <fieldset className="grid min-w-0 gap-3" disabled={uploading||busy}>
+    <legend className="font-bold">بيانات المقرر</legend>
     <label>غلاف عام اختياري · PNG أو JPEG حتى 750 كيلوبايت<input className="field" type="file" name="cover" accept="image/jpeg,image/png"/></label>
     <label>اسم المقرر<input className="field" name="title" required minLength={3} maxLength={160} value={title} onChange={e => setTitle(e.target.value)} /></label>
     <label>الوصف<textarea className="field min-h-24" name="description" maxLength={3000} value={description} onChange={e => setDescription(e.target.value)} /></label>
     {course ? <>
       <input type="hidden" name="grade" value={grade} /><input type="hidden" name="track" value={track} />
     </> : <>
+      <div className="grid gap-3 sm:grid-cols-2">
       <label>الصف<select className="field" name="grade" required value={grade} onChange={e => setGrade(e.target.value)}>
         <option value="">اختر الصف</option>{grades.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
       </select></label>
       <label>المسار<select className="field" name="track" value={track} onChange={e => setTrack(e.target.value)}>
         <option value="arabic">عربي</option><option value="languages">لغات</option>
       </select></label>
+      </div>
     </>}
     {units.map((unit, i) => <fieldset className="grid min-w-0 gap-3 rounded-xl border p-3" key={i}>
       <legend>الوحدة {i+1}</legend>
@@ -103,6 +132,7 @@ export function EditionEditor({ edition, id, grades, course }: {
       <button type="button" className={button} onClick={() => edit(i, { lessons: [...unit.lessons, blank()] })}>إضافة درس</button>
     </fieldset>)}
     <button type="button" className={button} onClick={() => setUnits([...units, { origin: 0, title: "", lessons: [blank()] }])}>إضافة وحدة</button>
+    <div className="ts-actions">
     <button disabled={busy} className={button} name="action" value="save">حفظ المسودة</button>
     {!!units.length && <details className="rounded-lg border p-3">
       <summary className="cursor-pointer py-2 font-bold">معاينة المحتوى قبل الإرسال</summary>
@@ -111,8 +141,14 @@ export function EditionEditor({ edition, id, grades, course }: {
           <p className="whitespace-pre-wrap">{lesson.body}</p></article>)}</section>)}
     </details>}
     <button disabled={busy || !description.trim() || !units.length} className={button} name="action" value="submit">إرسال للمراجعة</button>
+    <button type="button" data-collapse disabled={busy||uploading} className={button}
+      onClick={event=>{
+        const panel=event.currentTarget.closest("details");
+        if(panel){panel.open=false;panel.querySelector("summary")?.focus();}
+      }}>طي المحرر</button>
+    </div>
     </fieldset>
-    <p role="status">{message}</p>
+    {message&&<p role={message==="تم الحفظ."?"status":"alert"}>{message}</p>}
   </form>;
 }
 

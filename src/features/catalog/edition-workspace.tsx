@@ -1,3 +1,4 @@
+import { Records } from "@/shared/components/ui/records";
 import Image from "next/image";
 import {extraGrades} from "@/features/teachers/teacher-reviews";
 import {ReviewForm} from "@/features/teachers/review-form";
@@ -25,15 +26,7 @@ export async function EditionWorkspace({ admin = false }: { admin?: boolean }) {
   const grades = admin || !allowed?.data?.length ? null : await client.from("grades").select("id,name").in("id",allowed.data).order("position");
   const choices=[...(grades?.data??[]),...(!admin?await extraGrades():[])];
   if (courses?.error || grades?.error) return <p role="alert">تعذّر تحميل بيانات المقررات.</p>;
-  return <section className="space-y-3" aria-label="نسخ المقررات">
-    <h2 className="text-xl font-bold">{admin ? "مراجعة المحتوى وسجل القرارات" : "إعداد المقررات"}</h2>
-    {!admin && !choices.length && <p>يلزم اعتماد الصف والمادة من الإدارة قبل إنشاء مقرر.</p>}
-    {!admin && !!choices.length && <details className="soft-card p-4" key={rows.length}>
-      <summary className="min-h-11 cursor-pointer font-semibold">إنشاء مقرر جديد</summary>
-      <EditionEditor grades={choices} id={randomUUID()} />
-    </details>}
-    {!rows.length && <p>{admin ? "لا توجد نسخ تنتظر قرارًا." : <span className="ts-empty">لم تُنشئ نسخة حتى الآن.</span>}</p>}
-    {rows.map(row => {
+  const list = rows.map(row => {
       const course = courses?.data?.find(c => c.id === row.course_id);
       const latest = rows.find(r => r.course_id === row.course_id) === row;
       return <details key={row.id + row.state} className="soft-card break-words p-4">
@@ -63,6 +56,16 @@ export async function EditionWorkspace({ admin = false }: { admin?: boolean }) {
         {!admin && course && latest && ["published","draft","rejected"].includes(row.state) &&
           <EditionEditor edition={row} grades={[]} course={course} id={row.state === "draft" ? row.id : randomUUID()} />}
       </details>;
-    })}
+    });
+  return <section className="space-y-3" aria-label="نسخ المقررات">
+    <h2 className="text-xl font-bold">{admin ? "مراجعة المحتوى وسجل القرارات" : "إعداد المقررات"}</h2>
+    {!admin && !choices.length && <p>يلزم اعتماد الصف والمادة من الإدارة قبل إنشاء مقرر.</p>}
+    {!admin && !!choices.length && <details className="soft-card p-4" key={rows.length}>
+      <summary className="ts-create min-h-11 cursor-pointer font-semibold">إنشاء مقرر جديد</summary>
+      <EditionEditor grades={choices} id={randomUUID()} />
+    </details>}
+    {!rows.length && <p>{admin ? "لا توجد نسخ تنتظر قرارًا." : <span className="ts-empty">لم تُنشئ نسخة حتى الآن.</span>}</p>}
+    {admin ? list : <Records label="بحث باسم المقرر" layout="list" labels={rows.map(row=>row.title)}
+      categories={rows.map(row=>states[row.state])}>{list}</Records>}
   </section>;
 }

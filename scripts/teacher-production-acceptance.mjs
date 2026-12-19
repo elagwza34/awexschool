@@ -308,7 +308,7 @@ try {
               check(await menu.locator('[aria-current="page"]').count()===1,"current page");
               check(await page.locator('summary[aria-label^="الإشعارات"]:visible').count()===1,"canonical bell");
               if(width<1024){
-                if(index==="01")await page.screenshot({path:`docs/teacher-dashboard-v2/ui-ux-review/screenshots/after/drawer-${width}.png`,animations:"disabled"});
+                if(index==="01")await page.screenshot({path:`docs/teacher-dashboard-v2/ui-ux-review/screenshots/unified/drawer-${width}.png`,animations:"disabled"});
                 await page.keyboard.press("Escape");
                 check(await toggle.evaluate(el=>document.activeElement===el),"restore focus");
               }
@@ -329,6 +329,7 @@ try {
                   await field.fill("QA",{timeout:4000});
                   await field.fill("");
                   await field.blur();
+                  await page.getByText("جاري تحميل المحادثات...",{exact:true}).waitFor({state:"hidden",timeout:10000});
                 }
                 await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
               }
@@ -341,7 +342,7 @@ try {
             const metrics=await page.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.dir,Array.from(document.querySelectorAll('[aria-current=page]')).filter(e=>e.getClientRects().length).length]);
             console.log(index,width,...metrics);
             if([375,1440].includes(width)){
-              await page.screenshot({path:`docs/teacher-dashboard-v2/ui-ux-review/screenshots/${visual}/${index}-${width}.png`,fullPage:true,animations:"disabled",mask:[page.getByText(/@example\.com/i),page.locator('input[type="email"]')],maskColor:"#b4c3ba"});
+              await page.screenshot({path:`docs/teacher-dashboard-v2/ui-ux-review/screenshots/${visual==="after"?"unified":"before"}/${index}-${width}.png`,fullPage:true,animations:"disabled",mask:[page.getByText(/@example\.com/i),page.locator('input[type="email"]')],maskColor:"#b4c3ba"});
             }
           }
           fit &&= await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);

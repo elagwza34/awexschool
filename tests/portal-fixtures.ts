@@ -1483,6 +1483,15 @@ test("teacher submits a complete edition without setting a price or teacher id",
     await page.goto("/teacher/courses");
     await page.getByText("إنشاء مقرر جديد",{exact:true}).click();
     await page.locator('input[name="title"]').fill("الجمع");
+    await page.getByRole("button",{name:"طي المحرر"}).click();
+    await expect(page.locator('input[name="title"]')).toBeHidden();
+    await page.getByText("إنشاء مقرر جديد",{exact:true}).click();
+    await expect(page.locator('input[name="title"]')).toHaveValue("الجمع");
+    const confirmation=page.waitForEvent("dialog",{timeout:5000});
+    page.once("dialog",dialog=>dialog.dismiss());
+    await page.getByRole("navigation",{name:"أقسام لوحة المدرس"}).getByRole("link",{name:"مجموعاتي"}).click();
+    expect((await confirmation).type()).toBe("confirm");
+    await expect(page).toHaveURL(/teacher\/courses$/);
     await page.locator('textarea[name="description"]').fill("مقدمة في الجمع");
     await page.locator('select[name="grade"]').selectOption("primary-4");
     await page.getByRole("button",{name:"إضافة وحدة"}).click();

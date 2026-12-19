@@ -1,3 +1,4 @@
+import { Records } from "@/shared/components/ui/records";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -43,6 +44,8 @@ export async function TeacherReview({session,result,group,day}:{session:string;r
     {result==="approved"&&<p role="status">تم تأكيد التنفيذ واعتماد أجر الحصة.</p>}
     {result==="review"&&<p role="status">تم تأكيد التنفيذ والمستحق ينتظر مراجعة الإدارة.</p>}
     {result==="agreement"&&<p role="status">تم تسجيل التنفيذ. راجع الإدارة بشأن الاتفاقية السارية.</p>}
+    <Records layout="list" label="بحث في كشف الحضور" labels={rows.data.map((r:{name:string})=>r.name)}
+      categories={rows.data.map((r:{reviewed:string|null;open:boolean})=>r.reviewed?"معتمد":r.open?"بانتظار المراجعة":"انتهت المهلة")}>
     {rows.data.map((r:{student:string;connection?:{seconds:number|null;suggestion:string|null};name:string;status:string|null;open:boolean;reviewed:string|null})=>
       r.status==="excused"?<p key={r.student}>{r.name} · غياب بعذر معتمد</p>:
       <form key={r.student} className="grid items-end gap-3 border-t py-3 md:grid-cols-4" action={submit}>
@@ -56,6 +59,7 @@ export async function TeacherReview({session,result,group,day}:{session:string;r
         {(r.reviewed||r.open)&&<><label>سبب تغيير الحالة<textarea className="field" name="reason" maxLength={500}/></label>
         <button className="min-h-11 rounded-lg bg-primary text-white">{r.reviewed?"تصحيح":"اعتماد"}</button></>}
       </form>)}
+    </Records>
     <form action={submit}>
       <input type="hidden" name="session" value={session}/>
       <button name="confirm" className="min-h-11 rounded-lg border px-4">أؤكد أنني نفذت الحصة بنفسي</button>
