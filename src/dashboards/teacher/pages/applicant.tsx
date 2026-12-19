@@ -24,7 +24,7 @@ export default async function ApplicantPage({searchParams}:{searchParams:Promise
   const active=teacherNavigation.find(item=>item.id===section)??teacherNavigation[0];
   if(current.state==="active")redirect(active.href);
   if(current.state==="empty")return <TeacherShell name="مدرس" applicantSection={active.id} notifications={null}>
-    {active.id==="overview"||active.id==="account"?<ApplicantDashboard/>:
+    {active.id==="overview"||active.id==="account"?<ApplicantDashboard showSignOut={active.id==="account"}/>:
       <main id="main-content" tabIndex={-1} className="dashboard-width space-y-4">
         <h1 className="text-2xl font-bold">{active.label}</h1>
         <p>القسم متاح بعد استكمال طلب التدريس وموافقة الإدارة.</p>

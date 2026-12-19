@@ -3,7 +3,7 @@ import { CheckCircle2, ClipboardList } from "lucide-react";
 import { signOut } from "@/features/auth/account-actions";
 import { Button } from "@/shared/components/ui/button";
 
-export function ApplicantDashboard() {
+export function ApplicantDashboard({ showSignOut }: { showSignOut: boolean }) {
   return <main id="main-content" tabIndex={-1} className="dashboard-width space-y-6">
     <header className="space-y-3">
       <p className="flex items-center gap-2 text-sm font-semibold text-primary">
@@ -19,6 +19,6 @@ export function ApplicantDashboard() {
         <span className="text-sm text-muted-foreground">أضف بياناتك وحدّد المادة والصفوف اللي بتدرّسها.</span>
       </Link>
     </nav>
-    <form action={signOut}><Button variant="outline">تسجيل الخروج</Button></form>
+    {showSignOut && <form action={signOut}><Button variant="outline">تسجيل الخروج</Button></form>}
   </main>;
 }

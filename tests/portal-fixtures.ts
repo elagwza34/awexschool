@@ -832,6 +832,10 @@ test("confirmed roleless applicants reach the application even when profile RLS 
   await signInFixture(page, baseURL!);
   await page.goto("/account/teacher");
   await expect(page.getByRole("link", {name:/استكمال طلب التدريس/})).toBeVisible();
+  const logout = page.getByRole("button", {name:"تسجيل الخروج"});
+  await expect(logout).toHaveCount(0);
+  await page.goto("/account/teacher?section=account");
+  await expect(logout).toBeVisible();
   await page.goto("/account/teacher?section=groups");
   await expect(page.getByText("القسم متاح بعد استكمال طلب التدريس وموافقة الإدارة.")).toBeVisible();
   await page.goto("/teachers/apply");
