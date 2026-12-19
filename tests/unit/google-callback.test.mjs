@@ -36,7 +36,7 @@ for(const query of ["code=expired","code=a&code=b","code=a&next=//evil.example",
   });
 }
 
-for(const scenario of ["foreign","expired","malformed","nonce mismatch","denied","unverified","teacher","parent","forged role"]){
+for(const scenario of ["foreign","expired","malformed","nonce mismatch","denied","unverified","teacher","parent","teacher_applicant","forged role"]){
   test("Google Identity Services: "+scenario,async()=>{
     const origin="https://school.example";
     const raw="a".repeat(64);
@@ -58,7 +58,7 @@ for(const scenario of ["foreign","expired","malformed","nonce mismatch","denied"
     globalThis.googleDb={auth:{setSession:async()=>{writes++;return {data:{session:{user}}};}}};
     const request=()=>new Request(origin+"/account/google/callback",{
       method:"POST",headers:{origin:scenario==="foreign"?"https://other.example":origin,"content-type":"application/json","x-google-attempt":attempt},
-      body:JSON.stringify({credential:scenario==="malformed"?"bad":"test.token.signature",kind:scenario==="parent"?"parent":"admin"})
+      body:JSON.stringify({credential:scenario==="malformed"?"bad":"test.token.signature",kind:["parent","teacher_applicant"].includes(scenario)?scenario:"admin"})
     });
     const other=request();
     other.headers.set("x-google-attempt","2".repeat(24));
@@ -66,7 +66,7 @@ for(const scenario of ["foreign","expired","malformed","nonce mismatch","denied"
     assert.equal(consumed,false);
     assert.equal(exchange,undefined);
     const result=await POST(request());
-    const target=({teacher:"/teacher",parent:"/account/google?intent=parent","forged role":"/account/google?intent=register"})[scenario];
+    const target=({teacher:"/teacher",parent:"/account/google?intent=parent",teacher_applicant:"/account/google?intent=teacher_applicant","forged role":"/account/google?intent=register"})[scenario];
     assert.equal(result.status,target?200:scenario==="foreign"?403:400);
     assert.equal(consumed,scenario!=="foreign");
     assert.equal(revoked,["denied","unverified"].includes(scenario));

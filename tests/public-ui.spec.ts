@@ -487,7 +487,7 @@ test("valid fake auth submissions use same-origin Server Actions and do not stor
 });
 
 for (const width of [375, 768, 1440]) {
-  test(`public navigation, teacher CTA and sticky actions at ${width}px`, async ({ page }) => {
+  test(`public navigation and sticky actions at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
@@ -522,6 +522,10 @@ for (const width of [375, 768, 1440]) {
     await page.evaluate(afterHero);
     await actions.getByRole("link", { name: "المراحل التعليمية" }).click();
     await expect(page).toHaveURL(/\/stages$/);
+  });
+
+  test(`registration roles and login links at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
     for (const path of ["/login", "/register"]) {
       await page.goto(path);
       if (path === "/login") {
@@ -530,10 +534,14 @@ for (const width of [375, 768, 1440]) {
         await expect(page.getByRole("link",{name:"تسجيل جديد",exact:true})).toBeVisible();
         continue;
       }
-      await expect(page.getByRole("heading", { name: "هل أنت مدرس؟" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "سجّل الآن", exact: true })).toHaveAttribute("href", "/teachers/apply");
-      await page.getByRole("heading", { name: "هل أنت مدرس؟" }).locator("..")
-        .screenshot({ path: `test-results/${path.slice(1)}-teacher-cta-${width}.png` });
+      await expect(page.getByRole("heading", { name: "هل أنت مدرس؟" })).toHaveCount(0);
+      await expect(page.locator('a[href="/register?message=code"]')).toHaveCount(0);
+      const kind = page.locator('select[name="kind"]');
+      await kind.selectOption({ label: "مدرس" });
+      await expect(kind).toHaveValue("teacher_applicant");
+      await expect(page.locator('input[name="phone"]')).toBeDisabled();
+      await kind.selectOption("parent");
+      await expect(page.locator('input[name="phone"]')).toBeEnabled();
     }
     const phone = page.locator('input[name="phone"]');
     await expect(phone).toHaveAttribute("required", "");

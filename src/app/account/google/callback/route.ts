@@ -49,7 +49,7 @@ async function exchange(request:Request,direct:boolean){
       if(typeof body?.credential!=="string"||body.credential.length>12000||
         !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(body.credential)) return fail();
       token=body.credential;
-      if(intent==="register"&&(body.kind==="student"||body.kind==="parent")) intent=body.kind;
+      if(intent==="register"&&(body.kind==="student"||body.kind==="parent"||body.kind==="teacher_applicant")) intent=body.kind;
     }
     const client=googlePkce(direct?{}:flow.verifier);
     if(!client) return fail();

@@ -1,13 +1,12 @@
 ﻿import Link from "next/link";
 import { SignupActivation } from "@/features/auth/signup-activation";
-import { signUp } from "@/features/auth/account-actions";
+import { RegistrationForm } from "@/features/auth/registration-form";
 import { GoogleButton } from "@/features/auth/google-button";
 import { googleConfig } from "@/features/auth/google-config";
-import { AuthCard, EmailField, FormMessage, authLink } from "@/features/auth/auth-card";
-import { AuthSubmit, PasswordField, RegistrationPhoneField } from "@/features/auth/form-controls";
+import { AuthCard, FormMessage, authLink } from "@/features/auth/auth-card";
+import { AuthSubmit, PasswordField } from "@/features/auth/form-controls";
 import { registrationPhoneError } from "@/features/auth/registration";
 import { readSignupVerification } from "@/features/auth/signup-verification";
-import { TeacherApplicationCta } from "@/features/auth/teacher-application-cta";
 
 export const metadata = { title: "تسجيل جديد" };
 
@@ -22,7 +21,6 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
       <Link className={authLink} href="/login">تسجيل الدخول</Link>
       <Link className={authLink} href="/register">بدء تسجيل جديد</Link>
     </div>
-    <TeacherApplicationCta />
   </AuthCard>;
   if (verification?.applicant) return <AuthCard title="تفعيل حساب المدرّس">
     <SignupActivation message={message} waitMs={verification.waitMs} locked={verification.locked} compact />
@@ -33,32 +31,20 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
     <Link href="/register" className={`mt-3 ${authLink}`}>استخدم بريد مختلف</Link>
   </AuthCard>;
 
-  return <AuthCard title="تسجيل جديد" description="اعمل حساب طالب أو ولي أمر للتسجيل في المقررات.">
+  return <AuthCard title="تسجيل جديد" description="اختار نوع حسابك وأكمل بيانات التسجيل.">
     {message === "phone" && <FormMessage error>{registrationPhoneError}</FormMessage>}
     {message === "invalid" && <FormMessage error>راجع البيانات وتأكد إن كلمتي المرور متطابقتين.</FormMessage>}
     {(message === "signup" || message === "unavailable") && <FormMessage error>تعذّر إنشاء الحساب. جرّب مرة تانية بعد قليل.</FormMessage>}
     {message === "wait" && <FormMessage error>استنى دقيقة قبل إعادة المحاولة.</FormMessage>}
-    {googleConfig()&&<GoogleButton intent="register" en={params.lang==="en"} message={message}/>}
-    <form action={signUp} className="grid gap-4">
-      <label className="grid gap-2 text-sm font-semibold">الاسم الكامل
-        <input className="field" name="name" autoComplete="name" minLength={2} maxLength={100} required />
-      </label>
-      <EmailField />
-      <RegistrationPhoneField />
-      <label className="grid gap-2 text-sm font-semibold">نوع الحساب
-        <select className="field" name="kind" defaultValue="" required>
-          <option value="" disabled>اختر نوع الحساب</option><option value="student">طالب</option><option value="parent">ولي أمر</option>
-        </select>
-      </label>
+    <RegistrationForm>
       <PasswordField fresh describedBy="password-rules" />
       <p id="password-rules" className="text-sm text-muted-foreground">استخدم ١٢ حرفًا على الأقل.</p>
       <PasswordField name="confirmPassword" label="تأكيد كلمة المرور" fresh />
       <AuthSubmit>تسجيل جديد</AuthSubmit>
-    </form>
+    </RegistrationForm>
     <div className="mt-4 grid border-t pt-3 text-center text-sm">
       <p>عندك حساب؟ <Link href="/login" className={authLink}>تسجيل الدخول</Link></p>
-      <p><Link href="/register?message=code" className={authLink}>تفعيل حساب مسجّل</Link></p>
     </div>
-    <TeacherApplicationCta />
+    {googleConfig()&&<GoogleButton placement="bottom" intent="register" en={params.lang==="en"} message={message}/>}
   </AuthCard>;
 }

@@ -75,7 +75,7 @@ export function GoogleButton({intent,en,message,placement="top"}:{intent:GoogleI
     setPending(true);
     setFailed(false);
     const selected=document.querySelector<HTMLSelectElement>('select[name="kind"]')?.value;
-    const choice=intent==="register"&&(selected==="student"||selected==="parent")?selected:intent;
+    const choice=intent==="register"&&(selected==="student"||selected==="parent"||selected==="teacher_applicant")?selected:intent;
     try{
       const url=await beginGoogle(choice,en);
       if(url){window.location.assign(url);return;}
