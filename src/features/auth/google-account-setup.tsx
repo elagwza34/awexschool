@@ -62,8 +62,8 @@ export function GoogleAccountSetup({en,intent,invalid,name,email,terms,privacy,s
   const [phone,setPhone]=useState("");
   const title=en?"Choose account type":"اختر نوع الحساب";
   return <div lang={en?"en":"ar"} dir={en?"ltr":"rtl"}>
-    <AuthCard title={profile?(en?"Complete your profile":"استكمال الملف الشخصي"):title}>
-      {!profile?<form key="choose" className="grid gap-5" onSubmit={event=>{
+    {!profile?<AuthCard title={title}>
+      <form key="choose" className="grid gap-5" onSubmit={event=>{
         event.preventDefault();
         if(kind&&consent)setProfile(true);
       }}>
@@ -88,24 +88,34 @@ export function GoogleAccountSetup({en,intent,invalid,name,email,terms,privacy,s
           {en?"and":"و"} <a className="underline" target="_blank" rel="noreferrer" href={privacy}>{en?"privacy policy":"سياسة الخصوصية"}</a>
         </div>
         <button disabled={!kind||!consent} className="min-h-11 rounded-lg bg-primary font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{en?"Continue":"متابعة"}</button>
-      </form>:<form key="profile" action={save} onReset={event=>event.preventDefault()} className="grid gap-4">
-        <div className="flex flex-wrap items-center gap-3">
+      </form>
+    </AuthCard>:<main id="main-content" tabIndex={-1} className="site-header-width pt-26 pb-10">
+      <section className="soft-card p-4 sm:p-6 lg:px-8" aria-labelledby="profile-title">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+          <h1 id="profile-title" className="text-xl font-bold sm:text-2xl">{en?"Complete your profile":"استكمال الملف الشخصي"}</h1>
+          <div className="flex min-w-0 items-center gap-2">
           {role&&<span className="w-12"><Portrait role={role}/></span>}
           <div className="min-w-0"><strong>{en?role?.en:role?.ar}</strong>
             <p className="break-all text-sm text-muted-foreground"><bdi>{email}</bdi></p>
           </div>
+          </div>
         </div>
+        <form key="profile" action={save} onReset={event=>event.preventDefault()}
+          className={"grid min-w-0 gap-x-5 gap-y-4 sm:grid-cols-2 [&_label]:min-w-0 "+(teacher&&available?"lg:grid-cols-3":"")}>
         <input type="hidden" name="lang" value={en?"en":"ar"}/>
         <input type="hidden" name="kind" value={kind}/>
         <input type="hidden" name="consent" value={consent?"yes":""}/>
-        <label>{en?"Full name":"الاسم الكامل"}<input name="name" className="field" required minLength={2} maxLength={100} autoComplete="name" value={fullName} onChange={event=>setFullName(event.target.value)}/></label>
-        <label>{en?"Phone number":"رقم الهاتف"}<input name="phone" className="field" type="tel" dir="ltr" autoComplete="tel" maxLength={25} required pattern={registrationPhonePattern} value={phone} onChange={event=>setPhone(event.target.value)}/></label>
-        {teacher&&available&&<ApplicationFields subjects={subjects} grades={grades} en={en}/>}
-        {!available&&<p role="alert">{en?"Teaching options could not be loaded. Please reload.":"تعذر تحميل المواد والصفوف. أعد تحميل الصفحة."}</p>}
-        {error&&<p role="alert" className="text-destructive">{error}</p>}
+        <label className="grid gap-2 text-sm font-semibold">{en?"Full name":"الاسم الكامل"}<input name="name" className="field" required minLength={2} maxLength={100} autoComplete="name" value={fullName} onChange={event=>setFullName(event.target.value)}/></label>
+        <label className="grid gap-2 text-sm font-semibold">{en?"Phone number":"رقم الهاتف"}<input name="phone" className="field" type="tel" dir="ltr" autoComplete="tel" maxLength={25} required pattern={registrationPhonePattern} value={phone} onChange={event=>setPhone(event.target.value)}/></label>
+        {teacher&&available&&<ApplicationFields wide subjects={subjects} grades={grades} en={en}/>}
+        {!available&&<p className="col-span-full" role="alert">{en?"Teaching options could not be loaded. Please reload.":"تعذر تحميل المواد والصفوف. أعد تحميل الصفحة."}</p>}
+        {error&&<p role="alert" className="col-span-full text-destructive">{error}</p>}
+        <div className="col-span-full flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-4 sm:[&>button]:w-auto sm:[&>button]:px-8">
         {available&&<AuthSubmit pending={en?"Saving…":"جارٍ الحفظ…"}>{teacher?(en?"Submit teaching application":"إرسال طلب الانضمام"):(en?"Save profile":"حفظ الملف الشخصي")}</AuthSubmit>}
         <button type="button" className="min-h-11 text-primary underline" disabled={pending} onClick={()=>setProfile(false)}>{en?"Back":"رجوع"}</button>
-      </form>}
-    </AuthCard>
+        </div>
+        </form>
+      </section>
+    </main>}
   </div>;
 }

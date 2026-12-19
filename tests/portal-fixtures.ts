@@ -660,17 +660,33 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     await expect(page.getByText(applicant.email,{exact:true}).first()).toBeVisible();
     await page.getByRole("button",{name:"رجوع"}).click();
     await expect(page.getByRole("radio",{name:"مدرس"})).toBeChecked();
+    await page.setViewportSize({width:1440,height:900});
+    const fieldTop=(name:string)=>page.locator('[name="'+name+'"]').evaluate(el=>el.getBoundingClientRect().top);
     for(const role of ["طالب","ولي أمر"]){
       await page.getByText(role,{exact:true}).click();
       await next.click();
       await expect(page.getByRole("button",{name:"حفظ الملف الشخصي"})).toBeVisible();
       await expect(page.locator("select[name=subject]")).toHaveCount(0);
+      expect(await fieldTop("name")).toBe(await fieldTop("phone"));
       await page.getByRole("button",{name:"رجوع"}).click();
     }
     await page.getByText("مدرس",{exact:true}).click();
     await next.click();
-    await page.setViewportSize({width:375,height:850});
-    await page.screenshot({path:"test-results/google-profile.png",fullPage:true});
+    for(const width of [1920,1440,1024,768,375]){
+      await page.setViewportSize({width,height:900});
+      await page.evaluate(()=>document.fonts.ready);
+      const header=await page.locator('header[data-home-header]').boundingBox();
+      const profile=await page.locator('main section[aria-labelledby="profile-title"]').boundingBox();
+      await page.screenshot({path:"test-results/google-profile-"+width+".png",fullPage:true});
+      expect(profile?.width).toBeCloseTo(header!.width,0);
+      expect(profile?.x).toBeCloseTo(header!.x,0);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if(width>=1024){
+        expect(await fieldTop("name")).toBe(await fieldTop("governorate"));
+        expect(await fieldTop("bio")).toBe(await fieldTop("approach"));
+      }
+      if(width===375)expect(await fieldTop("phone")).toBeGreaterThan(await fieldTop("name"));
+    }
     for(const [field,value] of Object.entries({phone:"01000000000",governorate:"Cairo",qualification:"Bachelor",experience:"5",bio:"I teach in a synthetic school fixture.",approach:"Interactive examples"})){
       await page.locator('[name="'+field+'"]').fill(value);
     }
