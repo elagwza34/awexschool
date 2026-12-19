@@ -65,6 +65,7 @@ let teachingFixture = false;
 let extraTeachingGroups = 0;
 let requiresFactor=false;
 let googleFixture = false;
+const googleSubmissions: string[]=[];
 const googleUser = { ...applicant, identities: [{provider:"google",identity_data:{email:applicant.email,email_verified:true,full_name:"Test Applicant"}}] };
 const enrollmentFilters: string[] = [];
 let reportWindow: { p_from: string; p_until: string } | undefined;
@@ -314,6 +315,20 @@ const fixtures = createServer((request, response) => {
     const token=encode({alg:"HS256",typ:"JWT"})+"."+encode({sub:applicant.id,exp:Math.floor(Date.now()/1000)+3600,aud:"authenticated"})+".Zml4dHVyZQ";
     response.writeHead(200,{"Content-Type":"application/json"});
     response.end(JSON.stringify({user:googleUser,expires_in:3600,access_token:token,token_type:"bearer",refresh_token:"local-only",provider_token:"never-persist-this-fixture"}));
+    return;
+  }
+  if(googleFixture && ["/rest/v1/rpc/finish_google_registration","/rest/v1/rpc/submit_verified_teacher_application"].includes(path)){
+    let body="";
+    request.on("data",chunk=>{body+=chunk;});
+    request.on("end",()=>{
+      const args=JSON.parse(body);
+      const register=path.endsWith("finish_google_registration");
+      const valid=register ? args.p_kind==="teacher_applicant"&&args.p_consent===true&&args.p_name==="Test Applicant"&&args.p_phone==="01000000000"
+        : args.p_actor===applicant.id&&args.p_profile.fullName==="Test Applicant"&&args.p_profile.phone==="01000000000"&&args.p_profile.grades.length===1;
+      if(valid)googleSubmissions.push(register?"register":"apply");
+      response.writeHead(valid?200:400,{"Content-Type":"application/json"});
+      response.end(JSON.stringify(register?true:examId));
+    });
     return;
   }
   if(googleFixture && path==="/rest/v1/rpc/google_account_state"){
@@ -636,13 +651,38 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     }
     await page.getByRole("checkbox").check();
     await next.click();
+    await expect(page.getByRole("heading",{name:"استكمال الملف الشخصي"})).toBeVisible();
+    await expect(page.locator("input[name=phone]")).toHaveCount(1);
+    await expect(page.locator("select[name=subject]")).toBeVisible();
     await expect(page.locator("input[name=kind]")).toHaveValue("teacher_applicant");
     await expect(page.locator("input[name=consent]")).toHaveValue("yes");
     await expect(page.locator("input[name=name]")).toHaveValue("Test Applicant");
     await expect(page.getByText(applicant.email,{exact:true}).first()).toBeVisible();
     await page.getByRole("button",{name:"رجوع"}).click();
     await expect(page.getByRole("radio",{name:"مدرس"})).toBeChecked();
-    await page.reload();
+    for(const role of ["طالب","ولي أمر"]){
+      await page.getByText(role,{exact:true}).click();
+      await next.click();
+      await expect(page.getByRole("button",{name:"حفظ الملف الشخصي"})).toBeVisible();
+      await expect(page.locator("select[name=subject]")).toHaveCount(0);
+      await page.getByRole("button",{name:"رجوع"}).click();
+    }
+    await page.getByText("مدرس",{exact:true}).click();
+    await next.click();
+    await page.setViewportSize({width:375,height:850});
+    await page.screenshot({path:"test-results/google-profile.png",fullPage:true});
+    for(const [field,value] of Object.entries({phone:"01000000000",governorate:"Cairo",qualification:"Bachelor",experience:"5",bio:"I teach in a synthetic school fixture.",approach:"Interactive examples"})){
+      await page.locator('[name="'+field+'"]').fill(value);
+    }
+    await page.locator('select[name="subject"]').selectOption({index:1});
+    await page.getByRole("button",{name:"إرسال طلب الانضمام"}).click();
+    await expect(page.locator("main").getByRole("alert")).toContainText("اختر المادة");
+    expect(googleSubmissions).toEqual([]);
+    await page.locator('[name="grades"]').first().check();
+    await page.getByRole("button",{name:"إرسال طلب الانضمام"}).click();
+    await expect(page).toHaveURL(/teachers\/track\?reference=/);
+    expect(googleSubmissions).toEqual(["register","apply"]);
+    await page.goto("/account/google");
     await expect(page.getByRole("heading",{name:"اختر نوع الحساب"})).toBeVisible();
     const cookies=await page.context().cookies();
     const session=cookies.find(c=>c.name==="sb-127-auth-token");
@@ -655,7 +695,7 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     await expect(page.getByRole("heading",{name:"تعذّر استكمال التسجيل"})).toBeVisible();
     await page.getByRole("button",{name:"تسجيل الخروج"}).click();
     await expect.poll(async()=> (await page.context().cookies()).some(c=>c.name==="sb-127-auth-token")).toBe(false);
-  } finally {googleUser.identities[0].identity_data.email_verified=true;googleFixture=false;}
+  } finally {googleSubmissions.length=0;googleUser.identities[0].identity_data.email_verified=true;googleFixture=false;}
 });
 
 test.beforeAll(async () => {

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { ApplicationFields, type TeachingOptions } from "@/features/teachers/application-fields";
+import { useActionState, useState } from "react";
 import { Check } from "lucide-react";
 import { AuthCard } from "./auth-card";
 import { AuthSubmit } from "./form-controls";
@@ -47,20 +48,24 @@ function Portrait({role}:{role:typeof roles[number]}) {
   </svg>;
 }
 
-type Props={en:boolean; intent?:string; invalid:boolean; name:string; email:string; terms:string; privacy:string};
+type Props=TeachingOptions & {en:boolean; intent?:string; invalid:boolean; name:string; email:string; terms:string; privacy:string};
 
-export function GoogleAccountSetup({en,intent,invalid,name,email,terms,privacy}:Props) {
+export function GoogleAccountSetup({en,intent,invalid,name,email,terms,privacy,subjects,grades}:Props) {
   const [kind,setKind]=useState(roles.find(role=>role.id===intent)?.id);
   const [consent,setConsent]=useState(false);
-  const [details,setDetails]=useState(false);
+  const [profile,setProfile]=useState(false);
+  const [error,save,pending]=useActionState(completeGoogle,"");
+  const teacher=kind==="teacher_applicant";
+  const available=!teacher||(subjects.length>0&&grades.length>0);
+  const role=roles.find(item=>item.id===kind);
   const [fullName,setFullName]=useState(name);
   const [phone,setPhone]=useState("");
   const title=en?"Choose account type":"اختر نوع الحساب";
   return <div lang={en?"en":"ar"} dir={en?"ltr":"rtl"}>
-    <AuthCard title={details?(en?"Contact details":"بيانات التواصل"):title}>
-      {!details?<form key="choose" className="grid gap-5" onSubmit={event=>{
+    <AuthCard title={profile?(en?"Complete your profile":"استكمال الملف الشخصي"):title}>
+      {!profile?<form key="choose" className="grid gap-5" onSubmit={event=>{
         event.preventDefault();
-        if(kind&&consent)setDetails(true);
+        if(kind&&consent)setProfile(true);
       }}>
         {invalid&&<p role="alert">{en?"Check your details and consent.":"راجع البيانات والموافقة على الشروط."}</p>}
         <fieldset className="grid min-w-0 grid-cols-3 gap-2 sm:gap-3">
@@ -83,15 +88,23 @@ export function GoogleAccountSetup({en,intent,invalid,name,email,terms,privacy}:
           {en?"and":"و"} <a className="underline" target="_blank" rel="noreferrer" href={privacy}>{en?"privacy policy":"سياسة الخصوصية"}</a>
         </div>
         <button disabled={!kind||!consent} className="min-h-11 rounded-lg bg-primary font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{en?"Continue":"متابعة"}</button>
-      </form>:<form key="details" action={completeGoogle} className="grid gap-4">
-        <p className="break-words"><bdi>{email}</bdi></p>
+      </form>:<form key="profile" action={save} onReset={event=>event.preventDefault()} className="grid gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          {role&&<span className="w-12"><Portrait role={role}/></span>}
+          <div className="min-w-0"><strong>{en?role?.en:role?.ar}</strong>
+            <p className="break-all text-sm text-muted-foreground"><bdi>{email}</bdi></p>
+          </div>
+        </div>
         <input type="hidden" name="lang" value={en?"en":"ar"}/>
         <input type="hidden" name="kind" value={kind}/>
         <input type="hidden" name="consent" value={consent?"yes":""}/>
         <label>{en?"Full name":"الاسم الكامل"}<input name="name" className="field" required minLength={2} maxLength={100} autoComplete="name" value={fullName} onChange={event=>setFullName(event.target.value)}/></label>
         <label>{en?"Phone number":"رقم الهاتف"}<input name="phone" className="field" type="tel" dir="ltr" autoComplete="tel" maxLength={25} required pattern={registrationPhonePattern} value={phone} onChange={event=>setPhone(event.target.value)}/></label>
-        <AuthSubmit pending={en?"Saving…":"جارٍ الحفظ…"}>{en?"Continue":"متابعة"}</AuthSubmit>
-        <button type="button" className="min-h-11 text-primary underline" onClick={()=>setDetails(false)}>{en?"Back":"رجوع"}</button>
+        {teacher&&available&&<ApplicationFields subjects={subjects} grades={grades} en={en}/>}
+        {!available&&<p role="alert">{en?"Teaching options could not be loaded. Please reload.":"تعذر تحميل المواد والصفوف. أعد تحميل الصفحة."}</p>}
+        {error&&<p role="alert" className="text-destructive">{error}</p>}
+        {available&&<AuthSubmit pending={en?"Saving…":"جارٍ الحفظ…"}>{teacher?(en?"Submit teaching application":"إرسال طلب الانضمام"):(en?"Save profile":"حفظ الملف الشخصي")}</AuthSubmit>}
+        <button type="button" className="min-h-11 text-primary underline" disabled={pending} onClick={()=>setProfile(false)}>{en?"Back":"رجوع"}</button>
       </form>}
     </AuthCard>
   </div>;

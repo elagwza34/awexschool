@@ -17,6 +17,10 @@ export default async function GooglePage({searchParams}:{searchParams:Promise<{l
   const en=lang==="en";
   const identity=user.identities?.find(i=>i.provider==="google")?.identity_data;
   const name=typeof identity?.full_name==="string"?identity.full_name.slice(0,100):"";
-  return <GoogleAccountSetup en={en} intent={intent} invalid={message==="invalid"}
+  const [subjects,grades]=await Promise.all([
+    db.from("subjects").select("id,name").order("name"),
+    db.from("grades").select("id,name").order("stage_id").order("position"),
+  ]);
+  return <GoogleAccountSetup subjects={subjects.data??[]} grades={grades.data??[]} en={en} intent={intent} invalid={message==="invalid"}
     name={name} email={user.email??""} terms={config.terms} privacy={config.privacy}/>;
 }
