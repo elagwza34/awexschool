@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 import { catalog } from "./portal-catalog-fixture";
 import { calendarWeekStart, shiftCalendarDate } from "../src/dashboards/shared/calendar-data";
 let calendarStart:string|undefined;
-import { teachers } from "../src/features/catalog/mock-data";
+import { subjects, teachers } from "../src/features/catalog/mock-data";
 
 function publicTeacherId(slug:string) {
   const index=teachers.findIndex(teacher=>teacher.id===slug);
@@ -15,6 +15,7 @@ function publicTeacherId(slug:string) {
 }
 const publicDirectory=teachers.map(teacher=>({
   user_id:publicTeacherId(teacher.id),full_name:teacher.name,subject_id:teacher.subjectId,
+  subjects:subjects.find(s=>s.id===teacher.subjectId),
   qualification:teacher.title,experience_years:teacher.experience,bio:teacher.bio,
   portrait_path:`/teachers/${teacher.id}.webp`,
 }));
@@ -1091,7 +1092,7 @@ test("subject teacher cards scroll horizontally within the mobile row", async ({
   await expect(page).toHaveURL("/teachers/"+publicTeacherId("mahmoud-samir"));
 });
 
-test("the teachers directory stacks compact cards with portraits on mobile", async ({ page }) => {
+test("the teachers directory filters by subject and shows square portraits above names", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/teachers");
   let previousTop = -Infinity;
@@ -1107,10 +1108,20 @@ test("the teachers directory stacks compact cards with portraits on mobile", asy
       height: element.getBoundingClientRect().height,
     }));
     expect(box.top).toBeGreaterThan(previousTop);
-    expect(box.height).toBeLessThan(144);
+    const image = (await portrait.boundingBox())!;
+    expect(image.width).toBeCloseTo(image.height, 0);
+    expect((await card.getByRole("heading").boundingBox())!.y).toBeGreaterThanOrEqual(image.y + image.height);
+    await expect(card.getByText("عرض ملف المدرس")).toBeVisible();
+    await expect(card.locator("p").last()).toHaveCSS("-webkit-line-clamp", "2");
     previousTop = box.top;
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  const filter = page.getByRole("combobox",{name:"المادة"});
+  await filter.selectOption({label:"الرياضيات"});
+  await expect(page.locator('main a[href^="/teachers/"]').filter({hasText:"عرض ملف المدرس"})).toHaveCount(2);
+  await expect(page.locator("main h2")).toHaveText(teachers.filter(t=>t.subjectId==="math").map(t=>t.name));
+  await filter.selectOption("");
+  await expect(page.locator("main h2")).toHaveCount(teachers.length);
   await page.locator(`main a[href="/teachers/${publicTeacherId("ahmed-hassan")}"]`).click();
   await expect(page).toHaveURL("/teachers/"+publicTeacherId("ahmed-hassan"));
   await page.setViewportSize({ width: 1440, height: 900 });
