@@ -616,13 +616,34 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     });
     await page.goto("/teachers/apply");
     await page.getByRole("button",{name:"المتابعة باستخدام Google"}).click();
-    await expect(page.locator("select[name=kind]")).toHaveValue("teacher_applicant");
-    await expect(page.locator("select[name=kind] option:checked")).toHaveText("مدرس");
-    await expect(page.getByRole("button",{name:"متابعة",exact:true})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"اختر نوع الحساب"})).toBeVisible();
+    const cards=page.getByRole("radio");
+    await expect(cards).toHaveCount(3);
+    await expect(page.getByRole("radio",{name:"مدرس"})).toBeChecked();
     await expect(page.getByRole("button",{name:"تسجيل الخروج"})).toHaveCount(0);
+    await expect(page.locator("input[name=name],input[name=phone]")).toHaveCount(0);
+    const next=page.getByRole("button",{name:"متابعة",exact:true});
+    await expect(next).toBeDisabled();
+    for(const width of [375,1440]){
+      await page.setViewportSize({width,height:900});
+      await page.evaluate(()=>document.fonts.ready);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await page.screenshot({path:"test-results/google-role-"+width+".png",fullPage:true});
+    }
+    for(const role of ["طالب","ولي أمر","مدرس"]){
+      await page.getByText(role,{exact:true}).click();
+      await expect(page.getByRole("radio",{name:role,exact:true})).toBeChecked();
+    }
+    await page.getByRole("checkbox").check();
+    await next.click();
+    await expect(page.locator("input[name=kind]")).toHaveValue("teacher_applicant");
+    await expect(page.locator("input[name=consent]")).toHaveValue("yes");
     await expect(page.locator("input[name=name]")).toHaveValue("Test Applicant");
-    await page.reload();
     await expect(page.getByText(applicant.email,{exact:true}).first()).toBeVisible();
+    await page.getByRole("button",{name:"رجوع"}).click();
+    await expect(page.getByRole("radio",{name:"مدرس"})).toBeChecked();
+    await page.reload();
+    await expect(page.getByRole("heading",{name:"اختر نوع الحساب"})).toBeVisible();
     const cookies=await page.context().cookies();
     const session=cookies.find(c=>c.name==="sb-127-auth-token");
     expect(session).toBeTruthy();
