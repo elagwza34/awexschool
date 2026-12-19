@@ -272,7 +272,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
         </div>
 
         <div className="min-h-0 flex-1 overflow-auto">
-          {threads === null ? <p role="status" className="text-sm text-muted-foreground">جاري تحميل المحادثات...</p> : !threads.length && !tickets.length ? <p className="text-sm text-muted-foreground">لا توجد محادثات بعد.</p> : null}
+          {threads === null ? <p role="status" className="text-sm text-muted-foreground">جاري تحميل المحادثات...</p> : !threads.length && !tickets.length ? <p className="text-sm text-muted-foreground">{supportOnly&&view==="tickets"?"لا توجد طلبات دعم بعد.":"لا توجد محادثات بعد."}</p> : null}
           {search && threads !== null && !matchingThreads.length && !matchingTickets.length && <p role="status" className="text-sm text-muted-foreground">لا توجد محادثات مطابقة.</p>}
 
           <ul className="space-y-1">
@@ -345,11 +345,11 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
         </div>
       </aside>
 
-      <section className="soft-card flex min-h-[28rem] flex-col p-4">
+      <section data-empty={!selectedThread&&!selectedTicket} className="soft-card flex min-h-[28rem] flex-col p-4">
         {threads === null ? null : !selectedThread && !selectedTicket ? (
           <div role="status" className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-            <p className="text-lg font-semibold">{threadId || ticketId ? "المحادثة غير متاحة" : "اختر محادثة"}</p>
-            <p className="max-w-sm text-sm text-muted-foreground">{threadId || ticketId ? "قد تكون المحادثة محذوفة أو لم يعد لديك صلاحية الوصول إليها." : "اختر محادثة من القائمة لعرض الرسائل، أو ابدأ محادثة جديدة."}</p>
+            <p className="text-lg font-semibold">{threadId || ticketId ? "المحادثة غير متاحة" : supportOnly&&view==="tickets"?"اختر طلب دعم":"اختر محادثة"}</p>
+            <p className="max-w-sm text-sm text-muted-foreground">{threadId || ticketId ? "قد تكون المحادثة محذوفة أو لم يعد لديك صلاحية الوصول إليها." : supportOnly&&view==="tickets"?"اختر طلبًا لمتابعة الردود أو افتح طلب دعم جديدًا.":"اختر محادثة من القائمة لعرض الرسائل، أو ابدأ محادثة جديدة."}</p>
           </div>
         ) : (
           <>

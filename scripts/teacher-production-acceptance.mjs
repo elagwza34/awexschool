@@ -258,6 +258,10 @@ try {
       const context = await browser.newContext({serviceWorkers:"block"});
       await context.addCookies([...jar].map(([name,value])=>({name,value,url:origin,secure:true})));
       const page = await context.newPage();
+      if(visual) {
+        page.on("pageerror",err=>console.log("client error",err.name));
+        page.on("response",res=>{if(res.request().resourceType()==="script"&&res.status()>=400)console.log("script",res.status());});
+      }
       await page.route("**/*",route=>{
         const req=route.request();
         const target=new URL(req.url());
@@ -269,6 +273,10 @@ try {
       for(const path of role==="teacher"?paths:role==="student"?["/student",...paths]:["/parent","/teacher"]){
         step=role+" "+path;
         const res=await page.goto(origin+path,{waitUntil:"domcontentloaded",timeout:45000});
+        if(visual==="after"){
+          await page.waitForLoadState("load");
+          await page.waitForFunction(()=>Object.keys(document.querySelector(".ts-bar button")??{}).some(k=>k.startsWith("__reactProps")),null,{timeout:15000});
+        }
         const denied=role!=="teacher"&&path.startsWith("/teacher");
         if(denied && res.status()===200)
           await page.waitForURL(u=>u.origin===origin&&u.pathname==="/account",{timeout:12000}).catch(()=>{});
@@ -288,6 +296,7 @@ try {
             await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
             const index=String(paths.indexOf(path)+1).padStart(2,"0");
             if(visual==="after"){
+
               const menu=page.getByRole("navigation",{name:"أقسام لوحة المدرس"});
               const toggle=page.getByRole("button",{name:"فتح القائمة"});
               if(width<1024){
@@ -299,6 +308,7 @@ try {
               check(await menu.locator('[aria-current="page"]').count()===1,"current page");
               check(await page.locator('summary[aria-label^="الإشعارات"]:visible').count()===1,"canonical bell");
               if(width<1024){
+                if(index==="01")await page.screenshot({path:`docs/teacher-dashboard-v2/ui-ux-review/screenshots/after/drawer-${width}.png`,animations:"disabled"});
                 await page.keyboard.press("Escape");
                 check(await toggle.evaluate(el=>document.activeElement===el),"restore focus");
               }
@@ -318,6 +328,7 @@ try {
                   const field=page.locator('main input[type=search]').first();
                   await field.fill("QA",{timeout:4000});
                   await field.fill("");
+                  await field.blur();
                 }
                 await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
               }
@@ -345,8 +356,9 @@ try {
       await context.close();
     }
   }
-} catch {
-  console.log("stopped",step);
+} catch (error) {
+  console.log("stopped",step,error.name,error.stack?.match(/teacher-production-acceptance\.mjs:\d+:\d+/g));
+
   process.exitCode=1;
 } finally {
   if(uploadedLesson)try{

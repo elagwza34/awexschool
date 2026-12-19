@@ -49,12 +49,13 @@ export function TeacherShell({name, notifications, children}: {
     </dialog>
     <div className="min-w-0 flex-1">
       <header className="ts-bar print:hidden">
-        <button aria-label="فتح القائمة" aria-haspopup="dialog" className="lg:hidden" onClick={()=>panel.current?.showModal()}><Menu/></button>
+        <button aria-label="فتح القائمة" aria-haspopup="dialog" className="lg:hidden" onClick={()=>{panel.current?.showModal();panel.current?.querySelector("[aria-current]")?.scrollIntoView({block:"nearest"});}}><Menu/></button>
         <strong className="me-auto">{active?.label}</strong>
         {notifications}
-        <Link href="/account?portal=teacher" className="flex items-center gap-2 sm:border-s sm:ps-4" aria-label={"حسابي، "+name}>
-          <span className="grid size-11 place-items-center rounded-full bg-emerald-50 font-bold text-primary">{name.trim()[0] || <UserRound/>}</span>
-          <span className="hidden max-w-44 truncate text-sm font-bold sm:block">{name}</span>
+        <Link href="/account?portal=teacher" className="flex items-center gap-2 sm:border-s sm:ps-4">
+          <span className="sr-only">حسابي، </span>
+          <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-emerald-50 font-bold text-primary"><UserRound size={22}/></span>
+          <span className="max-sm:sr-only max-w-44 truncate text-sm font-bold">{name}</span>
         </Link>
       </header>
       {children}

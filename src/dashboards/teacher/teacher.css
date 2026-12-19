@@ -81,6 +81,8 @@ button.ts-action:hover {background:#103e35}
 @media(max-width:1200px){
   .ts-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
   .teacher-shell main[data-area] aside.soft-card {min-height:0}
+  .teacher-shell main[data-area] section[data-empty=true] {min-height:150px}
+  .teacher-shell main[data-area] aside button {min-height:44px}
   .teacher-shell main[data-area] div.grid:has(>aside.soft-card) {grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:700px){
