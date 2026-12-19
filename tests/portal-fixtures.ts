@@ -62,6 +62,7 @@ let financeOrder: Record<string, unknown> | undefined;
 let statementUnavailable = false;
 let overviewFixture = false;
 let teachingFixture = false;
+let extraTeachingGroups = 0;
 let requiresFactor=false;
 let googleFixture = false;
 const googleUser = { ...applicant, identities: [{provider:"google",identity_data:{email:applicant.email,email_verified:true,full_name:"Test Applicant"}}] };
@@ -391,7 +392,8 @@ const fixtures = createServer((request, response) => {
       teacher_workspace: portal.role==="teacher" && portal.active ? {
         summary:{students:2,groups:1,classes:0,grading:0,exams:0,present:2,late:1,absent:1},
         groups:[{id:examId,name:"مجموعة التجربة",course_title:"رياضيات التجربة",member_count:2,capacity:10,
-          weekday:2,starts_at_local:"14:30:00",timezone:"Africa/Cairo"}],classes:[],tasks:homework?[homework]:[],exams:[],sessions:[],
+          weekday:2,starts_at_local:"14:30:00",timezone:"Africa/Cairo"},
+          ...Array.from({length:extraTeachingGroups},(_,i)=>({id:"qa-group-"+i,name:"فصل تجريبي "+(i+1),member_count:1,capacity:10}))],classes:[],tasks:homework?[homework]:[],exams:[],sessions:[],
         courses:[{id:attemptId,title:"رياضيات التجربة",status:"published"}],
       } : null,
       teacher_hours: [],
@@ -1105,6 +1107,7 @@ test("teacher rejects whitespace-only names without changing saved profile",asyn
     await signInFixture(page,baseURL!);
     await page.goto("/account?portal=teacher");
     const main=page.getByRole("main");
+    await main.getByText("الملف التعليمي وطلبات التعديل",{exact:true}).click();
     const previous=await main.locator("h1").innerText();
     const form=main.locator('form:has(input[name="educationalName"])');
     await expect(form.locator('input[name="fullName"], input[name="full_name"]')).toHaveCount(0);
@@ -1410,7 +1413,7 @@ test("all twelve teacher screens fit four widths and allow keyboard access",asyn
   try{
     await signInFixture(page,baseURL!);
     await page.goto("/teacher");
-    const routes=await page.getByRole("navigation",{name:"أقسام لوحة التحكم"}).getByRole("link").evaluateAll(links=>links.map(l=>l.getAttribute("href")));
+    const routes=await page.getByRole("navigation",{name:"أقسام لوحة المدرس"}).getByRole("link").evaluateAll(links=>links.map(l=>l.getAttribute("href")));
     expect(new Set(routes).size).toBe(12);
     for(const [index,path] of routes.entries()){
       expect(path).toMatch(/^\/(teacher|account)/);
@@ -1422,6 +1425,7 @@ test("all twelve teacher screens fit four widths and allow keyboard access",asyn
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       await expect(page.locator("html")).toHaveAttribute("dir","rtl");
       if(path!.startsWith("/account")){
+        await page.getByText("الملف التعليمي وطلبات التعديل",{exact:true}).click();
         const years=page.locator('input[name="years"]');
         await expect(years).toBeVisible();
         await years.fill("-1");
@@ -1455,8 +1459,10 @@ test("teacher RTL dashboard V2 across four widths with accessible navigation", a
     await expect(page.getByText("75%",{exact:true})).toBeVisible();
     for (const width of [375,768,1024,1440]) {
       await page.setViewportSize({width,height:900});
-      const nav = page.getByRole("navigation",{name:"أقسام لوحة التحكم"});
+      if(width<1024) await page.getByRole("button",{name:"فتح القائمة"}).click();
+      const nav = page.getByRole("navigation",{name:"أقسام لوحة المدرس"});
       await expect(nav.getByRole("link")).toHaveCount(12);
+      if(width<1024) await page.keyboard.press("Escape");
       await expect(page.locator("html")).toHaveAttribute("dir","rtl");
       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await page.screenshot({path:"test-results/teacher-v2/dashboard-"+width+".png",fullPage:true});
@@ -1746,8 +1752,7 @@ test("teacher group context stays selected across activities on mobile",async({p
       await main.locator('a[href="'+href+'"]').click();
       await expect(page).toHaveURL(baseURL+href);
       await expect(main.getByRole("heading",{name:"مجموعة التجربة · رياضيات التجربة"})).toBeVisible();
-      if(path==="assignments") await expect(main.locator('select[name="group"]')).toHaveValue(examId);
-      else await expect(main.locator('input[name="group"]')).toHaveValue(examId);
+      await expect(main.locator('select[name="group"]')).toHaveValue(examId);
       await main.getByRole("link",{name:"العودة لمجموعاتي"}).click();
     }
     await main.getByRole("link",{name:"تقدم الطلاب"}).click();
@@ -1776,7 +1781,7 @@ test("teacher V2 keeps the account link and redirects retired aliases", async ({
     }
     const main = page.locator("#main-content");
     await expect(main.getByRole("heading", { name: "لوحة المدرس" })).toBeVisible();
-    const nav=page.getByRole("navigation",{name:"أقسام لوحة التحكم"});
+    const nav=page.getByRole("navigation",{name:"أقسام لوحة المدرس"});
     await expect(nav.getByRole("link",{name:"حسابي"})).toHaveAttribute("href","/account?portal=teacher");
     for (const section of ["courses","groups","remedial-classes","sessions","attendance","assignments","progress","finance","inbox","help"]) {
       const href="/teacher/"+section;
@@ -1800,7 +1805,7 @@ test("teacher accessibility audit for every dashboard destination",async({page,b
   try {
     await signInFixture(page,baseURL!);
     await page.goto("/teacher");
-    const nav=page.getByRole("navigation",{name:"أقسام لوحة التحكم"});
+    const nav=page.getByRole("navigation",{name:"أقسام لوحة المدرس"});
     const links=await nav.getByRole("link").evaluateAll(items=>items.map(item=>item.getAttribute("href")));
     expect(new Set(links).size).toBe(12);
     for(const href of links){
@@ -1894,6 +1899,34 @@ test("a student sees refund decisions and requests only an amount within the ava
     await form.getByRole("button").click();
     await expect(form.getByRole("status")).toContainText(attemptId);
   } finally { portal=undefined;refundFixture=false; }
+});
+
+test("teacher drawer, group pagination, search and calendar preserve navigation",async({page,baseURL})=>{
+  portal={role:"teacher",active:true};
+  teachingFixture=true;
+  extraTeachingGroups=9;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.setViewportSize({width:375,height:812});
+    await page.goto("/teacher");
+    await page.getByRole("button",{name:"فتح القائمة"}).click();
+    const drawer=page.getByRole("dialog",{name:"قائمة المدرس"});
+    await drawer.getByRole("link",{name:"مجموعاتي"}).click();
+    await expect(drawer).toBeHidden();
+    const last=page.getByRole("heading",{name:"فصل تجريبي 9"});
+    await expect(last).toBeHidden();
+    await page.getByRole("button",{name:"التالي",exact:true}).click();
+    await expect(last).toBeVisible();
+    const search=page.getByRole("searchbox",{name:"بحث بالمجموعة أو المقرر"});
+    await search.fill("رياضيات");
+    await expect(last).toBeHidden();
+    await page.getByRole("link",{name:"حصص المجموعة"}).click();
+    await expect(page).toHaveURL(/sessions\?group=/);
+    await page.locator("main input[name=day]").fill("2026-12-19");
+    await page.getByRole("button",{name:"تصفية",exact:true}).click();
+    await expect(page).toHaveURL(/day=2026-12-19/);
+    expect(new URL(page.url()).searchParams.get("group")).toBe(examId);
+  } finally {portal=undefined;teachingFixture=false;extraTeachingGroups=0;}
 });
 
 for (const width of [375, 768, 1440]) {
