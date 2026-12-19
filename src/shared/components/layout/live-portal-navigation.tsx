@@ -126,7 +126,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
       {/* Desktop: fixed sidebar on the far right (RTL) + content with right padding */}
       <div className="w-full lg:pr-60">
         <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l border-[#0b3b2e] bg-gradient-to-b from-[#064e3b] to-[#053b2d] p-3 [direction:ltr] print:hidden lg:flex">
-          <div className="mb-3 border-b border-white/10 px-2 pb-3"><span className="inline-flex rounded-lg bg-white px-3 py-1"><Brand /></span></div>
+          <div className="mb-3 border-b border-white/10 px-2 pb-3"><span className="inline-flex px-3 py-1"><Brand /></span></div>
           <div dir="rtl">{sidebarNav}</div>
         </aside>
         <div className="min-w-0 flex-1 bg-white [&_.dashboard-width]:mx-0 [&_.dashboard-width]:max-w-none">
