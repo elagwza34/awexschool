@@ -277,7 +277,7 @@ test("teacher signup preserves compact verification across resend and resolves t
   } };
   assert.equal(await redirected(resendSignupCode), "/register?message=resent");
   assert.equal((await readSignupVerification()).applicant, true);
-  assert.equal(await redirected(verifySignupCode, { code: "12345678", next: "/admin" }), "/account?from=login");
+  assert.equal(await redirected(verifySignupCode, { code: "12345678", next: "/admin" }), "/account/teacher");
   assert.equal(await readSignupVerification(), null);
   assert.equal(state.ownerClientCalls, 0);
 });
@@ -369,7 +369,7 @@ test("the fourth resend blocks only that email for an hour across cookies and al
   assert.equal((await signupDelivery(" Teacher@Example.Test ", "signup")).allowed, false);
   assert.equal(await redirected(resendSignupCode), "/register?message=code-wait");
   assert.equal(sends, 4);
-  assert.equal(await redirected(verifySignupCode, { code: "12345678" }), "/account?from=login");
+  assert.equal(await redirected(verifySignupCode, { code: "12345678" }), "/account/teacher");
   t.mock.timers.tick(1);
   await writeSignupVerification(email, Date.now(), true);
   assert.equal(await redirected(resendSignupCode), "/register?message=resent");

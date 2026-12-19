@@ -241,6 +241,14 @@ async function continueRequest(request: NextRequest, verification: SessionVerifi
       await client.auth.signOut({ scope: "global" }).catch(() => undefined);
       return { response, authenticated: false, roles: [] as string[] };
     }
+    // Roleless applicants cannot select their own profile. This RPC checks the
+    // current user's active status, confirmed email and applicant membership.
+    if (user && request.nextUrl.pathname === "/account/teacher" && !profile?.error && !profile?.data) {
+      const applicant = await client.rpc("is_current_teacher_applicant");
+      if (applicant.error?.message === "teacher_mfa_required")
+        return {response,authenticated:true,roles:[],challenge:true};
+      return {response, authenticated: !applicant.error && applicant.data === true, roles: [] as string[]};
+    }
     if (profile?.error || profile?.data?.status !== "active")
       return { response, authenticated: false, roles: [] as string[] };
   }

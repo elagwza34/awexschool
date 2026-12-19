@@ -1,14 +1,10 @@
-import {redirect} from "next/navigation";
-import {currentApplication} from "./current-application";
 import Link from "next/link";
 import { CheckCircle2, ClipboardList } from "lucide-react";
 import { signOut } from "@/features/auth/account-actions";
 import { Button } from "@/shared/components/ui/button";
 
-export async function ApplicantDashboard() {
-  const application=await currentApplication();
-  if(application.state==="submitted"||application.state==="error")redirect("/account/teacher");
-  return <main id="main-content" tabIndex={-1} className="container-shell max-w-3xl space-y-6 pb-12 pt-28">
+export function ApplicantDashboard() {
+  return <main id="main-content" tabIndex={-1} className="dashboard-width space-y-6">
     <header className="space-y-3">
       <p className="flex items-center gap-2 text-sm font-semibold text-primary">
         <CheckCircle2 aria-hidden="true" size={18} /> تم تأكيد بريدك الإلكتروني

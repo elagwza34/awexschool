@@ -4,6 +4,7 @@ import {Clock3, FileCheck2, LockKeyhole, CircleAlert} from "lucide-react";
 import {teacherNavigation} from "@/features/auth/teacher-sections";
 import {signOut} from "@/features/auth/account-actions";
 import {currentApplication} from "@/features/teachers/current-application";
+import {ApplicantDashboard} from "@/features/teachers/applicant-dashboard";
 import {IdentityRequests} from "@/features/teachers/intake-panels";
 import {TeacherApplicationTime} from "@/features/teachers/teacher-application-time";
 import {TeacherShell} from "../teacher-shell";
@@ -18,10 +19,18 @@ export default async function ApplicantPage({searchParams}:{searchParams:Promise
   const current=await currentApplication();
   if(current.state==="guest")redirect("/login");
   if(current.state==="unrelated")redirect("/account");
-  if(current.state==="empty")redirect("/teachers/apply");
+  if(current.state==="empty"&&!current.applicant)redirect("/teachers/apply");
   const {section}=await searchParams;
   const active=teacherNavigation.find(item=>item.id===section)??teacherNavigation[0];
   if(current.state==="active")redirect(active.href);
+  if(current.state==="empty")return <TeacherShell name="مدرس" applicantSection={active.id} notifications={null}>
+    {active.id==="overview"||active.id==="account"?<ApplicantDashboard/>:
+      <main id="main-content" tabIndex={-1} className="dashboard-width space-y-4">
+        <h1 className="text-2xl font-bold">{active.label}</h1>
+        <p>القسم متاح بعد استكمال طلب التدريس وموافقة الإدارة.</p>
+        <Link href="/teachers/apply" className="inline-block py-3 underline">استكمال طلب التدريس</Link>
+      </main>}
+  </TeacherShell>;
   if(current.state==="error")return <main id="main-content" className="container-shell space-y-4 pt-24">
     <p role="alert">تعذّر تحميل بيانات طلب التدريس.</p><Link className="underline" href="/account/teacher">إعادة المحاولة</Link>
     <form action={signOut}><button className="min-h-11">تسجيل الخروج</button></form>

@@ -19,7 +19,7 @@ export const currentApplication=cache(async()=>{
     .not("email_verified_at","is",null).is("teacher_user_id",null)
     .order("created_at",{ascending:false}).limit(1).maybeSingle();
   if(error)return {state:"error"} as const;
-  if(!data)return {state:"empty"} as const;
+  if(!data)return {state:"empty",applicant:account.applicant} as const;
   if((data.requester_id??data.applicant)!==actor||!["pending","accepted","rejected"].includes(data.status))return {state:"error"} as const;
   const subject=Array.isArray(data.subjects)?data.subjects[0]:data.subjects;
   return {state:"submitted",status:data.status as "pending"|"accepted"|"rejected",

@@ -12,7 +12,6 @@ import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { addUser, removeUser, signOut } from "@/features/auth/account-actions";
 import { dashboardFor, dashboardRoles } from "@/features/auth/dashboard-roles";
 import { LivePortalNavigation } from "@/shared/components/layout/live-portal-navigation";
-import { ApplicantDashboard } from "@/features/teachers/applicant-dashboard";
 import { isTeacherApplicant } from "@/features/teachers/teacher-session";
 import { FinanceWorkspace } from "@/features/finance/finance-workspace";
 import { InboxProvider } from "@/features/messaging/inbox-provider";
@@ -86,7 +85,7 @@ export default async function AccountPage({
         </main>;
       }
     }
-    if (client && await isTeacherApplicant(client)) return <ApplicantDashboard />;
+    if (client && await isTeacherApplicant(client)) redirect("/account/teacher");
     if (client && process.env.LIVESCHOOL_GOOGLE_AUTH_ENABLED==="true" &&
       (await client.rpc("google_account_state")).data==="incomplete") redirect("/account/google");
     if (!account) redirect("/login");

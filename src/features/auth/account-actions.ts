@@ -84,7 +84,7 @@ export async function verifySignupCode(form: FormData) {
   const { error } = await client.auth.verifyOtp({ email: context.email, token, type: "email" });
   if (error) redirect("/register?message=code-invalid");
   await clearSignupVerification();
-  redirect(await confirmedSignupDestination());
+  redirect(await confirmedSignupDestination(context.applicant));
 }
 
 function recoveryClient() {

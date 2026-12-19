@@ -319,6 +319,7 @@ const fixtures = createServer((request, response) => {
     response.end(JSON.stringify({user:googleUser,expires_in:3600,access_token:token,token_type:"bearer",refresh_token:"local-only",provider_token:"never-persist-this-fixture"}));
     return;
   }
+  if(!portal&&!googleFixture&&path==="/rest/v1/teacher_applications") responses[path]=[];
   if(googleFixture&&path==="/rest/v1/teacher_applications"){
     const filter=searchParams.get("or");
     const scoped=filter==="(requester_id.eq."+applicant.id+",details->>verified_applicant.eq."+applicant.id+")"&&
@@ -829,6 +830,10 @@ for (const width of [375, 768, 1440]) {
 
 test("confirmed roleless applicants reach the application even when profile RLS hides the row", async ({ page, baseURL }) => {
   await signInFixture(page, baseURL!);
+  await page.goto("/account/teacher");
+  await expect(page.getByRole("link", {name:/استكمال طلب التدريس/})).toBeVisible();
+  await page.goto("/account/teacher?section=groups");
+  await expect(page.getByText("القسم متاح بعد استكمال طلب التدريس وموافقة الإدارة.")).toBeVisible();
   await page.goto("/teachers/apply");
   await expect(page.getByRole("button", { name: "إرسال طلب الانضمام" })).toBeVisible();
   await expect(page.getByRole("button", { name: "إنشاء حساب متقدم وتأكيد البريد" })).toHaveCount(0);
