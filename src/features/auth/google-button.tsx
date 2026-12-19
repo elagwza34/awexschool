@@ -27,7 +27,7 @@ export function GoogleButton({intent,en,message,placement="top"}:{intent:GoogleI
     const element=host.current;
     if(!element) return;
     let active=true;
-    async function accept({credential}:{credential:string}){
+    async function accept({credential}:{credential:string},attemptId:string){
       if(!active||busy.current) return;
       busy.current=true;
       setPending(true);
@@ -35,7 +35,7 @@ export function GoogleButton({intent,en,message,placement="top"}:{intent:GoogleI
       try{
         const kind=document.querySelector<HTMLSelectElement>('select[name="kind"]')?.value;
         const result=await fetch("/account/google/callback",{
-          method:"POST",headers:{"Content-Type":"application/json"},redirect:"error",
+          method:"POST",headers:{"Content-Type":"application/json","X-Google-Attempt":attemptId},redirect:"error",
           body:JSON.stringify({credential,kind})
         });
         if(result.ok){
@@ -56,7 +56,7 @@ export function GoogleButton({intent,en,message,placement="top"}:{intent:GoogleI
       if(!active) return;
       const id=(window as Window & {google?:{accounts:{id:GoogleIdentity}}}).google?.accounts.id;
       if(!config||!id){setFallback(true);return;}
-      id.initialize({client_id:config.clientId,nonce:config.nonce,callback:accept});
+      id.initialize({client_id:config.clientId,nonce:config.nonce,callback:response=>accept(response,config.attemptId)});
       id.renderButton(element,{theme:"outline",size:"large",shape:"pill",text:"continue_with",
         locale:en?"en":"ar",width:Math.min(element.clientWidth,400)});
       clearTimeout(timeout);

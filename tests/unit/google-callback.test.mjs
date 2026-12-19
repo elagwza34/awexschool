@@ -45,7 +45,9 @@ for(const scenario of ["foreign","expired","malformed","nonce mismatch","denied"
     ]};
     let consumed=false,revoked=false,writes=0,exchange;
     const value=sealFlow({intent:"register",en:false,expires:Date.now()+(scenario==="expired"?-1:60000),verifier:{raw}},"fixture");
-    globalThis.googleJar={get:key=>key==="test-gis"&&!consumed?{value}:undefined,delete:key=>{consumed=key==="test-gis";}};
+    const attempt="1".repeat(24);
+    const key="test-gis-"+attempt;
+    globalThis.googleJar={get:name=>name===key&&!consumed?{value}:undefined,delete:name=>{consumed=name===key;}};
     globalThis.googleClient={auth:{
       signInWithIdToken:async options=>{
         exchange=options;
@@ -55,9 +57,14 @@ for(const scenario of ["foreign","expired","malformed","nonce mismatch","denied"
     },rpc:async()=>({data:["teacher","denied"].includes(scenario)?scenario:"incomplete"})};
     globalThis.googleDb={auth:{setSession:async()=>{writes++;return {data:{session:{user}}};}}};
     const request=()=>new Request(origin+"/account/google/callback",{
-      method:"POST",headers:{origin:scenario==="foreign"?"https://other.example":origin,"content-type":"application/json"},
+      method:"POST",headers:{origin:scenario==="foreign"?"https://other.example":origin,"content-type":"application/json","x-google-attempt":attempt},
       body:JSON.stringify({credential:scenario==="malformed"?"bad":"test.token.signature",kind:scenario==="parent"?"parent":"admin"})
     });
+    const other=request();
+    other.headers.set("x-google-attempt","2".repeat(24));
+    assert.equal((await POST(other)).status,scenario==="foreign"?403:400);
+    assert.equal(consumed,false);
+    assert.equal(exchange,undefined);
     const result=await POST(request());
     const target=({teacher:"/teacher",parent:"/account/google?intent=parent","forged role":"/account/google?intent=register"})[scenario];
     assert.equal(result.status,target?200:scenario==="foreign"?403:400);

@@ -21,7 +21,10 @@ async function exchange(request:Request,direct:boolean){
     request.headers.get("content-type")!=="application/json"||
     Number(request.headers.get("content-length"))>16384)) return new Response(null,{status:403});
   const jar=await cookies();
-  const key=direct?flowCookie+"-gis":flowCookie;
+  const attemptId=request.headers.get("x-google-attempt");
+  if(direct&&attemptId!==null&&!/^[a-f0-9]{24}$/.test(attemptId)) return new Response(null,{status:400});
+  // Accept the previous deployment's unscoped cookie until outstanding attempts expire.
+  const key=direct?flowCookie+"-gis"+(attemptId?"-"+attemptId:""):flowCookie;
   const flow=readFlow(jar.get(key)?.value??"",config.secret);
   jar.delete(key);
   const go=(path:string)=>{

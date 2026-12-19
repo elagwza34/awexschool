@@ -40,10 +40,17 @@ export async function prepareGoogleButton(intent:GoogleIntent,en:boolean){
   const raw=randomBytes(32).toString("hex");
   const nonce=createHash("sha256").update(raw).digest("hex");
   const value=sealFlow({intent,en,verifier:{raw},expires:Date.now()+600000},config.secret);
-  (await cookies()).set(flowCookie+"-gis",value,{
+  const jar=await cookies();
+  const prefix=flowCookie+"-gis-";
+  const attemptId=randomBytes(12).toString("hex");
+  // Keep pending tabs independent and bound cookie header growth.
+  for(const old of jar.getAll().filter(c=>c.name.startsWith(prefix)).slice(0,-3)){
+    jar.delete(old.name);
+  }
+  jar.set(prefix+attemptId,value,{
     httpOnly:true,secure:config.origin.startsWith("https:"),sameSite:"strict",path:"/",maxAge:600
   });
-  return {clientId,nonce};
+  return {clientId,nonce,attemptId};
 }
 
 export async function beginGoogle(intent:GoogleIntent,en:boolean){
