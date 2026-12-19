@@ -189,12 +189,12 @@ export function Brand({ inverse = false }: { inverse?: boolean }) {
       )}
     >
       <Image
-        src="/logo-green-96.webp"
-        alt="liveschool"
-        width={169}
-        height={96}
+        src="/awex-school-purple.png"
+        alt="AWEX School"
+        width={2172}
+        height={724}
         unoptimized
-        className="my-1.5 h-16 w-auto"
+        className="my-1.5 h-16 w-44 rounded-lg object-contain"
       />
     </Link>
   );
