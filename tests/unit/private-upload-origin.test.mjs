@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { matchesPrivateUploadOrigin } from "../../src/features/auth/private-upload-origin.ts";
+import { matchesPrivateUploadOrigin, privateUploadSite } from "../../src/features/auth/private-upload-origin.ts";
+
+test("production uploads never trust the internal callback address",()=>{
+  const env={NODE_ENV:"production",NEXT_PUBLIC_SUPABASE_URL:"https://ttldhvtrhsaiqxddcdwa.supabase.co",
+    LIVESCHOOL_WEB_ORIGIN:"http://localhost:3000"};
+  assert.equal(privateUploadSite(env),"https://liveschool.awexen.com");
+  assert.equal(privateUploadSite({...env,NODE_ENV:"development"}),env.LIVESCHOOL_WEB_ORIGIN);
+});
 
 test("private uploads require the configured public origin behind the hosting proxy",()=>{
   const site = "https://liveschool.awexen.com";

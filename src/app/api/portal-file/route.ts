@@ -9,11 +9,15 @@ export async function POST(req:Request){
   const account=await getAccount();
   const size=Number(req.headers.get("content-length"));
   const limit=Math.min(5242880,Number(process.env.PORTAL_FILE_LIMIT_BYTES??5242880));
-  if(!account||!matchesPrivateUploadOrigin(req)) return new Response(null,{status:403});
+  if(!matchesPrivateUploadOrigin(req)) return new Response(null,{status:403});
+  if(!account) return new Response(null,{status:401});
   if(!Number.isSafeInteger(size)||!Number.isSafeInteger(limit)||size<=0||size>limit+32768) return new Response(null,{status:413});
   const thread=new URL(req.url).searchParams.get("thread");
   const db=await sessionClient(true);
-  if(!db||(await db.rpc("can_submit_file",{p_thread:thread})).data!==true) return new Response(null,{status:403});
+  if(!db) return new Response(null,{status:503});
+  const permission=await db.rpc("can_submit_file",{p_thread:thread});
+  if(permission.error) return new Response(null,{status:permission.error.code==="42501"?403:503});
+  if(permission.data!==true) return new Response(null,{status:403});
   const bytes=await boundedBytes(req,size);
   if(bytes instanceof Response) return bytes;
   const form=await new Response(new Uint8Array(bytes),{headers:{"Content-Type":req.headers.get("content-type")??""}}).formData().catch(()=>null);

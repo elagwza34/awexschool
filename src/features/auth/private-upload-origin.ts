@@ -1,5 +1,13 @@
-// Behind a reverse proxy the internal request URL can point at the Node listener.
-export function matchesPrivateUploadOrigin(request: Request, configured = process.env.LIVESCHOOL_WEB_ORIGIN) {
+// Auth callbacks may use an internal proxy. File writes require the browser origin.
+export function privateUploadSite(env: Record<string, string | undefined>) {
+  if (env.NODE_ENV === "production" &&
+      env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "") === "https://ttldhvtrhsaiqxddcdwa.supabase.co") {
+    return "https://liveschool.awexen.com";
+  }
+  return env.LIVESCHOOL_WEB_ORIGIN;
+}
+
+export function matchesPrivateUploadOrigin(request: Request, configured = privateUploadSite(process.env)) {
   const supplied = request.headers.get("origin");
   if (!supplied) return false;
   try {
