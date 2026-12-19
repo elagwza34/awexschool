@@ -1,9 +1,14 @@
 begin;
+\if :{?connected_qa}
+\else
 \ir auto-group-setup.sql
+\endif
 insert into auth.users values(tid(1),'unrelated@fixture.test',now());
 insert into profiles values(tid(1),'Other teacher','active');
 insert into account_roles values(tid(1),'teacher');
 insert into academic.scopes values(md5('admin')::uuid,md5('c')::uuid,'admin');
+\if :{?connected_qa}
+\else
 do $$ declare x uuid;
 begin
  perform set_config('request.jwt.claim.sub',md5('student')::uuid::text,true);
@@ -14,6 +19,7 @@ begin
  perform set_config('request.jwt.claim.sub',md5('admin')::uuid::text,true);
  assert approve_group_order(x)=md5('group')::uuid;
 end $$;
+\endif
 set local role authenticated;
 do $$ declare v uuid; e uuid; a uuid; b uuid; items jsonb;
 begin
@@ -65,6 +71,11 @@ begin
  perform set_config('request.jwt.claim.sub',tid(1)::text,true);
  assert published_exam_scores()='[]'::jsonb;
 end $$;
+\if :{?connected_qa}
+reset role;
+commit;
+\else
 rollback;
+\endif
 
 select 'PASS exam policy authorization and release embargo';

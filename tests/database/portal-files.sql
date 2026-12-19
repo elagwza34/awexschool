@@ -1,4 +1,6 @@
 begin;
+\if :{?connected_qa}
+\else
 insert into auth.users select md5(r)::uuid,r||'@fixture.test',now() from unnest(array['student','parent','teacher','admin','reviewer','other']) r;
 insert into public.profiles select id,'Fixture','active' from auth.users where email like '%@fixture.test';
 insert into public.account_roles select id,case split_part(email,'@',1) when 'reviewer' then 'admin' when 'other' then 'student' else split_part(email,'@',1) end from auth.users where email like '%@fixture.test';
@@ -18,11 +20,12 @@ update public.courses set track='arabic' where id=md5('c')::uuid;
 insert into public.learning_groups(id,teacher_id,course_id,name,weekday,starts_at_local,timezone,active,capacity)
  values(md5('group')::uuid,md5('teacher')::uuid,md5('c')::uuid,'Original',1,'12:00','Africa/Cairo',true,1);
 
-grant usage on schema storage to authenticated;
-grant select on storage.objects to authenticated;
 insert into public.group_members(group_id,student_id) values(md5('group')::uuid,md5('student')::uuid);
 insert into course_enrollments(course_id,student_id,requester_id,status) values(md5('c')::uuid,md5('student')::uuid,md5('student')::uuid,'active');
 insert into finance.legacy_access(course,student,group_id) values(md5('c')::uuid,md5('student')::uuid,md5('group')::uuid);
+\endif
+grant usage on schema storage to authenticated;
+grant select on storage.objects to authenticated;
 insert into storage.objects(bucket_id,name) select 'portal-private',md5('teacher')::uuid::text||'/'||md5(k)::uuid::text||'.pdf' from unnest(array['a','b']) k;
 select set_config('test.thread',(select id::text from chat_threads where group_id=md5('group')::uuid),true);
 set local role authenticated;
@@ -47,4 +50,9 @@ begin
  assert verify_qualification(a,true,'checked');
  assert not verify_qualification(a,false,'replay');
 end $$;
+\if :{?connected_qa}
+reset role;
+commit;
+\else
 rollback;
+\endif

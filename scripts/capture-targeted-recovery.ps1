@@ -1,4 +1,4 @@
-param([ValidateSet('81-recovery','82-security-recovery','82-additive-recovery')][string]$ScopeName='81-recovery')
+param([ValidateSet('81-recovery','82-security-recovery','82-additive-recovery','85-group-recovery')][string]$ScopeName='81-recovery')
 $ErrorActionPreference='Stop'
 $ref='ttldhvtrhsaiqxddcdwa'
 if ((Get-Content supabase/.temp/project-ref) -ne $ref) { throw 'Project mismatch' }

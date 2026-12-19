@@ -33,5 +33,9 @@ begin
  assert (select count(*)=2 from finance.entitlements where student=u and revoked_at is null);
  assert jsonb_array_length(group_allocation_queue()->'orders')=0;
 end $$;
+\if :{?connected_qa}
+commit;
+\else
 rollback;
+\endif
 select 'PASS booking review from payment to eligibility and two isolated entitlements';

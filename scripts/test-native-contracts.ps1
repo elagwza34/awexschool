@@ -1,4 +1,5 @@
 param(
+  [switch]$ConnectedOnly,
   [switch]$SchemaOnly,
   [switch]$CaptureCatalog,
   [string]$PgBin = 'C:/Program Files/PostgreSQL/17/bin',
@@ -381,6 +382,11 @@ try {
   Invoke-FixtureSql transfer_race @('-f','supabase/migrations/20261219051000_payout_confirmation.sql')
   Invoke-FixtureSql transfer_race @('-f','docs/teacher-dashboard-v2/08_SQL_HANDOFF/journey-postflight.sql')
   Invoke-FixtureSql transfer_race @('-f','tests/database/qa-service-inventory.sql')
+  if ($ConnectedOnly) {
+    Invoke-FixtureSql postgres @('-c','create database qa85_connected template transfer_race')
+    Invoke-FixtureSql qa85_connected @('-f','tests/database/connected-acceptance.sql')
+    return
+  }
   if ($CaptureCatalog) {
     Invoke-FixtureSql transfer_race @('--csv','-o',"$results/qualification-catalog.csv",'-f','docs/teacher-dashboard-v2/08_SQL_HANDOFF/rc-catalog.sql')
   }

@@ -1,0 +1,1 @@
+select (select count(*) from public.learning_groups g join public.courses c on c.id=g.course_id where g.active and not liveschool_internal.qualified(g.teacher_id,c.grade_id,c.subject_id)) active_mismatches, count(*) filter(where not g.active and md5((to_jsonb(g)||'{"active":true}'::jsonb)::text)='676aff8e45cc537249490ead52f8a2a0') preserved_closed from public.learning_groups g;

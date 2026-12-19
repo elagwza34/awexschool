@@ -1,0 +1,115 @@
+begin;
+do $$ declare t uuid:=md5('teacher')::uuid; u uuid:=md5('student')::uuid; a uuid:=md5('admin')::uuid;
+ g uuid:=md5('group')::uuid; s uuid:=gen_random_uuid(); x uuid:=gen_random_uuid(); b timestamptz:=now()-interval '2 hours';
+begin
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ assert attendance_rules(1,0,1) is null;
+ assert not has_function_privilege('authenticated','public.import_presence(text,text,text,uuid,timestamptz,timestamptz)','execute');
+ insert into finance.agreements(id,teacher,course,group_id,mode,fixed_minor,starts_at,created_by)
+ values(x,t,md5('c')::uuid,g,'fixed',5000,b-interval '2 days',a);
+ insert into finance.agreement_acceptances values(x,t,b-interval '3 days');
+ for i in 1..2 loop
+ s:=gen_random_uuid();
+ insert into public.class_sessions(id,teacher_id,title,starts_at,ends_at,status,group_id)
+ values(s,t,'Session',b,b+interval '1 hour','completed',g);
+ insert into public.session_roster_snapshots(session_id,source,captured_by) values(s,'group',t) on conflict do nothing;
+ insert into public.session_roster_entries(session_id,student_id,display_name,enrolled_at) values(s,u,'Learner',b);
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert confirm_execution(s) is null;
+ assert attendance_rules(95,5,12)->>'minimum'='95';
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ assert confirm_execution(s)='incomplete';
+ if i=1 then
+ insert into liveschool_internal.session_sync(session_id,remote_id,provider,state) values(s,'m','zoom','done');
+ assert import_presence('zoom','m','1',u,b-interval '1 hour',b+interval '25 minutes');
+ assert not import_presence('zoom','m','1',u,b,b+interval '25 minutes');
+ assert import_presence('zoom','m','2',u,b+interval '20 minutes',b+interval '45 minutes');
+ assert import_presence('zoom','m','3',t,b,now());
+ assert not import_presence('zoom','m','4',a,b,now());
+ assert teacher_session_marks(s)->0->'connection'->>'seconds'='2700';
+ assert teacher_session_marks(s)->0->'connection'->>'suggestion'='present';
+ assert teacher_review_mark(s,u,'late',null,null);
+ assert confirm_execution(s)='approved';
+ assert confirm_execution(s)='approved';
+ else
+ assert teacher_review_mark(s,u,'absent',null,null);
+ assert confirm_execution(s)='review';
+ end if;
+ end loop;
+ assert (select count(*) from finance.earnings where agreement=x)=2;
+ assert exists(select from public.group_members where group_id=g and student_id=u);
+ assert jsonb_array_length(teacher_export('excel',null,null,null,null))>=2;
+ assert jsonb_array_length(teacher_export('print',g,null,current_date-2,current_date+1))=1;
+ assert (select count(*) from liveschool_internal.teacher_exports where actor=t)=2;
+ assert (select count(*) from finance.postings p join finance.earnings e on e.id=p.source where e.agreement=x and p.amount_minor=5000)=1;
+end $$;
+
+commit;
+select 'QA85 verified session, attendance, earning';
+begin;
+do $$ declare k uuid; u uuid:=md5('student')::uuid; t uuid:=md5('teacher')::uuid;
+begin
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ k:=publish_group_homework(md5('group')::uuid,'QA85 practice','Submit answer',current_date+1,false);
+ assert k is not null;
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ insert into course_assignment_submissions(assignment_id,student_id,response) values(k,u,'QA85 answer');
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ assert teacher_homework_responses(k)->0->>'response'='QA85 answer';
+ assert teacher_assignment_write('review',k,p_student=>u,p_feedback=>'QA85 reviewed')=k;
+ assert teacher_homework_responses(k)->0->>'feedback'='QA85 reviewed';
+end $$;
+commit;
+select 'QA85 verified homework submission';
+begin;
+\ir prepare-pair.sql
+
+do $$
+declare r uuid:=md5('class')::uuid; u uuid:=md5('student')::uuid; a uuid:=md5('admin')::uuid;
+ c uuid:=md5('c')::uuid; price uuid; req uuid:=gen_random_uuid(); x uuid:=gen_random_uuid();
+ y uuid:=gen_random_uuid(); z uuid:=gen_random_uuid(); head uuid; payment uuid; method uuid:=gen_random_uuid();
+begin
+ method:=current_setting('fixture.method')::uuid;
+ insert into public.class_sessions(id,teacher_id,title,starts_at,ends_at,status,remedial_class_id)
+ select id,md5('teacher')::uuid,'Support',now()+n*interval '1 day',now()+n*interval '1 day'+interval '1 hour','scheduled',r
+ from unnest(array[x,y,z]) with ordinality q(id,n);
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ begin perform publish_session_price(c,r,2500,30,'Pricing');assert false;exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ price:=publish_session_price(c,r,2500,30,'Approved unit');
+ perform public.remedial_member(r,u,true);
+ perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
+ assert remedial_booking_options(r) is null;
+ begin perform book_remedial_sessions(r,price,array[x],req);assert false;exception when raise_exception then assert sqlerrm='sessions_unavailable';end;
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert jsonb_array_length(remedial_booking_options(r)->'sessions')=3;
+ begin perform book_remedial_sessions(r,price,array[x,x],req);assert false;exception when invalid_parameter_value then null;end;
+ assert book_remedial_sessions(r,price,array[x,y],req)=req;
+ assert book_remedial_sessions(r,price,array[y,x],req)=req;
+ assert jsonb_array_length(remedial_booking_options(r)->'sessions')=1;
+ assert not finance.session_entitled(u,r,x);
+ select distinct first_paid_item into strict head from booking_payment_summary() where total_minor='5000';
+ payment:=finance_submit_payment(head,method,'SUPPORT',gen_random_uuid());
+ perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+ assert finance_review_payment(payment,'Reviewed');
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ begin
+   update public.class_sessions set status='cancelled' where id=y;
+   perform finance_settle_payment(payment,true,5000,'Confirmed');assert false;
+ exception when raise_exception then assert sqlerrm='session_reconciliation_required';end;
+ assert not finance.session_entitled(u,r,x);
+ assert finance_settle_payment(payment,true,5000,'Confirmed');
+ assert (select count(*)=4 from finance.entitlements where student=u);
+ perform set_config('fixture.sessions',array[x,y,z]::text,true);
+end $$;
+-- Access starts at the actual confirmation timestamp, after the preceding statement began.
+do $$
+declare ids uuid[]:=current_setting('fixture.sessions')::uuid[];
+ x uuid:=ids[1]; y uuid:=ids[2]; z uuid:=ids[3]; r uuid:=md5('class')::uuid;
+ c uuid:=md5('c')::uuid;u uuid:=md5('student')::uuid; refund uuid; paid uuid;
+begin
+ assert finance.session_entitled(u,r,x) and finance.session_entitled(u,r,y);
+ assert not finance.session_entitled(u,r,z);
+end $$;
+commit;
+select 'QA85 verified prepaid sessions';

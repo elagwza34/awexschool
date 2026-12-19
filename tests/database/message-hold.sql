@@ -1,5 +1,8 @@
 begin;
+\if :{?connected_qa}
+\else
 \ir auto-group-setup.sql
+\endif
 do $$ declare a uuid:=md5('admin')::uuid; b uuid:=md5('reviewer')::uuid; t uuid:=md5('teacher')::uuid;
  g uuid:=md5('group')::uuid; thread_key uuid; token uuid:=gen_random_uuid(); m uuid;
 begin
@@ -39,5 +42,10 @@ begin
  perform set_config('request.jwt.claim.sub',a::text,true);
  assert authorize_chat_review(b,false,'Duty ended');
 end $$;
+\if :{?connected_qa}
+reset role;
+commit;
+\else
 rollback;
+\endif
 select 'PASS held message isolation, delegated review, distinct decisions and audit';

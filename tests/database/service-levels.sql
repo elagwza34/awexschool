@@ -1,5 +1,8 @@
 begin;
+\if :{?connected_qa}
+\else
 \ir auto-group-setup.sql
+\endif
 insert into auth.users select md5(r)::uuid,r||'@service.test',now() from unnest(array['agent','tech','manager']) r;
 insert into profiles select id,'Staff','active' from auth.users where email like '%@service.test';
 insert into account_roles select id,case split_part(email,'@',1) when 'agent' then 'customer_service' when 'tech' then 'support' else 'manager' end
@@ -30,5 +33,10 @@ begin
  assert run_service_deadlines()=0;
  assert (select count(*)=3 from liveschool_internal.support_log where ticket=k and event in ('warning_response','escalated','level2'));
 end $$;
+\if :{?connected_qa}
+reset role;
+commit;
+\else
 rollback;
+\endif
 select 'PASS scoped alert, escalation and recovery of remaining SLA after priority changes';

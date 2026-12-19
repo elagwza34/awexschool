@@ -1,5 +1,8 @@
 begin;
+\if :{?connected_qa}
+\else
 \ir auto-group-setup.sql
+\endif
 do $$ declare t uuid:=gen_random_uuid(); a uuid:=md5('admin')::uuid; b uuid:=md5('reviewer')::uuid;
  s uuid:=gen_random_uuid(); k uuid; ag uuid:=gen_random_uuid(); e uuid:=gen_random_uuid();
 begin

@@ -15,7 +15,8 @@ const admin = createClient(url, secret, {auth:{persistSession:false, autoRefresh
 const paths = ["","/courses","/groups","/remedial-classes","/sessions","/attendance","/assignments","/progress","/finance","/inbox","/help"].map(s=>"/teacher"+s).concat("/account?portal=teacher");
 const roles = ["teacher","student","parent"];
 const [mode, run] = process.argv.slice(2);
-check(/^[0-9a-f-]{36}$/.test(run) && ["preflight","start","parent-only","teacher-only","close"].includes(mode), "arguments");
+check(/^[0-9a-f-]{36}$/.test(run) && ["preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
+const connected=mode==="connected";
 const file = "test-results/qa-"+run+".json";
 const parentOnly = mode==="parent-only";
 const ids = mode==="close"||parentOnly?JSON.parse(readFileSync(file,"utf8")):{};
@@ -94,6 +95,8 @@ function syntheticQuery(query){
 }
 const fileKey=()=>ids.teacher+"/"+run+".png";
 const storage=admin.storage.from("portal-private");
+const materials=admin.storage.from("lesson-media");
+let uploadedLesson=false;
 async function clearFile(){
   syntheticQuery(`delete from liveschool_internal.portal_files where name='${fileKey()}' and owner_id='${ids.teacher}' and message_id is null and reviewed_at is null;
     do $$ begin if exists(select from liveschool_internal.portal_files where name='${fileKey()}') then raise exception 'file changed';end if;end $$;`);
@@ -106,16 +109,25 @@ async function liveChecks(role,db){
   const read=async()=>db.rpc("teacher_hours",{p_teacher:ids.teacher});
   const mutation=await db.rpc("change_teacher_hours",hours);
   if(teacher){
+    if(connected){
+      const image=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=","base64");
+      const blocked=await fetch(origin+"/api/lesson-material",{method:"POST",headers:{origin,cookie:cookies.teacher,"content-type":"image/png"},body:image,redirect:"manual"});
+      check(blocked.status===403,"unqualified author");
+      const result=await materials.upload(fileKey(),image,{contentType:"image/png",upsert:false});
+      check(!result.error,"private material fixture");
+      uploadedLesson=true;
+      console.log("unqualified author blocked; private fixture uploaded");
+    }
     try {
       const ref="ttldhvtrhsaiqxddcdwa";
       check(readFileSync("supabase/.temp/project-ref","utf8").trim()===ref,"project");
-      const sql=readFileSync("docs/teacher-dashboard-v2/08_SQL_HANDOFF/84-drafts.sql","utf8")
+      const sql=readFileSync("docs/teacher-dashboard-v2/08_SQL_HANDOFF/"+(connected?"85-connected-course":"84-drafts")+".sql","utf8")
         .replace(/^--[^\n]*\n/,"").replaceAll("__teacher__",ids.teacher).replaceAll("__run__",run);
       check(!/\bcommit\b/i.test(sql)&&sql.includes("rollback;"),"transaction");
       const cli=process.platform==="win32"?process.env.APPDATA+"/npm/node_modules/supabase/node_modules/@supabase/cli-windows-x64/bin/supabase.exe":"supabase";
       const contract="test-results/qa-drafts-"+run+".sql";
       writeFileSync(contract,sql,{flag:"wx"});
-      const proof=JSON.parse(execFileSync(cli,["db","query","--linked","--project-ref",ref,"-o","json","--file",contract],{encoding:"utf8",stdio:"pipe",timeout:40000}));
+      const proof=JSON.parse(execFileSync(cli,["db","query","--linked","--project-ref",ref,"-o","json","--file",contract],{encoding:"utf8",stdio:"pipe",timeout:90000}));
       observe("rolled back course edit and remedial proposal",proof.rows[0]?.clean===true);
     }catch(error){
       console.log("draft contract",String(error.stderr).match(/SQLSTATE [A-Z0-9]{5}/)?.[0]??"no result");
@@ -157,6 +169,11 @@ async function liveChecks(role,db){
       observe("storage and RPC outside web upload",!saved.error && submitted.data===true);
     }
   }else{
+    if(connected){
+      const otherLesson=await db.storage.from("lesson-media").download(fileKey());
+      check(!otherLesson.data && otherLesson.error,"lesson isolation");
+      console.log(role,"private lesson denied");
+    }
     check(mutation.data===false&&(await read()).data?.length===0,"teacher mutation");
     const mark=await db.rpc("teacher_review_mark",{p_session:run,p_student:ids.student,p_status:"present",p_previous:null,p_reason:"QA"});
     const homework=await db.rpc("publish_group_homework",{p_group:run,p_title:"QA",p_instructions:"QA",p_due:"2030-01-01",p_late:false});
@@ -194,7 +211,7 @@ try {
     browser = await chromium.launch({headless:true});
     console.log("preflight OK");
   }
-  if(mode==="start"||mode==="teacher-only"||parentOnly){
+  if(connected||mode==="start"||mode==="teacher-only"||parentOnly){
     if(!parentOnly) writeFileSync(file,"{}",{flag:"wx"});
     for(const role of parentOnly?["parent"]:mode==="teacher-only"?["teacher"]:roles){
       step = role+" create";
@@ -236,6 +253,7 @@ try {
         step=role+" operations";
         await liveChecks(role,ssr);
       }
+      if(connected)continue;
       const context = await browser.newContext({serviceWorkers:"block"});
       await context.addCookies([...jar].map(([name,value])=>({name,value,url:origin,secure:true})));
       const page = await context.newPage();
@@ -275,6 +293,10 @@ try {
   console.log("stopped",step);
   process.exitCode=1;
 } finally {
+  if(uploadedLesson)try{
+    const removed=await materials.remove([fileKey()]);
+    observe("private lesson removed",!removed.error&&(await materials.exists(fileKey())).data===false);
+  }catch{console.log("verify lesson cleanup");process.exitCode=1;}
   if(!parentOnly&&ids.teacher)try{await clearFile();}catch{console.log("check file cleanup");process.exitCode=1;}
   if(ids.parent && ids.student)try{linkSyntheticPair(false);}catch{console.log("verify unlink");process.exitCode=1;}
   for(const [role,id] of Object.entries(ids)){
