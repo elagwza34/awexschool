@@ -567,6 +567,13 @@ for (const [path,name,width] of [["/login","login",1440],["/register","register"
     await page.goto(path);
     const button=page.getByRole("button",{name:name==="login-en"?"Continue with Google":"المتابعة باستخدام Google"});
     await expect(button).toBeVisible();
+    if(path.startsWith("/login")){
+      const signup=page.locator('main a[href="/register"]').first();
+      await expect(signup).toBeVisible();
+      expect((await button.boundingBox())!.y).toBeGreaterThan((await signup.boundingBox())!.y);
+      await expect(page.getByRole("heading",{name:"هل أنت مدرس؟"})).toHaveCount(0);
+      await expect(page.locator('a[href="/register?message=code"]')).toHaveCount(0);
+    }
     await expect(button.locator("..")).toHaveAttribute("dir",name==="login-en"?"ltr":"rtl");
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.evaluate(()=>document.fonts.ready);

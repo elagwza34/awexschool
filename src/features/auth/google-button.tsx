@@ -4,7 +4,7 @@ import { useEffect,useRef,useState } from "react";
 import { beginGoogle } from "./google-actions";
 import type { GoogleIntent } from "./google-flow";
 
-export function GoogleButton({intent,en,message}:{intent:GoogleIntent;en:boolean;message?:string}){
+export function GoogleButton({intent,en,message,placement="top"}:{intent:GoogleIntent;en:boolean;message?:string;placement?:"top"|"bottom"}){
   const [pending,setPending]=useState(false);
   const [failed,setFailed]=useState(false);
   const busy=useRef(false);
@@ -28,7 +28,9 @@ export function GoogleButton({intent,en,message}:{intent:GoogleIntent;en:boolean
     setPending(false);
     setFailed(true);
   }
-  return <div lang={en?"en":"ar"} dir={en?"ltr":"rtl"} className="mb-4 grid gap-3">
+  const separator=<div className="flex items-center gap-3 text-sm text-muted-foreground"><hr className="flex-1"/>{en?"or":"أو"}<hr className="flex-1"/></div>;
+  return <div lang={en?"en":"ar"} dir={en?"ltr":"rtl"} className={placement==="bottom"?"mt-3 grid gap-3":"mb-4 grid gap-3"}>
+    {placement==="bottom"&&separator}
     <button type="button" aria-busy={pending} disabled={pending} onClick={start}
       className="flex min-h-11 w-full items-center gap-3 rounded-full border border-[#747775] bg-white px-4 text-sm font-medium text-[#1f1f1f] hover:bg-[#f8fafd] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60">
       <svg viewBox="0 0 48 48" className="size-5 shrink-0" aria-hidden="true">
@@ -45,6 +47,6 @@ export function GoogleButton({intent,en,message}:{intent:GoogleIntent;en:boolean
     </div>
     {(failed||message==="google-error")?<p role="alert">{en?"Google sign-in failed. Please try again.":"تعذر الدخول باستخدام Google. أعد المحاولة أو استخدم البريد الإلكتروني."}</p>:
       message==="google-cancel"&&<p role="status">{en?"Sign-in cancelled.":"تم إلغاء تسجيل الدخول."}</p>}
-    <div className="flex items-center gap-3 text-sm text-muted-foreground"><hr className="flex-1"/>{en?"or":"أو"}<hr className="flex-1"/></div>
+    {placement==="top"&&separator}
   </div>;
 }

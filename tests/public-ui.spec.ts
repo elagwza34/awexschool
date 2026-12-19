@@ -524,6 +524,12 @@ for (const width of [375, 768, 1440]) {
     await expect(page).toHaveURL(/\/stages$/);
     for (const path of ["/login", "/register"]) {
       await page.goto(path);
+      if (path === "/login") {
+        await expect(page.getByRole("heading", { name: "هل أنت مدرس؟" })).toHaveCount(0);
+        await expect(page.locator('a[href="/register?message=code"]')).toHaveCount(0);
+        await expect(page.getByRole("link",{name:"تسجيل جديد",exact:true})).toBeVisible();
+        continue;
+      }
       await expect(page.getByRole("heading", { name: "هل أنت مدرس؟" })).toBeVisible();
       await expect(page.getByRole("link", { name: "سجّل الآن", exact: true })).toHaveAttribute("href", "/teachers/apply");
       await page.getByRole("heading", { name: "هل أنت مدرس؟" }).locator("..")
