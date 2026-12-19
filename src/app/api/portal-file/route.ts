@@ -1,3 +1,4 @@
+import { matchesPrivateUploadOrigin } from "@/features/auth/private-upload-origin";
 import { getAccount,ownerClient,sessionClient } from "@/lib/supabase/server";
 import { boundedBytes,privateDownload } from "@/lib/supabase/private-files";
 import { portalExtension } from "@/features/catalog/material-format";
@@ -8,7 +9,7 @@ export async function POST(req:Request){
   const account=await getAccount();
   const size=Number(req.headers.get("content-length"));
   const limit=Math.min(5242880,Number(process.env.PORTAL_FILE_LIMIT_BYTES??5242880));
-  if(!account||req.headers.get("origin")!==new URL(req.url).origin) return new Response(null,{status:403});
+  if(!account||!matchesPrivateUploadOrigin(req)) return new Response(null,{status:403});
   if(!Number.isSafeInteger(size)||!Number.isSafeInteger(limit)||size<=0||size>limit+32768) return new Response(null,{status:413});
   const thread=new URL(req.url).searchParams.get("thread");
   const db=await sessionClient(true);

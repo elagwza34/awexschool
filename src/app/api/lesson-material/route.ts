@@ -1,10 +1,11 @@
+import { matchesPrivateUploadOrigin } from "@/features/auth/private-upload-origin";
 import { boundedBytes,privateDownload } from "@/lib/supabase/private-files";
 import { getAccount,ownerClient,sessionClient } from "@/lib/supabase/server";
 import { materialExtension,materialTypes } from "@/features/catalog/material-format";
 
 export async function POST(req:Request) {
   const account=await getAccount();
-  if(!account?.roles.includes("teacher")||req.headers.get("origin")!==new URL(req.url).origin) return new Response(null,{status:403});
+  if(!account?.roles.includes("teacher")||!matchesPrivateUploadOrigin(req)) return new Response(null,{status:403});
   const size=Number(req.headers.get("content-length"));
   const limit=Number(process.env.LESSON_FILE_LIMIT_BYTES??5242880);
   const type=req.headers.get("content-type")??"";
