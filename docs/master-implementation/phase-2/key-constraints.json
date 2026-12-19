@@ -1,0 +1,1568 @@
+[
+    {
+        "constraint_name":  "accommodations_exam_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (exam) REFERENCES academic.exams(id)",
+        "relation":  "academic.accommodations"
+    },
+    {
+        "constraint_name":  "accommodations_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (exam, student)",
+        "relation":  "academic.accommodations"
+    },
+    {
+        "constraint_name":  "accommodations_student_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student) REFERENCES profiles(user_id)",
+        "relation":  "academic.accommodations"
+    },
+    {
+        "constraint_name":  "answer_reviews_exam_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (exam) REFERENCES academic.exams(id)",
+        "relation":  "academic.answer_reviews"
+    },
+    {
+        "constraint_name":  "answer_reviews_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (exam)",
+        "relation":  "academic.answer_reviews"
+    },
+    {
+        "constraint_name":  "answers_attempt_version_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (attempt, version) REFERENCES academic.attempts(id, version)",
+        "relation":  "academic.answers"
+    },
+    {
+        "constraint_name":  "answers_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (attempt, ordinal)",
+        "relation":  "academic.answers"
+    },
+    {
+        "constraint_name":  "answers_version_ordinal_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (version, ordinal) REFERENCES academic.questions(version, ordinal)",
+        "relation":  "academic.answers"
+    },
+    {
+        "constraint_name":  "attempts_exam_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (exam) REFERENCES academic.exams(id)",
+        "relation":  "academic.attempts"
+    },
+    {
+        "constraint_name":  "attempts_id_version_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (id, version)",
+        "relation":  "academic.attempts"
+    },
+    {
+        "constraint_name":  "attempts_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "academic.attempts"
+    },
+    {
+        "constraint_name":  "attempts_student_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student) REFERENCES profiles(user_id)",
+        "relation":  "academic.attempts"
+    },
+    {
+        "constraint_name":  "attempts_version_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (version) REFERENCES academic.versions(id)",
+        "relation":  "academic.attempts"
+    },
+    {
+        "constraint_name":  "audit_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "academic.audit"
+    },
+    {
+        "constraint_name":  "bank_author_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (author) REFERENCES profiles(user_id)",
+        "relation":  "academic.bank"
+    },
+    {
+        "constraint_name":  "bank_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "academic.bank"
+    },
+    {
+        "constraint_name":  "exams_course_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course) REFERENCES courses(id)",
+        "relation":  "academic.exams"
+    },
+    {
+        "constraint_name":  "exams_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "academic.exams"
+    },
+    {
+        "constraint_name":  "exams_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "academic.exams"
+    },
+    {
+        "constraint_name":  "grade_history_attempt_version_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (attempt, version) REFERENCES academic.attempts(id, version)",
+        "relation":  "academic.grade_history"
+    },
+    {
+        "constraint_name":  "grade_history_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (attempt, ordinal, revision)",
+        "relation":  "academic.grade_history"
+    },
+    {
+        "constraint_name":  "grade_history_version_ordinal_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (version, ordinal) REFERENCES academic.questions(version, ordinal)",
+        "relation":  "academic.grade_history"
+    },
+    {
+        "constraint_name":  "questions_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (version, ordinal)",
+        "relation":  "academic.questions"
+    },
+    {
+        "constraint_name":  "questions_version_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (version) REFERENCES academic.versions(id)",
+        "relation":  "academic.questions"
+    },
+    {
+        "constraint_name":  "releases_attempt_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (attempt) REFERENCES academic.attempts(id)",
+        "relation":  "academic.releases"
+    },
+    {
+        "constraint_name":  "releases_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (attempt, revision)",
+        "relation":  "academic.releases"
+    },
+    {
+        "constraint_name":  "rosters_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (version, student)",
+        "relation":  "academic.rosters"
+    },
+    {
+        "constraint_name":  "rosters_student_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student) REFERENCES profiles(user_id)",
+        "relation":  "academic.rosters"
+    },
+    {
+        "constraint_name":  "rosters_version_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (version) REFERENCES academic.versions(id)",
+        "relation":  "academic.rosters"
+    },
+    {
+        "constraint_name":  "scopes_actor_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (actor) REFERENCES profiles(user_id)",
+        "relation":  "academic.scopes"
+    },
+    {
+        "constraint_name":  "scopes_course_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course) REFERENCES courses(id)",
+        "relation":  "academic.scopes"
+    },
+    {
+        "constraint_name":  "scopes_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (actor, course, permission)",
+        "relation":  "academic.scopes"
+    },
+    {
+        "constraint_name":  "versions_exam_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (exam) REFERENCES academic.exams(id)",
+        "relation":  "academic.versions"
+    },
+    {
+        "constraint_name":  "versions_exam_revision_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (exam, revision)",
+        "relation":  "academic.versions"
+    },
+    {
+        "constraint_name":  "versions_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "academic.versions"
+    },
+    {
+        "constraint_name":  "identities_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "auth.identities"
+    },
+    {
+        "constraint_name":  "identities_provider_id_provider_unique",
+        "contype":  "u",
+        "definition":  "UNIQUE (provider_id, provider)",
+        "relation":  "auth.identities"
+    },
+    {
+        "constraint_name":  "identities_user_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+        "relation":  "auth.identities"
+    },
+    {
+        "constraint_name":  "users_phone_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (phone)",
+        "relation":  "auth.users"
+    },
+    {
+        "constraint_name":  "users_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "auth.users"
+    },
+    {
+        "constraint_name":  "agreements_course_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course) REFERENCES courses(id)",
+        "relation":  "finance.agreements"
+    },
+    {
+        "constraint_name":  "agreements_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "finance.agreements"
+    },
+    {
+        "constraint_name":  "agreements_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.agreements"
+    },
+    {
+        "constraint_name":  "agreements_teacher_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (teacher) REFERENCES profiles(user_id)",
+        "relation":  "finance.agreements"
+    },
+    {
+        "constraint_name":  "audit_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.audit"
+    },
+    {
+        "constraint_name":  "claims_confirmed_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (confirmed_by) REFERENCES profiles(user_id)",
+        "relation":  "finance.claims"
+    },
+    {
+        "constraint_name":  "claims_method_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (method) REFERENCES finance.methods(id)",
+        "relation":  "finance.claims"
+    },
+    {
+        "constraint_name":  "claims_order_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (order_id) REFERENCES finance.orders(id)",
+        "relation":  "finance.claims"
+    },
+    {
+        "constraint_name":  "claims_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.claims"
+    },
+    {
+        "constraint_name":  "claims_reviewed_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (reviewed_by) REFERENCES profiles(user_id)",
+        "relation":  "finance.claims"
+    },
+    {
+        "constraint_name":  "claims_submitted_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (submitted_by) REFERENCES profiles(user_id)",
+        "relation":  "finance.claims"
+    },
+    {
+        "constraint_name":  "claims_submitted_by_request_id_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (submitted_by, request_id)",
+        "relation":  "finance.claims"
+    },
+    {
+        "constraint_name":  "coupons_offer_code_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (offer, code)",
+        "relation":  "finance.coupons"
+    },
+    {
+        "constraint_name":  "coupons_offer_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (offer) REFERENCES finance.offers(id)",
+        "relation":  "finance.coupons"
+    },
+    {
+        "constraint_name":  "coupons_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.coupons"
+    },
+    {
+        "constraint_name":  "coupons_restricted_payer_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (restricted_payer) REFERENCES profiles(user_id)",
+        "relation":  "finance.coupons"
+    },
+    {
+        "constraint_name":  "delegations_actor_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (actor) REFERENCES profiles(user_id)",
+        "relation":  "finance.delegations"
+    },
+    {
+        "constraint_name":  "delegations_course_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course) REFERENCES courses(id)",
+        "relation":  "finance.delegations"
+    },
+    {
+        "constraint_name":  "delegations_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (actor, course, permission)",
+        "relation":  "finance.delegations"
+    },
+    {
+        "constraint_name":  "earnings_agreement_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (agreement) REFERENCES finance.agreements(id)",
+        "relation":  "finance.earnings"
+    },
+    {
+        "constraint_name":  "earnings_order_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (order_id) REFERENCES finance.orders(id)",
+        "relation":  "finance.earnings"
+    },
+    {
+        "constraint_name":  "earnings_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.earnings"
+    },
+    {
+        "constraint_name":  "earnings_session_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (session_id) REFERENCES class_sessions(id)",
+        "relation":  "finance.earnings"
+    },
+    {
+        "constraint_name":  "earnings_teacher_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (teacher) REFERENCES profiles(user_id)",
+        "relation":  "finance.earnings"
+    },
+    {
+        "constraint_name":  "earnings_teacher_order_id_session_id_key",
+        "contype":  "u",
+        "definition":  "UNIQUE NULLS NOT DISTINCT (teacher, order_id, session_id)",
+        "relation":  "finance.earnings"
+    },
+    {
+        "constraint_name":  "entitlements_course_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course) REFERENCES courses(id)",
+        "relation":  "finance.entitlements"
+    },
+    {
+        "constraint_name":  "entitlements_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "finance.entitlements"
+    },
+    {
+        "constraint_name":  "entitlements_order_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (order_id) REFERENCES finance.orders(id)",
+        "relation":  "finance.entitlements"
+    },
+    {
+        "constraint_name":  "entitlements_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (order_id)",
+        "relation":  "finance.entitlements"
+    },
+    {
+        "constraint_name":  "entitlements_student_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student) REFERENCES profiles(user_id)",
+        "relation":  "finance.entitlements"
+    },
+    {
+        "constraint_name":  "expenses_actor_request_id_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (actor, request_id)",
+        "relation":  "finance.expenses"
+    },
+    {
+        "constraint_name":  "expenses_course_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course) REFERENCES courses(id)",
+        "relation":  "finance.expenses"
+    },
+    {
+        "constraint_name":  "expenses_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "finance.expenses"
+    },
+    {
+        "constraint_name":  "expenses_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.expenses"
+    },
+    {
+        "constraint_name":  "flags_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.flags"
+    },
+    {
+        "constraint_name":  "legacy_access_course_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course) REFERENCES finance.managed_courses(course)",
+        "relation":  "finance.legacy_access"
+    },
+    {
+        "constraint_name":  "legacy_access_course_student_group_id_key",
+        "contype":  "u",
+        "definition":  "UNIQUE NULLS NOT DISTINCT (course, student, group_id)",
+        "relation":  "finance.legacy_access"
+    },
+    {
+        "constraint_name":  "legacy_access_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "finance.legacy_access"
+    },
+    {
+        "constraint_name":  "legacy_access_student_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student) REFERENCES profiles(user_id)",
+        "relation":  "finance.legacy_access"
+    },
+    {
+        "constraint_name":  "managed_courses_course_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course) REFERENCES courses(id)",
+        "relation":  "finance.managed_courses"
+    },
+    {
+        "constraint_name":  "managed_courses_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (course)",
+        "relation":  "finance.managed_courses"
+    },
+    {
+        "constraint_name":  "methods_kind_account_scope_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (kind, account_scope)",
+        "relation":  "finance.methods"
+    },
+    {
+        "constraint_name":  "methods_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.methods"
+    },
+    {
+        "constraint_name":  "offers_course_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course) REFERENCES courses(id)",
+        "relation":  "finance.offers"
+    },
+    {
+        "constraint_name":  "offers_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "finance.offers"
+    },
+    {
+        "constraint_name":  "offers_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.offers"
+    },
+    {
+        "constraint_name":  "orders_coupon_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (coupon) REFERENCES finance.coupons(id)",
+        "relation":  "finance.orders"
+    },
+    {
+        "constraint_name":  "orders_course_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course) REFERENCES courses(id)",
+        "relation":  "finance.orders"
+    },
+    {
+        "constraint_name":  "orders_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "finance.orders"
+    },
+    {
+        "constraint_name":  "orders_offer_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (offer) REFERENCES finance.offers(id)",
+        "relation":  "finance.orders"
+    },
+    {
+        "constraint_name":  "orders_payer_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (payer) REFERENCES profiles(user_id)",
+        "relation":  "finance.orders"
+    },
+    {
+        "constraint_name":  "orders_payer_request_id_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (payer, request_id)",
+        "relation":  "finance.orders"
+    },
+    {
+        "constraint_name":  "orders_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.orders"
+    },
+    {
+        "constraint_name":  "orders_renewal_of_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (renewal_of) REFERENCES finance.orders(id)",
+        "relation":  "finance.orders"
+    },
+    {
+        "constraint_name":  "orders_student_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student) REFERENCES profiles(user_id)",
+        "relation":  "finance.orders"
+    },
+    {
+        "constraint_name":  "payouts_earning_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (earning) REFERENCES finance.earnings(id)",
+        "relation":  "finance.payouts"
+    },
+    {
+        "constraint_name":  "payouts_earning_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (earning)",
+        "relation":  "finance.payouts"
+    },
+    {
+        "constraint_name":  "payouts_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.payouts"
+    },
+    {
+        "constraint_name":  "payouts_reference_code_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (reference_code)",
+        "relation":  "finance.payouts"
+    },
+    {
+        "constraint_name":  "postings_course_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course) REFERENCES courses(id)",
+        "relation":  "finance.postings"
+    },
+    {
+        "constraint_name":  "postings_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "finance.postings"
+    },
+    {
+        "constraint_name":  "postings_kind_source_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (kind, source)",
+        "relation":  "finance.postings"
+    },
+    {
+        "constraint_name":  "postings_order_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (order_id) REFERENCES finance.orders(id)",
+        "relation":  "finance.postings"
+    },
+    {
+        "constraint_name":  "postings_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.postings"
+    },
+    {
+        "constraint_name":  "refunds_approved_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (approved_by) REFERENCES profiles(user_id)",
+        "relation":  "finance.refunds"
+    },
+    {
+        "constraint_name":  "refunds_claim_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (claim) REFERENCES finance.claims(id)",
+        "relation":  "finance.refunds"
+    },
+    {
+        "constraint_name":  "refunds_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "finance.refunds"
+    },
+    {
+        "constraint_name":  "refunds_requested_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (requested_by) REFERENCES profiles(user_id)",
+        "relation":  "finance.refunds"
+    },
+    {
+        "constraint_name":  "refunds_requested_by_request_id_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (requested_by, request_id)",
+        "relation":  "finance.refunds"
+    },
+    {
+        "constraint_name":  "refunds_settled_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (settled_by) REFERENCES profiles(user_id)",
+        "relation":  "finance.refunds"
+    },
+    {
+        "constraint_name":  "announcement_batches_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (publisher_id, request_id)",
+        "relation":  "liveschool_internal.announcement_batches"
+    },
+    {
+        "constraint_name":  "announcement_batches_publisher_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (publisher_id) REFERENCES profiles(user_id)",
+        "relation":  "liveschool_internal.announcement_batches"
+    },
+    {
+        "constraint_name":  "teacher_applicant_accounts_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (user_id)",
+        "relation":  "liveschool_internal.teacher_applicant_accounts"
+    },
+    {
+        "constraint_name":  "teacher_applicant_accounts_user_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (user_id) REFERENCES profiles(user_id) ON DELETE CASCADE",
+        "relation":  "liveschool_internal.teacher_applicant_accounts"
+    },
+    {
+        "constraint_name":  "teacher_applicant_signups_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (digest)",
+        "relation":  "liveschool_internal.teacher_applicant_signups"
+    },
+    {
+        "constraint_name":  "account_lifecycle_audit_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.account_lifecycle_audit"
+    },
+    {
+        "constraint_name":  "account_roles_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (user_id, role_code)",
+        "relation":  "public.account_roles"
+    },
+    {
+        "constraint_name":  "account_roles_role_code_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (role_code) REFERENCES roles(code)",
+        "relation":  "public.account_roles"
+    },
+    {
+        "constraint_name":  "account_roles_user_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (user_id) REFERENCES profiles(user_id) ON DELETE CASCADE",
+        "relation":  "public.account_roles"
+    },
+    {
+        "constraint_name":  "chat_messages_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.chat_messages"
+    },
+    {
+        "constraint_name":  "chat_messages_sender_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (sender_id) REFERENCES profiles(user_id)",
+        "relation":  "public.chat_messages"
+    },
+    {
+        "constraint_name":  "chat_messages_thread_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (thread_id) REFERENCES chat_threads(id)",
+        "relation":  "public.chat_messages"
+    },
+    {
+        "constraint_name":  "chat_participants_last_read_message_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (last_read_message) REFERENCES chat_messages(id)",
+        "relation":  "public.chat_participants"
+    },
+    {
+        "constraint_name":  "chat_participants_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (thread_id, user_id)",
+        "relation":  "public.chat_participants"
+    },
+    {
+        "constraint_name":  "chat_participants_thread_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (thread_id) REFERENCES chat_threads(id) ON DELETE CASCADE",
+        "relation":  "public.chat_participants"
+    },
+    {
+        "constraint_name":  "chat_participants_user_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (user_id) REFERENCES profiles(user_id)",
+        "relation":  "public.chat_participants"
+    },
+    {
+        "constraint_name":  "chat_threads_counterpart_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (counterpart_id) REFERENCES profiles(user_id)",
+        "relation":  "public.chat_threads"
+    },
+    {
+        "constraint_name":  "chat_threads_course_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course_id) REFERENCES courses(id)",
+        "relation":  "public.chat_threads"
+    },
+    {
+        "constraint_name":  "chat_threads_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "public.chat_threads"
+    },
+    {
+        "constraint_name":  "chat_threads_group_id_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (group_id)",
+        "relation":  "public.chat_threads"
+    },
+    {
+        "constraint_name":  "chat_threads_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.chat_threads"
+    },
+    {
+        "constraint_name":  "chat_threads_remedial_class_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (remedial_class_id) REFERENCES remedial_classes(id)",
+        "relation":  "public.chat_threads"
+    },
+    {
+        "constraint_name":  "chat_threads_requester_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (requester_id) REFERENCES profiles(user_id)",
+        "relation":  "public.chat_threads"
+    },
+    {
+        "constraint_name":  "class_sessions_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "public.class_sessions"
+    },
+    {
+        "constraint_name":  "class_sessions_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.class_sessions"
+    },
+    {
+        "constraint_name":  "class_sessions_remedial_class_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (remedial_class_id) REFERENCES remedial_classes(id)",
+        "relation":  "public.class_sessions"
+    },
+    {
+        "constraint_name":  "class_sessions_teacher_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (teacher_id) REFERENCES teacher_profiles(user_id)",
+        "relation":  "public.class_sessions"
+    },
+    {
+        "constraint_name":  "course_assignment_submissions_assignment_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (assignment_id) REFERENCES course_assignments(id) ON DELETE RESTRICT",
+        "relation":  "public.course_assignment_submissions"
+    },
+    {
+        "constraint_name":  "course_assignment_submissions_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (assignment_id, student_id)",
+        "relation":  "public.course_assignment_submissions"
+    },
+    {
+        "constraint_name":  "course_assignment_submissions_student_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.course_assignment_submissions"
+    },
+    {
+        "constraint_name":  "course_assignments_course_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE",
+        "relation":  "public.course_assignments"
+    },
+    {
+        "constraint_name":  "course_assignments_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.course_assignments"
+    },
+    {
+        "constraint_name":  "course_enrollment_review_events_actor_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (actor_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.course_enrollment_review_events"
+    },
+    {
+        "constraint_name":  "course_enrollment_review_events_course_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE RESTRICT",
+        "relation":  "public.course_enrollment_review_events"
+    },
+    {
+        "constraint_name":  "course_enrollment_review_events_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.course_enrollment_review_events"
+    },
+    {
+        "constraint_name":  "course_enrollment_review_events_requester_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (requester_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.course_enrollment_review_events"
+    },
+    {
+        "constraint_name":  "course_enrollments_course_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE RESTRICT",
+        "relation":  "public.course_enrollments"
+    },
+    {
+        "constraint_name":  "course_enrollments_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (requester_id, course_id)",
+        "relation":  "public.course_enrollments"
+    },
+    {
+        "constraint_name":  "course_enrollments_requester_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (requester_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.course_enrollments"
+    },
+    {
+        "constraint_name":  "course_enrollments_reviewed_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (reviewed_by) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.course_enrollments"
+    },
+    {
+        "constraint_name":  "course_enrollments_student_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.course_enrollments"
+    },
+    {
+        "constraint_name":  "course_units_course_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE",
+        "relation":  "public.course_units"
+    },
+    {
+        "constraint_name":  "course_units_course_id_position_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (course_id, \"position\")",
+        "relation":  "public.course_units"
+    },
+    {
+        "constraint_name":  "course_units_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.course_units"
+    },
+    {
+        "constraint_name":  "courses_grade_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (grade_id) REFERENCES grades(id)",
+        "relation":  "public.courses"
+    },
+    {
+        "constraint_name":  "courses_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.courses"
+    },
+    {
+        "constraint_name":  "courses_slug_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (slug)",
+        "relation":  "public.courses"
+    },
+    {
+        "constraint_name":  "courses_subject_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (subject_id) REFERENCES subjects(id)",
+        "relation":  "public.courses"
+    },
+    {
+        "constraint_name":  "courses_teacher_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (teacher_id) REFERENCES teacher_profiles(user_id) ON DELETE SET NULL",
+        "relation":  "public.courses"
+    },
+    {
+        "constraint_name":  "grades_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.grades"
+    },
+    {
+        "constraint_name":  "grades_stage_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (stage_id) REFERENCES stages(id)",
+        "relation":  "public.grades"
+    },
+    {
+        "constraint_name":  "grades_stage_id_position_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (stage_id, \"position\")",
+        "relation":  "public.grades"
+    },
+    {
+        "constraint_name":  "group_join_requests_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "public.group_join_requests"
+    },
+    {
+        "constraint_name":  "group_join_requests_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.group_join_requests"
+    },
+    {
+        "constraint_name":  "group_join_requests_reviewed_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (reviewed_by) REFERENCES profiles(user_id)",
+        "relation":  "public.group_join_requests"
+    },
+    {
+        "constraint_name":  "group_join_requests_student_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student_id) REFERENCES profiles(user_id)",
+        "relation":  "public.group_join_requests"
+    },
+    {
+        "constraint_name":  "group_members_group_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (group_id) REFERENCES learning_groups(id)",
+        "relation":  "public.group_members"
+    },
+    {
+        "constraint_name":  "group_members_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (group_id, student_id)",
+        "relation":  "public.group_members"
+    },
+    {
+        "constraint_name":  "group_members_student_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student_id) REFERENCES profiles(user_id)",
+        "relation":  "public.group_members"
+    },
+    {
+        "constraint_name":  "group_payments_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.group_payments"
+    },
+    {
+        "constraint_name":  "group_payments_provider_provider_reference_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (provider, provider_reference)",
+        "relation":  "public.group_payments"
+    },
+    {
+        "constraint_name":  "group_payments_request_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (request_id) REFERENCES group_join_requests(id)",
+        "relation":  "public.group_payments"
+    },
+    {
+        "constraint_name":  "guardian_links_guardian_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (guardian_id) REFERENCES profiles(user_id) ON DELETE CASCADE",
+        "relation":  "public.guardian_links"
+    },
+    {
+        "constraint_name":  "guardian_links_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (guardian_id, student_id)",
+        "relation":  "public.guardian_links"
+    },
+    {
+        "constraint_name":  "guardian_links_student_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student_id) REFERENCES profiles(user_id) ON DELETE CASCADE",
+        "relation":  "public.guardian_links"
+    },
+    {
+        "constraint_name":  "in_app_notifications_learner_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (learner_id) REFERENCES profiles(user_id)",
+        "relation":  "public.in_app_notifications"
+    },
+    {
+        "constraint_name":  "in_app_notifications_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.in_app_notifications"
+    },
+    {
+        "constraint_name":  "in_app_notifications_recipient_id_event_type_event_key_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (recipient_id, event_type, event_key)",
+        "relation":  "public.in_app_notifications"
+    },
+    {
+        "constraint_name":  "in_app_notifications_recipient_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (recipient_id) REFERENCES profiles(user_id) ON DELETE CASCADE",
+        "relation":  "public.in_app_notifications"
+    },
+    {
+        "constraint_name":  "in_app_notifications_thread_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (thread_id) REFERENCES chat_threads(id)",
+        "relation":  "public.in_app_notifications"
+    },
+    {
+        "constraint_name":  "learning_groups_course_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (course_id) REFERENCES courses(id)",
+        "relation":  "public.learning_groups"
+    },
+    {
+        "constraint_name":  "learning_groups_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.learning_groups"
+    },
+    {
+        "constraint_name":  "learning_groups_teacher_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (teacher_id) REFERENCES teacher_profiles(user_id)",
+        "relation":  "public.learning_groups"
+    },
+    {
+        "constraint_name":  "lesson_completions_lesson_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE RESTRICT",
+        "relation":  "public.lesson_completions"
+    },
+    {
+        "constraint_name":  "lesson_completions_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (student_id, lesson_id)",
+        "relation":  "public.lesson_completions"
+    },
+    {
+        "constraint_name":  "lesson_completions_student_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.lesson_completions"
+    },
+    {
+        "constraint_name":  "lessons_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.lessons"
+    },
+    {
+        "constraint_name":  "lessons_unit_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (unit_id) REFERENCES course_units(id) ON DELETE CASCADE",
+        "relation":  "public.lessons"
+    },
+    {
+        "constraint_name":  "lessons_unit_id_position_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (unit_id, \"position\")",
+        "relation":  "public.lessons"
+    },
+    {
+        "constraint_name":  "owner_account_activity_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.owner_account_activity"
+    },
+    {
+        "constraint_name":  "permissions_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (code)",
+        "relation":  "public.permissions"
+    },
+    {
+        "constraint_name":  "profiles_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (user_id)",
+        "relation":  "public.profiles"
+    },
+    {
+        "constraint_name":  "profiles_user_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+        "relation":  "public.profiles"
+    },
+    {
+        "constraint_name":  "remedial_activity_actor_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (actor_id) REFERENCES profiles(user_id)",
+        "relation":  "public.remedial_activity"
+    },
+    {
+        "constraint_name":  "remedial_activity_class_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (class_id) REFERENCES remedial_classes(id)",
+        "relation":  "public.remedial_activity"
+    },
+    {
+        "constraint_name":  "remedial_activity_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.remedial_activity"
+    },
+    {
+        "constraint_name":  "remedial_classes_grade_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (grade_id) REFERENCES grades(id)",
+        "relation":  "public.remedial_classes"
+    },
+    {
+        "constraint_name":  "remedial_classes_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.remedial_classes"
+    },
+    {
+        "constraint_name":  "remedial_classes_subject_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (subject_id) REFERENCES subjects(id)",
+        "relation":  "public.remedial_classes"
+    },
+    {
+        "constraint_name":  "remedial_classes_teacher_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (teacher_id) REFERENCES teacher_profiles(user_id)",
+        "relation":  "public.remedial_classes"
+    },
+    {
+        "constraint_name":  "remedial_join_requests_class_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (class_id) REFERENCES remedial_classes(id) ON DELETE CASCADE",
+        "relation":  "public.remedial_join_requests"
+    },
+    {
+        "constraint_name":  "remedial_join_requests_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.remedial_join_requests"
+    },
+    {
+        "constraint_name":  "remedial_join_requests_reviewed_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (reviewed_by) REFERENCES profiles(user_id)",
+        "relation":  "public.remedial_join_requests"
+    },
+    {
+        "constraint_name":  "remedial_join_requests_student_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student_id) REFERENCES profiles(user_id) ON DELETE CASCADE",
+        "relation":  "public.remedial_join_requests"
+    },
+    {
+        "constraint_name":  "remedial_memberships_class_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (class_id) REFERENCES remedial_classes(id)",
+        "relation":  "public.remedial_memberships"
+    },
+    {
+        "constraint_name":  "remedial_memberships_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.remedial_memberships"
+    },
+    {
+        "constraint_name":  "remedial_memberships_student_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student_id) REFERENCES profiles(user_id)",
+        "relation":  "public.remedial_memberships"
+    },
+    {
+        "constraint_name":  "remedial_permissions_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (user_id, capability)",
+        "relation":  "public.remedial_permissions"
+    },
+    {
+        "constraint_name":  "remedial_permissions_user_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (user_id) REFERENCES profiles(user_id)",
+        "relation":  "public.remedial_permissions"
+    },
+    {
+        "constraint_name":  "role_permissions_permission_code_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (permission_code) REFERENCES permissions(code) ON DELETE CASCADE",
+        "relation":  "public.role_permissions"
+    },
+    {
+        "constraint_name":  "role_permissions_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (role_code, permission_code)",
+        "relation":  "public.role_permissions"
+    },
+    {
+        "constraint_name":  "role_permissions_role_code_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (role_code) REFERENCES roles(code) ON DELETE CASCADE",
+        "relation":  "public.role_permissions"
+    },
+    {
+        "constraint_name":  "roles_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (code)",
+        "relation":  "public.roles"
+    },
+    {
+        "constraint_name":  "session_attendance_marked_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (marked_by) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.session_attendance"
+    },
+    {
+        "constraint_name":  "session_attendance_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (session_id, student_id)",
+        "relation":  "public.session_attendance"
+    },
+    {
+        "constraint_name":  "session_attendance_roster_entry_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (session_id, student_id) REFERENCES session_roster_entries(session_id, student_id) ON DELETE RESTRICT",
+        "relation":  "public.session_attendance"
+    },
+    {
+        "constraint_name":  "session_attendance_session_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (session_id) REFERENCES class_sessions(id) ON DELETE RESTRICT",
+        "relation":  "public.session_attendance"
+    },
+    {
+        "constraint_name":  "session_attendance_student_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.session_attendance"
+    },
+    {
+        "constraint_name":  "session_attendance_events_marked_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (marked_by) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.session_attendance_events"
+    },
+    {
+        "constraint_name":  "session_attendance_events_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.session_attendance_events"
+    },
+    {
+        "constraint_name":  "session_attendance_events_roster_entry_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (session_id, student_id) REFERENCES session_roster_entries(session_id, student_id) ON DELETE RESTRICT",
+        "relation":  "public.session_attendance_events"
+    },
+    {
+        "constraint_name":  "session_meetings_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (session_id)",
+        "relation":  "public.session_meetings"
+    },
+    {
+        "constraint_name":  "session_meetings_session_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (session_id) REFERENCES class_sessions(id)",
+        "relation":  "public.session_meetings"
+    },
+    {
+        "constraint_name":  "session_roster_entries_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (session_id, student_id)",
+        "relation":  "public.session_roster_entries"
+    },
+    {
+        "constraint_name":  "session_roster_entries_session_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (session_id) REFERENCES session_roster_snapshots(session_id) ON DELETE RESTRICT",
+        "relation":  "public.session_roster_entries"
+    },
+    {
+        "constraint_name":  "session_roster_entries_student_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (student_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.session_roster_entries"
+    },
+    {
+        "constraint_name":  "session_roster_snapshots_captured_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (captured_by) REFERENCES profiles(user_id) ON DELETE SET NULL",
+        "relation":  "public.session_roster_snapshots"
+    },
+    {
+        "constraint_name":  "session_roster_snapshots_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (session_id)",
+        "relation":  "public.session_roster_snapshots"
+    },
+    {
+        "constraint_name":  "session_roster_snapshots_session_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (session_id) REFERENCES class_sessions(id) ON DELETE RESTRICT",
+        "relation":  "public.session_roster_snapshots"
+    },
+    {
+        "constraint_name":  "site_settings_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.site_settings"
+    },
+    {
+        "constraint_name":  "stages_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.stages"
+    },
+    {
+        "constraint_name":  "stages_position_key",
+        "contype":  "u",
+        "definition":  "UNIQUE (\"position\")",
+        "relation":  "public.stages"
+    },
+    {
+        "constraint_name":  "subjects_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.subjects"
+    },
+    {
+        "constraint_name":  "support_replies_author_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (author_id) REFERENCES profiles(user_id)",
+        "relation":  "public.support_replies"
+    },
+    {
+        "constraint_name":  "support_replies_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.support_replies"
+    },
+    {
+        "constraint_name":  "support_replies_request_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (request_id) REFERENCES support_requests(id) ON DELETE RESTRICT",
+        "relation":  "public.support_replies"
+    },
+    {
+        "constraint_name":  "support_request_activity_actor_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (actor_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.support_request_activity"
+    },
+    {
+        "constraint_name":  "support_request_activity_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.support_request_activity"
+    },
+    {
+        "constraint_name":  "support_request_activity_request_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (request_id) REFERENCES support_requests(id) ON DELETE RESTRICT",
+        "relation":  "public.support_request_activity"
+    },
+    {
+        "constraint_name":  "support_requests_assigned_staff_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (assigned_staff_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.support_requests"
+    },
+    {
+        "constraint_name":  "support_requests_escalated_manager_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (escalated_manager_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.support_requests"
+    },
+    {
+        "constraint_name":  "support_requests_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.support_requests"
+    },
+    {
+        "constraint_name":  "support_requests_requester_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (requester_id) REFERENCES profiles(user_id) ON DELETE SET NULL",
+        "relation":  "public.support_requests"
+    },
+    {
+        "constraint_name":  "teacher_applications_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.teacher_applications"
+    },
+    {
+        "constraint_name":  "teacher_applications_requester_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (requester_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.teacher_applications"
+    },
+    {
+        "constraint_name":  "teacher_applications_subject_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (subject_id) REFERENCES subjects(id)",
+        "relation":  "public.teacher_applications"
+    },
+    {
+        "constraint_name":  "teacher_applications_teacher_user_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (teacher_user_id) REFERENCES teacher_profiles(user_id) ON DELETE SET NULL",
+        "relation":  "public.teacher_applications"
+    },
+    {
+        "constraint_name":  "teacher_earnings_approved_by_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (approved_by) REFERENCES profiles(user_id)",
+        "relation":  "public.teacher_earnings"
+    },
+    {
+        "constraint_name":  "teacher_earnings_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (session_id)",
+        "relation":  "public.teacher_earnings"
+    },
+    {
+        "constraint_name":  "teacher_earnings_session_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (session_id) REFERENCES class_sessions(id)",
+        "relation":  "public.teacher_earnings"
+    },
+    {
+        "constraint_name":  "teacher_intake_challenges_actor_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (actor_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+        "relation":  "public.teacher_intake_challenges"
+    },
+    {
+        "constraint_name":  "teacher_intake_challenges_application_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (application_id) REFERENCES teacher_applications(id) ON DELETE RESTRICT",
+        "relation":  "public.teacher_intake_challenges"
+    },
+    {
+        "constraint_name":  "teacher_intake_challenges_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "public.teacher_intake_challenges"
+    },
+    {
+        "constraint_name":  "teacher_intake_rate_limits_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (scope, subject_key)",
+        "relation":  "public.teacher_intake_rate_limits"
+    },
+    {
+        "constraint_name":  "teacher_profiles_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (user_id)",
+        "relation":  "public.teacher_profiles"
+    },
+    {
+        "constraint_name":  "teacher_profiles_subject_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (subject_id) REFERENCES subjects(id)",
+        "relation":  "public.teacher_profiles"
+    },
+    {
+        "constraint_name":  "teacher_profiles_user_id_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (user_id) REFERENCES profiles(user_id) ON DELETE CASCADE",
+        "relation":  "public.teacher_profiles"
+    },
+    {
+        "constraint_name":  "buckets_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "storage.buckets"
+    },
+    {
+        "constraint_name":  "objects_bucketId_fkey",
+        "contype":  "f",
+        "definition":  "FOREIGN KEY (bucket_id) REFERENCES storage.buckets(id)",
+        "relation":  "storage.objects"
+    },
+    {
+        "constraint_name":  "objects_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (id)",
+        "relation":  "storage.objects"
+    },
+    {
+        "constraint_name":  "schema_migrations_pkey",
+        "contype":  "p",
+        "definition":  "PRIMARY KEY (version)",
+        "relation":  "supabase_migrations.schema_migrations"
+    }
+]

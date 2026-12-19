@@ -25,8 +25,12 @@ registerHooks({
               auth: {
                 async getSession() { return { data: { session: globalThis.__proxyLockAuth.session } }; },
                 async getUser() { return { data: { user: globalThis.__proxyLockAuth.user } }; },
+                async signOut({scope}) { globalThis.__proxyLockAuth.revocation = scope; return { error: null }; },
               },
-              from() {
+              from(table) {
+                if (table === "profiles") return { select: () => ({ eq: () => ({
+                  maybeSingle: async () => ({ data: { status: globalThis.__proxyLockAuth.status || "active" } })
+                }) }) };
                 return {
                   select() {
                     return {
@@ -155,6 +159,11 @@ test("a global lock admits authenticated portals without bypassing role checks",
     globalThis.__proxyLockAuth = { session: { access_token: "student-token" }, user: { id: "student-id" }, roles: ["student"] };
     const student = await proxy(new NextRequest("https://liveschool.test/student"));
     assert.equal(student.status, 200);
+    globalThis.__proxyLockAuth.status = "disabled";
+    const disabled = await proxy(new NextRequest("https://liveschool.test/student"));
+    assert.equal(disabled.status, 401);
+    assert.equal(globalThis.__proxyLockAuth.revocation, "global");
+    globalThis.__proxyLockAuth.status = "active";
 
     const childRoute = "/parent/courses/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
     const child = await proxy(new NextRequest("https://liveschool.test" + childRoute));

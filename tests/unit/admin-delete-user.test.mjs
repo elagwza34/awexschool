@@ -43,6 +43,9 @@ function makeAdmin({
   linkedTable,
   deleted = [],
   updateError = null,
+  authError = null,
+  finish = "complete",
+  calls = [],
   createError = null,
   assignOk = true,
   assignError = null,
@@ -81,7 +84,11 @@ function makeAdmin({
         return { insert: () => Promise.resolve({ error: null }) };
       return { select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }) };
     },
-    rpc: (fn) => {
+    rpc: (fn, args) => {
+      if (fn === "transition_account") {
+        calls.push(args.p_step);
+        return Promise.resolve({ data: args.p_step === "begin" ? "pending" : finish, error: updateError });
+      }
       if (fn === "delete_blockers") return Promise.resolve({ data: blockers, error: null });
       if (fn === "assign_created_account_role")
         return Promise.resolve({ data: assignOk, error: assignError });
@@ -91,7 +98,11 @@ function makeAdmin({
       admin: {
         getUserById: () => Promise.resolve({ data: { user: { email } }, error: null }),
         deleteUser: async (id) => { deleted.push(id); return { error: deleteError }; },
-        updateUserById: () => Promise.resolve({ error: null }),
+        updateUserById: (id) => {
+          calls.push("auth");
+          if (authError === "timeout") throw Error("timeout");
+          return Promise.resolve({ data: { user: { id } }, error: authError });
+        },
         createUser: () => Promise.resolve({ data: { user: { id: OTHER } }, error: createError }),
       },
     },
@@ -186,6 +197,24 @@ test("deleteUser surfaces a delete failure", async () => {
   assert.match(digest, /message=delete-failed/);
 });
 
+for (const authError of ["timeout", { code: "ban-failed" }]) {
+  test("Auth failure never completes suspension: " + JSON.stringify(authError), async () => {
+    const calls = [];
+    const result = await run({ admin: makeAdmin({ calls, authError }) },
+      form(OTHER, { action: "deactivate" }), setAccountStatus);
+    assert.match(result, /message=status-incomplete/);
+    assert.deepEqual(calls, ["begin", "auth", "failed"]);
+  });
+}
+for (const action of ["deactivate", "reactivate"]) {
+  test(action + " fails closed on live sessions", async () => {
+    const calls = [];
+    const result = await run({ admin: makeAdmin({ calls, finish: "sessions-pending" }) },
+      form(OTHER, { action }), setAccountStatus);
+    assert.match(result, /message=status-incomplete/);
+    assert.deepEqual(calls, ["begin", "auth", "verify"]);
+  });
+}
 test("setAccountStatus deactivates a user", async () => {
   const digest = await run(
     { admin: makeAdmin({ roles: ["student"] }) },

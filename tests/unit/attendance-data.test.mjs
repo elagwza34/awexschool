@@ -28,7 +28,6 @@ const sessions = [
   { id: sessionId, group_id: groupId, title: "حصة محددة", starts_at: "2026-11-23T10:00:00.000Z" },
 ];
 const rosterEntries = [{ student_id: studentId, display_name: "طالب حقيقي", enrolled_at: null }];
-const memberships = [{ student_id: studentId, profiles: { display_name: "طالب حقيقي" } }];
 const records = [{
   session_id: sessionId,
   student_id: studentId,
@@ -101,92 +100,11 @@ function attendanceClient(overrides = {}) {
   });
 }
 
-test("teacher attendance uses scoped sessions, frozen roster entries, and recorded statuses", async () => {
-  const client = attendanceClient();
-  const result = await loadAttendanceData(client, { role: "teacher", userId: teacherId, sessionId, now });
-
-  assert.deepEqual(result, {
-    state: "ready",
-    sessions,
-    selected: sessions[1],
-    memberships,
-    recorded: new Map([[studentId, "present"]]),
-  });
-  assert.deepEqual(client.calls.map(({ table }) => table), [
-    "class_sessions", "session_roster_snapshots", "session_roster_entries", "session_attendance",
-  ]);
-  assert.deepEqual(client.calls[0].filters, [
-    ["eq", "teacher_id", teacherId],
-    ["lte", "starts_at", now.toISOString()],
-    ["neq", "status", "cancelled"],
-  ]);
-  assert.deepEqual(client.calls[0].orders, [["starts_at", { ascending: false }]]);
-  assert.equal(client.calls[0].limit, 50);
-  assert.deepEqual(client.calls[1].filters, [["eq", "session_id", sessionId]]);
-  assert.deepEqual(client.calls[2].filters, [["eq", "session_id", sessionId]]);
-  assert.deepEqual(client.calls[2].orders, [["student_id", { ascending: true }]]);
-  assert.deepEqual(client.calls[3].filters, [["eq", "session_id", sessionId]]);
-});
-
-test("teacher attendance never substitutes another session for an unavailable requested session", async () => {
-  const client = attendanceClient({
-    class_sessions: ({ filters }) => ({
-      data: filters.some(([, column]) => column === "id") ? null : sessions,
-      error: null,
-    }),
-  });
-  const result = await loadAttendanceData(client, {
-    role: "teacher",
-    userId: teacherId,
-    sessionId: "77777777-7777-4777-8777-777777777777",
-    now,
-  });
-  assert.deepEqual(result, { state: "error" });
-  assert.deepEqual(client.calls.map(({ table }) => table), ["class_sessions", "class_sessions"]);
-});
-
-test("teacher attendance can open an eligible session outside the recent selector", async () => {
-  const client = attendanceClient({
-    class_sessions: ({ filters }) => ({
-      data: filters.some(([, column]) => column === "id") ? sessions[1] : [sessions[0]],
-      error: null,
-    }),
-  });
-  const result = await loadAttendanceData(client, { role: "teacher", userId: teacherId, sessionId, now });
-
-  assert.equal(result.state, "ready");
-  assert.deepEqual(result.selected, sessions[1]);
-  assert.ok(result.sessions.some(({ id }) => id === sessionId));
-  assert.deepEqual(client.calls[1].filters, [
-    ["eq", "teacher_id", teacherId],
-    ["lte", "starts_at", now.toISOString()],
-    ["neq", "status", "cancelled"],
-    ["eq", "id", sessionId],
-  ]);
-});
-
-test("teacher attendance reports an empty state only when no sessions exist", async () => {
-  const client = attendanceClient({ class_sessions: { data: [], error: null } });
-  assert.deepEqual(await loadAttendanceData(client, { role: "teacher", userId: teacherId, now }), { state: "empty" });
-  assert.equal(client.calls.length, 1);
-});
-
-test("teacher attendance reports query errors without rendering fictional records", async () => {
-  for (const [table, response] of [
-    ["class_sessions", { data: null, error: { message: "database unavailable" } }],
-    ["session_roster_snapshots", { data: null, error: { message: "permission denied" } }],
-    ["session_roster_entries", { data: null, error: { message: "network failure" } }],
-    ["session_attendance", { data: null, error: { message: "network failure" } }],
-  ]) {
-    const client = attendanceClient({ [table]: response });
-    assert.deepEqual(await loadAttendanceData(client, { role: "teacher", userId: teacherId, now }), { state: "error" });
+test("teacher roster access is denied without reading a learner or session", async () => {
+  for (const requested of [undefined,sessionId,otherSessionId]) {
+    const client = {from(){assert.fail("unexpected roster query");}};
+    assert.deepEqual(await loadAttendanceData(client,{role:"teacher",userId:teacherId,sessionId:requested,now}),{state:"error"});
   }
-});
-
-test("teacher attendance fails closed when a historical session has no roster snapshot", async () => {
-  const client = attendanceClient({ session_roster_snapshots: { data: null, error: null } });
-  assert.deepEqual(await loadAttendanceData(client, { role: "teacher", userId: teacherId, now }), { state: "error" });
-  assert.deepEqual(client.calls.map(({ table }) => table), ["class_sessions", "session_roster_snapshots"]);
 });
 
 test("student attendance reads only the authenticated student's real records", async () => {

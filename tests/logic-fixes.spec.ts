@@ -1,27 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { sessionTest as test } from "./portal-fixtures";
 import AxeBuilder from "@axe-core/playwright";
 
-test("teacher rejects whitespace-only names without changing saved profile", async ({
-  page,
-}) => {
-  await page.goto("/teacher/profile");
-  for (const label of ["اسم الظهور للطلاب", "الاسم الكامل"]) {
-    const field = page.getByLabel(label, { exact: true });
-    const original = await field.inputValue();
-    await field.fill("   ");
-    await page
-      .getByRole("button", { name: "حفظ الملف في المعاينة", exact: true })
-      .click();
-    await expect(page.getByRole("main").getByRole("alert")).toContainText(
-      "اكتب اسم المدرس",
-    );
-    await expect(field).toBeFocused();
-    await page
-      .getByRole("button", { name: "إلغاء التعديلات", exact: true })
-      .click();
-    await expect(field).toHaveValue(original);
-  }
-});
+// Whitespace, reset and immutable official identity run in the isolated teacher session.
 
 test("role filtering clears excluded chat recipient and draft", async ({
   page,

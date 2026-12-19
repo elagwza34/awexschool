@@ -10,7 +10,7 @@ registerHooks({
       url: new URL("../../src/features/auth/registration.ts", import.meta.url).href, shortCircuit: true,
     };
     if (specifier === "@/features/auth/signup-verification") return {
-      url: "data:text/javascript,export const signupResendCooldown=60000; export async function writeSignupVerification(email,deadline,applicant){globalThis.__applicantSignup.cookie=applicant;globalThis.__applicantSignup.verificationEmail=email}",
+      url: "data:text/javascript,export async function signupDelivery(){return {allowed:true,retryAt:Date.now()+60000}}; export async function writeSignupVerification(email,deadline,applicant){globalThis.__applicantSignup.cookie=applicant;globalThis.__applicantSignup.verificationEmail=email}",
       shortCircuit: true,
     };
     if (specifier === "next/navigation") return {

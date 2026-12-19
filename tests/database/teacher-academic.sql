@@ -34,13 +34,16 @@ insert into session_roster_entries(session_id,student_id,display_name) values(ti
 insert into session_attendance_events(session_id,student_id,previous_status,new_status,marked_by,marked_at)
  values(tid(30),tid(4),'absent','late',tid(2),now());
 insert into session_attendance(session_id,student_id,status) values(tid(30),tid(4),'late');
-insert into finance.agreements(id,teacher,course,group_id,mode,fixed_minor,starts_at,created_by)
- values(tid(41),tid(2),tid(10),tid(11),'fixed',7500,now()-interval '5 days',tid(99));
+insert into finance.agreements(id,teacher,course,group_id,mode,fixed_minor,starts_at,created_by,requires_acceptance)
+ values(tid(41),tid(2),tid(10),tid(11),'fixed',7500,now()-interval '5 days',tid(99),false);
 insert into finance.earnings(agreement,teacher,session_id,amount_minor,requested_by)
  values(tid(41),tid(2),tid(30),7500,tid(99));
 insert into auth.users values(tid(99),'admin@fixture.test',now());
 insert into profiles(user_id,display_name,status) values(tid(99),'Reviewer','active');
 insert into account_roles values(tid(99),'admin');
+\ir teacher-workspace.sql
+\ir teacher-reviews.sql
+\ir message-intervals.sql
 set local role authenticated;
 do $$ declare change uuid; begin
  perform set_config('request.jwt.claim.sub',tid(2)::text,true);

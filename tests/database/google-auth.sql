@@ -1,0 +1,61 @@
+begin;
+create trigger google_fixture_profile after insert on auth.users for each row execute function liveschool_internal.create_account_profile();
+do $$ declare actor uuid; k text; mail text; staff uuid:=gen_random_uuid();
+ app uuid; existing uuid:=gen_random_uuid();
+ details jsonb:='{"fullName":"Fixture Applicant","displayName":"Fixture Teacher","subject":"math","phone":"01000000000","qualification":"Education Degree","governorate":"Cairo","experience":5,"bio":"Classroom experience in multiple schools.","approach":"Guided practice with feedback.","grades":["primary-1"],"video":""}';
+begin
+ assert not has_function_privilege('authenticated','public.guard_google_staff_token(jsonb)','execute');
+ assert not has_function_privilege('anon','public.finish_google_registration(text,text,text,boolean)','execute');
+ assert not has_table_privilege('authenticated','liveschool_internal.google_registrations','insert');
+ foreach k in array array['teacher_applicant','parent','student'] loop
+ actor:=gen_random_uuid(); mail:=k||'@example.test';
+ insert into auth.users values(actor,mail,null,'{"account_kind":"parent","role":"admin"}','{"provider":"google"}');
+ perform set_config('request.jwt.claim.sub',actor::text,true);
+ assert not exists(select from account_roles where user_id=actor);
+ insert into auth.identities values(actor,'google',jsonb_build_object('email',mail,'email_verified',true));
+ assert google_account_state()='denied';
+ update auth.users set email_confirmed_at=now() where id=actor;
+ assert google_account_state()='incomplete';
+ assert not finish_google_registration('teacher','Example','01000000000',true);
+ assert not finish_google_registration('admin','Example','01000000000',true);
+ assert not finish_google_registration(k,'Example','01000000000',false);
+ assert not finish_google_registration(k,'Example','12',true);
+ assert finish_google_registration(k,'Example','01000000000',true);
+ assert not finish_google_registration('student','Example','01000000000',true);
+ assert (select count(*) from profiles where user_id=actor)=1;
+ if k='teacher_applicant' then
+ assert google_account_state()='applicant' and is_current_teacher_applicant();
+ assert not exists(select from account_roles where user_id=actor);
+ app:=public.submit_verified_teacher_application(actor,'math',details);
+ assert app is not null and google_account_state()='pending';
+ assert public.submit_verified_teacher_application(actor,'math',details) is null;
+ update public.teacher_applications set status='rejected' where id=app;
+ assert google_account_state()='rejected' and not exists(select from account_roles where user_id=actor);
+ begin
+   perform public.complete_verified_teacher_applicant(app,mail,details);
+   assert false;
+ exception when insufficient_privilege then null; end;
+ else
+ assert google_account_state()='existing' and exists(select from account_roles where user_id=actor and role_code=k);
+ end if;
+ end loop;
+ insert into auth.users values(staff,'test@example.test',now(),'{}','{"provider":"email","liveschool_role":"admin"}');
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ update public.teacher_applications set status='accepted' where id=app;
+ assert public.complete_verified_teacher_applicant(app,'teacher_applicant@example.test',details) is not null;
+ perform set_config('request.jwt.claim.sub',(select teacher_user_id::text from public.teacher_applications where id=app),true);
+ assert google_account_state()='teacher';
+ insert into auth.users values(existing,'existing@example.test',now(),'{"account_kind":"parent","display_name":"Existing"}','{"provider":"email"}');
+ insert into auth.identities values(existing,'google','{"email":"existing@example.test","email_verified":true}');
+ perform set_config('request.jwt.claim.sub',existing::text,true);
+ assert google_account_state()='existing';
+ assert not finish_google_registration('student','Changed','01000000000',true);
+ assert (select display_name from profiles where user_id=existing)='Existing';
+ assert (select role_code from account_roles where user_id=existing)='parent';
+ update profiles set status='suspended' where user_id=existing;
+ assert google_account_state()='denied';
+ assert guard_google_staff_token(jsonb_build_object('authentication_method','oauth','user_id',staff,'claims','{}'::jsonb)) ? 'error';
+ assert guard_google_staff_token(jsonb_build_object('authentication_method','password','user_id',staff,'claims','{}'::jsonb)) ? 'claims';
+ assert guard_google_staff_token(jsonb_build_object('authentication_method','token_refresh','user_id',staff,'claims','{"amr":[{"method":"oauth"}]}'::jsonb)) ? 'error';
+end $$;
+rollback;

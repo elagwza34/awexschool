@@ -1,5 +1,32 @@
+import { languageCourses } from "../src/features/catalog/language-courses";
 import { expect, test } from "@playwright/test";
 import { catalogJourneys } from "./catalog-journeys";
+import { createServer } from "node:http";
+import { catalog } from "./portal-catalog-fixture";
+
+// The legacy public journeys require a populated catalog. No account or mutation endpoints.
+const fixture = createServer((request, response) => {
+  const path = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
+  if (request.method !== "GET" || request.headers.apikey !== "liveschool-teacher-guest-preview" ||
+      !Object.hasOwn(catalog, path)) {
+    response.writeHead(404).end("{}");
+    return;
+  }
+  response.writeHead(200, { "Content-Type": "application/json" });
+  response.end(JSON.stringify(catalog[path as keyof typeof catalog]));
+});
+
+test.beforeAll(async ({ baseURL }, info) => {
+  if (!info.config.configFile?.endsWith("playwright.legacy-catalog.config.ts")) return;
+  expect(baseURL).toBe("http://127.0.0.1:3101");
+  await new Promise<void>((resolve, reject) => {
+    fixture.once("error", reject);
+    fixture.listen(54321, "127.0.0.1", resolve);
+  });
+});
+test.afterAll(async () => {
+  if (fixture.listening) await new Promise<void>((resolve, reject) => fixture.close(error => error ? reject(error) : resolve()));
+});
 
 test("the hero leaves its background video paused when motion is reduced", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -21,22 +48,24 @@ test("the hero leaves its background video paused when motion is reduced", async
   await expect(video).toHaveJSProperty("paused", true);
 });
 
-test("a Languages lesson opens from its grade and shows an example and answer", async ({ page }) => {
-  await page.goto("/grades/preparatory-2");
+test("Languages grade practice reveals the answer and retired lesson URLs redirect", async ({ page }) => {
+  await page.goto("/grades/preparatory-2?demo=1");
   await page.getByRole("tab", { name: "لغات" }).click();
   await page.getByRole("tabpanel").locator('a[href^="/subjects/english"]').click();
-  await expect(page).toHaveURL(/track=languages/);
-  await expect(page.locator("article")).toHaveCount(2);
-  await expect(page.getByRole("link", { name: "Telling a Story in Order" })).toBeVisible();
-  await page.getByRole("link", { name: "Talking About Experiences" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Talking About Experiences");
-  await page.getByRole("link", { name: "شاهد معاينة مجانية" }).click();
-  await expect(page).toHaveURL("/lessons/languages-english-preparatory-2-u1-l1");
-  await expect(page.getByText("I have visited Aswan.", { exact: false })).toBeVisible();
-  const next = page.getByRole("button", { name: "الفكرة التالية" });
-  await next.click();
-  await next.click();
-  await expect(page.getByText("Have you ever visited Luxor?")).toBeVisible();
+  await expect(page).toHaveURL(/grade=preparatory-2&track=languages&demo=1/);
+  await expect(page.getByText("Complete: I have … this film. (see)")).toBeVisible();
+  const answer = page.getByText("I have seen this film.");
+  await expect(answer).toBeHidden();
+  await page.getByText("اعرض الإجابة").click();
+  await expect(answer).toBeVisible();
+
+  const courses = languageCourses.filter(course => course.gradeId === "preparatory-2");
+  expect(courses.map(course => course.title)).toEqual(["Talking About Experiences", "Telling a Story in Order"]);
+  const lesson = courses[0].units[0].lessons[0];
+  expect(lesson.previewSteps?.[0].example).toContain("I have visited Aswan.");
+  expect(lesson.previewSteps?.[2].example).toBe("Have you ever visited Luxor?");
+  await page.goto("/lessons/languages-english-preparatory-2-u1-l1");
+  await expect(page).toHaveURL(/\/courses$/);
 });
 
 test("mobile visitors can browse the gallery and prepare the WhatsApp trial request", async ({ page }) => {

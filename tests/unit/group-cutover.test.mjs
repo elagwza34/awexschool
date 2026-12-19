@@ -103,6 +103,14 @@ function form(values) {
 
 function rpcClient(kind) {
   return {
+    from(table) {
+      assert.equal(table, "learning_groups");
+      return {select(){return this;},eq(field,value) {
+        assert.equal(field, "id");
+        assert.equal(value,groupId);
+        return this;
+      },maybeSingle(){return {data:{teacher_id:teacherId,course_id:courseId},error:null};}};
+    },
     async rpc(name, args) {
       globalThis.__groupRpcCalls.push([kind, name, args]);
       return { data: savedGroupId, error: null };
@@ -211,7 +219,6 @@ test("group saves use the service RPC with the verified administrator as actor",
   const input = form({
     name: "  مجموعة الرياضيات  ",
     course: courseId,
-    teacher: teacherId,
     capacity: "12",
     fee: "123.45",
     weekday: "1",
@@ -221,7 +228,7 @@ test("group saves use the service RPC with the verified administrator as actor",
   });
 
   await assert.rejects(
-    () => saveLearningGroup(null, "/admin/groups", "", input),
+    () => saveLearningGroup(groupId, "/admin/groups", "", input),
     (error) => error.destination === `/admin/groups?saved=${savedGroupId}`,
   );
 
@@ -229,7 +236,7 @@ test("group saves use the service RPC with the verified administrator as actor",
   assert.equal(globalThis.__groupOwnerCalls, 1);
   assert.deepEqual(globalThis.__groupRpcCalls, [["owner", "save_learning_group", {
     p_actor: adminId,
-    p_group: null,
+    p_group: groupId,
     p_course: courseId,
     p_teacher: teacherId,
     p_name: "مجموعة الرياضيات",
@@ -353,4 +360,23 @@ test("the rendered group editor offers no students until a course is selected", 
   assert.doesNotMatch(html, /طالب قديم/);
   assert.doesNotMatch(html, /طالب مقرر آخر/);
   assert.doesNotMatch(html, /طالب غير ملتحق/);
+});
+
+test("groups reject new teacher links and forged changes without a write",async()=>{
+  resetAction();
+  for (const group of [null, groupId]) {
+    await saveLearningGroup(group,"/admin/groups","",form({teacher:otherStudentId,course:courseId}));
+  }
+  assert.deepEqual(globalThis.__groupRpcCalls,[]);
+});
+
+test("existing group edits fail closed when the current relationship cannot be read", async () => {
+  resetAction();
+  globalThis.__groupOwnerClient.from = () => ({
+    select(){return this;},eq(){return this;},
+    maybeSingle(){return {data:null,error:{message:"offline"}};},
+  });
+  const result = await saveLearningGroup(groupId,"/admin/groups","",form({course:courseId}));
+  assert.match(result,/تعذّر/);
+  assert.deepEqual(globalThis.__groupRpcCalls,[]);
 });

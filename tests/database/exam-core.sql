@@ -66,6 +66,10 @@ begin
    or exists(select 1 from public.exam_results() where details::text like '%Correction%') then
    raise exception 'wrong released score or premature feedback';
  end if;
+ assert exists(select from public.selected_exam_results('00000000-0000-0000-0000-000000000012') where attempt=a);
+ assert not exists(select from public.selected_exam_results('00000000-0000-0000-0000-000000000014'));
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000014',true);
+ assert not exists(select from public.selected_exam_results('00000000-0000-0000-0000-000000000012'));
  insert into test_ids values('version',v);
 end
 $test$;

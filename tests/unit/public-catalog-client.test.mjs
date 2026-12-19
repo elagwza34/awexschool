@@ -75,15 +75,9 @@ test("public groups and teacher application references avoid service-role reads"
   }
 });
 
-test("teacher course views include active group teaching assignments", async () => {
-  for (const path of [
-    "src/features/assignments/live-assignment-access.ts",
-    "src/features/catalog/teacher-courses.tsx",
-  ]) {
-    const source = await read(path);
-    assert.match(source, /learning_groups/, `${path} must include group teaching scope`);
-    assert.match(source, /teacher_id/, `${path} must scope groups to the signed-in teacher`);
-  }
+test("assignment reads no longer fetch teacher rosters", async () => {
+  const source = await read("src/features/assignments/live-assignment-access.ts");
+  assert.doesNotMatch(source,/teacher_id|submissionFilter|canReview/);
 });
 
 test("the disabled attachment endpoint cannot access chat storage", async () => {

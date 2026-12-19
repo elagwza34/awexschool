@@ -1,8 +1,7 @@
-import { expect, test } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { expect } from "@playwright/test";
+import { sessionTest as test } from "./portal-fixtures";
 import {
   staffRoles,
-  staffSections,
 } from "../src/features/support/staff-data";
 
 test("admin adds all staff roles, rejects duplicates and shares temporary team state", async ({
@@ -101,41 +100,4 @@ test("support updates requests and manager monitors changes", async ({
   ).toBeVisible();
 });
 
-for (const width of [375, 768, 1440]) {
-  test(`staff dashboards and team form are responsive and accessible at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 1000 });
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    for (const role of staffRoles) {
-      for (const section of staffSections(role.id)) {
-        expect((await page.goto(section.href))?.status()).toBe(200);
-        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-        await expect(page.locator("aside")).toHaveCount(0);
-        await expect(
-          page.locator('nav a[aria-current="page"]'),
-        ).toHaveAttribute("href", section.href);
-        expect(
-          await page.evaluate(() => document.documentElement.scrollWidth),
-        ).toBeLessThanOrEqual(width);
-      }
-      const scan = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-        .analyze();
-      expect(scan.violations).toEqual([]);
-    }
-    await page.goto("/admin/team");
-    await page
-      .getByRole("button", { name: "إضافة عضو للإدارة", exact: true })
-      .click();
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(width);
-    const scan = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-      .analyze();
-    expect(scan.violations).toEqual([]);
-    expect(errors).toEqual([]);
-  });
-}
+// Responsive staff and account form cases use the isolated role fixture in teacher-guest-preview.spec.ts.

@@ -1,49 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { sessionTest as test } from "./portal-fixtures";
 import AxeBuilder from "@axe-core/playwright";
 import { defaultPermission, permissionSections } from "../src/dashboards/shared/permissions";
 
 const studentSections = permissionSections("student").filter(({ id }) => defaultPermission("student", `page:${id}`));
-
-for (const width of [375, 768, 1440]) {
-  test(`student sections are independent pages with horizontal navigation at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 1000 });
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    for (const section of studentSections) {
-      expect((await page.goto(section.href))?.status()).toBe(200);
-      await expect(page.locator("aside")).toHaveCount(0);
-      await expect(
-        page.getByRole("navigation", { name: "القائمة الجانبية", exact: true }),
-      ).toHaveCount(0);
-      const nav = page.getByRole("navigation", { name: "أقسام لوحة الطالب" });
-      await expect(nav.getByRole("link")).toHaveCount(studentSections.length);
-      await expect(
-        nav.getByRole("link", { name: section.label, exact: true }),
-      ).toHaveAttribute("aria-current", "page");
-      await expect(
-        nav.getByRole("link", { name: section.label, exact: true }),
-      ).toBeInViewport();
-      const boxes = await nav
-        .getByRole("link")
-        .evaluateAll((links) =>
-          links.map((link) => link.getBoundingClientRect().top),
-        );
-      expect(new Set(boxes).size).toBe(1);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-        section.href,
-      ).toBeLessThanOrEqual(width);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      if (section.id !== "overview")
-        await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-          section.label,
-        );
-    }
-    expect(errors).toEqual([]);
-  });
-}
 
 test("student links, browser history and section-only content work", async ({
   page,

@@ -1,0 +1,3901 @@
+[
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "exam",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "extra_attempts",
+                            "required":  true,
+                            "type":  "integer"
+                        }
+                    ],
+        "relation":  "academic.accommodations"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "exam",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "released_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "academic.answer_reviews"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "attempt",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "version",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "ordinal",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "sequence",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "response",
+                            "required":  true,
+                            "type":  "jsonb"
+                        }
+                    ],
+        "relation":  "academic.answers"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "exam",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "version",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "started_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "deadline",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "submitted_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "academic.attempts"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "action",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "subject",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "previous",
+                            "required":  false,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "current_value",
+                            "required":  false,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reason",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "academic.audit"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "author",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "title",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "questions",
+                            "required":  true,
+                            "type":  "jsonb"
+                        }
+                    ],
+        "relation":  "academic.bank"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "academic.exams"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "attempt",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "version",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "ordinal",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "revision",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "points",
+                            "required":  true,
+                            "type":  "numeric(10,2)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "feedback",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reason",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "academic.grade_history"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "version",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "ordinal",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "kind",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "prompt",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "options",
+                            "required":  true,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "answer_key",
+                            "required":  false,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "scoring",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "points",
+                            "required":  true,
+                            "type":  "numeric(10,2)"
+                        }
+                    ],
+        "relation":  "academic.questions"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "attempt",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "revision",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "score",
+                            "required":  true,
+                            "type":  "numeric"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "maximum",
+                            "required":  true,
+                            "type":  "numeric"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "passed",
+                            "required":  true,
+                            "type":  "boolean"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "details",
+                            "required":  true,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "academic.releases"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "version",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student",
+                            "required":  true,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "academic.rosters"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "actor",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "permission",
+                            "required":  true,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "academic.scopes"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "exam",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "revision",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "title",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "instructions",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "duration_seconds",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "attempt_limit",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "pass_percent",
+                            "required":  true,
+                            "type":  "numeric(5,2)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "opens_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "closes_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "state",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "roster_frozen_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "academic.versions"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "provider_id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "user_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "identity_data",
+                            "required":  true,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "provider",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "last_sign_in_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "updated_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "s",
+                            "name":  "email",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "auth.identities"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "instance_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "aud",
+                            "required":  false,
+                            "type":  "character varying(255)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "role",
+                            "required":  false,
+                            "type":  "character varying(255)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "email",
+                            "required":  false,
+                            "type":  "character varying(255)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "encrypted_password",
+                            "required":  false,
+                            "type":  "character varying(255)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "email_confirmed_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "invited_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "confirmation_token",
+                            "required":  false,
+                            "type":  "character varying(255)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "confirmation_sent_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "recovery_token",
+                            "required":  false,
+                            "type":  "character varying(255)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "recovery_sent_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "email_change_token_new",
+                            "required":  false,
+                            "type":  "character varying(255)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "email_change",
+                            "required":  false,
+                            "type":  "character varying(255)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "email_change_sent_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "last_sign_in_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "raw_app_meta_data",
+                            "required":  false,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "raw_user_meta_data",
+                            "required":  false,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "is_super_admin",
+                            "required":  false,
+                            "type":  "boolean"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "updated_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "phone",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "phone_confirmed_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "phone_change",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "phone_change_token",
+                            "required":  false,
+                            "type":  "character varying(255)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "phone_change_sent_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "s",
+                            "name":  "confirmed_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "email_change_token_current",
+                            "required":  false,
+                            "type":  "character varying(255)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "email_change_confirm_status",
+                            "required":  false,
+                            "type":  "smallint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "banned_until",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reauthentication_token",
+                            "required":  false,
+                            "type":  "character varying(255)"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reauthentication_sent_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "is_sso_user",
+                            "required":  true,
+                            "type":  "boolean"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "deleted_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "is_anonymous",
+                            "required":  true,
+                            "type":  "boolean"
+                        }
+                    ],
+        "relation":  "auth.users"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "teacher",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "mode",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "fixed_minor",
+                            "required":  false,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "share_bps",
+                            "required":  false,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "starts_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "ends_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_by",
+                            "required":  true,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "finance.agreements"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "action",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "target",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "prior",
+                            "required":  false,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "current_value",
+                            "required":  false,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reason",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "recorded_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "finance.audit"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "request_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "order_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "submitted_by",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "method",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reference_code",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "receipt_key",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "state",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reviewed_by",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "confirmed_by",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "confirmed_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "finance.claims"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "offer",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "code",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "fixed_minor",
+                            "required":  false,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "percent_bps",
+                            "required":  false,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "starts_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "ends_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "restricted_payer",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "maximum_uses",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "per_payer",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "enabled",
+                            "required":  true,
+                            "type":  "boolean"
+                        }
+                    ],
+        "relation":  "finance.coupons"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "actor",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "permission",
+                            "required":  true,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "finance.delegations"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "agreement",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "teacher",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "order_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "session_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "amount_minor",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "requested_by",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "approved_by",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "approved_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "finance.earnings"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "order_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "starts_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "ends_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "grace_ends_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "revoked_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "suspended_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "finance.entitlements"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "request_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "detail",
+                            "required":  true,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "finance.expenses"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "boolean"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "electronic_receipts",
+                            "required":  true,
+                            "type":  "boolean"
+                        }
+                    ],
+        "relation":  "finance.flags"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "course",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "granted_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "finance.legacy_access"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "course",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "enabled_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "enabled_by",
+                            "required":  true,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "finance.managed_courses"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "kind",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "account_scope",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "label",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "instructions",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "enabled",
+                            "required":  true,
+                            "type":  "boolean"
+                        }
+                    ],
+        "relation":  "finance.methods"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "title",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "kind",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "currency",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "price_minor",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "duration_days",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "grace_days",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "available_from",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "available_until",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "access_not_before",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "published_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "retired_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "finance.offers"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "request_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "payer",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "offer",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "currency",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "price_minor",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "discount_minor",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "s",
+                            "name":  "payable_minor",
+                            "required":  false,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "terms",
+                            "required":  true,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "coupon",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "renewal_of",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "cancelled_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "finance.orders"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "earning",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "amount_minor",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "approved_by",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "approved_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "settled_by",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "settled_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reference_code",
+                            "required":  false,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "finance.payouts"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "currency",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "kind",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "amount_minor",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "order_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "source",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "posted_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "finance.postings"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "claim",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "request_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "requested_by",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "amount_minor",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reason",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "approved_by",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "approved_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "settled_by",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "settled_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "settlement_reference",
+                            "required":  false,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "finance.refunds"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "publisher_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "request_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "liveschool_internal.announcement_batches"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "user_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "liveschool_internal.teacher_applicant_accounts"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "digest",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "email_hash",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "expires_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "liveschool_internal.teacher_applicant_signups"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "account_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "action",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reason",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.account_lifecycle_audit"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "user_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "role_code",
+                            "required":  true,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.account_roles"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "thread_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "sender_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "body",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "attachment_key",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "client_request_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "public.chat_messages"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "thread_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "user_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "last_read_message",
+                            "required":  false,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "public.chat_participants"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "kind",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "requester_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "counterpart_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "remedial_class_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "public.chat_threads"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "teacher_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "title",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "starts_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "ends_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "remedial_class_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "public.class_sessions"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "assignment_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "response",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "feedback",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "submitted_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.course_assignment_submissions"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "title",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "instructions",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "due_on",
+                            "required":  false,
+                            "type":  "date"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "archived_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.course_assignments"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "requester_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "event_type",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "occurred_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "previous_status",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "new_status",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "note",
+                            "required":  false,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.course_enrollment_review_events"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "requester_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "learner_name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reviewed_by",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reviewed_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "public.course_enrollments"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "title",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "position",
+                            "required":  true,
+                            "type":  "integer"
+                        }
+                    ],
+        "relation":  "public.course_units"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "slug",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "grade_id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "subject_id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "track",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "title",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "description",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "teacher_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "cover_path",
+                            "required":  false,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.courses"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "stage_id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "position",
+                            "required":  true,
+                            "type":  "smallint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "image_path",
+                            "required":  false,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.grades"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "fee_minor",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "expires_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reviewed_by",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reviewed_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.group_join_requests"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "group_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "enrolled_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.group_members"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "request_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "provider",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "provider_reference",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "amount_minor",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "currency",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.group_payments"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "guardian_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "public.guardian_links"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "recipient_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "event_type",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "event_key",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "source_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "thread_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "detail",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "learner_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "read_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.in_app_notifications"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "course_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "teacher_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "capacity",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "fee_minor",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "weekday",
+                            "required":  true,
+                            "type":  "smallint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "starts_at_local",
+                            "required":  true,
+                            "type":  "time without time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "timezone",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "active",
+                            "required":  true,
+                            "type":  "boolean"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.learning_groups"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "student_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "lesson_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "completed_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.lesson_completions"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "unit_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "title",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "position",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "body",
+                            "required":  true,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.lessons"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "account_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "kind",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "before_value",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "after_value",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.owner_account_activity"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "code",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "label",
+                            "required":  true,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.permissions"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "user_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "display_name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.profiles"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "class_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "event",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "before_value",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "after_value",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.remedial_activity"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "description",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "objectives",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "grade_id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "subject_id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "teacher_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "starts_on",
+                            "required":  true,
+                            "type":  "date"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "ends_on",
+                            "required":  true,
+                            "type":  "date"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "capacity",
+                            "required":  true,
+                            "type":  "integer"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.remedial_classes"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "class_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reviewed_by",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "reviewed_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.remedial_join_requests"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "class_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "joined_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "removed_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.remedial_memberships"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "user_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "capability",
+                            "required":  true,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.remedial_permissions"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "role_code",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "permission_code",
+                            "required":  true,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.role_permissions"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "code",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "label",
+                            "required":  true,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.roles"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "session_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "marked_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "marked_by",
+                            "required":  true,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "public.session_attendance"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "session_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "previous_status",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "new_status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "marked_by",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "marked_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.session_attendance_events"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "session_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "join_url",
+                            "required":  true,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.session_meetings"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "session_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "student_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "display_name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "enrolled_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.session_roster_entries"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "session_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "source",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "captured_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "captured_by",
+                            "required":  false,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "public.session_roster_snapshots"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "boolean"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "demo_enabled",
+                            "required":  true,
+                            "type":  "boolean"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "social_links",
+                            "required":  true,
+                            "type":  "jsonb"
+                        }
+                    ],
+        "relation":  "public.site_settings"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "position",
+                            "required":  true,
+                            "type":  "smallint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "image_path",
+                            "required":  false,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.stages"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "image_path",
+                            "required":  false,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "public.subjects"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "request_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "author_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "body",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "client_request_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "public.support_replies"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "request_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "event_type",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.support_request_activity"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "requester_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "contact_name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "contact_email",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "title",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "details",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "service_category",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "assigned_staff_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "escalated_manager_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "client_request_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "public.support_requests"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "email",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "full_name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "subject_id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "details",
+                            "required":  true,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "intro_video_key",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "teacher_user_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "requester_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "email_verified_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.teacher_applications"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "session_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "amount_minor",
+                            "required":  true,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "approved_by",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "approved_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "paid_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.teacher_earnings"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "purpose",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "actor_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "ip_hash",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "application_id",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "email_hash",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "expires_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "consumed_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        }
+                    ],
+        "relation":  "public.teacher_intake_challenges"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "scope",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "subject_key",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "window_started_at",
+                            "required":  true,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "attempt_count",
+                            "required":  true,
+                            "type":  "integer"
+                        }
+                    ],
+        "relation":  "public.teacher_intake_rate_limits"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "user_id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "subject_id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "full_name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "qualification",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "experience_years",
+                            "required":  false,
+                            "type":  "smallint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "bio",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "intro_video_key",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "session_rate_minor",
+                            "required":  false,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "portrait_path",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "onboarding_details",
+                            "required":  true,
+                            "type":  "jsonb"
+                        }
+                    ],
+        "relation":  "public.teacher_profiles"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "name",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "owner",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "updated_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "public",
+                            "required":  false,
+                            "type":  "boolean"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "avif_autodetection",
+                            "required":  false,
+                            "type":  "boolean"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "file_size_limit",
+                            "required":  false,
+                            "type":  "bigint"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "allowed_mime_types",
+                            "required":  false,
+                            "type":  "text[]"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "owner_id",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "type",
+                            "required":  true,
+                            "type":  "storage.buckettype"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "versioning_status",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "lifecycle_configuration",
+                            "required":  false,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "lifecycle_configuration_generation",
+                            "required":  false,
+                            "type":  "uuid"
+                        }
+                    ],
+        "relation":  "storage.buckets"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "id",
+                            "required":  true,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "bucket_id",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "name",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "owner",
+                            "required":  false,
+                            "type":  "uuid"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "created_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "updated_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "last_accessed_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "metadata",
+                            "required":  false,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "s",
+                            "name":  "path_tokens",
+                            "required":  false,
+                            "type":  "text[]"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "version",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "owner_id",
+                            "required":  false,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "user_metadata",
+                            "required":  false,
+                            "type":  "jsonb"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "archived_at",
+                            "required":  false,
+                            "type":  "timestamp with time zone"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "is_delete_marker",
+                            "required":  true,
+                            "type":  "boolean"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "is_versioned",
+                            "required":  true,
+                            "type":  "boolean"
+                        }
+                    ],
+        "relation":  "storage.objects"
+    },
+    {
+        "columns":  [
+                        {
+                            "generated":  "",
+                            "name":  "version",
+                            "required":  true,
+                            "type":  "text"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "statements",
+                            "required":  false,
+                            "type":  "text[]"
+                        },
+                        {
+                            "generated":  "",
+                            "name":  "name",
+                            "required":  false,
+                            "type":  "text"
+                        }
+                    ],
+        "relation":  "supabase_migrations.schema_migrations"
+    }
+]

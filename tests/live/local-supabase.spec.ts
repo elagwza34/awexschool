@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { readSupabaseEnvironment } from "../../src/config/environment";
 import { adminNavigationDomains } from "../../src/features/auth/dashboard-roles";
+import { verifyQaStack } from "../../scripts/verify-qa-stack.mjs";
 
 let localEnvironment: ReturnType<typeof readSupabaseEnvironment> = null;
 let skipReason = "BLOCKED: set LIVESCHOOL_LIVE_TESTS=1 with explicitly allowlisted local-only Supabase keys.";
@@ -17,6 +18,10 @@ if (process.env.LIVESCHOOL_LIVE_TESTS === "1") {
 
 const enabled = Boolean(localEnvironment?.key && localEnvironment.secretKey);
 test.skip(!enabled, skipReason);
+test.beforeAll(async () => {
+  if (!localEnvironment) throw Error("Disposable QA environment required");
+  await verifyQaStack(localEnvironment);
+});
 
 function localAdmin() {
   if (!localEnvironment?.secretKey) throw new Error("Local Supabase credentials are unavailable.");
@@ -121,6 +126,8 @@ test("local role gates protect administration and inbox attachment controls", as
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/\?message=denied$/);
 
+    await page.goto("/admin/settings");
+    await expect(page).toHaveURL(url => url.pathname === "/" && url.searchParams.get("message") === "denied");
     const writes: string[] = [];
     page.on("request", (request) => {
       if (/\/storage\/v1\/object\/upload|\/rpc\/(send_direct_chat|send_message)/.test(request.url())) writes.push(request.url());
@@ -140,14 +147,13 @@ test("local role gates protect administration and inbox attachment controls", as
       await expect(adminPage).toHaveURL(/\/admin$/);
       for (const width of [375, 768, 1440]) {
         await adminPage.setViewportSize({ width, height: 1000 });
-        const nav = adminPage.getByRole("navigation", { name: "أقسام الإدارة", exact: true });
+        const nav = adminPage.getByRole("navigation", { name: width < 1024 ? "أقسام لوحة التحكم" : "أقسام الإدارة", exact: true });
         await expect(nav).toHaveCount(1);
-        await expect(nav.locator('a[href="/admin/settings"]')).toHaveCount(0);
+        await expect(nav.locator('a[href="/admin/settings"]')).toHaveCount(1);
         for (const destination of adminNavigationDomains(["admin"]).flatMap(({ links }) => links)
           .filter(({ href }) => href === "/admin" || href.startsWith("/admin/"))) {
           const link = nav.locator(`a[href="${destination.href}"]`);
-          const group = link.locator("xpath=ancestor::details");
-          if (await group.getAttribute("open") === null) await group.locator("summary").click();
+          await link.scrollIntoViewIfNeeded();
           await link.click();
           await expect(adminPage).toHaveURL((url) => url.pathname === destination.href);
           await expect(link).toHaveAttribute("aria-current", "page");
@@ -158,7 +164,8 @@ test("local role gates protect administration and inbox attachment controls", as
         }
       }
       await adminPage.goto("/admin/settings");
-      await expect(adminPage).toHaveURL(/\/account(?:\?|$)/);
+      await expect(adminPage).toHaveURL(/\/admin\/settings$/);
+      await expect(adminPage.getByRole("heading", { name: "إعدادات المنصة", level: 1 })).toBeVisible();
     } finally {
       await adminContext.close();
     }
@@ -169,7 +176,7 @@ test("local role gates protect administration and inbox attachment controls", as
 });
 
 for (const role of ["admin", "manager", "teacher", "student", "parent", "customer_service", "support"]) {
-  test("real session, RPC boundary and suspension for " + role, async ({ page }) => {
+  test("real session, RPC boundary and suspension for " + role, async ({ page, browser }) => {
     if (!localEnvironment) throw new Error("Missing disposable environment");
     const admin = localAdmin();
     const client = createClient(localEnvironment.url, localEnvironment.key, {
@@ -184,8 +191,10 @@ for (const role of ["admin", "manager", "teacher", "student", "parent", "custome
     expect(created.error).toBeNull();
     const id = created.data.user!.id;
     try {
-      const assigned = await admin.from("account_roles").update({ role_code: role })
-        .eq("user_id", id).eq("role_code", "student").select("role_code").single();
+      const provisioned = await admin.rpc("assign_created_account_role", { account_id: id, assigned_role: role });
+      expect(provisioned.error).toBeNull();
+      expect(provisioned.data).toBe(true);
+      const assigned = await admin.from("account_roles").select("role_code").eq("user_id", id).single();
       expect(assigned.error).toBeNull();
       expect(assigned.data?.role_code).toBe(role);
       const signed = await client.auth.signInWithPassword({ email, password });
@@ -202,6 +211,18 @@ for (const role of ["admin", "manager", "teacher", "student", "parent", "custome
       await login(page, email, password, own);
       const navigation = page.getByRole("navigation", { name: /أقسام الإدارة|أقسام لوحة التحكم/ });
       await expect(navigation.first()).toBeVisible();
+      // Keep the authenticated state in memory and prove it works in a fresh context.
+      const isolated = await browser.newContext({
+        baseURL: "http://127.0.0.1:3100", storageState: await page.context().storageState(),
+      });
+      try {
+        const restored = await isolated.newPage();
+        await restored.goto(own);
+        await expect(restored).toHaveURL(url => url.pathname === own);
+        await expect(restored.getByRole("navigation", { name: /أقسام الإدارة|أقسام لوحة التحكم/ }).first()).toBeVisible();
+      } finally {
+        await isolated.close();
+      }
       await page.goto(["manager", "admin"].includes(role) ? "/customer-service" : "/admin");
       await expect(page).toHaveURL(url => url.pathname === "/" && url.searchParams.get("message") === "denied");
       const disabled = await admin.from("profiles").update({ status: "disabled" }).eq("user_id", id).select("status").single();

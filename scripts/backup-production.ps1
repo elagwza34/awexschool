@@ -33,6 +33,7 @@ $connection = "host=aws-0-eu-west-1.pooler.supabase.com port=5432 dbname=postgre
 $identity = & "$PgBin/psql.exe" -X -w -qAt -v ON_ERROR_STOP=1 $connection -c "select current_database() || ':' || exists (select 1 from supabase_migrations.schema_migrations where version='20261128180000')"
 if ($LASTEXITCODE -ne 0 -or $identity -ne 'postgres:true') { throw 'Database identity check failed' }
 
+$started = [DateTime]::UtcNow.ToString('o')
 $timestamp = [DateTime]::UtcNow.ToString("yyyyMMddTHHmmssZ")
 $snapshot = New-Item -ItemType Directory -Path (Join-Path $root.FullName "liveschool-$timestamp")
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
@@ -44,14 +45,14 @@ $roles = Join-Path $snapshot.FullName 'roles.sql'
 if ($LASTEXITCODE -ne 0) { throw 'Database archive failed. This directory has no completion manifest.' }
 & "$PgBin/pg_dumpall.exe" -w --roles-only --no-role-passwords "--dbname=$connection" "--file=$roles"
 if ($LASTEXITCODE -ne 0) { throw 'Role export failed. This directory has no completion manifest.' }
-& "$PgBin/pg_restore.exe" --list $database | Out-Null
-if ($LASTEXITCODE -ne 0) { throw 'Archive catalog verification failed' }
+& "$PSScriptRoot/check-archive-coverage.ps1" -Archive $database -RolesFile $roles -PgBin $PgBin
 $artifacts = @($database, $roles | ForEach-Object {
   $file = Get-Item -LiteralPath $_
   [ordered]@{ name = $file.Name; bytes = $file.Length; sha256 = (Get-FileHash -LiteralPath $_).Hash }
 })
 [ordered]@{
   project = $project
+  started_utc = $started
   completed_utc = [DateTime]::UtcNow.ToString('o')
   artifacts = $artifacts
   storage_objects_included = $false

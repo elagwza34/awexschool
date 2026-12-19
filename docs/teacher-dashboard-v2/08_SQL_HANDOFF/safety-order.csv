@@ -1,0 +1,119 @@
+file,sequence,classification,prior_evidence,name_matches,differences
+20261119195502_liveschool_foundation.sql,—,applied,تاريخي,0/25,0
+20261119200035_move_liveschool_tables_to_public.sql,—,applied,تاريخي,—,0
+20261119200657_account_access_and_demo_settings.sql,—,applied,تاريخي,2/3,1
+20261119201120_assign_created_account_role.sql,—,applied,تاريخي,2/2,2
+20261121173824_site_social_links.sql,—,applied,تاريخي,—,0
+20261121174659_live_registration.sql,—,applied,تاريخي,1/1,0
+20261121181610_recover_catalog_drafts.sql,—,applied,تاريخي,—,0
+20261121181841_teacher_profiles_and_course_assignments.sql,—,applied,تاريخي,—,0
+20261121220418_support_dashboard_counts.sql,—,applied,تاريخي,—,0
+20261121225719_live_portal_operational_read_access.sql,—,applied,تاريخي,1/1,0
+20261121230134_enforce_active_chat_membership.sql,—,applied,تاريخي,—,0
+20261121230350_live_course_assignments.sql,—,applied,تاريخي,2/2,0
+20261122143000_separate_owner_from_learner_roles.sql,—,applied,تاريخي,0/1,1
+20261123100000_save_learning_group.sql,—,applied,تاريخي,1/1,1
+20261123110000_unify_teacher_onboarding.sql,—,applied,تاريخي,1/1,1
+20261123123000_add_chat_thread_insert_policies.sql,—,applied,تاريخي,—,0
+20261123130000_restore_direct_chat.sql,—,applied,تاريخي,—,0
+20261123140000_fix_chat_rls_participant_check.sql,—,applied,تاريخي,—,0
+20261124000000_atomic_enrollment_review.sql,—,applied,تاريخي,—,0
+20261124010000_unified_database_reconciliation.sql,—,applied,تاريخي,54/56,6
+20261126150000_fix_attendance_status_transition.sql,—,applied,تاريخي,1/1,1
+20261126170000_phase02_authorization_isolation.sql,—,applied,تاريخي,7/7,3
+20261127120000_customer_service_scope.sql,—,applied,تاريخي,4/4,0
+20261127130000_owner_administration.sql,—,applied,تاريخي,1/3,0
+20261128013202_student_lesson_completions.sql,—,applied,تاريخي,2/2,1
+20261128105156_manage_class_sessions.sql,—,applied,تاريخي,1/1,1
+20261128150000_messaging.sql,—,applied,تاريخي,41/41,8
+20261128150100_messaging_reminders.sql,—,applied,تاريخي,—,0
+20261128160000_exam_core.sql,—,applied,تاريخي,54/54,15
+20261128160100_exam_jobs.sql,—,applied,تاريخي,—,0
+20261128170000_finance_core.sql,—,applied,تاريخي,40/40,8
+20261128170100_finance_access.sql,—,applied,تاريخي,10/10,5
+20261128170200_finance_receipts.sql,—,applied,تاريخي,2/2,0
+20261128170300_finance_compensation.sql,—,applied,تاريخي,15/15,2
+20261128170400_finance_reads.sql,—,applied,تاريخي,5/5,2
+20261128170500_finance_jobs.sql,—,applied,تاريخي,—,0
+20261128170600_finance_accounting.sql,—,applied,تاريخي,3/3,0
+20261128180000_reporting_activity.sql,—,applied,تاريخي,1/1,1
+20261201120000_remedial_classes.sql,—,partial,تطابق أسماء,13/13,1
+20261201121000_manual_session_meetings.sql,—,partial,تطابق أسماء,3/3,1
+20261201122000_remedial_messaging.sql,—,partial,تطابق أسماء,7/7,3
+20261204120000_public_teacher_applications.sql,—,partial,تطابق أسماء,1/1,0
+20261204124500_teacher_applicant_auth.sql,—,partial,تطابق أسماء,8/8,1
+20261205120000_remedial_sessions.sql,—,partial,تطابق أسماء,10/10,2
+20261205130000_disable_owner_bootstrap_rpc.sql,—,superseded,مراجعة أثر,—,0
+20261206120000_admin_last_admin_protection.sql,—,partial,تطابق أسماء,5/5,2
+20261206130000_account_lifecycle.sql,—,partial,تطابق أسماء,6/6,0
+20261206140000_account_lifecycle_create_audit.sql,—,equivalent,مراجعة أثر,—,0
+20261206150000_remedial_join_requests.sql,—,partial,تطابق أسماء,1/1,0
+20261206160000_structure_write_permissions.sql,—,equivalent,مراجعة أثر,—,0
+20261206170000_stage_images.sql,—,partial,مراجعة أثر,—,0
+20261206180000_subject_images.sql,—,partial,مراجعة أثر,—,0
+20261206190000_grade_images.sql,—,partial,مراجعة أثر,—,0
+20261207110000_add_course_cover.sql,—,partial,مراجعة أثر,—,0
+20261208120000_delete_learning_group.sql,—,partial,تطابق أسماء,1/1,0
+20261208130000_learning_group_seats.sql,—,partial,تطابق أسماء,7/7,0
+20261208140000_remedial_class_delete_and_teacher.sql,—,partial,تطابق أسماء,2/2,0
+20261210160000_archive_course_assignments.sql,—,partial,مراجعة أثر,—,0
+20261210170000_grant_assignment_delete_update.sql,—,superseded,سحب التوسعة على التسليمات في 20261211120000,—,0
+20261211120000_guard_archived_assignment_submissions.sql,—,partial,تطابق أسماء,2/2,0
+20261211130000_include_remedial_reporting_activity.sql,—,partial,تطابق أسماء,1/1,1
+20261217010000_guard_admin_role_updates.sql,—,partial,تطابق أسماء,5/5,0
+20261217160000_course_editions_and_service_scope.sql,—,partial,تطابق أسماء,8/8,3
+20261217161000_selected_exam_results.sql,—,required,أسماء غائبة,0/1,0
+20261217162000_earning_agreement_priority.sql,—,partial,تطابق أسماء,1/1,1
+20261217163000_remedial_request_privileges.sql,—,applied-direct,تحقق مباشر دون تعديل سجل الترحيلات 73,—,0
+20261217170000_reconciled_financial_periods.sql,—,required,أسماء غائبة,0/6,0
+20261217171000_remedial_service_entitlements.sql,—,partial,ظهور جزئي,8/14,7
+20261218090000_teacher_group_assignments.sql,1,partial,جزئي,5/5,1
+20261218091000_teacher_academic_boundaries.sql,2,partial,جزئي,23/23,6
+20261218092000_teacher_profile_review.sql,3,partial,جزئي,4/4,0
+20261218093000_preserve_reordered_lesson_progress.sql,4,equivalent,مكافئ,2/2,2
+20261218180000_teacher_workspace.sql,5,required,فروق مطلوبة,1/6,1
+20261218190000_teacher_group_editions.sql,6,required,فروق مطلوبة,2/3,2
+20261218200000_teacher_service_workflows.sql,7,required,فروق مطلوبة,5/6,5
+20261218210000_teacher_reviews_and_acceptance.sql,8,required,فروق مطلوبة,0/8,4
+20261218220000_teacher_message_audience.sql,9,required,فروق مطلوبة,2/6,0
+20261218230000_approved_group_allocation.sql,10,required,فروق مطلوبة,3/10,3
+20261218231000_private_lesson_material.sql,11,required,فروق مطلوبة,1/5,1
+20261218232000_session_provider_jobs.sql,12,required,فروق مطلوبة,0/5,2
+20261218233000_presence_and_execution.sql,13,required,فروق مطلوبة,0/13,6
+20261218234000_portal_private_files.sql,14,required,فروق مطلوبة,0/7,1
+20261218235000_session_requests_exports.sql,15,required,فروق مطلوبة,0/7,2
+20261218235900_google_oauth_onboarding.sql,—,partial,تطابق أسماء,5/5,0
+20261219000100_teacher_group_context.sql,16,required,فروق مطلوبة,0/1,1
+20261219010000_session_execution_scope.sql,17,required,فروق مطلوبة,3/18,5
+20261219011000_operational_reviews.sql,18,required,فروق مطلوبة,0/10,3
+20261219012000_service_deadlines.sql,19,required,فروق مطلوبة,0/12,2
+20261219013000_assessment_approval.sql,20,required,جميع الأجسام تطابق 20261218091000,4/4,3
+20261219014000_meeting_artifacts.sql,21,required,فروق مطلوبة,0/9,1
+20261219015000_settlement_cycles.sql,22,required,فروق مطلوبة,0/9,4
+20261219016000_group_submission_deadlines.sql,23,required,فروق مطلوبة,0/3,0
+20261219020000_teacher_assurance.sql,24,required,فروق مطلوبة,0/7,0
+20261219021000_additional_specializations.sql,25,required,فروق مطلوبة,2/14,1
+20261219022000_content_compensation.sql,26,required,فروق مطلوبة,2/12,5
+20261219023000_payout_destinations.sql,27,required,فروق مطلوبة,0/13,1
+20261219024000_remedial_assessment_pair.sql,28,required,فروق مطلوبة,6/11,4
+20261219025000_teacher_public_identity.sql,29,required,فروق مطلوبة,0/6,0
+20261219030000_remedial_session_fees.sql,30,required,فروق مطلوبة,2/7,0
+20261219031000_term_bookings.sql,31,required,فروق مطلوبة,1/10,0
+20261219032000_assessment_and_commissions.sql,32,required,فروق مطلوبة,0/4,2
+20261219033000_review_and_attendance.sql,33,required,فروق مطلوبة,0/8,3
+20261219034000_booking_approval_and_exam_policy.sql,34,required,فروق مطلوبة,2/10,1
+20261219035000_booking_refund_lifecycle.sql,35,required,فروق مطلوبة,2/9,0
+20261219040000_remedial_operational_closure.sql,36,required,فروق مطلوبة,0/7,0
+20261219041000_service_calendar.sql,37,required,فروق مطلوبة,0/8,0
+20261219042000_scoped_message_review.sql,38,required,فروق مطلوبة,4/14,1
+20261219043000_booking_collection.sql,39,required,فروق مطلوبة,4/10,0
+20261219044000_paid_booking_review.sql,40,required,فروق مطلوبة,0/2,0
+20261219045000_remedial_session_booking.sql,41,required,فروق مطلوبة,2/12,0
+20261219050000_meeting_provider_review.sql,42,required,فروق مطلوبة,0/5,0
+20261219051000_payout_confirmation.sql,43,required,فروق مطلوبة,0/5,0
+20261219052000_held_file_review.sql,44,required,فروق مطلوبة,0/3,0
+20261219053000_support_escalation.sql,45,required,فروق مطلوبة,0/4,0
+20261219054000_teacher_departure.sql,46,required,فروق مطلوبة,0/7,0
+20261219055000_assign_customer_service_account.sql,47,required,الجسم يطابق 20261124010000,1/1,0
+20261219060000_account_status_transitions.sql,48,required,جديد,0/1,0
+20261219061000_remedial_request_maintenance.sql,49,applied-direct,تحقق مباشر دون تعديل سجل الترحيلات 73,—,0

@@ -31,6 +31,9 @@ registerHooks({
   },
 
   resolve(specifier, context, nextResolve) {
+    if (specifier === "@/features/teachers/operation-form") {
+      return {url:"data:text/javascript,export function OperationForm(){return 'excuse form'}",shortCircuit:true};
+    }
     const guardianModules = {
       "@/dashboards/shared/guardian-context": "guardian-context.ts",
       "@/dashboards/shared/live-guardian-selection": "live-guardian-selection.tsx",
@@ -105,10 +108,6 @@ registerHooks({
 
           export async function sessionClient() {
             return {
-              async rpc(name,args) {
-                if(name !== "teacher_attendance_history" || args.p_session !== "11111111-1111-4111-8111-111111111111") throw Error("Unexpected history scope");
-                return {data:[{student_name:"Corrected Learner",previous_status:"absent",new_status:"late",marked_at:"2026-01-01T09:10:00Z"}],error:null};
-              },
               from(table) {
                 const builder = {
                   select() { return builder; },
@@ -254,16 +253,6 @@ registerHooks({
                 };
           }
         `,
-        shortCircuit: true,
-      };
-    }
-
-    if (
-      specifier === "./live-attendance-actions" &&
-      context.parentURL?.endsWith("live-attendance.tsx")
-    ) {
-      return {
-        url: "data:text/javascript,export async function recordPortalAttendance() {}",
         shortCircuit: true,
       };
     }
@@ -488,109 +477,31 @@ test(
   }
 );
 
-test(
-  "protected attendance fallback remains available only for explicit previews",
-  async () => {
-    globalThis.__previewAttendanceMode = "error";
-
-    const production = await withPreviewEnvironment(
-      undefined,
-      () =>
-        LiveAttendance({
-          role: "teacher",
-          searchParams: Promise.resolve({}),
-        })
-    );
-
-    assert.match(
-      textOf(production),
-      /تعذّر تحميل الحضور/
-    );
-
-    assert.doesNotMatch(
-      textOf(production),
-      /حصة رياضيات - الجبر/
-    );
-
-    assert.equal(containsForm(production), false);
-
-    const preview = await withPreviewEnvironment(
-      "test",
-      () =>
-        LiveAttendance({
-          role: "teacher",
-          searchParams: Promise.resolve({}),
-        })
-    );
-
-    assert.match(
-      textOf(preview),
-      /حصة رياضيات - الجبر/
-    );
-
-    assert.match(
-      textOf(preview),
-      /بيانات تجريبية للمعاينة/
-    );
-
-    assert.equal(
-      containsForm(preview),
-      false,
-      "Preview attendance must not expose save forms"
-    );
+test("student attendance never exposes a roster or write form on read failure", async () => {
+  globalThis.__previewAttendanceMode = "error";
+  for (const env of [undefined, "test"]) {
+    const result = await withPreviewEnvironment(env, () => LiveAttendance({
+      role: "student", searchParams: Promise.resolve({}),
+    }));
+    assert.match(textOf(result), /تعذّر تحميل الحضور/);
+    assert.doesNotMatch(textOf(result), /حصة رياضيات - الجبر/);
+    assert.equal(containsForm(result), false);
   }
-);
+});
 
-test(
-  "successful attendance query renders the real roster and save forms",
-  async () => {
-    globalThis.__previewAttendanceMode = "ready";
-
-    try {
-      const element = await withPreviewEnvironment(
-        undefined,
-        () =>
-          LiveAttendance({
-            role: "teacher",
-            searchParams: Promise.resolve({}),
-          })
-      );
-
-      assert.match(
-        textOf(element),
-        /Real Attendance Session/
-      );
-
-      assert.match(
-        textOf(element),
-        /Real Attendance Student/
-      );
-      assert.match(textOf(element), /Corrected Learner/);
-
-      assert.doesNotMatch(
-        textOf(element),
-        /بيانات تجريبية للمعاينة/
-      );
-
-      assert.equal(
-        containsForm(element),
-        true
-      );
-    } finally {
-      globalThis.__previewAttendanceMode = "error";
-    }
-  }
-);
-test("attendance with no frozen roster exposes no save forms", async () => {
-  globalThis.__previewAttendanceMode = "missing-snapshot";
+test("student attendance remains read-only for real records", async () => {
+  globalThis.__previewAttendanceMode = "ready";
   try {
-    const element = await withPreviewEnvironment(undefined, () =>
-      LiveAttendance({ role: "teacher", searchParams: Promise.resolve({}) })
-    );
-    assert.doesNotMatch(textOf(element), /Real Attendance Student/);
-    assert.equal(containsForm(element), false);
-  } finally {
-    globalThis.__previewAttendanceMode = "error";
+    const result = await LiveAttendance({role:"student",searchParams:Promise.resolve({})});
+    assert.match(textOf(result), /حاضر/);
+    assert.equal(containsForm(result), false);
+  } finally { globalThis.__previewAttendanceMode = "error"; }
+});
+
+test("teacher attendance is unavailable through the learner page even with a roster", async () => {
+  for (const mode of ["missing-snapshot", "ready", "error"]) {
+    globalThis.__previewAttendanceMode = mode;
+    await assert.rejects(LiveAttendance({role:"teacher",searchParams:Promise.resolve({})}), /redirect:\/account/);
   }
 });
 

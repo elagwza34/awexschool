@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { openHomeworkAs, sessionTest as test } from "./portal-fixtures";
 import AxeBuilder from "@axe-core/playwright";
 import {
   validateAssignment,
@@ -12,6 +13,17 @@ async function role(page: Page, value: string) {
   await expect(page).toHaveURL(new RegExp(`/${value}/assignments$`));
 }
 async function publish(page: Page, title = "واجب الكسور", group?: string) {
+  if (new URL(page.url()).origin === "http://127.0.0.1:3101") {
+    const form = page.locator("form:has(input[name=due])");
+    await form.getByLabel("العنوان", { exact: true }).fill(title);
+    await form.getByLabel("التعليمات", { exact: true }).fill("حل المسائل مع توضيح خطوات الحل.");
+    await form.getByLabel("موعد التسليم", { exact: true }).fill("2099-11-18");
+    if (group) await form.getByLabel("المجموعة", { exact: true }).selectOption(group);
+    await form.getByRole("button", { name: "نشر للمجموعة", exact: true }).click();
+    await expect(page.getByText("تم نشر الواجب.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: title + " · group · 2099-11-18", exact: true })).toBeVisible();
+    return;
+  }
   await page.getByLabel("عنوان الواجب", { exact: true }).fill(title);
   await page
     .getByLabel("تعليمات الواجب", { exact: true })
@@ -240,12 +252,15 @@ for (const width of [375, 768, 1440])
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/teacher/assignments");
     await publish(page);
-    for (const value of ["teacher", "student", "parent", "admin"]) {
-      if (value !== "teacher") await role(page, value);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "الواجبات والتكليفات",
-      );
-      await expect(page).toHaveTitle(/الواجبات والتكليفات/);
+    for (const value of ["teacher", "student", "parent", "admin"] as const) {
+      if (value !== "teacher") await openHomeworkAs(page, value);
+      const title = value === "teacher" ? "الاختبارات والواجبات" : "الواجبات والتكليفات";
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      await expect(page).toHaveTitle(new RegExp(title));
+      await expect(page.getByRole("main")).toHaveCount(1);
+      await expect(page.getByRole("main")).toContainText("واجب الكسور");
+      // Next announces the route title in a separate alert outside the workspace.
+      await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width);

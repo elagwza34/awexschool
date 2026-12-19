@@ -39,13 +39,33 @@ test("the live QA wrapper blocks before Playwright when explicit local opt-in is
 
 test("the live QA result rejects skipped, empty, flaky, and failed mandatory runs", async () => {
   const { evaluateLiveRun } = await import("../../scripts/live-test.mjs");
-  const stats = { expected: 3, unexpected: 0, skipped: 0, flaky: 0 };
+  const stats = { expected: 11, unexpected: 0, skipped: 0, flaky: 0 };
   assert.equal(evaluateLiveRun({ status: 0, stats }), null);
   assert.match(evaluateLiveRun({ status: 0, stats: { ...stats, expected: 0, skipped: 3 } }), /no mandatory live tests executed/i);
   assert.match(evaluateLiveRun({ status: 0, stats: { ...stats, skipped: 1 } }), /skipped/);
   assert.match(evaluateLiveRun({ status: 0, stats: { ...stats, flaky: 1 } }), /flaky/);
   assert.match(evaluateLiveRun({ status: 1, stats }), /exited with status 1/);
   assert.match(evaluateLiveRun({ status: 0, stats: null }), /did not produce/);
+});
+
+test("the disposable CLI identity is checked independently of environment allowlists", async () => {
+  const { verifyLocalIdentity } = await import("../../scripts/verify-qa-stack.mjs");
+  const config = {url:"http://127.0.0.1:54321",key:"public-fixture",secretKey:"private-fixture"};
+  const status = {API_URL:config.url,PUBLISHABLE_KEY:config.key,SECRET_KEY:config.secretKey};
+  assert.doesNotThrow(() => verifyLocalIdentity(config, status));
+  assert.throws(() => verifyLocalIdentity(config, {...status, SECRET_KEY:"unrelated"}));
+  assert.throws(() => verifyLocalIdentity(config, {...status, PUBLISHABLE_KEY:"another"}));
+  assert.throws(() => verifyLocalIdentity(config, {...status, API_URL:"https://example.invalid"}));
+  assert.throws(() => verifyLocalIdentity({...config,url:"https://example.invalid"}, status));
+  assert.throws(() => verifyLocalIdentity(config, {}));
+});
+
+test("a partial or malformed report cannot qualify the eleven live scenarios", async () => {
+  const { evaluateLiveRun } = await import("../../scripts/live-test.mjs");
+  const stats = { expected: 11, unexpected: 0, skipped: 0, flaky: 0 };
+  for (const invalid of [{ expected: 10 }, { expected: 1 }, { expected: undefined }, { skipped: undefined }, { flaky: -1 }]) {
+    assert.ok(evaluateLiveRun({ status: 0, stats: { ...stats, ...invalid } }));
+  }
 });
 
 test("the live QA preflight accepts only complete allowlisted local configuration", async () => {

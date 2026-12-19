@@ -19,7 +19,8 @@ export default defineConfig({
     command: "npm run build:test && npm run start -- --port 3100",
     url: "http://127.0.0.1:3100",
     reuseExistingServer: false,
-    timeout: 180_000,
+    // Includes a full webpack compilation, not just the HTTP server startup.
+    timeout: 600_000,
     env: {
       LIVESCHOOL_SIGNUP_VERIFICATION_SECRET: "local-playwright-signup-verification-secret",
       TEACHER_INTAKE_CAPTCHA_SECRET: "",

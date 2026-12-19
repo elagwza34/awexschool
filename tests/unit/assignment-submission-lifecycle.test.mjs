@@ -20,32 +20,23 @@ registerHooks({
   },
 });
 
-const { submitPortalAssignment, reviewPortalAssignment } = await import("../../src/features/assignments/live-assignment-actions.ts");
+const actions = await import("../../src/features/assignments/live-assignment-actions.ts");
 const id = "11111111-1111-4111-8111-111111111111";
 
-test("teacher feedback checks the exact learner before mutation", async () => {
-  const learner = "22222222-2222-4222-8222-222222222222";
-  const form = new FormData();
-  form.set("feedback","Reviewed");
-  globalThis.assignmentActor = { roles:["teacher"],user:{id:"t"} };
-  let writes = 0;
-  globalThis.assignmentClient = { rpc(fn, args) {
-    assert.equal(fn,"teacher_assignment_write");
-    assert.deepEqual(args,{p_action:"review",p_id:id,p_student:learner,p_feedback:"Reviewed"});
-    writes++;
-    return { data:id,error:null };
-  }, from(table) {
-    return {
-      select() { return this; }, eq() { return this; },
-      update() { assert.fail("no privileged feedback writes"); },
-      maybeSingle() { return { data:table==="course_assignments" ? {course_id:"c"} : {assignment_id:id,student_id:learner},error:null }; },
-    };
-  } };
-  globalThis.assignmentScope = { ids:["c"], canReview:(course,student)=>course==="c" && student===learner };
-  await assert.rejects(reviewPortalAssignment(id,id,form), /message=failed/);
-  assert.equal(writes,0);
-  await assert.rejects(reviewPortalAssignment(id,learner,form), /message=saved/);
-  assert.equal(writes,1);
+const { submitPortalAssignment } = actions;
+test("retired teacher writes cannot fall through to privileged assignment actions", async () => {
+  globalThis.assignmentActor = { roles: ["teacher"], user: { id: "t" } };
+  globalThis.assignmentClient = {
+    from() { assert.fail("teacher reached an administrative table"); },
+    rpc() { assert.fail("teacher reached a retired RPC"); },
+  };
+  assert.equal("reviewPortalAssignment" in actions, false);
+  for (const operation of [
+    () => actions.publishPortalAssignment(new FormData()),
+    () => actions.updatePortalAssignment(id, new FormData()),
+    () => actions.deletePortalAssignment(id),
+    () => actions.archivePortalAssignment(id, true),
+  ]) await assert.rejects(operation, /\/account/);
 });
 
 async function submit(roles, courseIds, archivedAt, dueOn = null) {

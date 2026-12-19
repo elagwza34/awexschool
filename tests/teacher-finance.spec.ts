@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { sessionTest as test } from "./portal-fixtures";
 import { classHasEnded, parseSessionRate, teacherTotals } from "../src/features/finance/logic";
 
 test("Cairo class end, exact currency amounts, and teacher balances", () => {

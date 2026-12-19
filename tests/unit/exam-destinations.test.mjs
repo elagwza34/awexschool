@@ -7,12 +7,14 @@ test("exam links follow live roles and preserve dual-role learner access", () =>
     assert.equal(examDestination([role]), "/exams");
     assert.equal(canManageExams([role]), false);
   }
-  for (const role of ["admin", "manager", "teacher"]) {
+  for (const role of ["admin", "manager"]) {
     assert.equal(examDestination([role]), "/exam-management");
     assert.equal(examDestination([role, "parent"]), "/exams");
     assert.equal(canManageExams([role, "parent"]), true);
   }
-  for (const roles of [[], ["customer_service"], ["support"], ["owner"]]) {
+  assert.equal(examDestination(["teacher", "parent"]), "/exams");
+  assert.equal(canManageExams(["teacher"]), false);
+  for (const roles of [[], ["teacher"], ["customer_service"], ["support"], ["owner"]]) {
     assert.equal(examDestination(roles), null);
   }
 });

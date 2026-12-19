@@ -7,17 +7,21 @@ const fixtureServerKey = "liveschool-fixture-server-only";
 
 export default defineConfig({
   testDir: "./tests",
+  outputDir: "test-results/teacher-guest-browser",
   testMatch: "teacher-guest-preview.spec.ts",
   workers: 1,
   use: { baseURL: "http://127.0.0.1:3101", browserName: "chromium" },
   webServer: {
     command: "npm run build:test && npm run start -- --port 3101",
     url: "http://127.0.0.1:3101/teachers/apply",
-    timeout: 300_000,
+    timeout: 600_000,
     env: {
       LIVESCHOOL_ENV: "test",
       NEXT_PUBLIC_LIVESCHOOL_ENV: "test",
       LIVESCHOOL_WEB_ORIGIN: "http://127.0.0.1:3101",
+      LIVESCHOOL_GOOGLE_AUTH_ENABLED: "true",
+      LIVESCHOOL_GOOGLE_ORIGIN: "http://127.0.0.1:3101",
+      LIVESCHOOL_SIGNUP_VERIFICATION_SECRET: "local-fixture-only-012345678901234567890",
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: localKey,
       NEXT_PUBLIC_LIVESCHOOL_TEST_ALLOWED_PUBLISHABLE_KEY: localKey,

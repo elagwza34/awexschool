@@ -40,7 +40,8 @@ test("rates distinguish an empty cohort from zero and retain exact rounding", ()
 });
 
 test("report navigation defaults to relevant domains for each role", () => {
-  for (const role of ["teacher", "student", "parent"]) assert.equal(reportingDashboardHref([role]), "/reports?domain=academic");
+  assert.equal(reportingDashboardHref(["teacher"]), "/teacher");
+  for (const role of ["student", "parent"]) assert.equal(reportingDashboardHref([role]), "/reports?domain=academic");
   for (const role of ["support", "customer_service"]) assert.equal(reportingDashboardHref([role]), "/reports?domain=operations");
   for (const role of ["owner", "admin", "manager"]) assert.equal(reportingDashboardHref([role]), "/reports");
 });

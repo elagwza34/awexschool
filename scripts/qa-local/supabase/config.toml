@@ -1,0 +1,52 @@
+# Disposable QA stack only. No linked project or automatic migration history replay.
+project_id = "liveschool-qa-disposable"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.migrations]
+enabled = false
+schema_paths = []
+
+[db.seed]
+enabled = false
+sql_paths = []
+
+[realtime]
+enabled = true
+
+[storage]
+enabled = true
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3100"
+additional_redirect_urls = ["http://127.0.0.1:3100/account/google/callback"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+otp_length = 6
+
+[auth.email.template.confirmation]
+subject = "LiveSchool isolated QA"
+content_path = "./supabase/confirmation.html"
+
+[auth.rate_limit]
+email_sent = 12
+
+[local_smtp]
+enabled = true
+port = 54324
+
+[analytics]
+enabled = false

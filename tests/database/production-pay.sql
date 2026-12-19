@@ -1,0 +1,34 @@
+begin;
+\ir auto-group-setup.sql
+do $$ declare t uuid:=md5('teacher')::uuid; a uuid:=md5('admin')::uuid; b uuid:=md5('reviewer')::uuid;
+ e uuid:=gen_random_uuid(); c uuid; k uuid; p uuid;
+begin
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ c:=save_course_edition(e,null,'p2','arabic','Testing','Details','[{"title":"One","lessons":[{"title":"First","body":"A"}]}]',true);
+ assert not request_production(e,'Draft');
+ insert into finance.delegations values(a,c,'offers'),(a,c,'compensation'),(a,c,'payouts'),(b,c,'payouts');
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert decide_course_edition(e,'approve','Approved');
+ assert decide_course_edition(e,'publish');
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ assert request_production(e,'Create content');
+ assert not request_production(e,'Duplicate');
+ k:=(production_history(false)->0->>'id')::uuid;
+ assert not review_production(k,true,'Self',500);
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert review_production(k,true,'Reviewed',500);
+ assert not review_production(k,true,'Repeated',600);
+ assert (select count(*) from finance.earnings where production=k)=1;
+ select id into e from finance.earnings where production=k;
+ assert finance_set_cycle(c,t,now(),1,'daily');
+ update finance.earnings set approved_at=now()-interval '1 hour' where id=e;
+ assert finance_prepare_settlement(e,'ready') is not null;
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ p:=finance_approve_payout(e,'approved');
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert finance_record_payout(p,'CONTENT-01','paid');
+ assert not finance_record_payout(p,'CONTENT-01','retry');
+ assert (select sum(amount_minor) from finance.postings where source in (p,e))=0;
+end $$;
+rollback;
+select 'PASS content request, authorization, settlement and full payout';

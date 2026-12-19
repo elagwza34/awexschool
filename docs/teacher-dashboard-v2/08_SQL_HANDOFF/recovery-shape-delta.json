@@ -1,0 +1,426 @@
+{
+  "tables": [
+    {
+      "columns": [
+        {
+          "generated": "",
+          "name": "id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "course",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "group_id",
+          "required": false,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "created_by",
+          "required": false,
+          "type": "uuid"
+        }
+      ],
+      "relation": "academic.exams"
+    },
+    {
+      "columns": [
+        {
+          "generated": "",
+          "name": "user_id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "kind",
+          "required": false,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "phone",
+          "required": false,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "consent_at",
+          "required": false,
+          "type": "timestamp with time zone"
+        },
+        {
+          "generated": "",
+          "name": "policy_version",
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "relation": "liveschool_internal.google_registrations"
+    },
+    {
+      "columns": [
+        {
+          "generated": "",
+          "name": "id",
+          "required": true,
+          "type": "bigint"
+        },
+        {
+          "generated": "",
+          "name": "assignment_id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "student_id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "reviewer_id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "previous_feedback",
+          "required": false,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "feedback",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "recorded_at",
+          "required": true,
+          "type": "timestamp with time zone"
+        }
+      ],
+      "relation": "public.assignment_review_history"
+    },
+    {
+      "columns": [
+        {
+          "generated": "",
+          "name": "id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "course_id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "title",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "instructions",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "due_on",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "generated": "",
+          "name": "created_at",
+          "required": true,
+          "type": "timestamp with time zone"
+        },
+        {
+          "generated": "",
+          "name": "archived_at",
+          "required": false,
+          "type": "timestamp with time zone"
+        },
+        {
+          "generated": "",
+          "name": "group_id",
+          "required": false,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "author_id",
+          "required": false,
+          "type": "uuid"
+        }
+      ],
+      "relation": "public.course_assignments"
+    },
+    {
+      "columns": [
+        {
+          "generated": "",
+          "name": "id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "course_id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "author_id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "revision",
+          "required": true,
+          "type": "integer"
+        },
+        {
+          "generated": "",
+          "name": "title",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "description",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "units",
+          "required": true,
+          "type": "jsonb"
+        },
+        {
+          "generated": "",
+          "name": "state",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "created_at",
+          "required": true,
+          "type": "timestamp with time zone"
+        },
+        {
+          "generated": "",
+          "name": "submitted_at",
+          "required": false,
+          "type": "timestamp with time zone"
+        },
+        {
+          "generated": "",
+          "name": "decided_at",
+          "required": false,
+          "type": "timestamp with time zone"
+        },
+        {
+          "generated": "",
+          "name": "decided_by",
+          "required": false,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "reason",
+          "required": false,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "published_at",
+          "required": false,
+          "type": "timestamp with time zone"
+        },
+        {
+          "generated": "",
+          "name": "published_by",
+          "required": false,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "offer_id",
+          "required": false,
+          "type": "uuid"
+        }
+      ],
+      "relation": "public.course_editions"
+    },
+    {
+      "columns": [
+        {
+          "generated": "",
+          "name": "id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "teacher_id",
+          "required": true,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "bio",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "qualification",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "phone",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "generated": "",
+          "name": "created_at",
+          "required": true,
+          "type": "timestamp with time zone"
+        },
+        {
+          "generated": "",
+          "name": "reviewed_at",
+          "required": false,
+          "type": "timestamp with time zone"
+        },
+        {
+          "generated": "",
+          "name": "reviewed_by",
+          "required": false,
+          "type": "uuid"
+        },
+        {
+          "generated": "",
+          "name": "approved",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "generated": "",
+          "name": "reason",
+          "required": false,
+          "type": "text"
+        }
+      ],
+      "relation": "public.teacher_profile_changes"
+    }
+  ],
+  "keys": [
+    {
+      "constraint_name": "google_registrations_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (user_id)",
+      "relation": "liveschool_internal.google_registrations"
+    },
+    {
+      "constraint_name": "google_registrations_user_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (user_id) REFERENCES profiles(user_id) ON DELETE CASCADE",
+      "relation": "liveschool_internal.google_registrations"
+    },
+    {
+      "constraint_name": "assignment_review_history_assignment_id_student_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (assignment_id, student_id) REFERENCES course_assignment_submissions(assignment_id, student_id) ON DELETE RESTRICT",
+      "relation": "public.assignment_review_history"
+    },
+    {
+      "constraint_name": "assignment_review_history_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)",
+      "relation": "public.assignment_review_history"
+    },
+    {
+      "constraint_name": "course_assignments_author_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (author_id) REFERENCES profiles(user_id) ON DELETE RESTRICT",
+      "relation": "public.course_assignments"
+    },
+    {
+      "constraint_name": "course_assignments_group_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (group_id) REFERENCES learning_groups(id) ON DELETE RESTRICT",
+      "relation": "public.course_assignments"
+    },
+    {
+      "constraint_name": "course_editions_author_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (author_id) REFERENCES teacher_profiles(user_id) ON DELETE RESTRICT",
+      "relation": "public.course_editions"
+    },
+    {
+      "constraint_name": "course_editions_course_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE RESTRICT",
+      "relation": "public.course_editions"
+    },
+    {
+      "constraint_name": "course_editions_course_id_revision_key",
+      "contype": "u",
+      "definition": "UNIQUE (course_id, revision)",
+      "relation": "public.course_editions"
+    },
+    {
+      "constraint_name": "course_editions_offer_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (offer_id) REFERENCES finance.offers(id)",
+      "relation": "public.course_editions"
+    },
+    {
+      "constraint_name": "course_editions_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)",
+      "relation": "public.course_editions"
+    },
+    {
+      "constraint_name": "teacher_profile_changes_pkey",
+      "contype": "p",
+      "definition": "PRIMARY KEY (id)",
+      "relation": "public.teacher_profile_changes"
+    },
+    {
+      "constraint_name": "teacher_profile_changes_reviewed_by_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (reviewed_by) REFERENCES profiles(user_id)",
+      "relation": "public.teacher_profile_changes"
+    },
+    {
+      "constraint_name": "teacher_profile_changes_teacher_id_fkey",
+      "contype": "f",
+      "definition": "FOREIGN KEY (teacher_id) REFERENCES teacher_profiles(user_id)",
+      "relation": "public.teacher_profile_changes"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { sessionTest as test } from "./portal-fixtures";
 import AxeBuilder from "@axe-core/playwright";
 import { validateContent } from "../src/features/content/logic";
 import { contentFixtures } from "../src/features/content/data";

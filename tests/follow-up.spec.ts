@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { sessionTest as test } from "./portal-fixtures";
 
 test("a visitor can read the assigned team's response using the reference and email", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });

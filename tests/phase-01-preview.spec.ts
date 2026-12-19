@@ -5,11 +5,17 @@ const restrictedPreviews = [
   "/admin/reports", "/admin/activity",
   "/admin/learn/math-prep-1", "/manager/activity", "/manager/team",
   "/parent/help", "/student/help", "/student/library",
-  "/teacher/content",
   "/workspace/support/group-requests",
 ];
 
 test("all restricted portal previews remain unavailable", async ({ request }) => {
+  // Retired teacher aliases are authenticated before the dashboard redirect.
+  const retired = await request.get("/teacher/content", { maxRedirects: 0 });
+  expect(retired.status()).toBe(307);
+  const login = new URL(retired.headers().location!, retired.url());
+  expect(login.origin).toBe(new URL(retired.url()).origin);
+  expect(login.pathname).toBe("/login");
+  expect(login.searchParams.get("next")).toBe("/teacher/content");
   for (const path of restrictedPreviews) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(307);

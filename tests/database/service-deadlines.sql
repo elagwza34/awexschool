@@ -1,0 +1,54 @@
+begin;
+\ir auto-group-setup.sql
+insert into auth.users select md5(r)::uuid,r||'@service.test',now() from unnest(array['agent','tech','manager']) r;
+insert into profiles select id,'Staff','active' from auth.users where email like '%@service.test';
+insert into account_roles select id,case split_part(email,'@',1) when 'agent' then 'customer_service' when 'tech' then 'support' else 'manager' end
+ from auth.users where email like '%@service.test';
+do $$ declare a uuid:=md5('admin')::uuid; t uuid:=md5('teacher')::uuid; k uuid; token uuid:=gen_random_uuid();
+begin
+ assert not has_function_privilege('authenticated','public.run_service_deadlines()','execute');
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert configure_service('technical',3,4,'urgent');
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ assert not configure_service('general',1,2,'standard');
+ assert service_queue_controls() is null;
+ k:=open_service_ticket(token,'Login','Login unavailable','technical');
+ assert k is not null and open_service_ticket(token,'Login','Login unavailable','technical')=k;
+ assert exists(select from support_requests where id=k and assigned_staff_id=md5('tech')::uuid);
+ assert not liveschool_internal.messaging_ticket(k,md5('agent')::uuid);
+ assert submit_operation('complaint',k,null,'Private concern',gen_random_uuid());
+ assert not submit_operation('complaint',gen_random_uuid(),null,'Wrong ticket',gen_random_uuid());
+ -- A later administrative appointment must not expose the agent's own case.
+ insert into account_roles values(md5('tech')::uuid,'admin');
+ perform set_config('request.jwt.claim.sub',md5('tech')::uuid::text,true);
+ assert operation_history('admin')='[]'::jsonb;
+ assert not decide_operation((select id from liveschool_internal.operational_requests where kind='complaint'),true,'own');
+ delete from account_roles where user_id=md5('tech')::uuid and role_code='admin';
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert decide_operation((operation_history('admin')->0->>'id')::uuid,true,'Reviewed privately');
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert not change_service_assignment(k,md5('agent')::uuid,'urgent');
+ assert change_service_assignment(k,md5('tech')::uuid,'standard');
+ assert run_service_deadlines()=0;
+ update liveschool_internal.support_clock set escalate_at=now()-interval '1 hour' where ticket=k;
+ assert run_service_deadlines()=1;
+ assert run_service_deadlines()=0;
+ assert liveschool_internal.messaging_ticket(k,md5('manager')::uuid);
+ update support_requests set status='resolved' where id=k;
+ assert not respond_resolution(k,false);
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ assert resolution_available(k);
+ assert respond_resolution(k,false);
+ assert not respond_resolution(k,false);
+ update support_requests set status='resolved' where id=k;
+ assert respond_resolution(k,true,5);
+ assert not respond_resolution(k,true,1);
+ assert not resolution_available(k);
+ k:=open_service_ticket(gen_random_uuid(),'Another','Another request','technical');
+ update support_requests set status='resolved' where id=k;
+ update liveschool_internal.support_clock set close_at=now()-interval '1 hour' where ticket=k;
+ assert run_service_deadlines()=1;
+ assert run_service_deadlines()=0;
+ assert not respond_resolution(k,false);
+end $$;
+rollback;

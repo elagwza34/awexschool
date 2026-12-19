@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import test from "node:test";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { join } from "node:path";
 
 const state = {};
 globalThis.__phase02AuthState = state;
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "@/lib/security/site-access") return {
+      url: new URL("../../src/lib/security/site-access.ts", import.meta.url).href, shortCircuit: true,
+    };
     if (specifier === "next/navigation") {
       return {
         url: `data:text/javascript,
@@ -65,7 +70,7 @@ registerHooks({
 });
 
 const { addUser, removeUser, resendSignupCode, resetPassword, saveSocialLinks, signIn, signOut, signUp, verifySignupCode } = await import("../../src/features/auth/account-actions.ts");
-const { writeSignupVerification, readSignupVerification } = await import("../../src/features/auth/signup-verification.ts");
+const { writeSignupVerification, readSignupVerification, signupDelivery } = await import("../../src/features/auth/signup-verification.ts");
 const previousOwnerEmail = process.env.LIVESCHOOL_OWNER_EMAIL;
 const previousOwnerId = process.env.LIVESCHOOL_OWNER_AUTH_UID;
 const previousFetch = globalThis.fetch;
@@ -110,7 +115,16 @@ function ownerAdmin() {
   return state.admin;
 }
 
-test.beforeEach(() => {
+const previousStore = process.env.SITE_LOCK_STORE_DIR;
+test.beforeEach(t => {
+  mkdirSync(join(process.cwd(), "test-results"), { recursive: true });
+  const store = mkdtempSync(join(process.cwd(), "test-results", "signup-delivery-"));
+  process.env.SITE_LOCK_STORE_DIR = store;
+  t.after(() => {
+    if (previousStore === undefined) delete process.env.SITE_LOCK_STORE_DIR;
+    else process.env.SITE_LOCK_STORE_DIR = previousStore;
+    rmSync(store, { recursive: true, force: true });
+  });
   Object.assign(state, {
     authConfig: { url: "http://127.0.0.1:54321", key: "test-key" },
     sessionClient: null,
@@ -324,6 +338,56 @@ test("returning unconfirmed users can request a code without a new signup or a f
   await redirected(signIn, credentials);
   assert.equal(await redirected(resendSignupCode), "/register?message=code-wait");
   assert.equal(calls, 1);
+});
+
+test("the fourth resend blocks only that email for an hour across cookies and allows OTP entry", async t => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-17T12:00:00Z") });
+  const email = "teacher@example.test";
+  process.env.LIVESCHOOL_WEB_ORIGIN = "http://127.0.0.1:3100";
+  let sends = 0;
+  state.sessionClient = { auth: {
+    async resend() { sends++; return { error: null }; },
+    async verifyOtp() { return { error: null }; },
+  } };
+  const initial = await signupDelivery(email, "signup");
+  assert.equal(initial.count, 0);
+  await writeSignupVerification(email, initial.retryAt, true);
+  for (let n = 1; n <= 4; n++) {
+    t.mock.timers.tick(59999);
+    assert.equal(await redirected(resendSignupCode), "/register?message=code-wait");
+    t.mock.timers.tick(1);
+    assert.equal(await redirected(resendSignupCode), "/register?message=resent");
+    assert.equal(sends, n);
+    assert.equal((await signupDelivery(email, "check")).count, n);
+  }
+  assert.equal((await readSignupVerification()).waitMs, 3600000);
+  assert.equal((await readSignupVerification()).locked, true);
+  assert.equal((await signupDelivery("another@example.test", "resend")).allowed, true);
+  state.cookies.clear();
+  await writeSignupVerification(email, Date.now(), true);
+  t.mock.timers.tick(3599999);
+  assert.equal((await signupDelivery(" Teacher@Example.Test ", "signup")).allowed, false);
+  assert.equal(await redirected(resendSignupCode), "/register?message=code-wait");
+  assert.equal(sends, 4);
+  assert.equal(await redirected(verifySignupCode, { code: "12345678" }), "/account?from=login");
+  t.mock.timers.tick(1);
+  await writeSignupVerification(email, Date.now(), true);
+  assert.equal(await redirected(resendSignupCode), "/register?message=resent");
+  assert.equal(sends, 5);
+  assert.equal((await signupDelivery(email, "check")).count, 1);
+});
+
+test("parallel resend attempts reserve exactly one slot, even when the provider fails", async () => {
+  const email = "race@example.test";
+  process.env.LIVESCHOOL_WEB_ORIGIN = "http://127.0.0.1:3100";
+  let sends = 0;
+  state.sessionClient = { auth: { async resend() { sends++; return { error: { status: 503 } }; } } };
+  await writeSignupVerification(email, Date.now());
+  const outcomes = await Promise.all(Array.from({ length: 8 }, () => redirected(resendSignupCode)));
+  assert.equal(outcomes.filter(path => path.endsWith("code-failed")).length, 1);
+  assert.equal(outcomes.filter(path => path.endsWith("code-wait")).length, 7);
+  assert.equal(sends, 1);
+  assert.equal((await signupDelivery(email, "check")).count, 1);
 });
 
 test("resend uses the trusted email and enforces a cooldown", async () => {

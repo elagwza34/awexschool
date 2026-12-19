@@ -22,7 +22,11 @@ test("normal application responses receive a centralized security header policy"
   assert.match(headers["permissions-policy"], /camera=\(\)/);
 });
 
-test("proxy retains one extra byte and grants upload headroom only to structure", () => {
+test("proxy retains one extra byte and grants upload headroom only on exact upload paths", () => {
+  for (const path of ["/api/lesson-material","/api/portal-file"]) {
+    assert.equal(requestBodyLimit(path), 5 * 1024 * 1024 + 32768);
+    assert.equal(requestBodyLimit(path+"/other"), defaultRequestBodyLimit);
+  }
   assert.equal(defaultRequestBodyLimit, 1024 * 1024);
   assert.equal(requestBodyLimit("/login"), defaultRequestBodyLimit);
   assert.equal(requestBodyLimit("/admin/structure/other"), defaultRequestBodyLimit);

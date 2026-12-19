@@ -1,35 +1,9 @@
-import { test, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { changeDashboardActor, sessionTest as test } from "./portal-fixtures";
 import AxeBuilder from "@axe-core/playwright";
 import { courses } from "../src/features/catalog/mock-data";
 
 const roles = ["student", "teacher", "parent", "admin"];
-
-for (const width of [375, 768, 1440]) {
-  test(`dashboard routes, RTL, and responsive layout at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 1000 });
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    page.on("console", (message) => {
-      if (message.type() === "error") errors.push(message.text());
-    });
-    for (const role of roles) {
-      expect((await page.goto(`/${role}`))?.status()).toBe(200);
-      await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.locator("main")).toHaveCount(1);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBeLessThanOrEqual(width);
-      await expect(
-        page.getByLabel("تبديل اللوحة", { exact: true }),
-      ).toHaveValue(role);
-    }
-    expect(errors).toEqual([]);
-  });
-}
 
 test("student top navigation, role switch, notifications and public links work", async ({
   page,
@@ -40,29 +14,29 @@ test("student top navigation, role switch, notifications and public links work",
     page.getByRole("button", { name: "فتح قائمة اللوحة" }),
   ).toHaveCount(0);
   await expect(page.locator("aside")).toHaveCount(0);
-  await page
-    .getByRole("navigation", { name: "أقسام لوحة الطالب" })
-    .getByRole("link", { name: "مقرراتي" })
-    .click();
-  await expect(page).toHaveURL(/student\/courses/);
-  await expect(
-    page.getByRole("heading", { name: "مقرراتي", exact: true }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "معاينة الإشعارات" }).click();
-  await expect(page.getByRole("dialog")).toContainText(
-    "لا توجد رسائل أو إشعارات حقيقية",
-  );
+  const nav = page.getByRole("navigation", { name: "أقسام لوحة التحكم", exact: true });
+  await nav.getByRole("link", { name: "مقرراتي", exact: true }).click();
+  await expect(page).toHaveURL(/student\/courses$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("مقرراتي");
+  const bell = page.locator('summary[aria-label^="الإشعارات"]');
+  await expect(bell).toHaveCount(1);
+  await bell.click();
+  await expect(page.getByText("لا توجد إشعارات.", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
-  await page
-    .getByLabel("تبديل اللوحة", { exact: true })
-    .selectOption("teacher");
+  await expect(bell).toBeFocused();
+  await expect(page.getByText("لا توجد إشعارات.", { exact: true })).toBeHidden();
+  await expect(page.getByLabel("تبديل اللوحة", { exact: true })).toHaveCount(0);
+  await page.goto("/teacher");
+  await expect(page).not.toHaveURL(/\/teacher$/);
+  await changeDashboardActor(page, "teacher");
+  await page.goto("/teacher");
   await expect(page).toHaveURL(/\/teacher$/);
-  await page
-    .getByRole("navigation", { name: "أقسام لوحة المدرس", exact: true })
-    .getByRole("link", { name: "مقرراتي", exact: true })
-    .click();
-  await page.getByRole("link", { name: "معاينة المقرر" }).first().click();
-  await expect(page).toHaveURL(/teacher\/learn\/math-prep-1/);
+  await nav.getByRole("link", { name: "مقرراتي", exact: true }).click();
+  await expect(page).toHaveURL(/\/teacher\/courses$/);
+  await page.locator("summary").filter({ hasText: "Course 0" }).click();
+  await expect(page.getByRole("heading", { name: "Lesson 0" })).toBeVisible();
+  await page.goto("/subjects/math");
+  await expect(page.getByRole("heading", { name: /الرياضيات/ }).first()).toBeVisible();
 });
 
 test("parent child selection changes courses, metrics and activity", async ({

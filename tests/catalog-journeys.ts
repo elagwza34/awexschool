@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { grades } from "../src/features/catalog/mock-data";
+import { grades, subjects } from "../src/features/catalog/mock-data";
 
 export function catalogJourneys() {
   test("public navigation preserves stage context and guests must sign in for the student portal", async ({ page }) => {
@@ -48,10 +48,35 @@ export function catalogJourneys() {
       await arabic.focus();
       await page.keyboard.press("ArrowLeft");
       await expect(languages).toHaveAttribute("aria-selected", "true");
-      await expect(page.getByRole("tabpanel").locator("article")).toHaveCount(2);
+      const panel = page.getByRole("tabpanel");
+      await expect(panel.locator('a[href^="/courses/"]')).toHaveCount(0);
+      await expect(panel.locator('a[href^="/subjects/"]')).toHaveCount(1);
+      await expect(panel.locator("a")).toHaveAttribute("href", "/subjects/math?grade=" + grade.id + "&track=languages");
       await arabic.click();
+      await expect(panel.locator('a[href^="/courses/"]')).toHaveCount(0);
       if (grade.id === "primary-4") {
-        await expect(page.getByRole("tabpanel").getByText("أصدقاء الأرقام")).toBeVisible();
+        await panel.locator('a[href^="/subjects/"]').click();
+        await expect(page.getByText("أصدقاء الأرقام").first()).toBeVisible();
+      }
+    }
+  });
+  test("trial exercises cover every grade and subject without enrollment", async ({page}) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({width:375,height:812});
+    for (const grade of grades) {
+      await page.goto("/grades/" + grade.id + "?demo=1");
+      const panel = page.getByRole("tabpanel");
+      await expect(panel.locator('a[href^="/subjects/"]')).toHaveCount(subjects.length);
+      await page.getByRole("tab",{name:"لغات"}).click();
+      await expect(panel.locator('a[href^="/subjects/"]')).toHaveCount(subjects.length);
+      await expect(panel.locator('a[href^="/courses/"]')).toHaveCount(0);
+      for (const subject of subjects) {
+        await panel.locator('a[href^="/subjects/' + subject.id + '?"]').click();
+        await expect(page.getByRole("heading",{level:1})).toHaveText(subject.name);
+        await page.getByText("اعرض الإجابة").click();
+        await expect(page.locator("main details p")).toHaveText(/\S/);
+        await page.getByText("العودة لمواد",{exact:false}).click();
+        await expect(page.getByRole("tab",{name:"لغات"})).toHaveAttribute("aria-selected","true");
       }
     }
   });

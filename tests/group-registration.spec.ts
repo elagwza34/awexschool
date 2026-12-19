@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { sessionTest as test } from "./portal-fixtures";
 import { availableSeats } from "../src/features/enrollments/registration";
 
 test("expired reservations release seats, paid requests hold them, and members are counted once", () => {

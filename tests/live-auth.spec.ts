@@ -33,7 +33,10 @@ test("the Arabic login and signup flows are usable on mobile", async ({ page }) 
   await page.getByRole("button", { name: "إخفاء كلمة المرور" }).click();
   await expect(password).toHaveAttribute("type", "password");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
-  await page.getByRole("link", { name: "تسجيل جديد" }).click();
+  await Promise.all([
+    page.waitForURL(url => url.pathname === "/register"),
+    page.getByRole("link", { name: "تسجيل جديد" }).click(),
+  ]);
   const kind = page.getByLabel("نوع الحساب");
   await expect(kind).toBeVisible();
   await expect(kind.locator("option")).toHaveText(["اختر نوع الحساب", "طالب", "ولي أمر"]);

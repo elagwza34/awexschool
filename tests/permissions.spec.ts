@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { sessionTest as test } from "./portal-fixtures";
 import AxeBuilder from "@axe-core/playwright";
 
 test("delegated user creation saves a record and explains duplicate emails", async ({ page }) => {

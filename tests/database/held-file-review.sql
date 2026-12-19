@@ -1,0 +1,33 @@
+begin;
+\ir auto-group-setup.sql
+do $$ declare a uuid:=md5('admin')::uuid; b uuid:=md5('reviewer')::uuid; t uuid:=md5('teacher')::uuid;
+ g uuid:=md5('group')::uuid; k uuid; token uuid:=gen_random_uuid(); m uuid; file_key text:=t::text||'/'||token::text||'.pdf';
+begin
+ assert not has_function_privilege('authenticated','public.attest_held_file(uuid,uuid,text,text)','execute');
+ insert into public.chat_threads(kind,group_id) values('group',g) on conflict do nothing;
+ select id into strict k from public.chat_threads where group_id=g;
+ insert into storage.objects(bucket_id,name) values('portal-private',file_key);
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ assert submit_portal_file(k,token,'Exercise 12345678',file_key);
+ select id into strict m from liveschool_internal.held_messages where attachment=file_key;
+ assert not exists(select from public.chat_messages where id=m);
+ assert not liveschool_internal.portal_file_visible(file_key);
+ begin perform open_held_file(m,'Self');assert false;exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert authorize_chat_review(b,true,'Review duty');
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ begin perform open_held_file(m,'No context');assert false;exception when insufficient_privilege then null;end;
+ assert review_held_message(m,'Check exercise')='Exercise 12345678';
+ assert open_held_file(m,'Inspect document')=file_key;
+ begin perform review_held_message(m,'Unverified',true);assert false;exception when raise_exception then assert sqlerrm='review_scope_or_file_required';end;
+ assert not attest_held_file(m,b,'wrong',repeat('a',64));
+ assert attest_held_file(m,b,file_key,repeat('a',64));
+ assert not exists(select from public.chat_messages where id=m);
+ assert review_held_message(m,'Inspected document',true)='saved';
+ assert review_held_message(m,'Replay',true) is null;
+ assert exists(select from liveschool_internal.portal_files where message_id=m and name=file_key);
+ assert not liveschool_internal.portal_file_visible(file_key);
+ begin perform open_held_file(m,'After decision');assert false;exception when insufficient_privilege then null;end;
+end $$;
+rollback;
+select 'PASS private held attachment, audited access, independent attestation and single release';

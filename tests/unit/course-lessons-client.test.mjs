@@ -35,6 +35,8 @@ registerHooks({
     return nextLoad(url, context);
   },
   resolve(specifier, context, nextResolve) {
+    if (specifier === "@/features/catalog/lesson-material") return nextResolve(new URL("../../src/features/catalog/lesson-material.tsx", import.meta.url).href,context);
+    if (specifier === "./material-format") return nextResolve(new URL("../../src/features/catalog/material-format.ts", import.meta.url).href,context);
     if (specifier === "next/link") {
       return { url: "data:text/javascript,export default function Link({ children }) { return children; }", shortCircuit: true };
     }
@@ -106,6 +108,8 @@ function reset({ currentAccount = account("student"), allowed = true, accessErro
   globalThis.__lessonClient = {
     async rpc(name, args) {
       globalThis.__lessonEvents.push(["rpc", name, args]);
+      if(name==="lesson_materials") return {data:{},error:null};
+      if(name==="course_lesson_total") return {data:1,error:null};
       return { data: allowed, error: accessError };
     },
     from(table) {

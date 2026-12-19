@@ -1,0 +1,2174 @@
+import { startingSessions } from "./legacy-sessions";
+import { teacherNavigation as teacherSections } from "../src/features/auth/teacher-sections";
+import { createServer } from "node:http";
+import { expect, test } from "@playwright/test";
+
+import { catalog } from "./portal-catalog-fixture";
+import { calendarWeekStart, shiftCalendarDate } from "../src/dashboards/shared/calendar-data";
+let calendarStart:string|undefined;
+import { teachers } from "../src/features/catalog/mock-data";
+
+function publicTeacherId(slug:string) {
+  const index=teachers.findIndex(teacher=>teacher.id===slug);
+  if(index<0) throw Error("Unknown fixture teacher");
+  return "60000000-0000-4000-8000-"+String(index+1).padStart(12,"0");
+}
+const publicDirectory=teachers.map(teacher=>({
+  user_id:publicTeacherId(teacher.id),full_name:teacher.name,subject_id:teacher.subjectId,
+  qualification:teacher.title,experience_years:teacher.experience,bio:teacher.bio,
+  portrait_path:`/teachers/${teacher.id}.webp`,
+}));
+import { catalogJourneys } from "./catalog-journeys";
+
+const applicant = {
+  id: "11111111-1111-4111-8111-111111111111", email: "applicant@example.test",
+  email_confirmed_at: "2026-11-30T12:00:00Z", aud: "authenticated", role: "authenticated",
+  app_metadata: {}, user_metadata: {},
+};
+let portal: { role: string; active: boolean } | undefined;
+async function mockPortalEvents(page: import("@playwright/test").Page) {
+    const api="http://127.0.0.1:54321/rest/v1/";
+    for (const path of ["in_app_notifications**","rpc/messaging_thread_list","rpc/messaging_tickets","rpc/messaging_contact_list"]) {
+      await page.route(api+path,route=>route.fulfill({
+        json:[],
+        headers:path.startsWith("in_app_notifications")
+          ? {"content-range":"*/0","access-control-expose-headers":"content-range"} : {},
+      }));
+    }
+    await page.routeWebSocket("ws://127.0.0.1:54321/realtime/v1/websocket**",socket=>{
+      socket.onMessage(raw=>{
+        const [joinRef,ref,topic,event,payload]=JSON.parse(raw.toString());
+        const changes = event==="phx_join" ? payload.config?.postgres_changes ?? [] : [];
+        socket.send(JSON.stringify([joinRef,ref,topic,"phx_reply",{status:"ok",response:{
+          postgres_changes:changes.map((change:object,id:number)=>({...change,id}))
+        }}]));
+      });
+    });
+}
+let combinedFixture = false;
+let sessionBooking = false;
+let settledReceipt: Record<string,unknown> | undefined;
+const examId = "20000000-0000-4000-8000-000000000001";
+const attemptId = "20000000-0000-4000-8000-000000000002";
+const fixtureAttempt = {
+  id: attemptId, title: "اختبار تجريبي", instructions: "اختر الإجابة", submitted_at: null,
+  server_time: "2026-12-16T10:00:00Z", deadline: "2026-12-16T11:00:00Z",
+  questions: [{ number: 1, prompt: "اختر إجابة واحدة", kind: "single", options: ["خيار أول", "خيار ثان"], points: 1, sequence: null, response: null }],
+};
+const family = ["30000000-0000-4000-8000-000000000001", "30000000-0000-4000-8000-000000000002"]
+  .map((student_id, i) => ({ student_id, profiles: { display_name: "Learner " + (i + 1), status: "active" } }));
+let linked = family;
+let financeOrder: Record<string, unknown> | undefined;
+let statementUnavailable = false;
+let overviewFixture = false;
+let teachingFixture = false;
+let requiresFactor=false;
+let googleFixture = false;
+const googleUser = { ...applicant, identities: [{provider:"google",identity_data:{email:applicant.email,email_verified:true,full_name:"Test Applicant"}}] };
+const enrollmentFilters: string[] = [];
+let reportWindow: { p_from: string; p_until: string } | undefined;
+const rpcCalls: string[] = [];
+let bookingFixture = false;
+let refundFixture = false;
+let moderationFixture = false;
+type StaffFixture = {id:string; email:string; role?:string};
+let createdStaff: StaffFixture[]|undefined;
+type Homework = {
+  id: string; group_id: string; course_id: string; title: string; instructions: string;
+  due_on: string; archived_at: null; allow_late: boolean; service: string;
+};
+let homework: Homework | undefined;
+const assignmentActors = {
+  student: family[1].student_id, parent: "40000000-0000-4000-8000-000000000001",
+  admin: "40000000-0000-4000-8000-000000000002",
+};
+const dashboardActors = {
+  ...assignmentActors,
+  teacher: applicant.id,
+  manager: "40000000-0000-4000-8000-000000000003",
+  support: "40000000-0000-4000-8000-000000000004",
+  customer_service: "40000000-0000-4000-8000-000000000005",
+};
+let reviewNavigation = false;
+const privateUploads = new Map<string, Buffer>();
+const uploadedMessages: { id: string; mine: boolean; body: string; asset: string; created_at: string }[] = [];
+let attachmentSession = false;
+export function checkedFilePermission() {
+  return rpcCalls.includes("can_submit_file");
+}
+export async function openAttachmentThread(page: import("@playwright/test").Page) {
+  if (!fixtures.listening || portal?.role !== "student") throw Error("Expected isolated student");
+  attachmentSession = true;
+  rpcCalls.length = 0;
+  const api = "http://127.0.0.1:54321/rest/v1/rpc/";
+  await page.route(api + "messaging_thread_list", route => route.fulfill({
+    json: [{ id: examId, kind: "direct", title: "الإدارة", unread: 0 }],
+  }));
+  await page.route(api + "thread_files", route => {
+    const {p_thread} = route.request().postDataJSON();
+    return route.fulfill({json: p_thread === examId ? uploadedMessages : []});
+  });
+  await page.route(api + "mark_message_thread_read", route => route.fulfill({json: true}));
+  await page.route(api + "my_message_held", route => route.fulfill({json: false}));
+  // NextURL canonicalizes 127.0.0.1 to localhost. Use that browser origin for
+  // multipart uploads so the native Origin header matches the route URL.
+  const origin = "http://localhost:3101";
+  await signInFixture(page, origin);
+  await page.goto(origin + "/messages?thread=" + examId);
+}
+let sessionUser = applicant;
+const fixtures = createServer((request, response) => {
+  const { pathname: path, searchParams } = new URL(request.url ?? "/", "http://127.0.0.1");
+  if (attachmentSession && portal?.role === "student" && portal.active && path.startsWith("/storage/v1/object/")) {
+    const key = path.split("/portal-private/")[1];
+    if (!key?.startsWith(sessionUser.id + "/")) return void response.writeHead(403).end();
+    if (request.method === "POST" && request.headers.apikey === "liveschool-fixture-server-only") {
+      const parts: Buffer[] = [];
+      request.on("data", chunk => parts.push(chunk));
+      request.on("end", async () => {
+        const bytes = Buffer.concat(parts);
+        const type = request.headers["content-type"] ?? "";
+        if (type.startsWith("multipart/form-data")) {
+          const upload = await new Response(bytes, {headers: {"Content-Type":type}}).formData().catch(() => null);
+          const file = upload?.get("");
+          if (!(file instanceof File)) return void response.writeHead(400).end();
+          privateUploads.set(key, Buffer.from(await file.arrayBuffer()));
+        } else privateUploads.set(key, bytes);
+        response.writeHead(200, {"Content-Type":"application/json"}).end(JSON.stringify({Key:key}));
+      });
+    } else if (request.method === "GET" && path.includes("/authenticated/") &&
+        uploadedMessages.some(message => message.asset === key)) {
+      response.writeHead(200).end(privateUploads.get(key));
+    } else response.writeHead(403).end();
+    return;
+  }
+  if(createdStaff && portal?.role==="admin" && request.headers.apikey==="liveschool-fixture-server-only" &&
+    (path==="/auth/v1/admin/users" || path==="/rest/v1/rpc/assign_created_account_role")){
+    const directory=createdStaff;
+    response.setHeader("Content-Type","application/json");
+    if(request.method==="GET" && path==="/auth/v1/admin/users"){
+      response.end(JSON.stringify({users:directory.map(({id,email})=>({id,email}))}));
+      return;
+    }
+    if(request.method!=="POST"){response.writeHead(405).end();return;}
+    let json="";
+    request.on("data",chunk=>{json+=chunk;});
+    request.on("end",()=>{
+      const body=JSON.parse(json);
+      if(path==="/auth/v1/admin/users"){
+        if(directory.some(row=>row.email===body.email)){
+          response.writeHead(422).end(JSON.stringify({message:"Duplicate account"}));
+          return;
+        }
+        const entry={id:crypto.randomUUID(),email:body.email};
+        directory.push(entry);
+        response.end(JSON.stringify(entry));
+      }else{
+        const entry=directory.find(row=>row.id===body.account_id&&!row.role);
+        if(!entry||!["manager","support","customer_service"].includes(body.assigned_role)){
+          response.end("false");return;
+        }
+        entry.role=body.assigned_role;
+        response.end("true");
+      }
+    });
+    return;
+  }
+  const secondCourse = catalog["/rest/v1/courses"][1].id;
+  const responses: Record<string, unknown> = {
+    "/auth/v1/user": googleFixture?googleUser:sessionUser,
+    "/rest/v1/account_roles": portal ? [{ role_code: portal.role }] : [],
+    "/rest/v1/profiles": portal ? [{ user_id: sessionUser.id, created_at: "2026-12-01T08:00:00Z", display_name: "Fixture", status: portal.active ? "active" : "disabled" }] : [],
+    "/rest/v1/support_requests": [{
+      id: examId, created_at: "2026-12-01T08:00:00Z", title: "طلب مسند للتجربة", details: "متابعة", status: "new", contact_name: "QA",
+      contact_email: "staff@example.test", support_replies: [], escalated_manager_id: null,
+    }],
+    "/rest/v1/support_request_activity": [],
+    ...catalog,
+    "/rest/v1/teacher_profiles": portal ? [{ full_name: "QA Teacher", qualification: "Fixture", portrait_path: null }]
+      : publicDirectory.filter(t=>!searchParams.has("user_id")||searchParams.get("user_id")==="eq."+t.user_id),
+    "/rest/v1/course_editions": portal?.role === "admin" ? [{
+      id: examId, course_id: secondCourse, revision: 1, title: "مقرر تجريبي", state: "review",
+      description: "وصف المقرر", units: [{ title: "الأعداد", lessons: [{ title: "الجمع", body: "واحد زائد واحد" }] }],
+    }] : [],
+    "/rest/v1/learning_groups": [],
+    "/rest/v1/guardian_links": portal?.role === "parent" ? linked : [],
+    "/rest/v1/course_enrollments": family.map(({ student_id, profiles }, i) => ({
+      student_id, student: profiles, course_id: catalog["/rest/v1/courses"][i].id,
+      requester_id: applicant.id, status: "active",
+    })),
+  };
+  if (!portal && path === "/rest/v1/courses" && searchParams.has("slug")) {
+    const publishedPhysics = searchParams.get("slug") === "eq.physics-secondary-2"
+      && searchParams.get("status") === "eq.published";
+    responses[path] = publishedPhysics ? [{
+      ...catalog["/rest/v1/courses"][0],
+      id: examId, subject_id: "physics", subjects: { name: "الفيزياء" },
+      grade_id: "secondary-2", grades: { name: "الثاني الثانوي" },
+      title: "فيزياء", teacher_profiles: publicDirectory.find(t => t.user_id === publicTeacherId("khaled-ibrahim")),
+    }] : [];
+  }
+  if (sessionBooking && path.endsWith("/remedial_classes")) responses[path]=[{
+    id:examId,name:"فصل التجربة",status:"active",subject_id:"math",grade_id:"p2",
+    starts_on:"2026-12-01",ends_on:"2027-01-30",teacher_id:attemptId,capacity:10
+  }];
+  if (sessionBooking && path.endsWith("/remedial_memberships")) responses[path]=[{student_id:applicant.id,removed_at:null}];
+  if (teachingFixture && portal?.role === "teacher") {
+    const scoped = searchParams.get("teacher_id") === "eq." + applicant.id;
+    const course = {id: examId, title: "Direct math", description: ""};
+    if (path.endsWith("/courses")) {
+      const requested = searchParams.get("id");
+      responses[path] = scoped ? [course] : requested === "eq." + examId && searchParams.get("status") === "eq.published" ? [course] : [];
+    }
+    if (path.endsWith("/learning_groups")) responses[path] = scoped ? [{
+      id: examId, name: "Group A", active: true, capacity: 12, group_members: [{ count: 4 }],
+      course_id: attemptId, courses: { ...course, id: attemptId, title: "Shared math" },
+    }] : [];
+    if (path.endsWith("/learning_groups") && searchParams.has("id") && searchParams.get("id")!=="eq."+examId) responses[path]=[];
+    if (path.endsWith("/teacher_profile_changes")) responses[path]=[];
+    if (path.endsWith("/course_enrollments") && request.method === "HEAD") {
+      enrollmentFilters.push(searchParams.get("course_id") ?? "");
+      response.writeHead(200, { "Content-Range": "*/1" });
+      response.end();
+      return;
+    }
+    if (path.endsWith("/remedial_classes")) responses[path] = [];
+    if (path.endsWith("/session_roster_snapshots")) responses[path] = [{ session_id: examId }];
+    if (path.endsWith("/session_roster_entries")) responses[path] = [{student_id: family[0].student_id, display_name: "Student A"}];
+    if (path.endsWith("/session_attendance")) responses[path] = [];
+    if (path.endsWith("/group_members")) responses[path] = [{group_id:examId,student_id:family[0].student_id, learning_groups:{course_id:attemptId}}];
+    if (path.endsWith("/course_assignments")) responses[path] = [{id:examId,course_id:attemptId,title:"Group task",instructions:"Practice",due_on:null,archived_at:null}];
+    if (path.endsWith("/course_assignment_submissions")) responses[path] = family.map(({student_id}, index) => ({
+      assignment_id:examId, student_id, response:index ? "Other submission" : "Scoped submission", feedback:null, profiles:{display_name:"Student"},
+    }));
+    if (path.endsWith("/class_sessions") && scoped) {
+      const calendar = searchParams.has("starts_at");
+      const next = searchParams.get("starts_at")?.startsWith("gte.2026-12-18");
+      const start = calendar ? Date.parse(next ? "2026-12-20T10:00Z" : "2026-12-17T10:00Z") : Date.now() - 60000;
+      const lesson = {
+        id: examId, teacher_id: applicant.id, starts_at: new Date(start).toISOString(),
+        ends_at: new Date(start + 3600000).toISOString(), status: calendar ? "completed" : "scheduled",
+        title: next ? "Next week" : "Algebra", learning_groups: null,
+        remedial_class_id: attemptId, remedial_classes: { name: "Review group" },
+      };
+      responses[path] = [lesson, { ...lesson, teacher_id: "other", title: "Unrelated" }];
+    }
+    if (path.endsWith("/teacher_earnings") && searchParams.get("class_sessions.teacher_id") === "eq." + applicant.id) responses[path] = [];
+  }
+  if (portal?.role === "parent") {
+    if (searchParams.get("role_code") === "eq.student") {
+      responses["/rest/v1/account_roles"] = linked.map(({ student_id }) => ({ user_id: student_id }));
+    }
+    if (searchParams.has("student_id")) {
+      const selected = searchParams.get("student_id") === "in.(" + family[1].student_id + ")";
+      responses["/rest/v1/group_members"] = selected ? [{ group_id: attemptId }] : [];
+      responses["/rest/v1/session_attendance"] = selected ? [{
+        student_id: family[1].student_id, profiles: family[1].profiles, session_id: examId, status: "present",
+        class_sessions: { title: "Attendance two", starts_at: "2026-12-16T10:00:00Z" },
+      }] : [];
+      responses["/rest/v1/course_enrollments"] = selected ? [{ course_id: secondCourse }] : [];
+      responses["/rest/v1/course_assignment_submissions"] = selected ? [{
+        student_id: family[1].student_id, assignment_id: examId, profiles: family[1].profiles,
+        response: "Private answer", feedback: "Reviewed learner two",
+      }] : [];
+    }
+    const start = Date.now();
+    responses["/rest/v1/class_sessions"] = searchParams.getAll("group_id").includes("in.(" + attemptId + ")") ? [{
+      id: examId, title: "Schedule two", status: "scheduled", learning_groups: { name: "Group two" },
+      starts_at: new Date(start).toISOString(), ends_at: new Date(start + 3600000).toISOString(),
+    }] : [];
+    responses["/rest/v1/course_assignments"] = searchParams.get("course_id") === "in.(" + secondCourse + ")"
+      ? [{ id: examId, course_id: secondCourse, title: "Assignment two", instructions: "Read", archived_at: null, due_on: null }] : [];
+  }
+  if (portal?.role === "admin" && path === "/rest/v1/profiles" && searchParams.get("select")?.includes("teacher_profiles!inner")) {
+    responses[path] = [{ user_id: examId, teacher_profiles: { full_name: "QA Teacher" }, account_roles: [{ role_code: "teacher" }] }];
+  }
+  if (overviewFixture && portal?.role === "admin") {
+    const review = path === "/rest/v1/courses" && searchParams.get("status") === "eq.review";
+    if (request.method === "HEAD") {
+      const unread = path.endsWith("/in_app_notifications") &&
+        searchParams.get("recipient_id") === "eq." + applicant.id && searchParams.get("read_at") === "is.null";
+      const seats = path.endsWith("/group_join_requests") &&
+        searchParams.get("or")?.startsWith("(status.eq.paid,and(status.eq.reserved,expires_at.gt.");
+      const future = path.endsWith("/class_sessions") && searchParams.get("status") === "eq.scheduled" &&
+        searchParams.get("starts_at")?.startsWith("gte.");
+      response.writeHead(200, { "Content-Range": "*/" + (unread ? 17 : review ? 13 : seats ? 3 : future ? 6 : 0) });
+      response.end();
+      return;
+    }
+    if (review) {
+      const offset = Number(searchParams.get("offset"));
+      response.setHeader("Content-Range", offset + "-" + Math.min(offset + 11, 12) + "/13");
+      responses[path] = Array.from({ length: offset ? 1 : 12 }, (_, i) =>
+        ({ id: String(offset+i), title: "Review " + (offset+i+1), track: "languages" }));
+    }
+    if (path.endsWith("/in_app_notifications")) responses[path] = [];
+    if (path.endsWith("/group_payments")) {
+      responses[path] = [{ amount_minor: 9900 }];
+      response.setHeader("Content-Range", "0-0/2");
+    }
+  }
+  if(googleFixture && path==="/auth/v1/token"){
+    const encode=(data:unknown)=>Buffer.from(JSON.stringify(data)).toString("base64url");
+    const token=encode({alg:"HS256",typ:"JWT"})+"."+encode({sub:applicant.id,exp:Math.floor(Date.now()/1000)+3600,aud:"authenticated"})+".Zml4dHVyZQ";
+    response.writeHead(200,{"Content-Type":"application/json"});
+    response.end(JSON.stringify({user:googleUser,expires_in:3600,access_token:token,token_type:"bearer",refresh_token:"local-only",provider_token:"never-persist-this-fixture"}));
+    return;
+  }
+  if(googleFixture && path==="/rest/v1/rpc/google_account_state"){
+    response.writeHead(200,{"Content-Type":"application/json"});
+    response.end(JSON.stringify("incomplete"));
+    return;
+  }
+  if(googleFixture && path==="/auth/v1/logout"){response.writeHead(204);response.end();return;}
+  if(requiresFactor&&path==="/rest/v1/account_roles"){
+    response.writeHead(403,{"Content-Type":"application/json"});
+    response.end(JSON.stringify({code:"42501",message:"teacher_mfa_required"}));
+    return;
+  }
+  if(calendarStart!==undefined && portal?.role==="student"){
+    if(path==="/rest/v1/group_members") responses[path]=searchParams.get("student_id")==="in.("+applicant.id+")"?[{group_id:attemptId},{group_id:examId}]:[];
+    if(path==="/rest/v1/class_sessions" && searchParams.getAll("group_id").includes("in.("+attemptId+","+examId+")")){
+      const from=searchParams.get("ends_at")?.replace(/^gt\./,"");
+      if(from){
+        const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Africa/Cairo"}).format(new Date(from));
+        // Pick three future days inside one Cairo week and the rolling seven-day window.
+        const first=shiftCalendarDate(today,1);
+        calendarStart=calendarWeekStart(first)===calendarWeekStart(shiftCalendarDate(first,2))
+          ?first:shiftCalendarDate(calendarWeekStart(first),7);
+        responses[path]=[examId,attemptId,applicant.id].map((id,index)=>{
+          const date=shiftCalendarDate(calendarStart!,index);
+          return {id,group_id:index===1?examId:attemptId,title:["فكرة جديدة في الرياضيات","القراءة وبناء المعنى","درس ثالث"][index],
+            starts_at:date+"T10:00:00Z",ends_at:date+"T11:00:00Z",
+            status:"scheduled",learning_groups:{name:"مجموعة 1"},teacher_profiles:{full_name:"أ. أحمد حسن"}};
+        });
+      }
+    }
+  }
+  if (reviewNavigation && portal?.role === "teacher" && path.endsWith("/course_editions") &&
+      searchParams.get("author_id") === "eq." + applicant.id) {
+    responses[path] = [examId, attemptId].map((id, index) => ({
+      id, course_id: id, title: "Course " + index, revision: 1, state: "review",
+      description: "Preview " + index, units: [{title: "Unit", lessons: [{title: "Lesson " + index, body: "Body"}]}],
+    }));
+  }
+  if (homework && portal) {
+    const learner = searchParams.get("student_id");
+    const authorized = learner === "in.(" + assignmentActors.student + ")" || learner === "eq." + assignmentActors.student;
+    if (path.endsWith("/course_enrollments")) responses[path] = authorized ? [{ course_id: homework.course_id }] : [];
+    if (path.endsWith("/group_members")) responses[path] = authorized
+      ? [{ group_id: homework.group_id, learning_groups: { course_id: homework.course_id, active: true } }] : [];
+    if (path.endsWith("/course_assignments")) responses[path] = portal.role === "admin" ||
+      searchParams.get("course_id") === "in.(" + homework.course_id + ")" ? [homework] : [];
+    if (path.endsWith("/course_assignment_submissions")) responses[path] = [];
+  }
+  if (request.method === "GET" && Object.hasOwn(responses, path)) {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify(responses[path]));
+  } else if (portal?.active && request.method === "POST" && path.startsWith("/rest/v1/rpc/") &&
+      path !== "/rest/v1/rpc/is_current_teacher_applicant") {
+    const action = path.split("/").at(-1)!;
+    rpcCalls.push(action);
+    const responses: Record<string, unknown> = {
+      exam_available: [{ id: examId, title: fixtureAttempt.title, opens_at: fixtureAttempt.server_time,
+        closes_at: fixtureAttempt.deadline, duration_seconds: 1800, can_start: true }],
+      exam_attempt_history: [], exam_results: [{ attempt: attemptId, student_name: "QA", score: 1,
+        maximum: 2, title: "نتيجة منشورة", passed: true, effective: true, details: [] }],
+      exam_author_scopes: teachingFixture && portal?.role==="teacher"
+        ? [{course:attemptId, group_id:examId, title:"مجموعة التقييم"}] : [],
+      exam_staff_versions: [], exam_reports: [], exam_bank: [],
+      service_escalation_targets: [], finance_learning_access: true,
+      finance_catalog: {
+        subscriptions: portal.role === "student" ? [{ title: "دعم الرياضيات", kind: "remedial", state: "active", starts_at: "2026-12-01", ends_at: "2026-12-31" }] : [],
+        students: portal.role === "parent" ? linked.map(child => ({ id: child.student_id, name: child.profiles.display_name }))
+          : [{ id: applicant.id, name: "Student" }],
+        offers: [{ id: examId, title: "Monthly plan", course_title: "Math", price_minor: "12000", duration_days: 30 }],
+        methods: [{ id: examId, label: "Bank", instructions: "Test only", kind: "bank" }],
+      },
+      finance_my_orders: [{ id: attemptId, title: "Current order", price_minor: 12000, discount_minor: 1000,
+        payable_minor: 11000, payment_state: "none", subscription_state: "pending_payment", ends_at: null }],
+      finance_staff_queue: [],
+      teacher_workspace: portal.role==="teacher" && portal.active ? {
+        summary:{students:2,groups:1,classes:0,grading:0,exams:0,present:2,late:1,absent:1},
+        groups:[{id:examId,name:"مجموعة التجربة",course_title:"رياضيات التجربة",member_count:2,capacity:10,
+          weekday:2,starts_at_local:"14:30:00",timezone:"Africa/Cairo"}],classes:[],tasks:homework?[homework]:[],exams:[],sessions:[],
+        courses:[{id:attemptId,title:"رياضيات التجربة",status:"published"}],
+      } : null,
+      teacher_hours: [],
+      teacher_edition_grades: ["primary-4"],
+      specialization_history:[],production_history:[],destination_history:[],
+      remedial_evaluations:teachingFixture&&portal.role==="teacher"?[
+        {id:examId,title:"قياس الرياضيات",student:attemptId,name:"متعلم تجريبي",initial:null,final:null,difference:null,versions:null}
+      ]:[],
+      teacher_fixed_agreements: [],
+      teacher_work_summary: { students:4, groups:1, classes:1, grading:1, exams:0, present:6, late:1, absent:1 },
+      teacher_earning_entries: [{id:examId,course:"Math",group:"Group A",session:null,amount:"12000",approved:"2026-12-14",paid:null,reserved:null,payout:null}],
+      finance_teacher_statement: [
+        { id: examId, course_title: "Math", status: "approved", amount_minor: "12000", payout_minor: null },
+        { id: attemptId, course_title: "Art", status: "pending", amount_minor: "1500", payout_minor: null },
+      ],
+      read_lesson_progress: family.map(({ student_id, profiles }, i) => ({
+        student_id, student_name: profiles.display_name, course_title: "Progress " + (i + 1),
+        course_id: catalog["/rest/v1/courses"][i].id, total_lessons: 4, completed_lessons: i,
+      })),
+    };
+    let body = "";
+    request.on("data", chunk => { body += chunk; });
+    request.on("end", () => {
+      const args = JSON.parse(body || "{}");
+      if (attachmentSession && portal?.role === "student" && args.p_thread === examId) {
+        if (action === "can_submit_file") responses[action] = true;
+        if (action === "submit_portal_file" && privateUploads.has(args.p_name) && args.p_body === "مرفق") {
+          uploadedMessages.unshift({id:args.p_request, mine:true, body:args.p_body, asset:args.p_name, created_at:new Date().toISOString()});
+          responses[action] = true;
+        }
+      }
+      if (reviewNavigation && portal?.role === "teacher") {
+        if (action === "teacher_workspace") {
+          const ws = responses[action] as { tasks: unknown[] };
+          ws.tasks = [{ id: examId, title: "Review task", service: "group", due_on: "2099-11-18" }];
+        }
+        if (action === "teacher_homework_responses" && args.p_task === examId) responses[action] = [];
+      }
+      if (action === "publish_group_homework" && portal?.role === "teacher" && portal.active &&
+          args.p_group === examId && args.p_title && args.p_instructions && args.p_due && !homework) {
+        homework = {
+          id: attemptId, course_id: secondCourse, group_id: examId, title: args.p_title,
+          instructions: args.p_instructions, due_on: args.p_due, archived_at: null,
+          allow_late: args.p_late, service: "group",
+        };
+        responses[action] = homework.id;
+      }
+      if (sessionBooking && args.p_class===examId) {
+        responses.remedial_booking_options={offer:attemptId,unit:"2500",sessions:[
+          {id:examId,title:"الحصة الأولى",starts:"2027-01-02T10:00:00Z"},
+          {id:attemptId,title:"الحصة الثانية",starts:"2027-01-03T10:00:00Z"}
+        ]};
+        if(action==="book_remedial_sessions" && args.p_offer===attemptId && args.p_sessions.join(",")===[examId,attemptId].join(",")) {
+          responses[action]=args.p_request;
+        }
+      }
+      if (combinedFixture) {
+        responses.finance_staff_queue=[{claim:examId,order_id:attemptId,title:"حجز العلوم والجبر",
+          payment_state:"under_review",payable_minor:"300",method:"Bank",reference_code:"RECEIPT"}];
+        if (action==="finance_settle_payment") {
+          settledReceipt=args;
+          responses[action]=true;
+        }
+        const ids = [examId, attemptId];
+        responses.group_allocation_queue={capacity:10,orders:ids.map((id,i)=>({
+          id,booking:family[0].student_id,student:"طالب التجربة",teacher:"مدرس "+i,title:["العلوم","الجبر"][i],
+          group:"فصل "+i,day:i+1,time:"10:00",amount:String(100*(i+1))
+        }))};
+        if(action==="review_paid_booking" && args.p_booking===family[0].student_id &&
+            Object.keys(args.p_slots).length===2 && args.p_slots[examId].day===3 &&
+            args.p_slots[examId].time==="14:00" && args.p_slots[attemptId].day===4 &&
+            args.p_slots[attemptId].time==="16:00") responses[action]=true;
+        responses.finance_my_orders = ids.map((id, i) => ({
+          id, title: ["العلوم التطبيقية", "الجبر التطبيقي"][i], price_minor: 100 * (i+1), discount_minor: 0,
+          payable_minor: 100 * (i+1), payment_state: "none", subscription_state: "pending_payment", ends_at: null
+        }));
+        responses.booking_payment_summary = ids.map(order_id => ({
+          order_id, booking: family[0].student_id, first_paid_item: examId, total_minor: "300", items: 2
+        }));
+      }
+      if (moderationFixture && action === "chat_review_queue") {
+        responses[action] = [{id:examId, created:"2026-12-18T09:00:00Z",has_file:false}];
+      }
+      if (moderationFixture && action === "review_held_message" && args.p_id === examId && args.p_reason) {
+        responses[action] = args.p_allow===null ? "تمرين مراجعة تجريبي" : "saved";
+      }
+      if (refundFixture && action === "refund_items") {
+        responses[action] = [{ claim: examId, order_id: attemptId, title: "بند تجريبي",
+          payer: true, remaining: "300", items: [{id:attemptId,state:"rejected",amount:"10",response:"يتطلب إثباتًا"}] }];
+      }
+      if (refundFixture && action === "finance_request_refund" && args.p_claim === examId &&
+          args.p_minor === "120" && args.p_reason === "موعد بديل" && args.p_request) responses[action] = attemptId;
+      if (bookingFixture && action === "term_catalog") {
+        responses[action] = [{ id: attemptId, label: "Autumn", stage: "primary", grade: "p2",
+          track: "arabic", term: "T1", items: [{ offer: examId, title: "رياضيات تجريبية", base: "12000" }] }];
+      }
+      if (bookingFixture && args.p_kind === "single" && args.p_package === attemptId &&
+          args.p_offers?.length === 1 && args.p_offers[0] === examId) {
+        if (action === "quote_term") responses[action] = {
+          lines: [{ offer: examId, amount: "6000", r: 1, n: 2 }], total: "6000"
+        };
+        if (action === "accept_term" && args.p_quote?.total === "6000" &&
+            /^[a-f0-9-]{36}$/.test(args.p_request)) responses[action] = attemptId;
+      }
+      if (action === "teacher_service_report" && args.p_group===examId && !args.p_class)
+        responses[action]=[{id:family[0].student_id,name:"Assigned learner",eligible:4,present:1,late:1,absent:1,due:3,submitted:2}];
+      if (action === "teacher_assignment_write" && args.p_group===examId && args.p_action==="create" && !args.p_id) responses[action]=attemptId;
+      if (action === "submit_teacher_profile" && args.p_qualification==="Teacher degree" && !args.p_teacher) responses[action]=attemptId;
+      if (action === "finance_period_preview" && portal?.role === "admin")
+        responses[action] = { closed: false, closing_due: "350", collections: "1000", count: 3, ledger: "fixture" };
+      if (action === "finance_close_period" && portal?.role === "admin" &&
+          args.p_expected?.ledger === "fixture" && args.p_reason === "مطابقة") responses[action] = examId;
+      if (action === "selected_exam_results" && args.p_student === family[1].student_id)
+        responses[action] = responses.exam_results;
+      if (action === "save_course_edition" && args.p_submit && args.p_units[0]?.lessons[0]?.body === "واحد زائد واحد" &&
+          !("p_minor" in args) && !("p_teacher" in args)) responses[action] = examId;
+      if (action === "decide_course_edition" && args.p_action === "approve" && args.p_reason === "تمت المراجعة") responses[action] = true;
+      if (overviewFixture && action === "reporting_activity") {
+        reportWindow = args;
+        responses[action] = [
+          { day: "2026-12-15", metric: "finance_net_collections", amount: "12345" },
+          { day: "2026-12-16", metric: "finance_net_collections", amount: "-100" },
+          { day: "2026-12-15", metric: "teacher_applications_pending", amount: "4" },
+        ];
+      }
+      if (["finance_teacher_statement","teacher_earning_entries"].includes(action) && statementUnavailable) {
+        response.writeHead(503, { "Content-Type": "application/json" });
+        response.end(JSON.stringify({ message: "Fixture unavailable" }));
+        return;
+      }
+      if (action === "finance_place_order" && portal?.role === "parent" &&
+          linked.some(child => child.student_id === args.p_student)) {
+        financeOrder = args;
+        responses.finance_place_order = attemptId;
+      }
+      if (action === "exam_begin" && args.p_exam === examId) responses.exam_begin = attemptId;
+      if (action === "exam_attempt_view") responses.exam_attempt_view = args.p_attempt === attemptId ? fixtureAttempt : null;
+      response.writeHead(Object.hasOwn(responses, action) ? 200 : 404, { "Content-Type": "application/json" });
+      response.end(JSON.stringify(responses[action] ?? null));
+    });
+  } else if (request.method === "POST" && path === "/rest/v1/rpc/is_current_teacher_applicant") {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify(!portal));
+  } else {
+    response.writeHead(404, { "Content-Type": "application/json" });
+    response.end("{}");
+  }
+});
+
+async function signInFixture(page: import("@playwright/test").Page, baseURL: string) {
+  if (attachmentSession && baseURL === "http://localhost:3101") {
+    expect(fixtures.listening).toBe(true);
+    expect(portal?.role).toBe("student");
+  } else expect(baseURL).toBe("http://127.0.0.1:3101");
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: sessionUser.id, exp: expires, aud: "authenticated" })}.fixture`;
+  await page.context().addCookies([{
+    name: "sb-127-auth-token",
+    value: `base64-${encode({ access_token: token, refresh_token: "fixture", expires_at: expires, user: sessionUser })}`,
+    url: baseURL!, httpOnly: true,
+  }]);
+}
+
+export function registerGuestTests() {
+test.skip(({ baseURL }) => baseURL !== "http://127.0.0.1:3101", "Requires the dedicated loopback guest preview");
+
+for (const [path,name,width] of [["/login","login",1440],["/register","register",390],["/teachers/apply","teacher",390],["/login?lang=en","login-en",390]] as const){
+  test("Google entry "+name,async({page})=>{
+    await page.setViewportSize({width,height:900});
+    await page.goto(path);
+    const button=page.getByRole("button",{name:name==="login-en"?"Continue with Google":"المتابعة باستخدام Google"});
+    await expect(button).toBeVisible();
+    await expect(button.locator("..")).toHaveAttribute("dir",name==="login-en"?"ltr":"rtl");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.evaluate(()=>document.fonts.ready);
+    await page.screenshot({path:"docs/google-auth/"+name+".png",fullPage:true});
+  });
+}
+
+test("Public policies open before Google registration", async ({page}) => {
+  await page.setViewportSize({width: 360, height: 800});
+  await page.goto("/register");
+  for (const [path, title] of [["/terms", "شروط الاستخدام"], ["/privacy", "سياسة الخصوصية"]] as const) {
+    await expect(page.locator(`a[href="${path}"]`).first()).toBeVisible();
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", {level: 1, name: title})).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await page.goBack();
+  }
+});
+
+test("Google PKCE cancellation, missing state and external destination rejection",async({page,baseURL})=>{
+  await page.route("http://127.0.0.1:54321/auth/v1/authorize**",route=>route.fulfill({status:302,headers:{location:baseURL+"/account/google/callback?error=access_denied"}}));
+  await page.goto("/login");
+  await page.getByRole("button",{name:"المتابعة باستخدام Google"}).click();
+  await expect(page.getByText("تم إلغاء تسجيل الدخول.")).toBeVisible();
+  await page.goto("/account/google/callback?code=invalid&next=https://example.test");
+  await expect(page).toHaveURL(baseURL+"/login?message=google-error");
+});
+
+test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, persists only Supabase session and logs out",async({page,baseURL})=>{
+  googleFixture=true;
+  try{
+    await page.route("http://127.0.0.1:54321/auth/v1/authorize**",route=>{
+      const url=new URL(route.request().url());
+      expect(url.searchParams.get("prompt")).toBe("select_account");
+      expect(url.searchParams.get("provider")).toBe("google");
+      expect(url.searchParams.get("code_challenge")).toBeTruthy();
+      expect(url.searchParams.get("redirect_to")).toBe(baseURL+"/account/google/callback");
+      return route.fulfill({status:302,headers:{location:baseURL+"/account/google/callback?code=local-fixture"}});
+    });
+    await page.goto("/teachers/apply");
+    await page.getByRole("button",{name:"المتابعة باستخدام Google"}).click();
+    await expect(page.locator("select[name=kind]")).toHaveValue("teacher_applicant");
+    await expect(page.locator("input[name=name]")).toHaveValue("Test Applicant");
+    await page.reload();
+    await expect(page.getByText(applicant.email,{exact:true}).first()).toBeVisible();
+    const cookies=await page.context().cookies();
+    const session=cookies.find(c=>c.name==="sb-127-auth-token");
+    expect(session).toBeTruthy();
+    expect(Buffer.from(session!.value.slice(7),"base64url").toString()).not.toContain("never-persist-this-fixture");
+    expect(cookies.some(c=>c.name==="liveschool-google-pkce")).toBe(false);
+    await page.getByRole("button",{name:"تسجيل الخروج"}).click();
+    await expect.poll(async()=> (await page.context().cookies()).some(c=>c.name==="sb-127-auth-token")).toBe(false);
+  } finally {googleFixture=false;}
+});
+
+test.beforeAll(async () => {
+  await new Promise<void>((resolve, reject) => {
+    fixtures.once("error", reject);
+    fixtures.listen(54321, "127.0.0.1", resolve);
+  });
+});
+
+test.afterAll(async () => {
+  if (fixtures.listening) await new Promise<void>((resolve, reject) => {
+    fixtures.close((error) => error ? reject(error) : resolve());
+  });
+});
+
+for (const width of [375, 768, 1440]) {
+  test(`guest applicant signup renders without CAPTCHA at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const response = await page.goto("/teachers/apply");
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveURL(/\/teachers\/apply$/);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.getByRole("heading", { name: "انضم كمدرس" })).toBeVisible();
+    await expect(page.getByLabel("البريد الإلكتروني")).toHaveJSProperty("required", true);
+    await expect(page.getByRole("button", { name: "إنشاء حساب متقدم وتأكيد البريد" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "إرسال طلب الانضمام" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "تسجيل الدخول", exact: true }).last()).toHaveAttribute("href", "/login?next=%2Fteachers%2Fapply");
+    await expect(page.locator('input[name="captchaToken"], script[src*="turnstile"]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+test("confirmed roleless applicants reach the application even when profile RLS hides the row", async ({ page, baseURL }) => {
+  await signInFixture(page, baseURL!);
+  await page.goto("/teachers/apply");
+  await expect(page.getByRole("button", { name: "إرسال طلب الانضمام" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "إنشاء حساب متقدم وتأكيد البريد" })).toHaveCount(0);
+  await expect(page.locator("main input[name=email]")).toHaveCount(0);
+  await expect(page.locator('input[name="captchaToken"], script[src*="turnstile"]')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "تسجيل الخروج" })).toBeVisible();
+});
+
+test("teacher application tracking retains its Turnstile action", async ({ page }) => {
+  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: `window.turnstile = {
+        render(container, options) {
+          container.dataset.fixtureAction = options.action;
+          return "tracking-widget";
+        },
+        remove() {}
+      };`,
+    }));
+  await page.goto("/teachers/track");
+  await expect(page.locator('[data-fixture-action="teacher_track"]')).toHaveCount(1);
+  await expect(page.locator('input[name="captchaToken"]')).toHaveValue("");
+});
+
+
+for (const role of ["admin", "manager", "teacher", "student", "parent", "customer_service", "support"]) {
+  test(`isolated portal boundary for ${role} including suspension`, async ({ page, baseURL }) => {
+    const own = "/" + role.replace("_", "-");
+    const denied = role === "admin" ? "/customer-service" : "/admin";
+    portal = { role, active: true };
+    try {
+      await signInFixture(page, baseURL!);
+      await page.goto(own);
+      await expect(page).toHaveURL(url => url.pathname === own);
+      await expect(page.locator("main")).toBeVisible();
+      const navigation = page.getByRole("navigation", { name: /أقسام الإدارة|أقسام لوحة التحكم/ });
+      await expect(navigation.first()).toBeVisible();
+      if (role === "teacher") await expect(page.getByRole("heading", { name: "لوحة المدرس" })).toBeVisible();
+      await expect(page).toHaveURL(url => url.pathname === own);
+      const target = ["parent", "student"].includes(role) ? "/exams"
+        : ["admin", "manager"].includes(role) ? "/exam-management" : null;
+      const examLinks = page.locator('nav a[href="/exams"], nav a[href="/exam-management"]');
+      if (target) {
+        await expect(examLinks.first()).toHaveAttribute("href", target);
+      } else {
+        await expect(examLinks).toHaveCount(0);
+      }
+      for (const width of [375, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+        await expect(page.locator("main")).toHaveCount(1);
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        if (process.env.LIVESCHOOL_CAPTURE_ROLES === "1") {
+          await page.evaluate(() => document.fonts.ready);
+          await page.screenshot({
+            path: `docs/teacher-dashboard-v2/screenshots/v21/${role}-${width}.png`,
+            animations: "disabled", fullPage: true,
+          });
+        }
+      }
+      await page.goto(denied);
+      await expect(page).toHaveURL(url => url.pathname === "/account" ||
+        (url.pathname === "/" && url.searchParams.get("message") === "denied"));
+      portal.active = false;
+      await page.goto(own);
+      await expect(page).toHaveURL(url => ["/", "/login"].includes(url.pathname));
+      await expect(navigation).toHaveCount(0);
+    } finally {
+      portal = undefined;
+    }
+  });
+}
+
+test("guest attendance deep links preserve valid session IDs only", async ({ request }) => {
+  const path = "/admin/attendance/sessions/11111111-1111-4111-8111-111111111111";
+  const result = await request.get(path, { maxRedirects: 0 });
+  expect(result.status()).toBe(307);
+  const url = new URL(result.headers().location!, result.url());
+  expect(url.pathname).toBe("/login");
+  expect(url.searchParams.get("next")).toBe(path);
+  const invalid = await request.get("/admin/attendance/sessions/invalid", { maxRedirects: 0 });
+  expect(invalid.status()).toBe(307);
+  expect(invalid.headers().location).toContain("section-unavailable");
+});
+
+test("contact page presents readable Arabic channel instructions", async ({ page }) => {
+  await page.goto("/contact");
+  await expect(page.getByText("تواصل مع فريق LiveSchool عبر قنواتنا الرسمية.")).toBeVisible();
+});
+
+test.describe("seeded hierarchy", catalogJourneys);
+
+for (const role of ["admin", "manager", "teacher", "parent", "student", "customer_service", "support"]) {
+  test("exam navigation and scoped reads for " + role, async ({ page, baseURL }) => {
+    portal = { role, active: true };
+    rpcCalls.length = 0;
+    try {
+      await signInFixture(page, baseURL!);
+      await page.goto("/exams");
+      if (["customer_service", "support"].includes(role)) {
+        await expect(page).toHaveURL(url => url.pathname === "/" && url.searchParams.get("message") === "denied");
+        expect(rpcCalls.filter(name => name.startsWith("exam_"))).toEqual([]);
+      } else if (role==="teacher") {
+        await expect(page).toHaveURL("/teacher/assignments");
+        await expect(page.getByRole("heading",{name:"الاختبارات والواجبات"})).toBeVisible();
+        expect(rpcCalls).toContain("teacher_workspace");
+        expect(rpcCalls.filter(name=>name.startsWith("exam_"))).toEqual([]);
+      } else if (["manager", "admin"].includes(role)) {
+        await expect(page).toHaveURL(url => url.pathname === "/exam-management");
+        await expect(page.getByRole("heading", { name: "إدارة الاختبارات والتقارير" })).toBeVisible();
+        expect(rpcCalls).toContain("exam_reports");
+        expect(rpcCalls.includes("exam_author_scopes")).toBe(role !== "manager");
+      } else {
+        await expect(page.getByText(/نتيجة منشورة/)).toBeVisible();
+        expect(rpcCalls).toContain("exam_results");
+        expect(rpcCalls.includes("exam_available")).toBe(role === "student");
+        expect(rpcCalls.includes("exam_attempt_history")).toBe(role === "student");
+      }
+      if (role !== "student") {
+        await page.goto("/exams/" + attemptId);
+        await expect(page.getByText("اختر إجابة واحدة")).toHaveCount(0);
+        expect(rpcCalls).not.toContain("exam_attempt_view");
+        expect(rpcCalls).not.toContain("exam_begin");
+        return;
+      }
+      await page.getByRole("button", { name: "بدء الاختبار أو استئنافه" }).click();
+      await expect(page).toHaveURL(url => url.pathname === "/exams/" + attemptId);
+      await expect(page.getByRole("radio", { name: "خيار أول" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "العودة إلى الاختبارات والنتائج" })).toHaveAttribute("href", "/exams");
+      expect(rpcCalls).toContain("exam_begin");
+      expect(rpcCalls).toContain("exam_attempt_view");
+      let allowSave = false;
+      const writes: string[] = [];
+      await page.route("http://127.0.0.1:54321/rest/v1/rpc/exam_*", async route => {
+        const request = route.request();
+        const name = new URL(request.url()).pathname.split("/").at(-1)!;
+        if (name === "exam_attempt_view") return route.fulfill({ json: fixtureAttempt });
+        expect(request.postDataJSON().p_attempt).toBe(attemptId);
+        writes.push(name);
+        if (name === "exam_save_answer") {
+          expect(request.postDataJSON().p_response).toEqual([0]);
+          return route.fulfill({ json: allowSave });
+        }
+        return route.fulfill({ json: "2026-12-16T10:02:00Z" });
+      });
+      await page.getByRole("radio", { name: "خيار أول" }).check();
+      const submit = page.getByRole("button", { name: "تسليم نهائي" });
+      await submit.click();
+      await expect(page.getByText(/تعذّر حفظ بعض الإجابات/)).toBeVisible();
+      await expect(submit).toBeEnabled();
+      expect(writes).toContain("exam_save_answer");
+      expect(writes).not.toContain("exam_submit");
+      allowSave = true;
+      await submit.click();
+      await expect(page.getByText("تم تسليم الاختبار.")).toBeVisible();
+      expect(writes.at(-1)).toBe("exam_submit");
+      expect(writes.filter(name => name === "exam_submit")).toHaveLength(1);
+      await page.goto("/exams/" + examId);
+      await expect(page.getByText("اختر إجابة واحدة")).toHaveCount(0);
+    } finally {
+      portal = undefined;
+    }
+  });
+}
+
+test("service pages deny a student before reading the queue, then allow assigned service work", async ({ page, baseURL }) => {
+  const pages = ["/customer-service", "/customer-service/requests", "/customer-service/activity", "/customer-service/remedial-classes"];
+  portal = { role: "student", active: true };
+  rpcCalls.length = 0;
+  try {
+    await signInFixture(page, baseURL!);
+    for (const path of pages) {
+      await page.goto(path);
+      await expect(page).toHaveURL(url => url.pathname === "/" && url.searchParams.get("message") === "denied");
+    }
+    expect(rpcCalls).not.toContain("service_escalation_targets");
+    portal.role = "customer_service";
+    await page.goto(pages[1]);
+    await expect(page.getByText("طلب مسند للتجربة").first()).toBeVisible();
+    expect(rpcCalls).toContain("service_escalation_targets");
+    await page.goto(pages[2]);
+    await expect(page.getByRole("heading", { name: "سجل النشاط" })).toBeVisible();
+    portal.active = false;
+    await page.goto(pages[1]);
+    await expect(page.getByText("طلب مسند للتجربة")).toHaveCount(0);
+    await expect(page).toHaveURL(url => ["/", "/login", "/account"].includes(url.pathname));
+  } finally {
+    portal = undefined;
+  }
+});
+
+test("subject teacher cards scroll horizontally within the mobile row", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/subjects/math");
+  const row = page.getByRole("region", { name: "بطاقات مدرسو المادة" });
+  const cards = row.getByRole("link");
+  await expect(cards).toHaveCount(2);
+  expect(await row.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  await cards.last().scrollIntoViewIfNeeded();
+  await expect.poll(() => row.evaluate((element) => Math.abs(element.scrollLeft))).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  await cards.last().click();
+  await expect(page).toHaveURL("/teachers/"+publicTeacherId("mahmoud-samir"));
+});
+
+test("the teachers directory stacks compact cards with portraits on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/teachers");
+  let previousTop = -Infinity;
+  for (const teacher of teachers) {
+    const card = page.locator(`main a[href="/teachers/${publicTeacherId(teacher.id)}"]`);
+    await expect(card).toBeVisible();
+    const portrait = card.locator("img");
+    await portrait.scrollIntoViewIfNeeded();
+    await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    expect((await portrait.boundingBox())?.width).toBeGreaterThanOrEqual(80);
+    const box = await card.evaluate((element) => ({
+      top: element.getBoundingClientRect().top + window.scrollY,
+      height: element.getBoundingClientRect().height,
+    }));
+    expect(box.top).toBeGreaterThan(previousTop);
+    expect(box.height).toBeLessThan(144);
+    previousTop = box.top;
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  await page.locator(`main a[href="/teachers/${publicTeacherId("ahmed-hassan")}"]`).click();
+  await expect(page).toHaveURL("/teachers/"+publicTeacherId("ahmed-hassan"));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/teachers");
+  const desktopPortrait = page.locator(`main a[href="/teachers/${publicTeacherId("ahmed-hassan")}"] img`);
+  expect((await desktopPortrait.boundingBox())?.width).toBeGreaterThanOrEqual(96);
+});
+
+for (const width of [375, 768, 1440]) {
+  test(`staff dashboards and team form are responsive and accessible at ${width}px`, async ({page,baseURL}) => {
+    test.setTimeout(120_000);
+    const {default:AxeBuilder}=await import("@axe-core/playwright");
+    const errors:string[]=[];
+    page.on("pageerror",error=>errors.push(error.message));
+    await mockPortalEvents(page);
+    await page.setViewportSize({width,height:1000});
+    const check=async (path:string)=>{
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth),path).toBeLessThanOrEqual(width);
+      const scan=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
+      expect.soft(scan.violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),path).toEqual([]);
+    };
+    try {
+      await signInFixture(page,baseURL!);
+      for (const role of ["manager","support","customer_service"]) {
+        portal={role,active:true};
+        const home="/"+role.replace("_","-");
+        for(const suffix of ["","/requests","/activity",...(role==="manager"?["/team"]:[])]){
+          const path=home+suffix;
+          if(role==="manager" && ["/team","/activity"].includes(suffix)){
+            const result=await page.request.get(path,{maxRedirects:0});
+            expect(result.status()).toBe(307);
+            const target=new URL(result.headers().location!,baseURL);
+            expect(target.pathname).toBe("/account");
+            expect(target.searchParams.get("message")).toBe("section-unavailable");
+            expect(target.searchParams.get("portal")).toBe(role);
+            continue;
+          }
+          expect((await page.goto(path))?.status()).toBe(200);
+          await expect(page).toHaveURL(path);
+          await expect(page.getByRole("heading",{level:1})).toBeVisible();
+          await expect(page.locator("aside")).toHaveCount(0);
+          const current=width>=1024&&!suffix?"location":"page";
+          await expect(page.locator('nav a[aria-current="'+current+'"]:visible')).toHaveAttribute("href",path);
+          await check(path);
+        }
+      }
+      portal={role:"admin",active:true};
+      await page.goto("/account");
+      const form=page.locator('form:has(select[name="role"])');
+      await expect(form.getByRole("button",{name:"إنشاء الحساب",exact:true})).toBeVisible();
+      for(const role of ["manager","support","customer_service"]){
+        await form.locator("select").selectOption(role);
+        await expect(form.locator("select")).toHaveValue(role);
+      }
+      await expect(form.locator('option[value="owner"]')).toHaveCount(0);
+      await check("/account");
+      expect(errors).toEqual([]);
+    } finally {portal=undefined;}
+  });
+}
+
+for (const width of [375, 768, 1440]) {
+  test(`weekly calendar renders its lessons without document overflow at ${width}px`, async ({
+    page,baseURL,
+  }) => {
+    const {default:AxeBuilder}=await import("@axe-core/playwright");
+    portal={role:"student",active:true};
+    calendarStart="";
+    try {
+    await signInFixture(page,baseURL!);
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/student/schedule");
+    await expect(
+      page.getByRole("heading", { name: "كالندر الحصص الأسبوعي", exact: true }),
+    ).toBeVisible();
+    expect(calendarStart).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    await page.getByLabel("انتقل إلى تاريخ",{exact:true}).fill(calendarStart!);
+    const calendar = page.getByRole("region", {
+      name: "تقويم الحصص الأسبوعي القابل للتمرير",
+      exact: true,
+    });
+    await expect(page.locator("#main-content")).toHaveCount(1);
+    await expect(calendar).toHaveCount(1);
+    await expect(calendar.getByRole("button")).toHaveCount(3);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page.getByRole("button", { name: "يوم", exact: true }).click();
+    await expect(
+      page
+        .getByRole("region", { name: "تقويم حصص اليوم", exact: true })
+        .getByRole("button"),
+    ).toHaveCount(1);
+    const scan = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(scan.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
+    await page.getByRole("region",{name:"تقويم حصص اليوم"}).getByRole("button").click();
+    await expect(page.getByRole("dialog").getByRole("link",{name:"تحقّق من إمكانية الانضمام"}))
+      .toHaveAttribute("href","/student/session-meeting?session="+examId);
+    } finally {portal=undefined;calendarStart=undefined;}
+  });
+}
+
+test("calendar lesson details, week controls, date picker, course filters and empty states work", async ({
+  page,baseURL,
+}) => {
+  const {default:AxeBuilder}=await import("@axe-core/playwright");
+  portal={role:"student",active:true};
+  calendarStart="";
+  try {
+  await signInFixture(page,baseURL!);
+  await page.goto("/student/schedule");
+  const date=page.getByLabel("انتقل إلى تاريخ",{exact:true});
+  await date.fill(calendarStart!);
+  await page.getByRole("button", { name: /^فكرة جديدة في الرياضيات/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("أ. أحمد حسن");
+  const dialog=page.getByRole("dialog");
+  await expect(dialog).toContainText("الموعد — القاهرة");
+  await expect(dialog.getByRole("link")).toHaveAttribute("href","/student/session-meeting?session="+examId);
+  await expect(dialog.locator('a[href^="http"]')).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: "الأسبوع التالي", exact: true })
+    .click();
+  await expect(
+    page.getByText("لا توجد حصص في هذا الأسبوع.", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "اليوم", exact: true }).click();
+  await expect(date).toHaveValue(new Intl.DateTimeFormat("sv-SE",{timeZone:"Africa/Cairo"}).format(new Date()));
+  await date.fill(calendarStart!);
+  await page
+    .getByLabel("تصفية حسب المقرر", { exact: true })
+    .selectOption(examId);
+  const calendar = page.getByRole("region", {
+    name: "تقويم الحصص الأسبوعي القابل للتمرير",
+    exact: true,
+  });
+  await expect(calendar.getByRole("button")).toHaveCount(1);
+  await expect(calendar.getByRole("button")).toHaveAccessibleName(
+    /^القراءة وبناء المعنى/,
+  );
+  await page.getByLabel("انتقل إلى تاريخ", { exact: true }).fill(shiftCalendarDate(calendarStart!,1));
+  await page.getByRole("button", { name: "يوم", exact: true }).click();
+  await expect(
+    page
+      .getByRole("region", { name: "تقويم حصص اليوم", exact: true })
+      .getByRole("button"),
+  ).toHaveCount(1);
+  await page.getByRole("button", { name: "اليوم التالي", exact: true }).click();
+  await expect(
+    page.getByText("لا توجد حصص في هذا اليوم للمقرر المختار.", { exact: true }),
+  ).toBeVisible();
+  const scan = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(scan.violations).toEqual([]);
+  } finally {portal=undefined;calendarStart=undefined;}
+});
+
+test("admin creates staff via server action and rejects duplicate or retired roles",async({page,baseURL})=>{
+  portal={role:"admin",active:true};
+  createdStaff=[];
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/account");
+    const form=page.locator('form:has(select[name="role"])');
+    const sidebar=page.getByRole("complementary");
+    await expect(sidebar).toBeVisible();
+    const panel=await form.boundingBox();
+    expect(panel!.x+panel!.width).toBeLessThanOrEqual((await sidebar.boundingBox())!.x);
+    const add=async(role:string,email:string)=>{
+      await form.locator('[name="name"]').fill("عضو اختبار");
+      await form.locator('[name="email"]').fill(email);
+      await form.locator('[name="password"]').fill(crypto.randomUUID());
+      await form.locator("select").selectOption(role);
+      await form.getByRole("button",{name:"إنشاء الحساب"}).click();
+    };
+    await expect(form.locator('option[value="owner"]')).toHaveCount(0);
+    for(const role of ["manager","support","customer_service"]){
+      const email=role+"@example.test";
+      await test.step("Submit "+role,()=>add(role,email));
+      await expect(page.getByText(email,{exact:true})).toBeVisible();
+      expect(createdStaff.find((entry:StaffFixture)=>entry.email===email)?.role).toBe(role);
+    }
+    await test.step("Duplicate address",()=>add("manager","MANAGER@example.test"));
+    await expect(page).toHaveURL("/account?message=add-failed");
+    expect(createdStaff).toHaveLength(3);
+    portal.role="manager";
+    await page.goto("/account");
+    await expect(form).toHaveCount(0);
+    await expect(page.getByText("support@example.test",{exact:true})).toHaveCount(0);
+  } finally {createdStaff=undefined;portal=undefined;}
+});
+
+test("a student cannot open an unrelated group by its direct link", async ({page,baseURL})=>{
+  portal={role:"student",active:true};
+  try {
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    const calls:string[]=[];
+    page.on("request",request=>{
+      const url=new URL(request.url());
+      if(/\/rpc\/|\/storage\/|\/api\/portal-file/.test(url.pathname)) calls.push(url.pathname);
+    });
+    const path="/messages?thread="+examId;
+    await page.goto(path);
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole("status").filter({hasText:"المحادثة غير متاحة"})).toContainText("صلاحية الوصول");
+    await expect(page.getByRole("log")).toHaveCount(0);
+    const denied=page.locator("main section").filter({hasText:"المحادثة غير متاحة"});
+    await expect(denied.locator("textarea")).toHaveCount(0);
+    await expect(page.getByPlaceholder("اكتب رسالتك هنا...")).toHaveCount(0);
+    await expect(page.locator('main textarea[name="body"]')).toHaveCount(1);
+    expect(calls).toContain("/rest/v1/rpc/messaging_thread_list");
+    expect(calls.filter(path=>/history|thread_files|mark_message_thread_read|send_message|storage|portal-file/.test(path))).toEqual([]);
+  } finally {portal=undefined;}
+});
+
+test("teacher rejects whitespace-only names without changing saved profile",async({page,baseURL})=>{
+  portal={role:"teacher",active:true};
+  teachingFixture=true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/account?portal=teacher");
+    const main=page.getByRole("main");
+    const previous=await main.locator("h1").innerText();
+    const form=main.locator('form:has(input[name="educationalName"])');
+    await expect(form.locator('input[name="fullName"], input[name="full_name"]')).toHaveCount(0);
+    const field=form.locator('input[name="educationalName"]');
+    const original=await field.inputValue();
+    const submissions:string[]=[];
+    page.on("request",r=>{if(r.method()==="POST" && r.headers()["next-action"]) submissions.push(r.url());});
+    for (const value of ["   ","  أ  "]) {
+      await form.locator('[name="phone"]').fill("01000000000");
+      await form.locator('[name="qualification"]').fill("Teacher degree");
+      await form.locator('[name="bio"]').fill("Teaching mathematics in a synthetic fixture.");
+      await field.fill(value);
+      await form.getByRole("button",{name:"إرسال التعديلات للإدارة"}).click();
+      await expect(form.getByRole("alert")).toContainText("اكتب اسم المدرس");
+      await expect(field).toBeFocused();
+      await form.getByRole("button",{name:"إلغاء التعديلات"}).click();
+      await expect(field).toHaveValue(original);
+      await expect(main.locator("h1")).toHaveText(previous);
+    }
+    expect(submissions).toEqual([]);
+  } finally {portal=undefined;teachingFixture=false;}
+});
+
+test("parent bookmarks select only linked learners and stop showing data after unlink", async ({ page, baseURL }) => {
+  portal = { role: "parent", active: true };
+  const id = family[1].student_id;
+  const bookmark = "/parent/courses/" + id;
+  try {
+    await signInFixture(page, baseURL!);
+    await page.goto(bookmark);
+    await expect(page).toHaveURL("/parent/courses?student=" + id);
+    const cards = page.locator("main li");
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText("Learner 2");
+    await expect(page.getByRole("link", { name: "واجبات الطالب" })).toHaveAttribute("href", "/parent/assignments?student=" + id);
+    await page.getByRole("link", { name: "تقدّم الطالب" }).click();
+    await expect(page).toHaveURL("/parent/progress?student=" + id);
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText("Progress 2");
+    linked = family.slice(0, 1);
+    await page.reload();
+    await expect(page.getByText("الطالب المحدد غير متاح لهذا الحساب.")).toBeVisible();
+    await expect(cards).toHaveCount(0);
+    await page.goto(bookmark);
+    await expect(page.getByText("الطالب المحدد غير متاح لهذا الحساب.")).toBeVisible();
+    await expect(cards).toHaveCount(0);
+    portal.role = "student";
+    await page.goto(bookmark);
+    await expect(page).toHaveURL(url => url.pathname === "/account");
+    await page.goto("/student/courses");
+    await expect(page.getByText("لا توجد مقررات مسجلة")).toBeVisible();
+    await expect(cards).toHaveCount(0);
+  } finally {
+    linked = family;
+    portal = undefined;
+  }
+});
+
+test("parent assignment feedback stays scoped to the selected active learner", async ({ page, baseURL }) => {
+  portal = { role: "parent", active: true };
+  const id = family[1].student_id;
+  try {
+    await signInFixture(page, baseURL!);
+    await page.goto("/parent/courses?student=" + id);
+    await page.getByRole("link", { name: "واجبات الطالب" }).click();
+    await expect(page).toHaveURL("/parent/assignments?student=" + id);
+    await expect(page.getByText("Assignment two")).toBeVisible();
+    await expect(page.getByText("Reviewed learner two")).toBeVisible();
+    await expect(page.getByText("Private answer")).toHaveCount(0);
+    linked = family.slice(0, 1);
+    await page.reload();
+    await expect(page.getByText("الطالب المحدد غير متاح لهذا الحساب.")).toBeVisible();
+    await expect(page.getByText("لسه مفيش واجبات متاحة.")).toHaveCount(0);
+    await expect(page.getByText("Reviewed learner two")).toHaveCount(0);
+  } finally {
+    linked = family;
+    portal = undefined;
+  }
+});
+
+for (const [section, label, title] of [
+  ["attendance", "حضور الطالب", "Attendance two"],
+  ["schedule", "جدول الطالب", "Schedule two"],
+]) {
+  test("parent " + section + " retains the chosen learner and rejects stale or duplicate selections", async ({ page, baseURL }) => {
+    portal = { role: "parent", active: true };
+    const id = family[1].student_id;
+    const path = "/parent/" + section + "?student=" + id;
+    try {
+      await signInFixture(page, baseURL!);
+      await page.goto("/parent/progress?student=" + id);
+      await page.getByRole("link", { name: label }).click();
+      await expect(page).toHaveURL(path);
+      await expect(page.getByText(title, { exact: true })).toBeVisible();
+      await expect(page.locator('a[href="/parent/' + section + '"]').filter({ hasText: "كل الأبناء" })).toBeVisible();
+      const unavailable = page.getByText("الطالب المحدد غير متاح لهذا الحساب.");
+      await page.goto(path + "&student=" + family[0].student_id);
+      await expect(unavailable).toBeVisible();
+      linked = family.slice(0, 1);
+      await page.goto(path);
+      await expect(unavailable).toBeVisible();
+      await expect(page.getByText(title)).toHaveCount(0);
+    } finally {
+      linked = family;
+      portal = undefined;
+    }
+  });
+}
+
+test("the student account link switches from the public header to portal navigation", async ({ page, baseURL }) => {
+  portal = { role: "student", active: true };
+  try {
+    await signInFixture(page, baseURL!);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/stages/primary");
+    const header = page.locator("[data-home-header]");
+    const dashboard = header.getByRole("link", { name: "لوحة التحكم", exact: true });
+    await expect(dashboard).toHaveAttribute("href", "/student");
+    await dashboard.click();
+    await expect(page).toHaveURL("/student");
+    await expect(header).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "أقسام لوحة التحكم" })).toBeVisible();
+  } finally {
+    portal = undefined;
+  }
+});
+
+for (const role of ["admin", "manager", "teacher", "parent", "student", "customer_service", "support"]) {
+  test("finance navigation and scoped data for " + role, async ({ page, baseURL }) => {
+    portal = { role, active: true };
+    rpcCalls.length = 0;
+    try {
+      await signInFixture(page, baseURL!);
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto("/finance");
+      const financeCalls = () => [...new Set(rpcCalls.filter(name => name.startsWith("finance_")))].sort();
+      const tabs = page.getByRole("navigation", { name: "أقسام التبويب" });
+      if (role === "support") {
+        await expect(tabs).toHaveCount(0);
+        expect(financeCalls()).toEqual([]);
+        return;
+      }
+      if (role === "teacher") {
+        await expect(page).toHaveURL("/teacher/finance");
+        await expect(tabs).toHaveCount(0);
+        expect(financeCalls()).toEqual([]);
+        expect(rpcCalls).toContain("teacher_earning_entries");
+        await expect(page.getByText(/المعتمد غير المصروف 120\.00/)).toBeVisible();
+        statementUnavailable = true;
+        await page.reload();
+        await expect(page.getByText(/تعذر تحميل البيانات/)).toBeVisible();
+        await expect(page.getByText(/0\.00 ج\.م/)).toHaveCount(0);
+        return;
+      }
+      await expect(tabs).toBeVisible();
+      await expect(tabs.getByText("عمليات مباشرة")).toHaveCount(role === "admin" ? 1 : 0);
+      await expect(tabs.getByText("تقارير مالية")).toHaveCount(["admin", "manager"].includes(role) ? 1 : 0);
+      if (role === "parent" || role === "student") {
+        expect(financeCalls()).toEqual(["finance_catalog", "finance_my_orders"]);
+        if (role === "student") {
+          await expect(page).toHaveURL("/account#payments");
+          await expect(page.locator("#payments")).toBeVisible();
+          await expect(page.getByText("تقوية · دعم الرياضيات")).toBeVisible();
+        } else {
+          await tabs.getByText("طلبات اشتراكات").click();
+          await expect(page.locator('[name="p_student"]')).toHaveValue("");
+        }
+        await expect(page.getByText(/مستحق 110.00 EGP/)).toBeVisible();
+      } else {
+        expect(financeCalls()).toEqual(["finance_staff_queue"]);
+        await tabs.getByText("طلبات دفع").click();
+        await expect(page.getByText("لا توجد طلبات في الانتظار.")).toBeVisible();
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    } finally {
+      portal = undefined;
+      statementUnavailable = false;
+    }
+  });
+}
+
+test("a parent must choose the beneficiary before submitting an order", async ({ page, baseURL }) => {
+  portal = { role: "parent", active: true };
+  financeOrder = undefined;
+  try {
+    await signInFixture(page, baseURL!);
+    await page.goto("/finance?tab=orders");
+    const submit = page.getByRole("button", { name: "تسجيل طلب" });
+    await submit.click();
+    expect(financeOrder).toBeUndefined();
+    await page.getByRole("combobox", { name: "الطالب المستفيد" }).selectOption(family[1].student_id);
+    await page.getByLabel("كود الخصم (اختياري)").fill(" SAVE ");
+    await submit.click();
+    await expect(page.getByText(/تمت معالجة العملية/)).toBeVisible();
+    expect(financeOrder).toMatchObject({ p_student: family[1].student_id, p_code: "SAVE", p_renewal: null, p_offer: examId });
+  } finally {
+    portal = undefined;
+    financeOrder = undefined;
+  }
+});
+
+test("student payments never submit a stale receipt and reuse the same request on retry", async ({ page, baseURL }) => {
+  portal = { role: "student", active: true };
+  const claims: Record<string, string>[] = [];
+  let stored = "old";
+  try {
+    await signInFixture(page, baseURL!);
+    await page.route("http://127.0.0.1:54321/storage/v1/**", route =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 409, json: { message: "Duplicate" } })
+        : route.fulfill({ body: stored, contentType: "application/pdf" }));
+    await page.route("http://127.0.0.1:54321/rest/v1/rpc/finance_submit_payment", route => {
+      claims.push(route.request().postDataJSON());
+      return claims.length === 1 ? route.fulfill({ status: 400, json: { message: "Retry" } })
+        : route.fulfill({ json: examId });
+    });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/student");
+    await page.getByRole("link", { name: "المدفوعات", exact: true }).click();
+    await expect(page).toHaveURL("/account?portal=student#payments");
+    await page.getByLabel("وسيلة الدفع").selectOption(examId);
+    await page.locator('[name="reference"]').fill("demo 123");
+    await page.locator('[name="receipt"]').setInputFiles({ name: "receipt.pdf", mimeType: "application/pdf", buffer: Buffer.from("new") });
+    const submit = page.getByRole("button", { name: "إرسال للمراجعة" });
+    await submit.click();
+    await expect(page.getByText(/يوجد إيصال مختلف/)).toBeVisible();
+    expect(claims).toHaveLength(0);
+    stored = "new";
+    await submit.click();
+    await expect(page.getByText(/تعذّر تسجيل الطلب/)).toBeVisible();
+    await submit.click();
+    await expect(page.getByText("تم تسجيل الطلب للمراجعة.")).toBeVisible();
+    expect(claims).toHaveLength(2);
+    expect(claims[1]).toEqual(claims[0]);
+    expect(claims[1].p_reference).toBe("DEMO123");
+  } finally {
+    portal = undefined;
+  }
+});
+
+if (process.env.LIVESCHOOL_UX_CAPTURE) {
+  for (const role of ["admin", "student", "teacher", "parent", "manager", "customer_service", "support"]) {
+    test("dashboard evidence " + role, async ({ page, baseURL }) => {
+      test.setTimeout(300_000);
+      portal = { role, active: true };
+      teachingFixture = role === "teacher" && process.env.LIVESCHOOL_TEACHER_CAPTURE === "1";
+      try {
+        await signInFixture(page, baseURL!);
+        if (teachingFixture) {
+          for (const action of ["messaging_thread_list", "messaging_contact_list", "messaging_tickets"]) {
+            await page.route("http://127.0.0.1:54321/rest/v1/rpc/" + action, route => route.fulfill({json: []}));
+          }
+        }
+        const { observe } = await import("./dashboard-observations");
+        await observe(page, "/" + role.replace("_","-"), process.env.LIVESCHOOL_UX_CAPTURE!, teachingFixture ? examId : undefined);
+      } finally {
+        teachingFixture = false;
+        portal = undefined;
+      }
+    });
+  }
+}
+
+test("teacher assessment editor restricts the author context on mobile", async ({page,baseURL})=>{
+  portal={role:"teacher",active:true};
+  teachingFixture=true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.setViewportSize({width:375,height:850});
+    await page.goto("/teacher/assignments?assess=1");
+    await page.getByText("إنشاء اختبار للمراجعة",{exact:true}).click();
+    await expect(page.locator('select[name="scope"] option')).toHaveText(["مجموعة التقييم"]);
+    await expect(page.getByRole("button",{name:"حفظ المسودة لمراجعة الإدارة"})).toBeVisible();
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  } finally {teachingFixture=false;portal=undefined;}
+});
+
+test("teacher AAL rejection routes a direct dashboard visit to challenge",async({page,baseURL})=>{
+  portal={role:"teacher",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    requiresFactor=true;
+    await page.goto("/teacher/finance");
+    await expect(page).toHaveURL(/\/account\/mfa$/);
+    await expect(page.getByRole("heading",{name:"التحقق بخطوتين"})).toBeVisible();
+  }finally{requiresFactor=false;portal=undefined;}
+});
+
+test("teacher remedial report shows unavailable when neither exam is released",async({page,baseURL})=>{
+  portal={role:"teacher",active:true};teachingFixture=true;
+  try{
+    await signInFixture(page,baseURL!);
+    await page.goto("/teacher/remedial-classes");
+    await expect(page.getByText("المقارنة غير متاحة",{exact:true})).toBeVisible();
+    await page.getByText("إعداد تقييمين بأسئلة مختلفة ومقياس متكافئ").click();
+    await expect(page.getByRole("link",{name:"إعداد قالب في بنك الأسئلة"})).toHaveAttribute("href","/teacher/assignments?assess=1");
+  }finally{teachingFixture=false;portal=undefined;}
+});
+
+test("all twelve teacher screens fit four widths and allow keyboard access",async({page,baseURL})=>{
+  test.setTimeout(240000);
+  portal={role:"teacher",active:true};teachingFixture=true;
+  try{
+    await signInFixture(page,baseURL!);
+    await page.goto("/teacher");
+    const routes=await page.getByRole("navigation",{name:"أقسام لوحة التحكم"}).getByRole("link").evaluateAll(links=>links.map(l=>l.getAttribute("href")));
+    expect(new Set(routes).size).toBe(12);
+    for(const [index,path] of routes.entries()){
+      expect(path).toMatch(/^\/(teacher|account)/);
+      const res=await page.goto(path!);
+      expect(res?.ok()).toBeTruthy();
+      expect(new URL(page.url()).pathname).toBe(new URL(path!,baseURL!).pathname);
+      await expect(page.getByText("جاري تحميل بيانات المدرس…",{exact:true})).toHaveCount(0);
+      await expect(page.locator("h1").first()).toBeVisible();
+      await page.evaluate(()=>document.fonts.ready.then(()=>true));
+      await expect(page.locator("html")).toHaveAttribute("dir","rtl");
+      if(path!.startsWith("/account")){
+        const years=page.locator('input[name="years"]');
+        await expect(years).toBeVisible();
+        await years.fill("-1");
+        expect(await years.evaluate(el=>(el as HTMLInputElement).validity.rangeUnderflow)).toBe(true);
+        await years.fill("0");
+        expect(await years.evaluate(el=>(el as HTMLInputElement).checkValidity())).toBe(true);
+        await page.getByRole("button",{name:"تحديث الصورة مباشرة"}).click();
+        expect(await page.locator('input[name="photo"]').evaluate(el=>(el as HTMLInputElement).validity.valueMissing)).toBe(true);
+      }
+      for(const width of [375,768,1024,1440]){
+        await page.setViewportSize({width,height:900});
+        await expect.soft.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth),{timeout:2000,message:path!}).toBeLessThanOrEqual(width);
+        await page.keyboard.press("Tab");
+        expect.soft(await page.evaluate(()=>document.activeElement!==document.body),path!).toBeTruthy();
+        await page.locator(":focus").first().evaluate(el=>(el as HTMLElement).blur());
+        await page.evaluate(()=>window.scrollTo(0,0));
+        await page.screenshot({path:"test-results/teacher-v2/batch06-fixtures/"+index+"-"+width+".png",fullPage:true});
+      }
+    }
+  }finally{teachingFixture=false;portal=undefined;}
+});
+
+test("teacher RTL dashboard V2 across four widths with accessible navigation", async ({page,baseURL}) => {
+  test.setTimeout(120000);
+  const {default:AxeBuilder} = await import("@axe-core/playwright");
+  portal = {role:"teacher",active:true};
+  teachingFixture = true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/teacher");
+    await expect(page.getByText("75%",{exact:true})).toBeVisible();
+    for (const width of [375,768,1024,1440]) {
+      await page.setViewportSize({width,height:900});
+      const nav = page.getByRole("navigation",{name:"أقسام لوحة التحكم"});
+      await expect(nav.getByRole("link")).toHaveCount(12);
+      await expect(page.locator("html")).toHaveAttribute("dir","rtl");
+      await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await page.screenshot({path:"test-results/teacher-v2/dashboard-"+width+".png",fullPage:true});
+      const report = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
+      expect.soft(report.violations.map(v=>[v.id,v.nodes.map(node=>node.target)])).toEqual([]);
+    }
+    const response = await page.request.get("/teacher/finance/export", {maxRedirects:0});
+    expect(response.headers()["content-type"] ?? "").not.toContain("text/csv");
+    expect(response.status()).toBe(307);
+  } finally { teachingFixture=false; portal=undefined; }
+});
+
+test("teacher submits a complete edition without setting a price or teacher id", async ({page,baseURL})=>{
+  portal={role:"teacher",active:true};
+  teachingFixture=true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/teacher/courses");
+    await page.getByText("إنشاء مقرر جديد",{exact:true}).click();
+    await page.locator('input[name="title"]').fill("الجمع");
+    await page.locator('textarea[name="description"]').fill("مقدمة في الجمع");
+    await page.locator('select[name="grade"]').selectOption("primary-4");
+    await page.getByRole("button",{name:"إضافة وحدة"}).click();
+    await page.getByLabel("عنوان الوحدة").fill("الأعداد");
+    await page.getByLabel("عنوان الدرس 1").fill("الجمع");
+    await page.getByLabel("محتوى الدرس").fill("واحد زائد واحد");
+    await page.getByRole("button",{name:"إرسال للمراجعة"}).click();
+    await expect(page.getByText("تم الحفظ.",{exact:true})).toBeVisible();
+  } finally {teachingFixture=false;portal=undefined;}
+});
+
+test("teacher legacy links keep shared resources separate from the reset portal", async ({page,baseURL}) => {
+  portal = {role:"teacher",active:true};
+  try {
+    await signInFixture(page,baseURL!);
+    for (const [path,target] of [
+      ["chat?thread="+examId, "/messages?thread="+examId],
+      ["admin-chat?ticket="+examId, "/messages?ticket="+examId],
+      ["chat?thread=invalid", "/messages"],
+      ["learn/"+examId, "/courses/"+examId],
+      ["content?group="+examId+"&tab=students", "/teacher"],
+      ["session-meeting?session="+examId, "/teacher"],
+    ]) {
+      const response = await page.request.get("/teacher/"+path,{maxRedirects:0});
+      expect(response.status()).toBe(307);
+      expect(new URL(response.headers().location,baseURL).href).toBe(baseURL+target);
+    }
+  } finally { portal=undefined; }
+});
+
+test("admin overview uses scoped totals, Cairo days, RTL tabs and the review queue", async ({page, baseURL}) => {
+  portal = { role: "admin", active: true };
+  overviewFixture = true;
+  try {
+    await signInFixture(page, baseURL!);
+    await page.setViewportSize({width: 320, height: 900});
+    await page.route("**/rest/v1/in_app_notifications**", async route => {
+      const query = new URL(route.request().url()).searchParams;
+      const scoped = query.get("recipient_id") === "eq." + applicant.id && query.get("read_at") === "is.null";
+      await route.fulfill({status:200,headers:{"content-range":scoped ? "*/17" : "*/0","access-control-expose-headers":"content-range"},json:[]});
+    });
+    await page.goto("/admin?range=7");
+    await expect(page.getByRole("navigation", {name:"أقسام لوحة التحكم"})).toBeVisible();
+    expect(await page.getByRole("searchbox").first().evaluate(el => el.clientWidth)).toBeGreaterThan(140);
+    const today = new Intl.DateTimeFormat("en-CA", {timeZone:"Africa/Cairo"}).format(new Date());
+    expect(Date.parse(reportWindow!.p_until) - Date.parse(today)).toBe(86400000);
+    expect(Date.parse(reportWindow!.p_until) - Date.parse(reportWindow!.p_from)).toBe(7 * 86400000);
+    await expect(page.locator("dt").filter({hasText:"الحصص القادمة"}).locator("..")).toContainText("٦");
+    await expect(page.getByRole("region",{name:"المؤشرات الرئيسية"})).toContainText("١٦");
+    await expect(page.locator("main").getByText("التنبيهات غير المقروءة")).toHaveCount(0);
+    await expect(page.locator('summary[aria-label^="الإشعارات"]')).toHaveCount(1);
+    await expect(page.locator('summary[aria-label^="الإشعارات"]')).toHaveAttribute("aria-label", /17/);
+    await expect(page.locator("main a").filter({hasText:"مدفوعات المجموعات"}).first()).toContainText("غير متاح");
+    await page.getByRole("tab", {name:"طلبات الالتحاق"}).press("ArrowLeft");
+    await expect(page.getByRole("tab", {name:"طلبات التدريس المعلقة"})).toBeFocused();
+    await expect(page.getByRole("tabpanel")).toContainText("٤");
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.getByRole("tabpanel")).toContainText("١٢٢٫٤٥");
+    expect(await page.getByRole("tabpanel").locator("circle").evaluateAll(nodes => nodes.map(n => Number(n.getAttribute("cy"))).every(y => y >= 0 && y <= 250) && nodes.length === 2)).toBe(true);
+    await expect(page.getByRole("link",{name:"مراجعة المحتوى التعليمي"})).toHaveAttribute("href","/admin/catalog?tab=review");
+    await page.locator('a[href="/admin/catalog?tab=review"]').first().click();
+    await expect(page.getByText("Review 12", {exact:false})).toBeVisible();
+    await page.getByRole("link", {name:"التالي", exact:true}).click();
+    await expect(page.getByText("Review 13")).toBeVisible();
+    await page.goto("/admin/catalog?tab=review&page=invalid");
+    await expect(page.getByText("Review 12")).toBeVisible();
+    overviewFixture = false;
+    await page.goto("/admin");
+    await expect(page.getByText(/تعذّر تحميل تقرير الأداء/)).toBeVisible();
+    await expect(page.getByText(/تعذّر تحميل النشاط الأخير/)).toBeVisible();
+    await expect(page.locator('#pending-title').locator("../..").locator('a[href="/admin/catalog?tab=review"]')).toContainText("غير متاح");
+  } finally {
+    overviewFixture = false;
+    portal = undefined;
+  }
+});
+
+for (const width of [375, 768, 1440]) {
+  test(`parent sections use separate pages and horizontal navigation at ${width}px`, async ({page,baseURL}) => {
+    portal = { role: "parent", active: true };
+    await mockPortalEvents(page);
+    const errors:string[]=[];
+    page.on("pageerror", error=>errors.push(error.message));
+    page.on("console", message=>{if(message.type()==="error") errors.push(message.text());});
+    try {
+      await signInFixture(page,baseURL!);
+      await page.setViewportSize({width,height:1000});
+      await page.goto("/parent");
+      const picker=page.getByRole("combobox",{name:/الطالب/});
+      await expect(picker).toHaveCount(1);
+      await expect(picker.locator("option")).toContainText(["Learner 1","Learner 2"]);
+      const id=family[1].student_id;
+      await picker.selectOption(id);
+      await page.getByRole("button",{name:"عرض",exact:true}).click();
+      await expect(page).toHaveURL("/parent/courses?student="+id);
+      const nav=page.getByRole("navigation",{name:"أقسام لوحة التحكم"});
+      await expect(nav).toHaveCount(1);
+      for(const path of ["/parent","/parent/courses","/parent/progress","/parent/schedule","/parent/attendance","/parent/assignments"]){
+        const href=path+"?student="+id;
+        const section=page.getByRole("navigation",{name:"التعليم والمتابعة",exact:true});
+        const link=(width>=1024 && path!=="/parent" && path!=="/parent/courses" ? section : nav)
+          .locator('a[href="'+href+'"]');
+        await expect(link).toHaveCount(1);
+        await link.click();
+        await expect(page).toHaveURL(href);
+        // After a document transition both breakpoint menus may briefly exist before CSS resolves.
+        const topLevel=width>=1024 && path==="/parent";
+        await expect(nav).toHaveCount(1);
+        const active=(width>=1024&&!topLevel?section:nav).locator('a[href="'+href+'"]:visible');
+        await expect(active).toHaveCount(1);
+        await expect(active).toHaveAttribute("aria-current",topLevel?"location":"page");
+        await expect(page.locator("aside")).toHaveCount(0);
+        await expect(page.locator("html")).toHaveAttribute("dir","rtl");
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        if(path==="/parent/courses"||path==="/parent/progress"){
+          await expect(picker).toHaveValue(id);
+          await expect(page.locator("main li")).toHaveCount(1);
+          await expect(page.locator("main li")).toContainText(path.endsWith("courses")?"Learner 2":"Progress 2");
+          await expect(page.locator("main li")).not.toContainText(/Learner 1|Progress 1/);
+        }
+        if(path.endsWith("assignments")) await expect(page.getByText("Assignment two")).toBeVisible();
+      }
+      await nav.locator('a[href="/messages"]').click();
+      await expect(page).toHaveURL("/messages");
+      await page.goBack();
+      await expect(page).toHaveURL("/parent/assignments?student="+id);
+      expect(errors).toEqual([]);
+    } finally { portal=undefined; }
+  });
+}
+
+test("parent navigation keeps explicit child context on scoped pages only", async ({page,baseURL}) => {
+  portal = {role:"parent", active:true};
+  try {
+    await signInFixture(page,baseURL!);
+    await page.setViewportSize({width:375,height:900});
+    const id = family[1].student_id;
+    await page.goto("/parent?student=" + id);
+    await expect(page.getByRole("heading",{name:"مقررات الطالب",exact:true})).toBeVisible();
+    const nav = page.getByRole("navigation",{name:"أقسام لوحة التحكم"});
+    for (const path of ["","/courses","/progress","/schedule","/attendance","/assignments"]) {
+      await expect(nav.locator('a[href="/parent' + path + '?student=' + id + '"]')).toHaveCount(1);
+    }
+    await nav.locator('a[href^="/parent/progress"]').click();
+    await expect(page.getByRole("combobox")).toHaveValue(id);
+    await page.goto("/parent/assignments");
+    await expect(page.getByText(/الطالب: Learner 1/)).toBeVisible();
+    await expect(page.getByText("Reviewed learner two")).toHaveCount(0);
+    await page.goto("/parent/assignments?student=" + id + "&student=" + family[0].student_id);
+    await expect(page.getByText(/الطالب المحدد غير متاح/)).toBeVisible();
+    await page.goto("/parent/progress?student=invalid");
+    await expect(page.getByText(/الطالب المحدد غير متاح/)).toBeVisible();
+    await expect(page.getByText(/لا توجد مقررات نشطة/)).toHaveCount(0);
+    await nav.locator('a[href="/exams?student="]').click();
+    await expect(page.getByText(/الطالب المحدد غير متاح/)).toBeVisible();
+    await page.goto("/parent?student=" + id);
+    await nav.locator('a[href="/exams?student=' + id + '"]').click();
+    await expect(page.getByText(/للطالب المحدد فقط/)).toBeVisible();
+    await expect(page.getByText(/النتيجة المحتسبة/)).toBeVisible();
+    await expect(page.getByText(/أفضل نتيجة/)).toHaveCount(0);
+    await page.goto("/exams");
+    await expect(page.getByText(/لجميع الطلاب المرتبطين/)).toBeVisible();
+  } finally {
+    portal = undefined;
+  }
+});
+
+test("catalog remains responsive without teacher draft assignment", async ({page,baseURL}) => {
+  portal = {role:"admin",active:true};
+  try {
+    await signInFixture(page,baseURL!);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.setViewportSize({width:320,height:700});
+    await page.goto("/admin/catalog");
+    for (const width of [320,375,390,768,1024,1440]) {
+      await page.setViewportSize({width,height:700});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const edit = page.locator('main a[aria-label^="تعديل"]').first();
+      expect(await edit.evaluate(el=>el.parentElement!.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+    }
+    await page.setViewportSize({width:320,height:700});
+    await expect(page.getByRole("button",{name:"إسناد مسودة مقرر"})).toHaveCount(0);
+    await expect(page.getByRole("heading",{name:"إدارة المقررات"})).toBeVisible();
+  } finally {
+    portal = undefined;
+  }
+});
+
+for (const role of ["support","customer_service","manager"]) {
+  test("service queue scope and next action for " + role,async ({page,baseURL})=>{
+    portal = {role,active:true};
+    try {
+      await signInFixture(page,baseURL!);
+      const root = "/" + role.replace("_","-");
+      await page.goto(root);
+      if (role === "manager") {
+        await page.locator('main a[href="/manager/requests?status=new"]').click();
+        await expect(page).toHaveURL("/manager/requests?status=new");
+      } else {
+        await page.goto(root + "/activity");
+        await expect(page.getByRole("heading",{name:"سجل النشاط"})).toBeVisible();
+        await page.goto(root + "/requests");
+      }
+      await expect(page.getByText("طلب مسند للتجربة").first()).toBeVisible();
+      await expect(page.locator('nav a[href="/admin"]')).toHaveCount(0);
+      if (role !== "manager") {
+        await page.goto((role === "support" ? "/customer-service" : "/support") + "/requests");
+        await expect(page.getByText("طلب مسند للتجربة")).toHaveCount(0);
+      }
+    } finally {
+      portal = undefined;
+    }
+  });
+}
+
+test("admin group, profile and service projections render without error boundaries", async ({page,baseURL}) => {
+  portal = {role:"admin",active:true};
+  try {
+    await signInFixture(page,baseURL!);
+    for (const route of ["/admin/groups","/admin/people","/admin/service"]) {
+      await page.goto(route);
+      await expect(page).toHaveURL(route);
+      await expect(page.locator("main h1").first()).toBeVisible();
+      await expect(page.getByText("تعذّر تحميل اللوحة")).toHaveCount(0);
+    }
+  } finally {
+    portal = undefined;
+  }
+});
+
+test("admin reconciles a financial period and cannot confirm stale form dates", async ({page,baseURL}) => {
+  portal = {role:"admin",active:true};
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/finance?tab=operations");
+    const details = page.locator("details").filter({hasText:"مطابقة وإغلاق فترة مالية"}).first();
+    await details.locator("summary").click();
+    await details.getByLabel("معرّف المقرر").fill(examId);
+    await details.getByLabel("البداية").fill("2026-01-01T00:00");
+    const end = details.getByLabel("النهاية غير شاملة");
+    await end.fill("2026-02-01T00:00");
+    await details.getByText("عرض القيود المجمعة").click();
+    await expect(details.getByText("350",{exact:true})).toBeVisible();
+    await end.fill("2026-02-02T00:00");
+    await expect(details.getByText("تأكيد إغلاق الفترة")).toHaveCount(0);
+    await details.getByText("عرض القيود المجمعة").click();
+    await details.getByLabel("مرجع المطابقة وسبب الإغلاق").fill("مطابقة");
+    await details.getByRole("checkbox").check();
+    await details.getByText("تأكيد إغلاق الفترة").click();
+    await expect(details.getByRole("status")).toHaveText("الفترة مغلقة.");
+  } finally { portal=undefined; }
+});
+
+test("teacher group context stays selected across activities on mobile",async({page,baseURL})=>{
+  portal={role:"teacher",active:true};
+  teachingFixture=true;
+  try {
+    await page.setViewportSize({width:390,height:844});
+    await signInFixture(page,baseURL!);
+    const main=page.locator("#main-content");
+    await page.goto("/teacher/groups");
+    await expect(main.getByText("عدد الطلاب 2 من 10")).toBeVisible();
+    await expect(main.getByText("الثلاثاء · 14:30 · بتوقيت القاهرة")).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    for(const path of ["sessions","attendance","assignments"]){
+      const href="/teacher/"+path+"?group="+examId;
+      await main.locator('a[href="'+href+'"]').click();
+      await expect(page).toHaveURL(baseURL+href);
+      await expect(main.getByRole("heading",{name:"مجموعة التجربة · رياضيات التجربة"})).toBeVisible();
+      if(path==="assignments") await expect(main.locator('select[name="group"]')).toHaveValue(examId);
+      else await expect(main.locator('input[name="group"]')).toHaveValue(examId);
+      await main.getByRole("link",{name:"العودة لمجموعاتي"}).click();
+    }
+    await main.getByRole("link",{name:"تقدم الطلاب"}).click();
+    await expect(main.getByText("Assigned learner")).toBeVisible();
+    await main.locator('input[name="from"]').fill("2024-02-29");
+    await main.locator('input[name="to"]').fill("2024-03-01");
+    await main.getByRole("button",{name:"عرض التقرير"}).click();
+    await expect(main.getByRole("heading",{name:"مجموعة التجربة · 2024-02-29 — 2024-03-01"})).toBeVisible();
+    await page.goto("/teacher/progress?group="+examId+"&from=2024-01-01&to=2024-04-03");
+    await expect(main.getByRole("alert")).toContainText("٩٣ يومًا");
+    await expect(main.getByRole("button",{name:"تصدير Excel XML"})).toHaveCount(0);
+    await page.goto("/teacher/assignments?group="+attemptId);
+    await expect(main.getByRole("alert")).toContainText("المجموعة غير متاحة");
+    await expect(main.locator('select[name="group"]')).toHaveCount(0);
+  } finally { teachingFixture=false; portal=undefined; }
+});
+
+test("teacher V2 keeps the account link and redirects retired aliases", async ({ page, baseURL }) => {
+  portal = { role: "teacher", active: true };
+  teachingFixture = true;
+  try {
+    await signInFixture(page, baseURL!);
+    for (const section of ["content","profile","reviews","schedule","session-meeting"]) {
+      await page.goto("/teacher/" + section);
+      await expect(page).toHaveURL(baseURL + "/teacher");
+    }
+    const main = page.locator("#main-content");
+    await expect(main.getByRole("heading", { name: "لوحة المدرس" })).toBeVisible();
+    const nav=page.getByRole("navigation",{name:"أقسام لوحة التحكم"});
+    await expect(nav.getByRole("link",{name:"حسابي"})).toHaveAttribute("href","/account?portal=teacher");
+    for (const section of ["courses","groups","remedial-classes","sessions","attendance","assignments","progress","finance","inbox","help"]) {
+      const href="/teacher/"+section;
+      const link=nav.locator('a[href="'+href+'"]');
+      const label=await link.innerText();
+      await link.click();
+      await expect(page).toHaveURL(baseURL+href);
+      await expect(main.getByRole("heading",{level:1,name:label.trim()})).toBeVisible();
+    }
+  } finally {
+    teachingFixture = false;
+    portal = undefined;
+  }
+});
+
+test("teacher accessibility audit for every dashboard destination",async({page,baseURL})=>{
+  test.setTimeout(300_000);
+  const {default:AxeBuilder}=await import("@axe-core/playwright");
+  portal={role:"teacher",active:true};
+  teachingFixture=true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/teacher");
+    const nav=page.getByRole("navigation",{name:"أقسام لوحة التحكم"});
+    const links=await nav.getByRole("link").evaluateAll(items=>items.map(item=>item.getAttribute("href")));
+    expect(new Set(links).size).toBe(12);
+    for(const href of links){
+      expect(href).toMatch(/^\/(teacher|account)/);
+      await page.goto(href!);
+      await expect(page.locator("h1").first()).toBeVisible();
+      await expect(page.getByText("جاري تحميل بيانات المدرس…",{exact:true})).toHaveCount(0);
+      expect(new URL(page.url()).pathname).toBe(new URL(href!,baseURL!).pathname);
+      for(const width of [375,1440]){
+        await page.setViewportSize({width,height:900});
+        const report=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
+        expect.soft(report.violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),href+" "+width).toEqual([]);
+      }
+    }
+  } finally {teachingFixture=false;portal=undefined;}
+});
+
+test("admin retains teacher accounts and catalog without teacher workflows",async ({page,baseURL})=>{
+  portal={role:"admin",active:true};
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/admin/catalog?tab=review");
+    await expect(page.getByRole("heading",{name:"إدارة المقررات"})).toBeVisible();
+    await expect(page.getByRole("region",{name:"نسخ المقررات"})).toHaveCount(0);
+    await page.goto("/admin/teachers?view=assignments");
+    await expect(page.getByRole("heading",{name:"حسابات وملفات المدرسين"})).toBeVisible();
+    await expect(page.locator('select[name="teacher"]')).toHaveCount(0);
+    await expect(page.getByText("طلبات تعديل الملفات المهنية")).toHaveCount(0);
+    await page.goto("/admin/groups");
+    await expect(page.locator('select[name="teacher"]')).toHaveCount(0);
+  } finally { portal=undefined; }
+});
+
+test("term booking retains the selected subject across quotation and acceptance", async ({ page, baseURL }) => {
+  portal = { role: "student", active: true };
+  bookingFixture = true;
+  try {
+    await signInFixture(page, baseURL!);
+    await page.goto("/account?portal=student#payments");
+    const form = page.locator("form").filter({ hasText: "حجز مواد الترم" });
+    for (const name of ["stage", "grade", "track", "term", "package"]) {
+      await form.locator(`select[name="${name}"]`).selectOption({ index: 1 });
+    }
+    const subject = form.getByRole("radio");
+    await subject.check();
+    await form.getByText("احسب السعر").click();
+    await expect(form.getByText(/الإجمالي/)).toBeVisible();
+    await expect(subject).toBeChecked();
+    await expect(page.getByText(/Monthly plan/)).toHaveCount(0);
+    await form.getByText("تأكيد طلب الحجز").click();
+    await expect(form.getByRole("status")).toContainText("سُجّل الطلب");
+  } finally {
+    bookingFixture = false;
+    portal = undefined;
+  }
+});
+
+test("administrative message review requires recorded access before a decision",async({page,baseURL})=>{
+  portal={role:"admin",active:true};
+  moderationFixture=true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/admin/approvals");
+    const item=page.locator("details").filter({hasText:"رسالة قيد المراجعة"}).last();
+    await item.locator("summary").first().click();
+    await expect(page.getByText("تمرين مراجعة تجريبي")).toHaveCount(0);
+    await expect(item.getByRole("button",{name:"رفض النشر"})).toHaveCount(0);
+    await item.getByRole("textbox").fill("مراجعة البلاغ");
+    await item.getByRole("button",{name:"تسجيل الاطلاع وعرض النص"}).click();
+    await expect(item.getByText("تمرين مراجعة تجريبي")).toBeVisible();
+    await item.getByRole("textbox").fill("قرار بعد الاطلاع");
+    await item.getByRole("button",{name:"رفض النشر"}).click();
+    await expect(item.getByRole("status")).toContainText("تم تسجيل القرار");
+  } finally {portal=undefined;moderationFixture=false;}
+});
+test("a student sees refund decisions and requests only an amount within the available balance", async ({page,baseURL})=>{
+  portal={role:"student",active:true};
+  refundFixture=true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/account?portal=student#payments");
+    await page.getByText(/بند تجريبي/).click();
+    await expect(page.getByText(/يتطلب إثباتًا/)).toBeVisible();
+    await expect(page.getByRole("button",{name:"اعتماد الاسترداد"})).toHaveCount(0);
+    const form=page.locator("form").filter({hasText:"إرسال طلب الاسترداد للمراجعة"});
+    const amount=form.getByRole("spinbutton");
+    await amount.fill("301");
+    expect(await amount.evaluate(input=>(input as HTMLInputElement).validity.rangeOverflow)).toBe(true);
+    await amount.fill("120");
+    await form.getByRole("textbox").fill("موعد بديل");
+    await form.getByRole("button").click();
+    await expect(form.getByRole("status")).toContainText(attemptId);
+  } finally { portal=undefined;refundFixture=false; }
+});
+
+for (const width of [375, 768, 1440]) {
+  test(`teacher pages use horizontal top navigation at ${width}px`, async ({
+    page, baseURL,
+  }) => {
+    test.setTimeout(120000);
+    portal={role:"teacher",active:true};
+    teachingFixture=true;
+    try {
+    await signInFixture(page,baseURL!);
+    await page.setViewportSize({ width, height: 1000 });
+    expect(teacherSections).toHaveLength(12);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    for (const section of teacherSections) {
+      expect((await page.goto(section.href))?.status()).toBe(200);
+      await expect(
+        page.getByRole("navigation", { name: "القائمة الجانبية", exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "فتح قائمة اللوحة", exact: true }),
+      ).toHaveCount(0);
+      const nav = page.getByRole("navigation", {
+        name: "أقسام لوحة التحكم",
+        exact: true,
+      });
+      await expect(nav.getByRole("link")).toHaveCount(teacherSections.length);
+      const active = nav.getByRole("link", {
+        name: section.label,
+        exact: true,
+      });
+      await expect(active).toHaveAttribute("aria-current", "page");
+      await expect(active).toBeInViewport();
+      const positions = await nav
+        .getByRole("link")
+        .evaluateAll((links) =>
+          links.map((link) => link.getBoundingClientRect().top),
+        );
+      expect(new Set(positions).size).toBe(1);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        section.href,
+      ).toBeLessThanOrEqual(width);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+    } finally {portal=undefined;teachingFixture=false;}
+  });
+}
+
+
+test("student submits one receipt or cancellation for both subjects",async ({page,baseURL})=>{
+  portal={role:"student",active:true};
+  combinedFixture=true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/account?portal=student#payments");
+    await expect(page.getByText(/إثبات دفع واحد لكل بنود الحجز/)).toHaveCount(2);
+    await expect(page.getByRole("button",{name:"إلغاء الحجز غير المدفوع بالكامل"})).toHaveCount(1);
+    await expect(page.getByRole("button",{name:"إرسال للمراجعة",exact:true})).toHaveCount(1);
+    const second = page.getByRole("heading",{name:"الجبر التطبيقي",exact:true}).locator("..");
+    await expect(second).toContainText("إثبات دفع واحد لكل بنود الحجز");
+    await expect(second.locator("form")).toHaveCount(0);
+  } finally {combinedFixture=false; portal=undefined;}
+});
+
+for (const width of [375, 768, 1440]) {
+  test(`dashboard routes, RTL, and responsive layout at ${width}px`, async ({
+    page,baseURL,
+  }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    test.setTimeout(90000);
+    await mockPortalEvents(page);
+    try {
+    for (const role of ["student","teacher","parent","admin","manager","support","customer_service"]) {
+      portal={role,active:true};
+      await signInFixture(page,baseURL!);
+      const route=role.replace("_","-");
+      expect((await page.goto(`/${route}`))?.status()).toBe(200);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator("main")).toHaveCount(1);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      expect(new URL(page.url()).pathname).toBe("/"+route);
+      await expect(page.getByLabel("تبديل اللوحة",{exact:true})).toHaveCount(0);
+      if(role!=="admin") await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
+    }
+    } finally {portal=undefined;}
+    expect(errors).toEqual([]);
+  });
+}
+
+
+for (const width of [375,768,1440]) {
+  test(`student sections are independent pages with horizontal navigation at ${width}px`,async({page,baseURL})=>{
+    test.setTimeout(90000);
+    const errors:string[]=[];
+    page.on("pageerror",error=>errors.push(error.message));
+    const sections=[
+      ["/student","نظرة عامة"],["/student/courses","مقرراتي"],["/student/progress","التقدّم والنشاط"],
+      ["/student/schedule","الجدول الأسبوعي"],["/student/attendance","الحضور والغياب"],
+      ["/student/assignments","الواجبات والتكليفات"],["/student/remedial-classes","فصول التقوية"],
+      ["/messages","المحادثات"]
+    ];
+    portal={role:"student",active:true};
+    try {
+      await signInFixture(page,baseURL!);
+      await page.setViewportSize({width,height:1000});
+      for (const [path,label] of sections) {
+        expect((await page.goto(path))?.status()).toBe(200);
+        expect(new URL(page.url()).pathname).toBe(path);
+        if (path==="/messages") {
+          await expect(page.locator("aside")).toHaveCount(1);
+          await expect(page.locator("aside").getByRole("heading",{name:"صندوق المحادثات"})).toBeVisible();
+          await expect(page.locator("aside nav")).toHaveCount(0);
+        } else await expect(page.locator("aside")).toHaveCount(0);
+        await expect(page.getByRole("navigation",{name:"القائمة الجانبية"})).toHaveCount(0);
+        const main=page.getByRole("navigation",{name:"أقسام لوحة التحكم",exact:true});
+        const grouped=width>=1024 && path.startsWith("/student/");
+        const nav=grouped?page.getByRole("navigation",{name:"التعليم والمتابعة",exact:true}):main;
+        const links=nav.getByRole("link");
+        const active=nav.getByRole("link",{name:label,exact:true});
+        await expect(active).toHaveAttribute("aria-current",width>=1024&&!grouped?"location":"page");
+        await expect(active).toHaveAttribute("href",path);
+        await expect(active).toBeInViewport();
+        if(width<1024) {
+          await expect(links).toHaveCount(12);
+          for(const [href] of sections) await expect(nav.locator('a[href="'+href+'"]')).toHaveCount(1);
+        }
+        expect(new Set(await links.evaluateAll(items=>items.map(item=>item.getBoundingClientRect().top))).size).toBe(1);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        await expect(page.locator("h1")).toHaveText(path==="/student"?"مقرراتي":label);
+      }
+      expect(errors).toEqual([]);
+    } finally {portal=undefined;}
+  });
+}
+
+test("admin must explicitly verify the combined receipt amount",async({page,baseURL})=>{
+  portal={role:"admin",active:true};
+  combinedFixture=true;
+  settledReceipt=undefined;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/finance");
+    await page.getByRole("navigation",{name:"أقسام التبويب"}).getByText("طلبات دفع").click();
+    const card=page.getByRole("heading",{name:"حجز العلوم والجبر"}).locator("..");
+    await expect(card).toContainText("3.00 EGP");
+    await expect(card.getByLabel("قرار التحصيل")).toHaveValue("");
+    await card.getByLabel("قرار التحصيل").selectOption("yes");
+    await card.getByLabel("سبب القرار").fill("تمت مطابقة التحويل");
+    const submit=card.getByRole("button",{name:"تسجيل قرار مسؤول مستقل"});
+    await submit.click();
+    await expect(card.getByRole("alert")).toBeVisible();
+    expect(settledReceipt).toBeUndefined();
+    await card.getByLabel("قرار التحصيل").selectOption("yes");
+    await card.getByLabel("سبب القرار").fill("تمت مطابقة التحويل");
+    await card.getByLabel("المبلغ المتحقق").fill("300");
+    await submit.click();
+    await expect(card.getByRole("status")).toBeVisible();
+    expect(settledReceipt).toMatchObject({p_claim:examId,p_verified_minor:"300",p_confirm:true});
+  } finally {combinedFixture=false;portal=undefined;settledReceipt=undefined;}
+});
+
+test("admin checks eligibility once and submits separate alternative slots for two subjects",async({page,baseURL})=>{
+  portal={role:"admin",active:true};
+  combinedFixture=true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/admin/approvals");
+    const review=page.locator("form").filter({hasText:"تحققت من أهلية الطالب"});
+    await expect(review).toHaveCount(1);
+    await expect(review.locator("fieldset")).toHaveCount(2);
+    await review.locator('[name="day-'+examId+'"]').selectOption("3");
+    await review.locator('[name="time-'+examId+'"]').fill("14:00");
+    await review.locator('[name="day-'+attemptId+'"]').selectOption("4");
+    await review.locator('[name="time-'+attemptId+'"]').fill("16:00");
+    const consent=review.getByRole("checkbox");
+    await expect(consent).not.toBeChecked();
+    await expect(consent).toHaveAttribute("required","");
+    await consent.check();
+    await review.getByRole("button",{name:"اعتماد وتوزيع"}).click();
+    await expect(page).toHaveURL(/message=allocation-saved/);
+  } finally {portal=undefined;combinedFixture=false;}
+});
+
+test("student selects prepaid remedial sessions and continues to the payment workspace",async({page,baseURL})=>{
+  portal={role:"student",active:true};
+  sessionBooking=true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/student/remedial-classes?class="+examId);
+    const group=page.getByRole("group",{name:"حجز حصص التقوية"});
+    const button=group.getByRole("button");
+    await expect(button).toBeDisabled();
+    await group.getByLabel(/الحصة الأولى/).check();
+    await expect(group.locator("output")).toContainText("25.00 EGP");
+    await group.getByLabel(/الحصة الثانية/).check();
+    await expect(group.locator("output")).toContainText("50.00 EGP");
+    await button.click();
+    await expect(page).toHaveURL(/account\?portal=student#payments/);
+    await expect(page.locator("#payments")).toBeVisible();
+  } finally {sessionBooking=false;portal=undefined;}
+});
+}
+
+export async function openHomeworkAs(page: import("@playwright/test").Page, role: keyof typeof assignmentActors) {
+  if (!fixtures.listening || !homework || new URL(page.url()).origin !== "http://127.0.0.1:3101") {
+    throw Error("A published local homework fixture is required");
+  }
+  await changeDashboardActor(page, role);
+  await page.goto("/" + role + "/assignments" + (role === "parent" ? "?student=" + assignmentActors.student : ""));
+}
+
+export async function changeDashboardActor(page: import("@playwright/test").Page, role: keyof typeof dashboardActors) {
+  if (!fixtures.listening || !portal) throw Error("No active loopback fixture");
+  await page.goto("about:blank");
+  await page.context().clearCookies();
+  portal = { role, active: true };
+  sessionUser = { ...applicant, id: dashboardActors[role], email: role + "@example.test" };
+  await signInFixture(page, "http://127.0.0.1:3101");
+}
+
+export async function prepareLegacyPage(page: import("@playwright/test").Page, baseURL: string) {
+  if (!fixtures.listening || !portal) throw Error("Expected isolated role fixture");
+  await mockPortalEvents(page);
+  await signInFixture(page, baseURL);
+}
+
+export const sessionTest = test.extend<{ legacySession: void }>({
+  legacySession: [async ({ page, baseURL }, runCase, info) => {
+    if (info.project.name !== "legacy-session") return runCase();
+    expect(baseURL).toBe("http://127.0.0.1:3101");
+    const role = startingSessions.get(info.title);
+    if (!role) throw Error("Missing initial session for " + info.title);
+    await new Promise<void>((resolve, reject) => {
+      fixtures.once("error", reject);
+      fixtures.listen(54321, "127.0.0.1", () => {
+        fixtures.off("error", reject);
+        resolve();
+      });
+    });
+    try {
+      if (role !== "public") {
+        portal = { role, active: true };
+        teachingFixture = role === "teacher";
+        reviewNavigation = info.title === "teacher sections navigate independently and preserve browser history"
+          || info.title === "student top navigation, role switch, notifications and public links work";
+        if (role === "admin") createdStaff = [];
+        await prepareLegacyPage(page, baseURL!);
+      }
+      await runCase();
+    } finally {
+      portal = undefined;
+      teachingFixture = false;
+      createdStaff = undefined;
+      sessionUser = applicant;
+      homework = undefined;
+      reviewNavigation = false;
+      attachmentSession = false;
+      uploadedMessages.length = 0;
+      privateUploads.clear();
+      await new Promise<void>((resolve, reject) => {
+        fixtures.close(error => error ? reject(error) : resolve());
+        fixtures.closeAllConnections();
+      });
+    }
+  }, { auto: true }],
+});
