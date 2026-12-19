@@ -87,6 +87,8 @@ export function GoogleButton({intent,en,message,placement="top"}:{intent:GoogleI
   const separator=<div className="flex items-center gap-3 text-sm text-muted-foreground"><hr className="flex-1"/>{en?"or":"أو"}<hr className="flex-1"/></div>;
   return <div lang={en?"en":"ar"} dir={en?"ltr":"rtl"} className={placement==="bottom"?"mt-3 grid gap-3":"mb-4 grid gap-3"}>
     {placement==="bottom"&&separator}
+    {/* Google validates the embedding origin when it loads the button iframe. */}
+    <meta name="referrer" content="strict-origin-when-cross-origin"/>
     <Script src="https://accounts.google.com/gsi/client" onReady={()=>setReady(true)} onError={()=>setFallback(true)}/>
     {!fallback&&<div ref={host} className="flex min-h-11 w-full min-w-0 justify-center" aria-busy={pending}/>}
     {pending&&!fallback&&<span role="status">{en?"Connecting…":"جارٍ الاتصال…"}</span>}
