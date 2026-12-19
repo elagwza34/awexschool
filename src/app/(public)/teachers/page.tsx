@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { sessionClient } from "@/lib/supabase/server";
 import { PageIntro } from "@/shared/components/shared";
 import { PublicDirectory } from "@/features/teachers/public-directory";
@@ -7,18 +6,25 @@ export const metadata = { title: "المدرسين" };
 
 export default async function TeachersPage() {
   const client = await sessionClient();
-  const response = await client?.from("teacher_profiles").select("user_id,full_name,subjects(name),bio,portrait_path").order("full_name");
+  const [response, stages, grades, assignments] = await Promise.all([
+    client?.from("teacher_profiles").select("user_id,full_name,subjects(name),bio,portrait_path").order("full_name").order("user_id"),
+    client?.from("stages").select("id,name").order("position"),
+    client?.from("grades").select("id,name,stage_id").order("position"),
+    client?.rpc("directory_teacher_grades", {}, { get: true }),
+  ]);
+  const rows = Array.isArray(assignments?.data) ? assignments.data : [];
+  const byTeacher = new Map<string, string[]>(rows.map(row => [row.user_id, row.grade_ids]));
   return <div className="container-shell py-8">
     <PageIntro title="المدرسين" />
-    {response?.data ? <PublicDirectory teachers={response.data.map(teacher => ({
+    {!!response?.data?.length && (!assignments?.data || !grades?.data || !stages?.data) &&
+      <p role="alert">تعذّر تحميل فلاتر المراحل والصفوف حاليًا.</p>}
+    {response?.data ? <PublicDirectory stages={stages?.data ?? []} grades={grades?.data ?? []} teachers={response.data.map(teacher => ({
       id: teacher.user_id,
+      gradeIds: byTeacher.get(teacher.user_id) ?? [],
       name: teacher.full_name,
       subject: (Array.isArray(teacher.subjects) ? teacher.subjects[0] : teacher.subjects)?.name?.trim() ?? "",
       bio: teacher.bio,
       photo: teacher.portrait_path,
-    }))} /> : <>
-      <Link href="/teachers/apply" className="mb-4 inline-flex min-h-11 items-center font-bold text-primary underline">انضم كمدرس</Link>
-      <p role="alert" className="soft-card p-5">تعذّر تحميل قائمة المدرسين حاليًا.</p>
-    </>}
+    }))} /> : <p role="alert" className="soft-card p-5">تعذّر تحميل قائمة المدرسين حاليًا.</p>}
   </div>;
 }

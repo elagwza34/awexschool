@@ -13,6 +13,7 @@ function publicTeacherId(slug:string) {
   if(index<0) throw Error("Unknown fixture teacher");
   return "60000000-0000-4000-8000-"+String(index+1).padStart(12,"0");
 }
+let pagedDirectory = false;
 const publicDirectory=teachers.map(teacher=>({
   user_id:publicTeacherId(teacher.id),full_name:teacher.name,subject_id:teacher.subjectId,
   subjects:subjects.find(s=>s.id===teacher.subjectId),
@@ -319,6 +320,14 @@ const fixtures = createServer((request, response) => {
     response.writeHead(200,{"Content-Type":"application/json"});
     response.end(JSON.stringify({user:googleUser,expires_in:3600,access_token:token,token_type:"bearer",refresh_token:"local-only",provider_token:"never-persist-this-fixture"}));
     return;
+  }
+  if(pagedDirectory && ["/rest/v1/teacher_profiles","/rest/v1/rpc/directory_teacher_grades"].includes(path)){
+    responses[path]=Array.from({length:25},(_,index)=>({
+      user_id:"70000000-0000-4000-8000-"+String(index+1).padStart(12,"0"),
+      full_name:"مدرس "+(index+1),portrait_path:null,bio:"نبذة",
+      subjects:{name:index%2?"العلوم":"الرياضيات"},
+      grade_ids:index<13?["primary-1"]:index<20?["primary-2"]:["secondary-1"],
+    })).map(({user_id,grade_ids,...profile})=>path.endsWith("teacher_profiles")?{user_id,...profile}:{user_id,grade_ids});
   }
   if(portal?.role==="admin"){
     if(path==="/rest/v1/profiles" && searchParams.get("account_roles.role_code")==="eq.teacher"){
@@ -1097,6 +1106,40 @@ test("subject teacher cards scroll horizontally within the mobile row", async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await cards.last().click();
   await expect(page).toHaveURL("/teachers/"+publicTeacherId("mahmoud-samir"));
+});
+
+test("teachers directory combines stage, year and subject and resets pagination",async({page})=>{
+  pagedDirectory=true;
+  try{
+    await page.setViewportSize({width:375,height:812});
+    await page.goto("/teachers");
+    const cards=page.locator("main h2");
+    const next=page.getByRole("button",{name:"التالي",exact:true});
+    const previous=page.getByRole("button",{name:"السابق",exact:true});
+    await expect(page.getByRole("link",{name:"انضم كمدرس"})).toHaveCount(0);
+    await expect(cards).toHaveCount(12);
+    await expect(previous).toBeDisabled();
+    await next.click();
+    await expect(cards.first()).toHaveText("مدرس 13");
+    await next.click();
+    await expect(cards).toHaveCount(1);
+    await expect(next).toBeDisabled();
+    await previous.click();
+    await expect(cards).toHaveCount(12);
+    const stage=page.getByRole("combobox",{name:"المرحلة الدراسية"});
+    const year=page.getByRole("combobox",{name:"السنة الدراسية"});
+    await stage.selectOption("primary");
+    await expect(cards.first()).toHaveText("مدرس 1");
+    await expect(year.locator("option")).toHaveCount(3);
+    await year.selectOption("primary-2");
+    await expect(cards).toHaveCount(7);
+    await page.getByRole("combobox",{name:"المادة"}).selectOption("العلوم");
+    await expect(cards).toHaveCount(4);
+    await stage.selectOption("secondary");
+    await expect(year).toHaveValue("");
+    await expect(cards).toHaveCount(2);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
+  } finally {pagedDirectory=false;}
 });
 
 test("the teachers directory filters by subject and shows square portraits above names", async ({ page }) => {
