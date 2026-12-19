@@ -26,6 +26,9 @@ import { ReferenceHome } from "@/features/home/reference-home";
 import { TeachersCarousel } from "@/features/home/teachers-carousel";
 
 export default async function HomePage() {
+  // Keep the lower catalog available for reactivation without fetching its data while hidden.
+  if (process.env.LIVESCHOOL_HOME_CATALOG !== "true") return <ReferenceHome />;
+
   const [hierarchy, catalog, directory] = await Promise.all([
     listEducationHierarchy(), listPublishedCourses(), listPublicTeacherCards(),
   ]);

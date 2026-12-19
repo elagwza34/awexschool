@@ -361,6 +361,8 @@ window.mountSchoolHome = function mountSchoolHome(root) {
     const initialAnchor = document.getElementById(initialHash.slice(1));
     const alignInitialAnchor = () => {
       if (initialAnchor && root.contains(initialAnchor) && location.hash === initialHash) {
+        // Pinned scenes change the scroll range before Lenis observes the new page height.
+        Kit.lenis?.resize();
         Kit.scrollTo(initialAnchor, { smooth: false });
       }
     };

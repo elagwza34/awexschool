@@ -26,8 +26,15 @@ export function catalogJourneys() {
     await expect(page.locator("[data-onair]").locator("xpath=../..")).toHaveClass(/pin-spacer/);
     await expect(page.locator("#school-stages")).toHaveClass(/kit-hpin/);
     await expect(page.locator("#school-stages article")).toHaveCount(5);
-    await expect(page.locator("#school-platform")).toHaveCount(1);
-    await expect(page.locator("#school-platform #home-title")).toBeVisible();
+    await expect(page.locator("#contact")).toBeVisible();
+    await expect(page.locator("#trial")).toBeVisible();
+    if (process.env.LIVESCHOOL_HOME_CATALOG === "true") {
+      await expect(page.locator("#school-platform #home-title")).toBeVisible();
+    } else {
+      await expect(page.locator("#school-platform")).toHaveCount(0);
+      await expect(page.locator("#home-title")).toHaveCount(0);
+    }
+    await expect(page.locator("footer")).toBeVisible();
     await expect(page.locator("header").getByRole("link", { name: "واتساب" })).toBeVisible();
     await expect(page.locator("footer").getByRole("link", { name: "واتساب" })).toHaveAttribute("href", "https://wa.me/201033150405");
     await page.goto("/home-2");
