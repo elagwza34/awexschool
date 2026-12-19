@@ -1,3 +1,8 @@
+"use client";
+import {useState} from "react";
+import {week,extraFields} from "./intake-values";
+import {teacherDraft} from "./intake-draft";
+
 type Option = {id:string;name:string};
 export type TeachingOptions = {subjects: Option[]; stages: Option[]; grades: (Option & {stage_id:string})[]};
 
@@ -6,12 +11,69 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
   for (const grade of grades) {
     if (!stageNames.has(grade.stage_id)) stageNames.set(grade.stage_id, grade.stage_id);
   }
+  const [extra,setExtra]=useState<string[]>([]);
+  const [primary,setPrimary]=useState("");
+  const [notice,setNotice]=useState("");
+  const [busy,setBusy]=useState(false);
+  async function draft(form:HTMLFormElement,save:boolean){
+    setBusy(true);
+    const data=new FormData(form);
+    data.delete("photo");data.delete("cv");
+    const values=await teacherDraft(save?data:undefined).catch(()=>null);
+    setBusy(false);
+    if(!values){setNotice(en?"Draft unavailable":"تعذر الوصول للمسودة");return;}
+    if(!save){
+      setPrimary(values.subject?.[0]??"");
+      setExtra((values.extraSubject??[]).filter(id=>subjects.some(item=>item.id===id)));
+      requestAnimationFrame(()=>{
+        for(const el of Array.from(form.elements)){
+          if(!(el instanceof HTMLInputElement||el instanceof HTMLTextAreaElement||el instanceof HTMLSelectElement)||el.type==="hidden"||el.type==="file"||!el.name)continue;
+          const saved=values[el.name]??values[el.name==="name"?"fullName":el.name==="fullName"?"name":el.name];
+          if(el instanceof HTMLInputElement&&el.type==="checkbox")el.checked=!!saved?.includes(el.value);
+          else if(saved){
+            Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),"value")?.set?.call(el,saved[0]);
+            el.dispatchEvent(new Event("input",{bubbles:true}));
+          }
+        }
+      });
+    }
+    setNotice(save?(en?"Draft saved without attachments":"اتحفظت المسودة بدون المرفقات"):(en?"Draft restored":"تم استرجاع المسودة"));
+  }
+  const gradeChoices=(subject:string)=><fieldset className="col-span-full min-w-0 space-y-2">
+            <legend className="mb-2 text-sm font-semibold">{en?"Grades you teach (choose at least one)":"الصفوف اللي بتدرّسها (اختر صف واحد على الأقل)"}</legend>
+            {Array.from(stageNames, ([id, name]) => {
+              const options = grades.filter(grade => grade.stage_id === id);
+              if (!options.length) return null;
+              return (
+                <div key={id} role="group" aria-labelledby={"stage-"+subject+"-"+id}
+                  className={"grid items-center gap-2 rounded-xl bg-muted/50 p-2"+(wide?" lg:grid-cols-[9rem_1fr]":"")}>
+                  <h2 id={"stage-"+subject+"-"+id} className="px-1 text-sm font-bold text-primary">{name}</h2>
+                  <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))] gap-2">
+                    {options.map(item => (
+                      <label key={item.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border bg-background px-2 text-sm hover:border-primary has-checked:border-primary has-checked:bg-emerald-50">
+                        <input type="checkbox" name={subject?"extraGrades:"+subject:"grades"} value={item.id} className="size-4 shrink-0 accent-primary" />
+                        {item.name}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </fieldset>;
+  const title=(ar:string,english:string)=><h2 className="col-span-full border-t pt-4 text-lg font-bold text-primary">{en?english:ar}</h2>;
   return <>
         <fieldset className={wide?"contents":"grid gap-4 sm:grid-cols-2"}>
           <legend className={wide?"sr-only":"mb-3 font-bold"}>{en?"Qualifications and experience":"المؤهل والخبرة"}</legend>
           <label className="grid gap-2 text-sm font-semibold">{en?"Governorate":"المحافظة"}
             <input name="governorate" className="field" required autoComplete="address-level1" minLength={2} maxLength={80}/>
           </label>
+          {(["city","birth","gender"] as const).map(key=><label key={key} className="grid gap-2 text-sm font-semibold">{en?({city:"City",birth:"Date of birth",gender:"Gender"})[key]:extraFields[key]}
+            {key==="gender"?<select className="field" name={key}><option value="">—</option><option value="ذكر">{en?"Male":"ذكر"}</option><option value="أنثى">{en?"Female":"أنثى"}</option></select>:<input className="field" type={key==="birth"?"date":"text"} maxLength={120} name={key}/>}
+          </label>)}
+          {title("التعليم والخبرة","Education and experience")}
+          {(["university","college","department","graduation"] as const).map(key=><label key={key} className="grid gap-2 text-sm font-semibold">{en?({university:"University",college:"Faculty",department:"Department",graduation:"Graduation year"})[key]:extraFields[key]}
+            <input className="field" name={key} maxLength={key==="graduation"?4:120} inputMode={key==="graduation"?"numeric":"text"}/>
+          </label>)}
           <label className="grid gap-2 text-sm font-semibold">{en?"Qualification":"المؤهل"}
             <input name="qualification" className="field" required minLength={2} maxLength={160}/>
           </label>
@@ -21,34 +83,42 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
         </fieldset>
         <fieldset className={wide?"contents":"grid gap-4 border-t pt-4"}>
           <legend className={wide?"sr-only":"pe-3 font-bold"}>{en?"Subject and grades":"التخصص والصفوف"}</legend>
+          {title("المواد والصفوف المطلوبة للمراجعة","Subjects and grades for review")}
+          {(["language","format"] as const).map(key=><label key={key} className="grid gap-2 text-sm font-semibold">{en?(key==="language"?"Teaching language":"Class format"):extraFields[key]}
+            <select className="field" name={key}><option value="">—</option>
+            {(key==="language"?["عربي","لغات","كلاهما"]:["فردي","جماعي","كلاهما"]).map((v,i)=><option value={v} key={v}>{en?(key==="language"?["Arabic","Languages","Both"]:["Individual","Group","Both"])[i]:v}</option>)}</select>
+          </label>)}
           <label className="grid gap-2 text-sm font-semibold">{en?"Subject":"المادة"}
-            <select name="subject" className="field" defaultValue="" required>
+            <select name="subject" onChange={e=>setPrimary(e.target.value)} className="field" defaultValue="" required>
               <option value="" disabled>{en?"Choose a subject":"اختر المادة"}</option>
-              {subjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              {subjects.map((item) => <option key={item.id} value={item.id} disabled={extra.includes(item.id)}>{item.name}</option>)}
             </select>
           </label>
-          <fieldset className="col-span-full min-w-0 space-y-2">
-            <legend className="mb-2 text-sm font-semibold">{en?"Grades you teach (choose at least one)":"الصفوف اللي بتدرّسها (اختر صف واحد على الأقل)"}</legend>
-            {Array.from(stageNames, ([id, name]) => {
-              const options = grades.filter(grade => grade.stage_id === id);
-              if (!options.length) return null;
-              return (
-                <div key={id} role="group" aria-labelledby={"stage-"+id}
-                  className={"grid items-center gap-2 rounded-xl bg-muted/50 p-2"+(wide?" lg:grid-cols-[9rem_1fr]":"")}>
-                  <h2 id={"stage-"+id} className="px-1 text-sm font-bold text-primary">{name}</h2>
-                  <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))] gap-2">
-                    {options.map(item => (
-                      <label key={item.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border bg-background px-2 text-sm hover:border-primary has-checked:border-primary has-checked:bg-emerald-50">
-                        <input type="checkbox" name="grades" value={item.id} className="size-4 shrink-0 accent-primary" />
-                        {item.name}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </fieldset>
+          {gradeChoices("")}
+          {extra.map((value,index)=><div key={value} className="col-span-full grid gap-3 rounded-xl border p-3">
+            <div className="flex items-end gap-3">
+              <label className="grid flex-1 gap-2">{en?"Additional subject":"مادة إضافية"}
+                <input type="hidden" name="extraSubject" value={value}/>
+                <strong>{subjects.find(item=>item.id===value)?.name}</strong>
+              </label>
+              <button type="button" className="min-h-11 text-destructive" onClick={()=>setExtra(extra.filter((_,i)=>i!==index))}>{en?"Remove":"إزالة"}</button>
+            </div>
+            {gradeChoices(value)}
+          </div>)}
+          {subjects.length>1&&<label className="col-span-full flex flex-wrap items-center gap-3 font-semibold text-primary">{en?"Add a subject":"إضافة مادة أخرى"}
+            <select className="field max-w-sm" value="" onChange={e=>setExtra([...extra,e.target.value])}>
+              <option disabled value="">{en?"Choose a subject":"اختر مادة إضافية"}</option>
+              {subjects.filter(item=>!extra.includes(item.id)&&item.id!==primary).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+          </label>}
         </fieldset>
+        {title("التوفر الأسبوعي بتوقيت القاهرة","Weekly availability · Cairo time")}
+        {week.map((day,i)=><div key={day} className="grid grid-cols-2 gap-2 rounded-lg border p-2 text-sm">
+          <strong className="col-span-full">{en?["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"][i]:day}</strong>
+          <label>{en?"From":"من"}<input className="field min-w-0" type="time" name={"start"+i}/></label>
+          <label>{en?"To":"إلى"}<input className="field min-w-0" type="time" name={"end"+i}/></label>
+        </div>)}
+        {title("نبذة ومرفقات التقديم","Introduction and attachments")}
         <label className="grid gap-2 text-sm font-semibold">{en?"About you":"نبذة عنك"}
           <textarea name="bio" className="field min-h-24 py-2" minLength={20} maxLength={1500} required />
         </label>
@@ -58,5 +128,13 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
         <label className={"grid content-start gap-2 text-sm font-semibold"+(wide?" sm:col-span-2 lg:col-span-1":"")}>{en?"Teaching video URL (optional)":"رابط فيديو شرح (اختياري)"}
           <input name="video" className="field" type="url" dir="ltr" maxLength={2048} />
         </label>
+        <label className="grid gap-2 text-sm font-semibold">{en?"Previous work":"الخبرات وأماكن العمل السابقة"}<textarea className="field min-h-24" maxLength={1000} name="employment"/></label>
+        <label className="grid content-start gap-2 text-sm font-semibold">{en?"Photo":"الصورة الشخصية"}<input className="field min-w-0" type="file" name="photo" accept="image/jpeg,image/png"/></label>
+        <label className="grid content-start gap-2 text-sm font-semibold">{en?"CV (PDF)":"السيرة الذاتية PDF"}<input className="field min-w-0" type="file" name="cv" accept="application/pdf"/></label>
+        <p className="col-span-full text-sm">{en?"5 MB total. Attach files again after restoring a draft.":"إجمالي الملفات حتى ٥ ميجابايت. أعد إرفاقها بعد استرجاع المسودة. لا ترفع مستندات الهوية أو بيانات الصرف هنا."}</p>
+        <div className="col-span-full flex flex-wrap items-center gap-4 text-primary">
+          {[true,false].map(save=><button key={String(save)} type="button" className="min-h-11 underline" disabled={busy} onClick={e=>void draft(e.currentTarget.form!,save)}>{save?(en?"Save draft":"حفظ مسودة"):(en?"Restore draft":"استرجاع المسودة")}</button>)}
+          <span role="status">{notice}</span>
+        </div>
   </>;
 }

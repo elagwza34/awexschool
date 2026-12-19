@@ -2,6 +2,7 @@
 import {getAccount,ownerClient,sessionClient} from "@/lib/supabase/server";
 import {revalidatePath} from "next/cache";
 import {openDestination,sealDestination} from "@/features/finance/destination-seal";
+import {intakeFiles} from "./intake-files";
 import {parseOperationTime} from "@/features/sessions/session-time";
 
 function destinationKey(){
@@ -40,8 +41,15 @@ export async function processReview(_:string,form:FormData){
    let sealed;
    try{sealed=sealDestination(destinationKey(),{id,teacher:account.user.id,channel,suffix},value);}catch{return "unavailable";}
    const envelope={p_id:id,p_channel:channel,p_suffix:suffix,p_sealed:sealed};
-   const bound=await ownerClient()?.rpc("bind_destination",{...envelope,p_teacher:account.user.id});
+   const holder=read("holder");
+   const proof=await intakeFiles(form,["ownership"]);
+   if(!proof?.ownership||holder.length<2||holder.length>160||!["bank","wallet","instapay"].includes(channel))return "invalid";
+   const owner=ownerClient();
+   if(!owner)return "unavailable";
+   const bound=await owner.rpc("bind_destination",{...envelope,p_teacher:account.user.id});
    if(bound?.data!==true)return "unavailable";
+   const saved=await owner.from("teacher_intake_records").insert({kind:"destination",reference:id,actor:account.user.id,details:{holder},files:proof});
+   if(saved.error)return "failed";
    result=await db.rpc("submit_destination",envelope);
  }else if(mode==="identity"&&teacher)result=await db.rpc("verify_destination",{p_id:id,p_cancel:read("cancel")==="yes"});
  else if(admin&&["yes","no"].includes(choice)){

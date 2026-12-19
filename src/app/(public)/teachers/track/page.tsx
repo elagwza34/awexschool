@@ -1,3 +1,4 @@
+import {IdentityRequests} from "@/features/teachers/intake-panels";
 ﻿import Link from "next/link";
 import { FormMessage } from "@/features/auth/auth-card";
 import { LiveTrackingForm } from "@/features/teachers/live-tracking-form";
@@ -10,6 +11,7 @@ export default async function TeacherTrackingPage({ searchParams }: { searchPara
   const captchaSiteKey = readTeacherCaptchaPublicConfig();
   return <div className="container-shell max-w-xl py-10">
     <h1 className="text-2xl font-bold">متابعة طلب تقديم مدرس</h1>
+    <IdentityRequests/>
     {captchaSiteKey
       ? <LiveTrackingForm reference={reference} captchaSiteKey={captchaSiteKey} />
       : <FormMessage error>متابعة الطلبات غير متاحة حاليًا.</FormMessage>}

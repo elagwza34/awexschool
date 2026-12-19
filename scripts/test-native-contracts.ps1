@@ -1,6 +1,7 @@
 param(
   [switch]$ConnectedOnly,
   [switch]$SchemaOnly,
+  [switch]$IntakeOnly,
   [switch]$CaptureCatalog,
   [string]$PgBin = 'C:/Program Files/PostgreSQL/17/bin',
   [ValidateRange(1024, 65535)][int]$FixturePort = 56422
@@ -39,6 +40,28 @@ function Invoke-FixtureSql([string]$Database, [string[]]$SqlArguments) {
   if ($LASTEXITCODE -ne 0) { throw "Isolated psql failed for $Database" }
 }
 
+function Invoke-TeacherIntakeContracts {
+  Invoke-FixtureSql postgres @('-c', 'create database public_teacher_intake')
+  Invoke-FixtureSql public_teacher_intake @('-f', 'tests/database/public-teacher-intake-baseline.sql')
+  $authorization = Get-Content -Raw 'supabase/migrations/20261126170000_phase02_authorization_isolation.sql'
+  $limiter = [regex]::Match($authorization, '(?s)create or replace function liveschool_internal\.consume_teacher_intake_limit\(.*?\$function\$;')
+  if (!$limiter.Success) { throw 'Could not load the canonical teacher intake limiter' }
+  Invoke-FixtureSql public_teacher_intake @('-c', $limiter.Value)
+  foreach ($file in 'supabase/migrations/20261204120000_public_teacher_applications.sql',
+    'tests/database/public-teacher-intake.sql',
+    'supabase/migrations/20261204124500_teacher_applicant_auth.sql',
+    'tests/database/teacher-applicant-auth.sql') {
+    Invoke-FixtureSql public_teacher_intake @('-f', $file)
+  }
+  Write-Output 'public teacher intake and applicant Auth SQL contracts PASS'
+  Invoke-FixtureSql public_teacher_intake @('-c', "do `$`$ begin if not exists(select from pg_roles where rolname='supabase_auth_admin') then create role supabase_auth_admin; end if; end `$`$; create table auth.identities(user_id uuid,provider text,identity_data jsonb)")
+  Invoke-FixtureSql public_teacher_intake @('-f','supabase/migrations/20261218235900_google_oauth_onboarding.sql')
+  Invoke-FixtureSql public_teacher_intake @('-f','tests/database/google-auth.sql')
+  Invoke-FixtureSql public_teacher_intake @('-f','supabase/migrations/20261219180000_teacher_intake_records.sql')
+  Invoke-FixtureSql public_teacher_intake @('-f','tests/database/teacher-applicant-auth.sql')
+  Write-Output 'Google onboarding, staff hook and legacy teacher signup PASS'
+}
+
 try {
   $env:PGPASSWORD = [guid]::NewGuid().ToString('N')
   [IO.File]::WriteAllText($passwordFile, $env:PGPASSWORD)
@@ -49,6 +72,11 @@ try {
   & "$PgBin/pg_ctl.exe" -D $data -l (Join-Path $fixture 'postgres.log') -o "-F -h 127.0.0.1 -p $FixturePort" -w start
   if ($LASTEXITCODE -ne 0) { throw 'Isolated PostgreSQL startup failed' }
   $started = $true
+  if ($IntakeOnly) {
+    Invoke-FixtureSql postgres @('-c','create role anon; create role authenticated; create role service_role bypassrls')
+    Invoke-TeacherIntakeContracts
+    return
+  }
   if ($SchemaOnly) {
     Invoke-FixtureSql postgres @('-c','create database drift_fixture')
     Invoke-FixtureSql drift_fixture @('-f','tests/database/drift-baseline.sql')
@@ -395,24 +423,7 @@ try {
   & node tests/database/settlement-concurrency.mjs $FixturePort cycles
   if ($LASTEXITCODE) { throw 'Concurrent settlement cycle test failed' }
 
-  Invoke-FixtureSql postgres @('-c', 'create database public_teacher_intake')
-  Invoke-FixtureSql public_teacher_intake @('-f', 'tests/database/public-teacher-intake-baseline.sql')
-  $authorization = Get-Content -Raw 'supabase/migrations/20261126170000_phase02_authorization_isolation.sql'
-  $limiter = [regex]::Match($authorization, '(?s)create or replace function liveschool_internal\.consume_teacher_intake_limit\(.*?\$function\$;')
-  if (!$limiter.Success) { throw 'Could not load the canonical teacher intake limiter' }
-  Invoke-FixtureSql public_teacher_intake @('-c', $limiter.Value)
-  foreach ($file in 'supabase/migrations/20261204120000_public_teacher_applications.sql',
-    'tests/database/public-teacher-intake.sql',
-    'supabase/migrations/20261204124500_teacher_applicant_auth.sql',
-    'tests/database/teacher-applicant-auth.sql') {
-    Invoke-FixtureSql public_teacher_intake @('-f', $file)
-  }
-  Write-Output 'public teacher intake and applicant Auth SQL contracts PASS'
-  Invoke-FixtureSql public_teacher_intake @('-c', "do `$`$ begin if not exists(select from pg_roles where rolname='supabase_auth_admin') then create role supabase_auth_admin; end if; end `$`$; create table auth.identities(user_id uuid,provider text,identity_data jsonb)")
-  Invoke-FixtureSql public_teacher_intake @('-f','supabase/migrations/20261218235900_google_oauth_onboarding.sql')
-  Invoke-FixtureSql public_teacher_intake @('-f','tests/database/google-auth.sql')
-  Invoke-FixtureSql public_teacher_intake @('-f','tests/database/teacher-applicant-auth.sql')
-  Write-Output 'Google onboarding, staff hook and legacy teacher signup PASS'
+  Invoke-TeacherIntakeContracts
 
   Invoke-FixtureSql postgres @('-c', 'create database admin_protection')
   Invoke-FixtureSql admin_protection @('-f', 'tests/database/admin-protection-baseline.sql')

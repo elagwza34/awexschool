@@ -65,6 +65,7 @@ let teachingFixture = false;
 let extraTeachingGroups = 0;
 let requiresFactor=false;
 let googleFixture = false;
+let savedTeacherDraft:Record<string,string[]>|null=null;
 const googleSubmissions: string[]=[];
 const googleUser = { ...applicant, identities: [{provider:"google",identity_data:{email:applicant.email,email_verified:true,full_name:"Test Applicant"}}] };
 const enrollmentFilters: string[] = [];
@@ -317,14 +318,33 @@ const fixtures = createServer((request, response) => {
     response.end(JSON.stringify({user:googleUser,expires_in:3600,access_token:token,token_type:"bearer",refresh_token:"local-only",provider_token:"never-persist-this-fixture"}));
     return;
   }
-  if(googleFixture && ["/rest/v1/rpc/finish_google_registration","/rest/v1/rpc/submit_verified_teacher_application"].includes(path)){
+  if(googleFixture&&path==="/rest/v1/teacher_intake_records"){
+    if(request.method==="POST"){
+      let raw="";
+      request.on("data",chunk=>{raw+=chunk;});
+      request.on("end",()=>{
+        const row=JSON.parse(raw);
+        if(row.kind==="draft"&&row.actor===applicant.id&&row.reference===applicant.id) savedTeacherDraft=row.details;
+        response.writeHead(savedTeacherDraft?201:400);response.end();
+      });
+    }else{
+      response.writeHead(200,{"Content-Type":"application/json"});
+      response.end(JSON.stringify(savedTeacherDraft?[{details:savedTeacherDraft}]:[]));
+    }
+    return;
+  }
+  if(googleFixture&&path==="/rest/v1/subjects"){
+    response.writeHead(200,{"Content-Type":"application/json"});
+    response.end(JSON.stringify([{id:"math",name:"الرياضيات"},{id:"science",name:"العلوم"}]));return;
+  }
+  if(googleFixture && ["/rest/v1/rpc/finish_google_registration","/rest/v1/rpc/submit_extended_teacher_application"].includes(path)){
     let body="";
     request.on("data",chunk=>{body+=chunk;});
     request.on("end",()=>{
       const args=JSON.parse(body);
       const register=path.endsWith("finish_google_registration");
       const valid=register ? args.p_kind==="teacher_applicant"&&args.p_consent===true&&args.p_name==="Test Applicant"&&args.p_phone==="01000000000"
-        : args.p_actor===applicant.id&&args.p_profile.fullName==="Test Applicant"&&args.p_profile.phone==="01000000000"&&args.p_profile.grades.join(",")==="primary-1,secondary-2";
+        : args.p_actor===applicant.id&&args.p_profile.fullName==="Test Applicant"&&args.p_profile.phone==="01000000000"&&args.p_profile.grades.join(",")==="primary-1,secondary-2"&&args.p_details.city==="Giza"&&args.p_details.additional[0]?.subject==="science"&&args.p_details.additional[0]?.grades.join(",")==="secondary-1";
       if(valid)googleSubmissions.push(register?"register":"apply");
       response.writeHead(valid?200:400,{"Content-Type":"application/json"});
       response.end(JSON.stringify(register?true:examId));
@@ -699,6 +719,18 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     }
     await page.getByRole("group",{name:"المرحلة الابتدائية"}).getByRole("checkbox",{name:"الصف الأول الابتدائي"}).check();
     await page.getByRole("group",{name:"المرحلة الثانوية"}).getByRole("checkbox",{name:"الصف الثاني الثانوي"}).check();
+    await page.locator('[name="city"]').fill("Giza");
+    await page.getByLabel("إضافة مادة أخرى").selectOption("science");
+    const science=page.locator('[name="extraGrades:science"][value="secondary-1"]');
+    await science.check();
+    await page.getByRole("button",{name:"حفظ مسودة"}).click();
+    await expect(page.getByText("اتحفظت المسودة بدون المرفقات")).toBeVisible();
+    expect(savedTeacherDraft).not.toHaveProperty("consent");
+    await page.locator('[name="city"]').fill("Changed");
+    await page.getByRole("button",{name:"إزالة"}).click();
+    await page.getByRole("button",{name:"استرجاع المسودة"}).click();
+    await expect(science).toBeChecked();
+    await expect(page.locator('[name="city"]')).toHaveValue("Giza");
     await page.getByRole("button",{name:"إرسال طلب الانضمام"}).click();
     await expect(page).toHaveURL(/teachers\/track\?reference=/);
     expect(googleSubmissions).toEqual(["register","apply"]);
@@ -715,7 +747,7 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     await expect(page.getByRole("heading",{name:"تعذّر استكمال التسجيل"})).toBeVisible();
     await page.getByRole("button",{name:"تسجيل الخروج"}).click();
     await expect.poll(async()=> (await page.context().cookies()).some(c=>c.name==="sb-127-auth-token")).toBe(false);
-  } finally {googleSubmissions.length=0;googleUser.identities[0].identity_data.email_verified=true;googleFixture=false;}
+  } finally {savedTeacherDraft=null;googleSubmissions.length=0;googleUser.identities[0].identity_data.email_verified=true;googleFixture=false;}
 });
 
 test.beforeAll(async () => {

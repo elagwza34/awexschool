@@ -77,6 +77,9 @@ registerHooks({
         shortCircuit: true,
       };
     }
+    if(specifier==="server-only")return {url:"data:text/javascript,",shortCircuit:true};
+    if(["./intake-files","./intake-values"].includes(specifier))return nextResolve(specifier+".ts",context);
+    if(specifier==="@/features/catalog/material-format")return nextResolve("../../src/features/catalog/material-format.ts",{...context,parentURL:import.meta.url});
     return nextResolve(specifier, context);
   },
 });
@@ -203,8 +206,8 @@ test("verified applicants, students, and parents submit without CAPTCHA or reque
     assert.equal(owner.calls.length, 1);
     const [[method, rpc, input]] = owner.calls;
     assert.equal(method, "rpc");
-    assert.equal(rpc, "submit_verified_teacher_application");
-    assert.deepEqual(Object.keys(input).sort(), ["p_actor", "p_profile", "p_subject_id"]);
+    assert.equal(rpc, "submit_extended_teacher_application");
+    assert.deepEqual(Object.keys(input).sort(), ["p_actor", "p_details", "p_files", "p_profile", "p_subject_id"]);
     assert.equal(input.p_actor, userId);
     assert.equal(input.p_subject_id, "math");
     assert.equal("requester_id" in input.p_profile, false);

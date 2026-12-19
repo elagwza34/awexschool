@@ -1,4 +1,5 @@
-import {sessionClient} from "@/lib/supabase/server";
+import {Evidence} from "./intake-panels";
+import {sessionClient,ownerClient} from "@/lib/supabase/server";
 import {ReviewForm} from "./review-form";
 import {money,timestamp} from "./workspace";
 
@@ -22,6 +23,8 @@ export async function TeacherReviews({admin=false}:{admin?:boolean}){
    db.rpc("production_history",{p_admin:admin}),admin?null:db.rpc("qualification_files",{p_admin:false}),
    admin?null:db.from("grades").select("id,name,stage_id"),admin?null:db.from("subjects").select("id,name")
  ]);
+ const ids=admin&&Array.isArray(pay.data)?pay.data.map(row=>row.id):[];
+ const proofs=ids.length?await ownerClient()?.from("teacher_intake_records").select("reference,details").eq("kind","destination").in("reference",ids):null;
  const allowed=Object.keys(channels).filter(c=>process.env.TEACHER_DESTINATION_CHANNELS?.split(",").includes(c));
  const evidence:{key:string;approved:boolean}[]=Array.isArray(docs?.data)?docs.data.filter((f:{approved:boolean})=>f.approved):[];
  return <section className="soft-card grid min-w-0 gap-4 break-words p-4">
@@ -34,6 +37,8 @@ export async function TeacherReviews({admin=false}:{admin?:boolean}){
   {allowed.length&&process.env.TEACHER_DESTINATION_KEY?<ReviewForm mode="destination" id={crypto.randomUUID()} label="تغيير وسيلة الاستلام">
    <p>يتطلب التغيير تطبيق مصادقة. تبقى الوسيلة الحالية حتى تفعيل البديلة.</p>
    <label>الوسيلة<select name="channel" className="field">{allowed.map(c=><option key={c} value={c}>{channels[c]}</option>)}</select></label>
+   <label>اسم صاحب الحساب<input name="holder" className="field" required minLength={2} maxLength={160}/></label>
+   <label>إثبات ملكية الوسيلة · PDF أو صورة حتى ٥ ميجابايت<input className="field" name="ownership" type="file" required accept="image/png,image/jpeg,application/pdf"/></label>
    <label>معرّف الاستلام فقط دون رقم بطاقة أو كلمة مرور<input className="field" dir="ltr" type="password" autoComplete="off" required name="destination" minLength={8} maxLength={100}/></label>
   </ReviewForm>:<p>تغيير وسيلة الاستلام ينتظر تهيئة الوسائل والتشفير.</p>}</>}
   {([["specialization",spec],["content",work],["destination",pay]] as const).map(([kind,res])=>{
@@ -46,6 +51,7 @@ export async function TeacherReviews({admin=false}:{admin?:boolean}){
       kind==="content"?<p>{r.title} · نسخة {r.revision} · {r.work_reference} · {r.description} · {r.completion_evidence} {r.amount&&money(BigInt(r.amount))}</p>:
       <p>{channels[r.channel]} · <bdi>••••{r.suffix}</bdi> {r.effective&&"تاريخ النفاذ "+timestamp(r.effective)}</p>}
      <p>{status===false?"مرفوض أو مسحوب":r.current?"الوسيلة الحالية":status?"معتمد":kind==="destination"&&!r.verified?"بانتظار إعادة التحقق":"قيد المراجعة"} {r.reason}</p>
+     {admin&&kind==="destination"&&proofs?.data?.filter(p=>p.reference===r.id).map(p=><div key={p.reference}>{p.details.holder} <Evidence kind="destination" id={r.id} item="ownership" label="إثبات الملكية"/></div>)}
      {admin&&status===null&&<ReviewForm mode={kind+"-review"} id={r.id} label="مراجعة الطلب">
       {kind==="content"&&<label>قيمة التعويض بالقروش عند الموافقة<input name="minor" className="field" type="number" min={1} max={999999999999}/></label>}
       {kind==="destination"&&<label>النفاذ بتوقيت القاهرة، فوري عند تركه فارغًا<input type="datetime-local" className="field" name="effective"/></label>}

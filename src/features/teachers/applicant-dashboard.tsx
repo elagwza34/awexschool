@@ -1,3 +1,4 @@
+import {IdentityRequests} from "./intake-panels";
 import Link from "next/link";
 import { CheckCircle2, ClipboardList, Search } from "lucide-react";
 import { signOut } from "@/features/auth/account-actions";
@@ -12,6 +13,7 @@ export function ApplicantDashboard() {
       <h1 className="text-3xl font-bold">لوحة المدرّس المتقدّم</h1>
       <p className="text-muted-foreground">بعد اعتماد حسابك من الإدارة، هتظهر هنا أدوات التدريس وإدارة الحصص.</p>
     </header>
+    <IdentityRequests/>
     <nav aria-label="طلبات التدريس" className="grid gap-4 sm:grid-cols-2">
       <Link className="soft-card grid gap-3 p-5 hover:border-primary" href="/teachers/apply">
         <ClipboardList aria-hidden="true" className="text-primary" />

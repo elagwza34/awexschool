@@ -1,3 +1,4 @@
+import {IdentityRequests} from "@/features/teachers/intake-panels";
 import { ApplicationFields } from "@/features/teachers/application-fields";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -34,6 +35,7 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
   return <div className="container-shell max-w-3xl py-10">
     <h1 className="text-3xl font-bold">انضم كمدرس</h1>
     <p className="mt-3 text-sm leading-7 text-muted-foreground">عرّفنا بتخصصك وخبرتك. بعد الإرسال هتستلم رقم متابعة للطلب.</p>
+    <IdentityRequests/>
     <section className="soft-card mt-6 p-5 sm:p-8">
       {!client ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
         : !account ? <div className="grid gap-4">

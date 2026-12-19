@@ -1,5 +1,7 @@
 ﻿"use server";
 
+import {intakeDetails} from "./intake-values";
+import {intakeFiles} from "./intake-files";
 import { redirect } from "next/navigation";
 import { ownerClient, sessionClient } from "@/lib/supabase/server";
 import { readTeacherSessionAccount } from "./teacher-session";
@@ -57,9 +59,14 @@ export async function submitTeacherApplication(_previous: string, form: FormData
     fullName: full_name, phone, qualification, governorate, experience: Number(experience),
     bio, approach, grades: gradeIds, video,
   };
+  const details=intakeDetails(form);
+  if(!details)return "راجع البيانات، ومواعيد التوفر والصفوف لكل مادة. لا تكرر المادة.";
+  const files=await intakeFiles(form,["photo","cv"]);
+  if(!files)return "راجع صيغة الصورة والسيرة الذاتية وحجمهما.";
   let reference: string;
   try {
-    const { data, error } = await owner.rpc("submit_verified_teacher_application", {
+    const { data, error } = await owner.rpc("submit_extended_teacher_application", {
+      p_details:{...details,photo:!!files.photo,cv:!!files.cv},p_files:files,
       p_actor: account.user.id, p_subject_id: subject_id, p_profile: profile,
     });
     if (error || typeof data !== "string" || !uuid.test(data)) {

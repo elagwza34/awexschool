@@ -1,0 +1,64 @@
+"use server";
+import {getAccount,ownerClient,sessionClient} from "@/lib/supabase/server";
+import {revalidatePath} from "next/cache";
+import {readTeacherSessionAccount} from "./teacher-session";
+import {intakeFiles} from "./intake-files";
+
+const invalid="راجع البيانات وحالة الطلب وصلاحية الحساب.";
+const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+export async function recordIntake(_:string,form:FormData){
+  const owner=ownerClient(),db=await sessionClient();
+  const read=(key:string)=>String(form.get(key)??"").trim();
+  const reference=read("reference"),kind=read("kind");
+  if(!owner||!db||!uuid.test(reference)||!["identity","review","verified"].includes(kind))return invalid;
+  const user=await readTeacherSessionAccount(db,true);
+  if(!user)return invalid;
+  const actor=user.user.id;
+  if(kind!=="identity"&&!user.roles.includes("admin"))return invalid;
+  const app=await owner.from("teacher_applications").select("status,teacher_user_id").eq("id",reference).maybeSingle();
+  if(app.error||app.data?.status!=="accepted"||app.data.teacher_user_id)return invalid;
+  const records=await owner.from("teacher_intake_records").select("actor,kind,created_at").eq("reference",reference);
+  const source=records.data?.find(r=>r.kind==="application");
+  if(!source||records.data?.some(r=>r.kind===kind))return invalid;
+  let details:Record<string,string>;
+  let files={};
+  if(kind==="identity"){
+    const review=records.data?.find(r=>r.kind==="review");
+    if(actor!==source.actor||!review||review.created_at!==read("version")||read("agree")!=="yes")return invalid;
+    const name=read("official"),national=read("national");
+    if(name.split(/\s+/).length<4||name.length>160||!/^\d{14}$/.test(national))return invalid;
+    const docs=await intakeFiles(form,["card","degree","experienceProof","training"]);
+    if(!docs?.card||!docs.degree)return "ارفع البطاقة والمؤهل بصيغة PDF أو صورة واضحة ضمن الحجم المسموح.";
+    files={...docs,national:{ext:"txt",body:Buffer.from(national).toString("base64")}};
+    details={name,acceptedVersion:review.created_at,...Object.fromEntries(Object.keys(docs).map(key=>[key,"yes"]))};
+  }else if(kind==="review"){
+    const agreement=read("agreement"),interview=read("interview");
+    if(!agreement||agreement.length>8000||!interview||interview.length>1500)return invalid;
+    details={agreement,interview};
+  }else{
+    if(!records.data?.some(r=>r.kind==="identity"&&r.actor===source.actor)||read("checked")!=="yes"||
+        !/^\d{4}-\d\d-\d\d$/.test(read("start")))return invalid;
+    details={start:read("start")};
+  }
+  const result=await owner.from("teacher_intake_records").insert({kind,actor,reference,details,files});
+  if(result.error)return "لم يتم الحفظ. حدّث الصفحة وراجع حالة الطلب.";
+  for(const path of ["/account","/teachers/apply","/teachers/track","/admin/teacher-applications"])revalidatePath(path);
+  return "تم الحفظ.";
+}
+
+export async function readIntakeEvidence(kind:string,reference:string,item:string){
+  const account=await getAccount(),owner=ownerClient();
+  if(!account?.roles.includes("admin")||!owner||!uuid.test(reference)||
+    !["identity","destination","application"].includes(kind)||
+    !["card","degree","experienceProof","training","photo","cv","ownership","national"].includes(item))return null;
+  if(kind==="destination"){
+    const db=await sessionClient();
+    const history=await db?.rpc("destination_history",{p_admin:true});
+    if(!Array.isArray(history?.data)||!history.data.some(r=>r.id===reference))return null;
+  }
+  const result=await owner.from("teacher_intake_records").select("files").eq("kind",kind).eq("reference",reference).maybeSingle();
+  if(result.error||!result.data)return null;
+  const access=await owner.from("teacher_intake_access").insert({kind,reference,item,reviewer:account.user.id});
+  if(access.error)return null;
+  return result.data.files[item] as {ext:string;body:string}|undefined;
+}

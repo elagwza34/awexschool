@@ -1,0 +1,71 @@
+import {ownerClient,sessionClient} from "@/lib/supabase/server";
+import {readTeacherSessionAccount} from "./teacher-session";
+import {IntakeForm} from "./intake-form";
+import {extraFields} from "./intake-values";
+
+const documents={card:"صورة بطاقة الهوية",degree:"شهادة المؤهل",experienceProof:"شهادات الخبرة",training:"شهادات الدورات"};
+export async function IdentityRequests(){
+  const db=await sessionClient(),owner=ownerClient();
+  if(!db||!owner)return null;
+  const account=await readTeacherSessionAccount(db,true);
+  if(!account)return null;
+  const rows=await owner.from("teacher_intake_records").select("reference").eq("actor",account.user.id).eq("kind","application");
+  const refs=rows.data?.map(r=>r.reference)??[];
+  if(!refs.length)return null;
+  const apps=await owner.from("teacher_applications").select("id,subjects(name)").in("id",refs).eq("status","accepted").is("teacher_user_id",null);
+  if(!apps.data?.length)return null;
+  const records=await owner.from("teacher_intake_records").select("reference,kind,created_at,details").in("reference",apps.data.map(a=>a.id)).in("kind",["identity","review","verified"]);
+  return apps.data.map(app=>{
+    const data=records.data?.filter(r=>r.reference===app.id);
+    const review=data?.find(r=>r.kind==="review");
+    const subject=Array.isArray(app.subjects)?app.subjects[0]:app.subjects;
+    return <section key={app.id} className="soft-card my-4 grid min-w-0 gap-3 p-4">
+      <h2 className="text-lg font-bold">القبول المبدئي · {subject?.name}</h2>
+      {data?.some(r=>r.kind==="identity")?<p>{data.some(r=>r.kind==="verified")?"تم التوثيق. في انتظار تفعيل الحساب.":"المستندات قيد المراجعة."}</p>:
+      !review?<p>في انتظار إتاحة اتفاقية التعاون من الإدارة.</p>:
+      <IntakeForm id={app.id} kind="identity" label="إرسال المستندات للمراجعة">
+        <label>الاسم الرباعي الرسمي<input className="field" name="official" maxLength={160} required/></label>
+        <label>الرقم القومي<input className="field" type="password" inputMode="numeric" name="national" pattern="[0-9]{14}" maxLength={14} autoComplete="off" required/></label>
+        <p>صور JPEG أو PNG أو ملفات PDF، بحد إجمالي ٥ ميجابايت.</p>
+        {Object.entries(documents).map(([key,label])=><label key={key} className="min-w-0">{label} {["card","degree"].includes(key)?"":"(اختياري)"}
+          <input className="field" type="file" name={key} required={["card","degree"].includes(key)} accept="image/jpeg,image/png,application/pdf"/></label>)}
+        <h3 className="font-bold">اتفاقية التعاون</h3>
+        <p className="whitespace-pre-wrap break-words">{review.details.agreement}</p>
+        <input type="hidden" name="version" value={review.created_at}/>
+        <label><input type="checkbox" name="agree" value="yes" required/> أوافق على اتفاقية التعاون و<a href="/terms" target="_blank" className="underline">الشروط</a> و<a href="/privacy" target="_blank" className="underline">سياسة الخصوصية</a></label>
+      </IntakeForm>}
+    </section>;
+  });
+}
+
+export function Evidence({kind,id,item,label}:{kind:string;id:string;item:string;label:string}){
+  return <a download className="inline-flex min-h-11 items-center px-2 underline" href={"/api/teacher-evidence?"+new URLSearchParams({kind,id,item})}>{label}</a>;
+}
+
+type RecordRow={reference:string;kind:string;details:Record<string,string>;created_at:string};
+export function IntakeSummary({records,id,accepted,labels}:{records:RecordRow[];id:string;accepted:boolean;labels:Map<string,string>}){
+  const details=records.find(r=>r.kind==="application")?.details;
+  if(!details)return null;
+  const review=records.find(r=>r.kind==="review"),identity=records.find(r=>r.kind==="identity"),verified=records.find(r=>r.kind==="verified");
+  const additional=details.additional as unknown as {subject:string;grades:string[]}[];
+  return <section className="grid gap-2 rounded-xl border p-3 text-sm">
+    {Object.entries(extraFields).map(([key,label])=>details[key]&&<p key={key}>{label} · {details[key]}</p>)}
+    <p>{Array.isArray(details.availability)&&details.availability.join("، ")}</p>
+    {additional.map(row=><p key={row.subject}>تخصص إضافي مطلوب · {labels.get(row.subject)} · {row.grades.map(id=>labels.get(id)).join("، ")} · يحتاج اعتمادًا مستقلًا</p>)}
+    <div>{["photo","cv"].map(key=>details[key]&&<Evidence key={key} kind="application" id={id} item={key} label={key==="photo"?"الصورة":"السيرة الذاتية"}/>)}</div>
+    {review&&<p>تقييم المقابلة · {review.details.interview}</p>}
+    {accepted&&!review&&<IntakeForm id={id} kind="review" label="إتاحة الاتفاقية وطلب المستندات">
+      <label>تقييم المقابلة الداخلي<textarea name="interview" className="field" required maxLength={1500}/></label>
+      <label>نص اتفاقية التعاون المعتمد<textarea name="agreement" className="field" required maxLength={8000}/></label>
+    </IntakeForm>}
+    {review&&!identity&&<p>في انتظار مستندات المتقدم وموافقته.</p>}
+    {identity&&<div><p>{identity.details.name} · وافق على الاتفاقية في {new Date(identity.created_at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</p>
+      <Evidence kind="identity" id={id} item="national" label="الرقم القومي"/>
+      {Object.entries(documents).map(([key,label])=>identity.details[key]&&<Evidence key={key} kind="identity" id={id} item={key} label={label}/>)}
+    </div>}
+    {verified?<p>تم توثيق الهوية · بدء التعاون {verified.details.start}</p>:identity&&accepted&&<IntakeForm id={id} kind="verified" label="اعتماد التوثيق">
+      <label>تاريخ بدء التعاون<input type="date" name="start" required className="field"/></label>
+      <label><input type="checkbox" name="checked" required value="yes"/> تحققت من الهوية والمستندات والاتفاقية</label>
+    </IntakeForm>}
+  </section>;
+}

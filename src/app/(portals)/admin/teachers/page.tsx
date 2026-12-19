@@ -26,6 +26,12 @@ export default async function AdminTeachersPage({ searchParams }: {
         .maybeSingle().overrideTypes<TeacherApplicationDraft, { merge: false }>()
       : null,
   ]);
+  if(applicationResult?.data){
+    const steps=await client.from("teacher_intake_records").select("kind").eq("reference",applicationResult.data.id);
+    if(steps.error||steps.data?.some(r=>r.kind==="application")&&!steps.data.some(r=>r.kind==="verified")){
+      redirect("/admin/teacher-applications#application-"+applicationResult.data.id);
+    }
+  }
   const roster = teachers.data ?? [];
   const feedback = message === "added" ? "تم إنشاء حساب المدرس."
     : message === "deleted" ? "تم حذف حساب المدرس."

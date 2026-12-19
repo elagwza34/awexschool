@@ -5,5 +5,5 @@ export function requestBodyLimit(pathname: string) {
   if (pathname === "/api/lesson-material" || pathname === "/api/portal-file") {
     return 5 * 1024 * 1024 + 32768;
   }
-  return pathname === "/admin/structure" ? structureUploadBodyLimit : defaultRequestBodyLimit;
+  return ["/admin/structure","/account/google","/teachers/apply","/teachers/track","/account"].includes(pathname) ? structureUploadBodyLimit : defaultRequestBodyLimit;
 }

@@ -67,7 +67,23 @@ begin
   perform pg_temp.assert_applicant(public.is_current_teacher_applicant(), 'confirmed applicant recognized by session identity');
   reset role;
   set local role service_role;
-  application_id := public.submit_verified_teacher_application(applicant_id,'math',details);
+  if to_regclass('public.teacher_intake_records') is not null then
+    perform pg_temp.assert_applicant(not has_table_privilege('authenticated','public.teacher_intake_records','select')
+      and not has_function_privilege('anon','public.submit_extended_teacher_application(uuid,text,jsonb,jsonb,jsonb)','execute'),
+      'intake records are server only');
+    insert into public.teacher_intake_records(kind,reference,actor,details) values('draft',applicant_id,applicant_id,'{}');
+    application_id := public.submit_extended_teacher_application(applicant_id,'math',details,'{"additional":[{"subject":"science","grades":["primary-1"]}]}','{}');
+    perform pg_temp.assert_applicant(exists(select from public.teacher_intake_records where kind='application' and reference=application_id and actor=applicant_id)
+      and not exists(select from public.teacher_intake_records where kind='draft' and actor=applicant_id),'draft converted atomically');
+    begin
+      update public.teacher_applications set teacher_user_id=applicant_id where id=application_id;
+      raise exception 'Activation should be blocked';
+    exception when insufficient_privilege then null;
+    end;
+    insert into public.teacher_intake_records(kind,reference,actor,details) values('verified',application_id,admin_id,'{}');
+  else
+    application_id := public.submit_verified_teacher_application(applicant_id,'math',details);
+  end if;
   perform pg_temp.assert_applicant(application_id is not null, 'application can now submit');
   perform pg_temp.assert_applicant(public.submit_verified_teacher_application(applicant_id,'math',details) is null, 'duplicate pending blocked');
   reset role;
