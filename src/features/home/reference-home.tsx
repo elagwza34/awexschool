@@ -31,7 +31,7 @@ export function ReferenceHome() {
         dangerouslySetInnerHTML={markup}
       />
       <Script
-        src="/school-home/motion.js"
+        src="/school-home/motion.js?v=d65f892"
         onReady={() => setMotionReady(true)}
       />
     </>
