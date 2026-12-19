@@ -878,6 +878,8 @@ test("confirmed roleless applicants reach the application even when profile RLS 
     const dashboard=header.getByRole("link",{name:"لوحة التحكم"});
     await expect(dashboard).toBeVisible();
     await expect(dashboard).toHaveAttribute("href","/account/teacher");
+    await expect(dashboard).toHaveCSS("background-color","rgb(32, 92, 73)");
+    await expect(dashboard).toHaveCSS("color","rgb(255, 255, 255)");
     await expect(header.locator('a[href="/login"]')).toHaveCount(0);
     await expect(header.getByText("تسجيل الخروج")).toHaveCount(0);
     await expect(header.getByText("احجز حصة مجانية")).toHaveCount(0);

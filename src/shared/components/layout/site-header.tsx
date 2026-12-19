@@ -83,7 +83,7 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
         </nav>
         <div className="flex items-center gap-2">
           {dashboardHref ? (
-            <Button asChild variant="ghost" className="whitespace-nowrap rounded-full max-sm:px-2">
+            <Button asChild className="whitespace-nowrap rounded-full max-sm:px-2">
               <Link href={dashboardHref} onClick={() => setOpen(false)}>لوحة التحكم</Link>
             </Button>
           ) : showLogin && (
