@@ -25,12 +25,12 @@ export async function recordIntake(_:string,form:FormData){
   if(kind==="identity"){
     const review=records.data?.find(r=>r.kind==="review");
     if(actor!==source.actor||!review||review.created_at!==read("version")||read("agree")!=="yes")return invalid;
-    const name=read("official"),national=read("national");
-    if(name.split(/\s+/).length<4||name.length>160||!/^\d{14}$/.test(national))return invalid;
+    const name=read("official");
+    if(name.split(/\s+/).length<4||name.length>160||name.includes("@"))return invalid;
     const docs=await intakeFiles(form,["card","degree","experienceProof","training"]);
     if(!docs?.card||!docs.degree)return "ارفع البطاقة والمؤهل بصيغة PDF أو صورة واضحة ضمن الحجم المسموح.";
-    files={...docs,national:{ext:"txt",body:Buffer.from(national).toString("base64")}};
-    details={name,acceptedVersion:review.created_at,...Object.fromEntries(Object.keys(docs).map(key=>[key,"yes"]))};
+    files=docs;
+    details={name,formVersion:"2",acceptedVersion:review.created_at,...Object.fromEntries(Object.keys(docs).map(key=>[key,"yes"]))};
   }else if(kind==="review"){
     const agreement=read("agreement"),interview=read("interview");
     if(!agreement||agreement.length>8000||!interview||interview.length>1500)return invalid;

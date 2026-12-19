@@ -662,6 +662,13 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
       return route.fulfill({status:302,headers:{location:baseURL+"/account/google/callback?code=local-fixture"}});
     });
     await page.goto("/teachers/apply");
+    // The public header disappears once the authenticated setup page opens.
+    const headerBounds=new Map<number,{width:number;x:number}>();
+    for(const width of [1920,1440,1024,768,375]){
+      await page.setViewportSize({width,height:900});
+      headerBounds.set(width,(await page.locator('header[data-home-header]').boundingBox())!);
+    }
+    await page.setViewportSize({width:1280,height:720});
     await page.getByRole("button",{name:"المتابعة باستخدام Google"}).click();
     await expect(page.getByRole("heading",{name:"اختر نوع الحساب"})).toBeVisible();
     const cards=page.getByRole("radio");
@@ -688,7 +695,8 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     await expect(page.locator("select[name=subject]")).toBeVisible();
     await expect(page.locator("input[name=kind]")).toHaveValue("teacher_applicant");
     await expect(page.locator("input[name=consent]")).toHaveValue("yes");
-    await expect(page.locator("input[name=name]")).toHaveValue("Test Applicant");
+    await expect(page.locator("input[name=name]")).toHaveValue("");
+    await page.locator("input[name=name]").fill("Test Applicant");
     await expect(page.getByText(applicant.email,{exact:true}).first()).toBeVisible();
     await page.getByRole("button",{name:"رجوع"}).click();
     await expect(page.getByRole("radio",{name:"مدرس"})).toBeChecked();
@@ -707,7 +715,7 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
     for(const width of [1920,1440,1024,768,375]){
       await page.setViewportSize({width,height:900});
       await page.evaluate(()=>document.fonts.ready);
-      const header=await page.locator('header[data-home-header]').boundingBox();
+      const header=headerBounds.get(width);
       const profile=await page.locator('main section[aria-labelledby="profile-title"]').boundingBox();
       await page.screenshot({path:"test-results/google-profile-"+width+".png",fullPage:true});
       expect(profile?.width).toBeCloseTo(header!.width,0);
@@ -873,6 +881,7 @@ test("confirmed roleless applicants reach the application even when profile RLS 
   await expect(page.getByText("القسم متاح بعد استكمال طلب التدريس وموافقة الإدارة.")).toBeVisible();
   await page.goto("/teachers/apply");
   await expect(page.getByRole("button", { name: "إرسال طلب الانضمام" })).toBeVisible();
+  await expect(page.locator('input[name="fullName"]')).toHaveValue("");
   await expect(page.getByRole("button", { name: "إنشاء حساب متقدم وتأكيد البريد" })).toHaveCount(0);
   await expect(page.locator("main input[name=email]")).toHaveCount(0);
   await expect(page.locator('input[name="captchaToken"], script[src*="turnstile"]')).toHaveCount(0);

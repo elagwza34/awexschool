@@ -59,7 +59,8 @@ export function GoogleAccountSetup({en,intent,invalid,name,email,terms,privacy,s
   const teacher=kind==="teacher_applicant";
   const available=!teacher||(subjects.length>0&&grades.length>0);
   const role=roles.find(item=>item.id===kind);
-  const [fullName,setFullName]=useState(name);
+  const [fullName,setFullName]=useState(name.includes("@")?"":name);
+  const [teacherName,setTeacherName]=useState("");
   const [phone,setPhone]=useState("");
   const title=en?"Choose account type":"اختر نوع الحساب";
   return <div lang={en?"en":"ar"} dir={en?"ltr":"rtl"}>
@@ -107,7 +108,7 @@ export function GoogleAccountSetup({en,intent,invalid,name,email,terms,privacy,s
         <input type="hidden" name="kind" value={kind}/>
         <input type="hidden" name="consent" value={consent?"yes":""}/>
         {teacher&&<TeacherPhoto en={en}/>}
-        <label className="grid gap-2 text-sm font-semibold">{en?"Full name":"الاسم الكامل"}<input name="name" className="field" required minLength={2} maxLength={100} autoComplete="name" value={fullName} onChange={event=>setFullName(event.target.value)}/></label>
+        <label className="grid gap-2 text-sm font-semibold">{en?"Full name":"الاسم الكامل"}<input name="name" className="field" required minLength={2} maxLength={100} autoComplete={teacher?"off":"name"} value={teacher?teacherName:fullName} onChange={event=>(teacher?setTeacherName:setFullName)(event.target.value)}/></label>
         {teacher?<TeacherPhone en={en}/>: <label className="grid gap-2 text-sm font-semibold">{en?"Phone number":"رقم الهاتف"}<input name="phone" className="field" type="tel" dir="ltr" autoComplete="tel" maxLength={25} required pattern={registrationPhonePattern} value={phone} onChange={event=>setPhone(event.target.value)}/></label>}
         {teacher&&available&&<ApplicationFields wide stages={stages} subjects={subjects} grades={grades} en={en}/>}
         {!available&&<p className="col-span-full" role="alert">{en?"Teaching options could not be loaded. Please reload.":"تعذر تحميل المواد والصفوف. أعد تحميل الصفحة."}</p>}

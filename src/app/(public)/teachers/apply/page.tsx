@@ -51,7 +51,7 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
           <legend className="mb-3 font-bold">البيانات الشخصية</legend>
           <TeacherPhoto/>
           <label className="grid gap-2 text-sm font-semibold">الاسم الكامل
-            <input name="fullName" type="text" autoComplete="name" maxLength={160} className="field" required defaultValue={account.name||undefined}/>
+            <input name="fullName" type="text" autoComplete="off" maxLength={160} className="field" required/>
           </label>
           <TeacherPhone/>
         </fieldset>

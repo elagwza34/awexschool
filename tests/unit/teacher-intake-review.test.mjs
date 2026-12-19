@@ -41,7 +41,12 @@ test("identity is gated by acceptance, linked account and agreement version; adm
   form.set("kind","verified");await recordIntake("",form);assert.equal(rows.length,2);
   form.set("kind","identity");login("other");await recordIntake("",form);assert.equal(rows.length,2);
   login("teacher");form.set("version","stale");await recordIntake("",form);assert.equal(rows.length,2);
-  form.set("version","version");await recordIntake("",form);assert.equal(rows.length,3);
+  form.set("version","version");
+  form.delete("national");
+  form.set("official","user@example.test");await recordIntake("",form);assert.equal(rows.length,2);
+  form.set("official","one two three four");await recordIntake("",form);assert.equal(rows.length,3);
+  assert.equal(rows.at(-1).details.name,"one two three four");
+  assert.deepEqual(Object.keys(rows.at(-1).files).sort(),["card","degree"]);
   assert.equal(await readIntakeEvidence("identity",id,"card"),null);
   login("admin");auditFails=true;assert.equal(await readIntakeEvidence("identity",id,"card"),null);
   auditFails=false;assert.equal((await readIntakeEvidence("identity",id,"card")).ext,"pdf");assert.equal(audit.length,1);

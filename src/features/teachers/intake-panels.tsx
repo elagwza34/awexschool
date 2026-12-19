@@ -24,8 +24,7 @@ export async function IdentityRequests(){
       {data?.some(r=>r.kind==="identity")?<p>{data.some(r=>r.kind==="verified")?"تم التوثيق. في انتظار تفعيل الحساب.":"المستندات قيد المراجعة."}</p>:
       !review?<p>في انتظار إتاحة اتفاقية التعاون من الإدارة.</p>:
       <IntakeForm id={app.id} kind="identity" label="إرسال المستندات للمراجعة">
-        <label>الاسم الرباعي الرسمي<input className="field" name="official" maxLength={160} required/></label>
-        <label>الرقم القومي<input className="field" type="password" inputMode="numeric" name="national" pattern="[0-9]{14}" maxLength={14} autoComplete="off" required/></label>
+        <label>الاسم الرباعي الرسمي<input className="field" name="official" autoComplete="off" maxLength={160} required/></label>
         <p>صور JPEG أو PNG أو ملفات PDF، بحد إجمالي ٥ ميجابايت.</p>
         {Object.entries(documents).map(([key,label])=><label key={key} className="min-w-0">{label} {["card","degree"].includes(key)?"":"(اختياري)"}
           <input className="field" type="file" name={key} required={["card","degree"].includes(key)} accept="image/jpeg,image/png,application/pdf"/></label>)}
@@ -60,7 +59,7 @@ export function IntakeSummary({records,id,accepted,labels}:{records:RecordRow[];
     </IntakeForm>}
     {review&&!identity&&<p>في انتظار مستندات المتقدم وموافقته.</p>}
     {identity&&<div><p>{identity.details.name} · وافق على الاتفاقية في {new Date(identity.created_at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</p>
-      <Evidence kind="identity" id={id} item="national" label="الرقم القومي"/>
+      {!identity.details.formVersion&&<Evidence kind="identity" id={id} item="national" label="الرقم القومي"/>}
       {Object.entries(documents).map(([key,label])=>identity.details[key]&&<Evidence key={key} kind="identity" id={id} item={key} label={label}/>)}
     </div>}
     {verified?<p>تم توثيق الهوية · بدء التعاون {verified.details.start}</p>:identity&&accepted&&<IntakeForm id={id} kind="verified" label="اعتماد التوثيق">
