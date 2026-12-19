@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import { listEducationHierarchy } from "@/features/catalog/live-catalog";
 import { stagePresentation } from "@/features/catalog/catalog-presentation";
+import NextImage from "next/image";
 import { stageImageUrl } from "@/features/catalog/stage-image";
 import { Breadcrumbs, PageIntro, tones } from "@/shared/components/shared";
 import { cn } from "@/shared/utils/class-names";
@@ -46,8 +47,8 @@ export default async function StagePage({
         description="حدد صفك الدراسي لتصل إلى المواد والمقررات المناسبة لك."
       />
       {stageImageUrl(stage.image_path) && (
-        <img
-          src={stageImageUrl(stage.image_path)}
+        <NextImage unoptimized width={1280} height={256}
+          src={stageImageUrl(stage.image_path)!}
           alt=""
           className="mb-8 h-48 w-full rounded-xl border object-cover sm:h-64"
         />

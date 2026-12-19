@@ -3,7 +3,6 @@ import { AdminTabNav } from "@/dashboards/admin/components/admin-tab-nav";
 export const teacherNavLinks = [
   { id: "accounts", href: "/admin/teachers", label: "الحسابات والملفات" },
   { id: "applications", href: "/admin/teacher-applications", label: "طلبات التقديم" },
-  { id: "assignments", href: "/admin/teachers?view=assignments", label: "المقررات والمجموعات" },
   { id: "finance", href: "/admin/finance", label: "المستحقات" },
 ] as const;
 

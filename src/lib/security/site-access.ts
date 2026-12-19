@@ -266,6 +266,42 @@ async function withStoreGuard<T>(name: string, operation: () => Promise<T>): Pro
   }
 }
 
+// The caller supplies a one-way digest. Serialize updates across workers that
+// share the site's persistent directory, independently of site access locks.
+export async function withDeliveryState<T>(
+  digestKey: string,
+  operation: (state: { count: number; last: number } | null) => {
+    result: T; save?: { count: number; last: number };
+  },
+): Promise<T> {
+  if (!/^[a-f0-9]{64}$/.test(digestKey)) throw Error("Invalid delivery key");
+  const dir = storeDirectory();
+  const id = "delivery-" + digestKey;
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  return withStoreGuard(id, async () => {
+    const target = join(dir, id + ".rate");
+    let current = null;
+    try {
+      current = JSON.parse(await readFile(target, "utf8"));
+      if (!Number.isSafeInteger(current?.count) || !Number.isSafeInteger(current?.last) ||
+          current.count < 0 || current.last < 0) throw Error("Invalid delivery state");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    const { result, save } = operation(current);
+    if (save) {
+      const staging = join(dir, id + "." + randomBytes(8).toString("hex") + ".tmp");
+      try {
+        await writeFile(staging, JSON.stringify(save), { mode: 0o600, flag: "wx" });
+        await rename(staging, target);
+      } finally {
+        await rm(staging, { force: true });
+      }
+    }
+    return result;
+  });
+}
+
 export async function consumeLockAttempt(subject: string, now = Date.now(), maxAttempts = 10, windowMs = 15 * 60 * 1000) {
   const dir = storeDirectory();
   await mkdir(dir, { recursive: true, mode: 0o700 });

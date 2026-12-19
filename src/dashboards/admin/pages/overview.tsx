@@ -41,7 +41,6 @@ export default async function AdminPage({
   const canManagePlatform = account.roles.includes("owner") || account.roles.includes("admin");
   const session = await sessionClient();
   const data = await loadAdminOverview({
-    account,
     owner: client,
     session,
     range,

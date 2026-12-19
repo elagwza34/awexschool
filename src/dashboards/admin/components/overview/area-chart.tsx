@@ -1,4 +1,4 @@
-import { formatShortDate } from "./format";
+import { formatShortDate, formatMinorCurrency, formatCount } from "./format";
 import type { TrendPoint } from "./types";
 
 const WIDTH = 600;
@@ -15,14 +15,15 @@ export function AreaChart({
   ariaLabel: string;
 }) {
   const values = points.map((point) => point.value);
-  const max = Math.max(1, ...values);
+  const max = Math.max(0, ...values);
+  const min = Math.min(0, ...values);
   const innerWidth = WIDTH - PAD.left - PAD.right;
   const innerHeight = HEIGHT - PAD.top - PAD.bottom;
-  const baseline = HEIGHT - PAD.bottom;
   const count = points.length;
   const x = (index: number) =>
     count <= 1 ? PAD.left + innerWidth / 2 : PAD.left + (index / (count - 1)) * innerWidth;
-  const y = (value: number) => baseline - (value / max) * innerHeight;
+  const y = (value: number) => PAD.top + ((max - value) / (max - min || 1)) * innerHeight;
+  const baseline = y(0);
 
   const line = points
     .map((point, index) => `${index === 0 ? "M" : "L"}${x(index).toFixed(1)},${y(point.value).toFixed(1)}`)
@@ -32,9 +33,10 @@ export function AreaChart({
       ? `${line} L${x(count - 1).toFixed(1)},${baseline} L${x(0).toFixed(1)},${baseline} Z`
       : "";
 
-  const labelIndexes = count <= 1 ? [0] : [0, Math.floor((count - 1) / 2), count - 1];
+  const labelIndexes = count <= 2 ? values.map((_, i) => i) : [0, Math.floor((count - 1) / 2), count - 1];
   const total = values.reduce((sum, value) => sum + value, 0);
-  const summary = `${ariaLabel}. الإجمالي ${total}. أعلى قيمة ${max}.`;
+  const format = gradientId === "grad-payments" ? formatMinorCurrency : formatCount;
+  const summary = `${ariaLabel}. الإجمالي ${format(total)}. أعلى قيمة ${format(values.length ? Math.max(...values) : null)}.`;
 
   return (
     <svg
@@ -55,8 +57,8 @@ export function AreaChart({
           key={ratio}
           x1={PAD.left}
           x2={WIDTH - PAD.right}
-          y1={y(max * ratio)}
-          y2={y(max * ratio)}
+          y1={y(min + (max - min) * ratio)}
+          y2={y(min + (max - min) * ratio)}
           stroke="#e2e8f0"
           strokeWidth={1}
           strokeDasharray="4 4"

@@ -1,4 +1,9 @@
 
+import { SettlementQueue } from "./settlement-queue";
+import { TransferStatement } from "./transfer-statement";
+import { RefundPanel } from "./refund-panel";
+import { TermForm } from "./term-form";
+import { PeriodReconciliation } from "./period-reconciliation";
 import { dashboardFor } from "@/features/auth/dashboard-roles";
 import { randomUUID } from "node:crypto";
 import { notFound, redirect } from "next/navigation";
@@ -12,13 +17,14 @@ import { cn } from "@/shared/utils/class-names";
 import Link from "next/link";
 
 type Catalog = {
+  subscriptions?: { title: string; kind: "course" | "group" | "remedial"; state: string; starts_at: string; ends_at: string }[];
   students: { id: string; name: string }[];
   offers: { id: string; title: string; price_minor: string; course_title: string; duration_days: number }[];
   methods: { id: string; kind: string; label: string; instructions: string }[];
 };
+type PaymentGroup = {order_id:string;booking:string;first_paid_item:string;total_minor:string;items:number};
 type Order = { id: string; title: string; price_minor: number; discount_minor: number; payable_minor: number; payment_state: string; subscription_state: string; ends_at: string | null };
 type Claim = { claim: string; order_id: string; title: string; payment_state: string; payable_minor: string; method: string; reference_code: string | null; receipt_key: string | null };
-type Teacher = { id: string; course_title: string; amount_minor: number; status: string; payout_minor: number | null };
 type Accounting = { course: string; group_id: string | null; recognized_minor: string; outstanding_payables_minor: string };
 type Report = { course: string; group_id: string | null; collections: string; discounts: string; refunds: string; net_collections: string; teacher_liabilities: string; payouts: string; expenses: string };
 
@@ -34,7 +40,6 @@ const tabs = [
   { key: "overview", label: "نظرة عامة" },
   { key: "orders", label: "طلبات اشتراكات" },
   { key: "claims", label: "طلبات دفع" },
-  { key: "earnings", label: "مستحقات مدرسين" },
   { key: "reports", label: "تقارير مالية" },
   { key: "operations", label: "عمليات مباشرة" },
 ];
@@ -42,13 +47,14 @@ const tabs = [
 export async function FinanceWorkspace({ searchParams, embedded = false }: { searchParams?: Promise<{ from?: string; until?: string; tab?: string }>; embedded?: boolean }) {
   const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams ?? Promise.resolve({ from: undefined, until: undefined, tab: undefined })]);
   if (!account || !client) redirect("/login?next=%2Ffinance");
+  if (!embedded && account.roles.length===1 && account.roles[0]==="teacher") redirect("/teacher/finance");
   if (embedded && !account.roles.includes("student")) return null;
   if (!embedded && dashboardFor(account.roles) === "/student") redirect("/account#payments");
   const roles = embedded ? ["student"] : account.roles;
   const customer = roles.some(role => role === "student" || role === "parent");
+  const catalogTerms=roles.includes("student")?await client.rpc("term_catalog"):null;
   const staff = roles.some(role => ["admin", "manager", "customer_service"].includes(role));
-  const teacher = roles.includes("teacher");
-  if (!customer && !staff && !teacher) notFound();
+  if (!customer && !staff) notFound();
   const report = roles.some(role => ["admin", "manager"].includes(role));
   const activeTab = tabs.find((t) => t.key === query.tab)?.key ?? "overview";
   const showReports = report && activeTab === "reports";
@@ -57,24 +63,33 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   const range = showReports ? financeReportRange(query.from, query.until === "" ? undefined : query.until,
     clock && !clock.error && clock.data != null ? Number(clock.data) : null) : null;
   const bounds = range ? { p_from: range.from, p_until: range.until } : null;
-  const [catalogResult, ordersResult, queueResult, statementResult, reportResult, txResult, accountingResult] = await Promise.all([
+  const [catalogResult, ordersResult, queueResult, reportResult, txResult, accountingResult] = await Promise.all([
     customer ? client.rpc("finance_catalog") : null,
     customer ? client.rpc("finance_my_orders") : null,
     staff ? client.rpc("finance_staff_queue") : null,
-    teacher ? client.rpc("finance_teacher_statement") : null,
     bounds ? client.rpc("finance_report", bounds) : null,
     bounds ? client.rpc("finance_transactions", bounds) : null,
     bounds ? client.rpc("finance_accounting_summary", bounds) : null,
   ]);
-  const catalog = catalogResult?.data as Catalog | null;
+  const rawCatalog = catalogResult?.data as Catalog | null;
+  const packages = Array.isArray(catalogTerms?.data) ? catalogTerms.data : [];
+  const termOffers = new Set(packages.flatMap(pkg =>
+    pkg.items?.map((item: {offer: string}) => item.offer) ?? []));
+  const catalog = rawCatalog && {
+    ...rawCatalog,
+    offers: rawCatalog.offers.filter(offer => !termOffers.has(offer.id)),
+  };
   const orders: Order[] = ordersResult?.data ?? [];
+  const summary = customer && orders.length ? await client.rpc("booking_payment_summary") : null;
+  const groups = new Map<string,PaymentGroup>(
+    Array.isArray(summary?.data) ? summary.data.map((row: PaymentGroup) => [row.order_id,row] as const) : []
+  );
   const claims: Claim[] = queueResult?.data ?? [];
-  const earnings: Teacher[] = statementResult?.data ?? [];
   const totals: Report[] = reportResult?.data ?? [];
   const accounting: Accounting[] = accountingResult?.data ?? [];
   const transactions: FinancePosting[] = txResult?.data ?? [];
   const csv = report && !txResult?.error && transactions.length ? financeTransactionsCsv(transactions) : null;
-  const failed = [catalogResult, ordersResult, queueResult, statementResult, reportResult, txResult, accountingResult].some(result => result?.error);
+  const failed = [catalogResult, ordersResult, queueResult, reportResult, txResult, accountingResult].some(result => result?.error);
 
   const operations = staff ? financialOperations.filter(operation =>
     operation.name !== "finance_place_order" && operation.roles.some(role => roles.includes(role))) : [];
@@ -83,7 +98,6 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
     ...(customer && !embedded ? [{ key: "orders", label: "طلبات اشتراكات" }] : []),
     ...(staff ? [{ key: "claims", label: "طلبات دفع" }] : []),
     ...(report ? [{ key: "reports", label: "تقارير مالية" }] : []),
-    ...(teacher ? [{ key: "earnings", label: "مستحقات" }] : []),
     ...(operations.length ? [{ key: "operations", label: "عمليات مباشرة" }] : []),
   ];
 
@@ -150,27 +164,26 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
               </div>
             </>
           )}
-          {teacher && (
-            <>
-              <div className="soft-card p-4">
-                <p className="text-sm text-muted-foreground">مستحقات</p>
-                <p className="text-2xl font-bold">{statementResult?.error ? "—" : earnings.length}</p>
-              </div>
-              <div className="soft-card p-4">
-                <p className="text-sm text-muted-foreground">إجمالي المستحقات</p>
-                <p className="text-2xl font-bold">{statementResult?.error ? "—" : egpMinor(earnings.reduce((sum, e) => sum + BigInt(e.amount_minor), BigInt(0)))}</p>
-              </div>
-            </>
-          )}
         </section>
       )}
 
       {/* Orders Tab (Customer) */}
       {(embedded || activeTab === "orders") && customer && (
         <section className="space-y-5">
+          {catalogTerms?.error && <p role="alert">تعذر تحميل باقات الترم. أعد المحاولة لاحقًا.</p>}
+          {packages.length > 0 && <TermForm admin={false} packages={packages}/>}
           <div className="soft-card space-y-4 p-4">
+            {roles.includes("student") && <section className="space-y-2">
+              <h2 className="font-bold">سجل اشتراكاتي</h2>
+              {!catalog?.subscriptions ? <p role="alert">تعذّر تحميل سجل الاشتراكات.</p> :
+                !catalog.subscriptions.length ? <p>لا توجد اشتراكات مسجلة.</p> :
+                catalog.subscriptions.map((entry, index) => <article key={index} className="border-b py-2">
+                  <h3>{{ course: "مقرر", group: "مجموعة", remedial: "تقوية" }[entry.kind]} · {entry.title}</h3>
+                  <p>{status(entry.state)} · {new Date(entry.starts_at).toLocaleDateString("ar-EG", { timeZone: "Africa/Cairo" })} — {new Date(entry.ends_at).toLocaleDateString("ar-EG", { timeZone: "Africa/Cairo" })}</p>
+                </article>)}
+            </section>}
             <h2 className="font-bold">عروض متاحة</h2>
-            {!catalogResult?.error && !catalog?.offers.length && <p className="text-sm text-muted-foreground">لا توجد عروض متاحة.</p>}
+            {!catalogResult?.error && !packages.length && !catalog?.offers.length && <p className="text-sm text-muted-foreground">لا توجد عروض متاحة.</p>}
             {catalog?.offers.map((offer) => (
               <article key={offer.id} className="space-y-2 border-b border-border py-3">
                 <h3 className="font-semibold">{offer.title} · {offer.course_title}</h3>
@@ -210,23 +223,40 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
           <div className="soft-card space-y-3 p-4">
             <h2 className="font-bold">طلبات اشتراكات</h2>
             {!ordersResult?.error && !orders.length && <p className="text-sm text-muted-foreground">لا توجد طلبات مسجلة.</p>}
-            {orders.map((order) => (
+            {summary?.error && <p role="alert">تعذر التحقق من إجمالي الحجز. لا ترسل دفعة قبل إعادة التحميل.</p>}
+            {orders.map((order) => {
+              const group = groups.get(order.id);
+              const collect = !summary?.error && (!group || group.first_paid_item === order.id);
+              return (
               <article key={order.id} className="space-y-2 border-b border-border py-3">
                 <h3 className="font-semibold">{order.title}</h3>
+                {group && <p>الحجز <bdi className="break-all">{group.booking}</bdi> · عدد البنود {group.items}
+                  {" · "}إجمالي الحجز {egpMinor(group.total_minor)}
+                  {group.items>1 && " · إثبات دفع واحد لكل بنود الحجز"}</p>}
                 <p>{status(order.subscription_state)} · الدفع {status(order.payment_state)}</p>
                 <p>سعر {egpMinor(order.price_minor)} · خصم {egpMinor(order.discount_minor)} · مستحق {egpMinor(order.payable_minor)}</p>
                 <bdi className="break-all">{order.id}</bdi>
                 {order.ends_at && <p>تاريخ الانتهاء <time dateTime={order.ends_at}>{order.ends_at}</time></p>}
-                {order.subscription_state === "pending_payment" &&
+                {collect && order.subscription_state === "pending_payment" && ["none","rejected"].includes(order.payment_state) &&
+                  <FinanceOperationForm>
+                    <input type="hidden" name="operation" value="finance_cancel_order" />
+                    <input type="hidden" name="p_order" value={order.id} />
+                    <label>سبب الإلغاء<input className="field" name="p_reason" required /></label>
+                    <label><input type="checkbox" required /> أوافق على إلغاء الطلب وكل بنود الحجز المرتبطة به قبل الدفع</label>
+                    <button type="submit" className="min-h-11 rounded-lg border">إلغاء الحجز غير المدفوع بالكامل</button>
+                  </FinanceOperationForm>}
+                {collect && order.subscription_state === "pending_payment" &&
                   (order.payment_state === "none" || order.payment_state === "rejected") &&
                   !!catalog?.methods.length && (
                     <FilePayment order={order.id} payer={account.user.id} methods={catalog.methods} />
                   )}
               </article>
-            ))}
+            );})}
           </div>
         </section>
       )}
+      {(embedded || activeTab === "orders") && customer && <RefundPanel />}
+      {activeTab === "claims" && roles.includes("admin") && <RefundPanel staff />}
       {/* Claims Tab (Staff) */}
       {activeTab === "claims" && staff && (
         <section className="space-y-5">
@@ -241,27 +271,26 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
                 <p>رقم الدفع<bdi>{claim.claim}</bdi></p>
                 {claim.reference_code && <p>المرجع<bdi>{claim.reference_code}</bdi></p>}
                 {claim.receipt_key && <ReceiptDownload objectKey={claim.receipt_key} />}
+                {roles.includes("admin") && ["pending","under_review"].includes(claim.payment_state) &&
+                  <FinanceOperationForm>
+                    <input type="hidden" name="p_claim" value={claim.claim}/>
+                    <input type="hidden" name="operation" value={claim.payment_state==="pending"?"finance_review_payment":"finance_settle_payment"}/>
+                    {claim.payment_state==="under_review" && <>
+                      <label>قرار التحصيل<select name="p_confirm" className="field" required defaultValue="">
+                        <option value="" disabled>اختر بعد المطابقة</option>
+                        <option value="yes">تأكيد استلام المبلغ كاملًا</option><option value="no">رفض الإثبات</option>
+                      </select></label>
+                      <label>المبلغ المتحقق منه بالقروش<input name="p_verified_minor" className="field" type="number" min="0"/></label>
+                    </>}
+                    <label>سبب القرار أو دليل المطابقة<input name="p_reason" className="field" required/></label>
+                    <button className="min-h-11 underline">{claim.payment_state==="pending"?"بدء المراجعة":"تسجيل قرار مسؤول مستقل"}</button>
+                  </FinanceOperationForm>}
               </article>
             ))}
           </div>
         </section>
       )}
 
-      {/* Earnings Tab (Teacher) */}
-      {activeTab === "earnings" && teacher && (
-        <section className="space-y-5">
-          <div className="soft-card space-y-3 p-4">
-            <h2 className="font-bold">مستحقات مدرسين</h2>
-            {!statementResult?.error && !earnings.length && <p className="text-sm text-muted-foreground">لا توجد مستحقات في هذا السجل.</p>}
-            {earnings.map((earning) => (
-              <p key={earning.id} className="text-sm">
-                {earning.course_title} · {status(earning.status)} · {egpMinor(earning.amount_minor)}
-                {earning.payout_minor !== null && ` · مبلغ الصرف ${egpMinor(earning.payout_minor)}`}
-              </p>
-            ))}
-          </div>
-        </section>
-      )}
       {/* Reports Tab (Staff/Admin/Manager) */}
       {activeTab === "reports" && report && (
         <section className="space-y-5">
@@ -311,6 +340,9 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       )}
 
       {/* Operations Tab (Staff) */}
+      {activeTab === "operations" && roles.includes("admin") && <><TermForm admin packages={[]}/><SettlementQueue /></>}
+      {activeTab === "operations" && roles.includes("admin") && <PeriodReconciliation />}
+      {activeTab === "operations" && roles.includes("admin") && <TransferStatement admin />}
       {activeTab === "operations" && operations.length > 0 && (
         <section className="space-y-5">
           <div className="soft-card space-y-3 p-4">
@@ -328,7 +360,8 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
                         <label key={field.key} className="grid gap-1">
                           <span className="text-sm font-semibold">{field.label}</span>{field.kind === "date" && " (التاريخ)"}
                           {field.kind === "boolean" ? (
-                            <select name={field.key} className="field">
+                            <select name={field.key} className="field" required defaultValue="">
+                              <option value="" disabled>اختر القرار</option>
                               <option value="no">لا</option>
                               <option value="yes">نعم</option>
                             </select>
@@ -355,7 +388,6 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       {/* Empty state for tabs not available to user role */}
       {(activeTab === "orders" && !customer) ||
         (activeTab === "claims" && !staff) ||
-        (activeTab === "earnings" && !teacher) ||
         (activeTab === "reports" && !report) ||
         (activeTab === "operations" && !operations.length)
         ? (

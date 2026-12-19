@@ -43,6 +43,7 @@ export function reportingRate(totals: Map<string, bigint>, numerator: string, de
 
 export function reportingDashboardHref(roles: readonly string[]) {
   if (roles.some((role) => ["owner", "admin", "manager"].includes(role))) return "/reports";
-  if (roles.some((role) => ["teacher", "student", "parent"].includes(role))) return "/reports?domain=academic";
+  if (roles.some((role) => ["student", "parent"].includes(role))) return "/reports?domain=academic";
+  if (roles.length === 1 && roles[0] === "teacher") return "/teacher";
   return "/reports?domain=operations";
 }

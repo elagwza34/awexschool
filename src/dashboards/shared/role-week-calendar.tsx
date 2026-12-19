@@ -121,7 +121,7 @@ export function RoleWeekCalendar({
   const selected = visible.find((l) => l.id === selectedId) ?? null;
 
   return (
-    <section id="main-content" className="soft-card min-w-0 overflow-hidden" aria-label="تقويم الحصص الأسبوعي" dir="rtl">
+    <section className="soft-card min-w-0 overflow-hidden" aria-label="تقويم الحصص الأسبوعي" dir="rtl">
       <div className="border-b p-4 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -154,7 +154,9 @@ export function RoleWeekCalendar({
             <label htmlFor="schedule-calendar-course" className="mb-2 block text-xs font-bold">{onDateChange ? "تصفية حسب المجموعة أو الفصل" : "تصفية حسب المقرر"}</label>
             <select id="schedule-calendar-course" className="field text-sm" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
               <option value="">{onDateChange ? "كل المجموعات والفصول" : "كل المقررات"}</option>
-              {calendarCourses.map((entry) => <option key={entry.courseId} value={entry.courseId}>{entry.courseId}</option>)}
+              {calendarCourses.map((entry) => <option key={entry.courseId} value={entry.courseId}>
+                {filtered.find(lesson=>lesson.courseId===entry.courseId)?.groupName ?? entry.courseId}
+              </option>)}
             </select>
           </div>
           {!isLearner && (
@@ -164,7 +166,7 @@ export function RoleWeekCalendar({
                 <option value="">كل الحالات</option>
                 <option value="scheduled">مجدولة</option>
                 <option value="cancelled">ملغاة</option>
-                {onDateChange && <option value="completed">مكتملة</option>}
+                <option value="completed">مكتملة</option>
               </select>
             </div>
           )}
@@ -183,7 +185,7 @@ export function RoleWeekCalendar({
         </p>
       )}
 
-      <div role="region" aria-label={view === "week" ? "تقويم الحصص الأسبوعي" : "تقويم حصص اليوم"} tabIndex={0} className="overflow-x-auto">
+      <div role="region" aria-label={view === "week" ? "تقويم الحصص الأسبوعي القابل للتمرير" : "تقويم حصص اليوم"} tabIndex={0} className="overflow-x-auto">
         <div className={view === "week" ? "min-w-[1050px]" : "min-w-[300px]"}>
           <div className="grid border-b" style={{ gridTemplateColumns: `64px repeat(${days.length}, minmax(0, 1fr))` }}>
             <div className="flex items-center justify-center border-e bg-muted/40 text-[10px] text-muted-foreground">القاهرة</div>

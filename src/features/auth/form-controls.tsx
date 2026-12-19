@@ -39,7 +39,7 @@ export function PasswordField({ name = "password", label = "كلمة المرو�
   );
 }
 
-export function ResendCodeButton({ waitMs, compact = false }: { waitMs: number; compact?: boolean }) {
+export function ResendCodeButton({ waitMs, compact = false, locked = false }: { waitMs: number; compact?: boolean; locked?: boolean }) {
   const { pending } = useFormStatus();
   const [seconds, setSeconds] = useState(Math.ceil(waitMs / 1000));
 
@@ -54,14 +54,23 @@ export function ResendCodeButton({ waitMs, compact = false }: { waitMs: number; 
     return () => window.clearInterval(timer);
   }, [waitMs]);
 
-  if (compact) return seconds > 0 ? null : (
+  if (seconds > 0) {
+    const countdown = [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
+    return <div className="mt-2 grid gap-2 text-sm text-muted-foreground">
+      {locked && <p role="status">استخدمت ٤ محاولات لإعادة الإرسال. انتظر ساعة من آخر محاولة. تقدر تدخل الكود لو وصلك.</p>}
+      {compact ? <span role="timer">إعادة إرسال الكود بعد <bdi dir="ltr">{countdown}</bdi></span>
+        : <Button type="submit" disabled className="min-h-11 w-full">إعادة إرسال الكود بعد <bdi dir="ltr">{countdown}</bdi></Button>}
+    </div>;
+  }
+
+  if (compact) return (
     <button type="submit" disabled={pending} className="mt-2 min-h-11 text-sm font-semibold text-primary underline">
       {pending ? "جارٍ الإرسال…" : "الكود موصلنيش؟ إعادة إرسال الكود"}
     </button>
   );
 
-  return <Button type="submit" disabled={pending || seconds > 0} className="min-h-11 w-full">
-    {pending ? "جارٍ الإرسال…" : seconds ? `إعادة إرسال الكود بعد ${seconds} ثانية` : "إعادة إرسال الكود"}
+  return <Button type="submit" disabled={pending} className="min-h-11 w-full">
+    {pending ? "جارٍ الإرسال…" : "إعادة إرسال الكود"}
   </Button>;
 }
 

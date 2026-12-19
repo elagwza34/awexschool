@@ -8,7 +8,7 @@ const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const errors: Record<string, string> = {
   group_capacity: "السعة أقل من عدد الطلاب بعد الإضافة. زوّد السعة أو قلّل عدد الطلاب المختارين.",
   group_course: "اختار مقرر منشور.",
-  group_teacher: "اختار مدرس عنده حساب نشط وملف مدرس.",
+  group_teacher: "المجموعة غير متاحة للتعديل حاليًا.",
   group_students: "طالب من المختارين حسابه غير نشط. راجع اختيار الطلاب.",
   group_missing: "المجموعة دي غير متاحة.",
 };
@@ -22,17 +22,21 @@ export async function saveLearningGroup(groupId: string | null, path: GroupsPath
 
   const name = String(form.get("name") ?? "").trim();
   const course = String(form.get("course") ?? "");
-  const teacher = String(form.get("teacher") ?? "");
+  if (!groupId || !uuid.test(groupId) || form.has("teacher")) return "إسناد المدرسين متوقف حاليًا.";
+  // The existing RPC requires the stored value even for an unrelated edit.
+  const current = await client.from("learning_groups").select("teacher_id,course_id").eq("id", groupId).maybeSingle();
+  if (current.error || !current.data || current.data.course_id !== course) return "تعذّر التحقق من المجموعة والمقرر.";
+  const teacher = current.data.teacher_id;
   const capacity = Number(form.get("capacity"));
   const fee = String(form.get("fee") ?? "");
   const weekday = Number(form.get("weekday"));
   const time = String(form.get("time") ?? "");
   const students = [...new Set(form.getAll("students").map(String))];
   if (name.length < 2 || name.length > 160 || !uuid.test(course) || !uuid.test(teacher) ||
-      (groupId !== null && !uuid.test(groupId)) || !Number.isInteger(capacity) || capacity < 1 || capacity > 500 ||
+      !Number.isInteger(capacity) || capacity < 1 || capacity > 500 ||
       !/^\d{1,6}(?:\.\d{1,2})?$/.test(fee) || !Number.isInteger(weekday) || weekday < 1 || weekday > 7 ||
       !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time) || students.length > 500 || students.some((id) => !uuid.test(id))) {
-    return "راجع اسم المجموعة والمقرر والمدرس والسعة والسعر وموعد الحصة.";
+    return "راجع اسم المجموعة والمقرر والسعة والسعر وموعد الحصة.";
   }
 
   const { data, error } = await client.rpc("save_learning_group", {

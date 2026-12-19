@@ -1,7 +1,5 @@
-import { LiveProgress } from "@/dashboards/shared/live-progress";
+import { TeacherWorkspace, type Query } from "@/dashboards/teacher/pages/workspace";
 
-export const metadata = { title: "التقدّم والنشاط" };
-
-export default function Page() {
-  return <LiveProgress role="teacher" />;
+export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+  return <TeacherWorkspace section="progress" query={await searchParams} />;
 }

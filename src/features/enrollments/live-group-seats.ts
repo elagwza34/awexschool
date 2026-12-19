@@ -2,6 +2,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 type SeatStatus = { group_id: string; seats_left: number; fee_minor: number; viewer_status: "member" | "reserved" | null };
 
+export function reviewableGroupRequests(client: SupabaseClient) {
+  return client.from("group_join_requests").select("*", { head: true, count: "exact" })
+    .or(`status.eq.paid,and(status.eq.reserved,expires_at.gt.${new Date().toISOString()})`);
+}
+
 export function isGroupReservationExpired(expiresAt: string, now = Date.now()) {
   return Date.parse(expiresAt) <= now;
 }

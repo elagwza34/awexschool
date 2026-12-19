@@ -1,3 +1,4 @@
+import { InstructionForm } from "@/features/attendance/instruction-form";
 import { getAccount } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -103,6 +104,7 @@ export default async function SessionDetailPage({
         </div>
       </div>
 
+      {account.roles.includes("admin") && <InstructionForm key={sessionId} session={sessionId} />}
       <section className="soft-card overflow-hidden mt-4">
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse border border-border">

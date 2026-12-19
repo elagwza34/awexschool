@@ -20,6 +20,8 @@ const footerNavigation = [
     links: [
       ["الأسئلة الشائعة", "/faq"],
       ["تواصل معنا", "/contact"],
+      ["شروط الاستخدام", "/terms"],
+      ["سياسة الخصوصية", "/privacy"],
       ["انضم إلينا كمدرس", "/teachers/apply"],
     ],
   },

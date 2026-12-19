@@ -1,5 +1,5 @@
-﻿import { LiveAttendance } from "@/features/attendance/live-attendance";
+import { TeacherWorkspace, type Query } from "@/dashboards/teacher/pages/workspace";
 
-export default function Page({ searchParams }: { searchParams: Promise<{ session?: string; message?: string }> }) {
-  return <LiveAttendance role="teacher" searchParams={searchParams} />;
+export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+  return <TeacherWorkspace section="attendance" query={await searchParams} />;
 }

@@ -12,10 +12,10 @@ type Action = { id: string; label: string; href: string; icon: LucideIcon };
 
 const baseActions: Action[] = [
   { id: "teachers", label: "اعتماد طلبات المعلمين", href: "/admin/teacher-applications?filter=pending", icon: UserCheck },
-  { id: "content", label: "مراجعة المحتوى التعليمي", href: "/admin/catalog", icon: ClipboardCheck },
+  { id: "content", label: "مراجعة المحتوى التعليمي", href: "/admin/catalog?tab=review", icon: ClipboardCheck },
   { id: "group", label: "إنشاء مجموعة جديدة", href: "/admin/groups", icon: PlusCircle },
   { id: "finance", label: "إدارة المدفوعات", href: "/finance", icon: Wallet },
-  { id: "course", label: "إضافة دورة جديدة", href: "/admin/catalog", icon: BookOpen },
+  { id: "course", label: "إضافة مقرر جديد", href: "/admin/catalog", icon: BookOpen },
 ];
 
 export function QuickActionsPanel({ canManagePlatform }: { canManagePlatform: boolean }) {

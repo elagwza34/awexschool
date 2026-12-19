@@ -71,12 +71,6 @@ export async function userCapabilities(): Promise<Set<AdminCapability>> {
     return caps;
   }
 
-  if (hasRole(roles, "teacher")) {
-    caps.add("attendance.view");
-    caps.add("attendance.record");
-    caps.add("attendance.submit");
-  }
-
   if (hasRole(roles, "support") || hasRole(roles, "customer_service")) {
     caps.add("attendance.view");
   }

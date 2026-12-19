@@ -21,13 +21,47 @@ const labels: Record<string, string> = {
   finance_payment_rejected: "تم رفض الدفع", finance_activated: "تم تفعيل الاشتراك", finance_renewed: "تم تجديد الاشتراك",
   finance_expiring: "الاشتراك يوشك أن ينتهي", finance_expired: "انتهى الاشتراك",
   finance_refund_approved: "تم اعتماد الاسترداد", finance_refund_settled: "تم تسجيل الاسترداد",
+  teacher_specialization:"قرار التخصص الإضافي",destination_review:"قرار تغيير وسيلة الاستلام",production_review:"قرار تعويض إنتاج المحتوى",
   finance_teacher_payout: "تم تسجيل صرف المستحقات",
   session_upcoming: "حصة قادمة", session_changed: "تم تعديل الحصة", session_cancelled: "تم إلغاء الحصة",
   attendance_changed: "تحديث الحضور", teacher_application: "تحديث طلب التدريس", support_reply: "رد على طلب الدعم",
   remedial_teacher: "إسناد فصل تقوية", remedial_membership: "إضافة إلى فصل تقوية",
+  group_allocated: "تم اعتماد انضمام الطالب للمجموعة",
+  operation_complaint:"رد الإدارة على الشكوى السرية",
+  operation_parent_review:"رد الإدارة على طلب مراجعة التواصل",
+  operation_pending:"طلب جديد للمراجعة", operation_excuse:"قرار طلب العذر",
+  exam_review_requested:"مسودة اختبار تنتظر مراجعة الإدارة",
+  operation_termination:"قرار مراجعة إنهاء التعاون", operation_inquiry:"رد الإدارة على الاستفسار المالي",
+  operation_report:"قرار تقرير متابعة الطالب", operation_recommend:"قرار ترشيح التقوية",academic_update:"تحديث في متابعة الطالب",
+  schedule_request:"طلب جديد بخصوص موعد حصة",schedule_reply:"رد الإدارة على طلب الجدول",schedule_cancelled:"ألغيت حصة مجدولة",
 };
 function destination(notice: Notice, roles: string[]) {
-  if (notice.event_type === "course_decision" && roles.includes("teacher")) return "/teacher/courses";
+  if(notice.event_type==="operation_parent_review"&&roles.includes("parent"))return "/parent/progress?student="+encodeURIComponent(notice.source_id??"");
+  if(notice.event_type==="exam_review_requested") return "/exam-management?tab=exams&version="+encodeURIComponent(notice.source_id??"");
+  if(["teacher_specialization","destination_review","production_review"].includes(notice.event_type))return "/account?portal=teacher";
+  if(notice.event_type==="operation_pending") return "/admin/approvals";
+  if(notice.event_type==="operation_inquiry") return "/teacher/finance";
+  if(notice.event_type==="operation_termination"||notice.event_type==="operation_complaint") return "/account?portal=teacher";
+  if(notice.event_type==="operation_report"||notice.event_type==="operation_recommend") return "/teacher/progress";
+  if(notice.event_type==="academic_update"||notice.event_type==="operation_excuse") {
+    const student=notice.event_type==="academic_update"&&notice.source_id?"?student="+encodeURIComponent(notice.source_id):"";
+    return roles.includes("parent")?"/parent/progress"+student:"/student/progress";
+  }
+  if(notice.event_type==="group_allocated") return roles.includes("teacher")?"/teacher/groups":"/student/courses";
+  if(notice.event_type==="schedule_request") return "/admin/approvals";
+  if(notice.event_type==="schedule_reply") return "/teacher/sessions";
+  if(notice.event_type==="schedule_cancelled") return "/student/schedule";
+  if (roles.includes("teacher")) {
+    if (notice.event_type === "course_decision") return "/teacher/courses";
+    if (notice.event_type === "remedial_teacher") return "/teacher/remedial-classes";
+    if (notice.event_type === "assignment_submitted") return "/teacher/assignments";
+    if (notice.event_type.startsWith("finance_teacher_")) return "/teacher/finance";
+    if (roles.length === 1 && !notice.thread_id) {
+      if (notice.event_type.startsWith("session_")) return "/teacher/sessions";
+      if (notice.event_type.startsWith("exam_")) return "/teacher/assignments";
+      if (notice.event_type.startsWith("finance_")) return "/teacher/finance";
+    }
+  }
   if (notice.thread_id) return conversationHref({ thread: notice.thread_id });
   if (notice.event_type === "support_reply" && notice.source_id) return conversationHref({ ticket: notice.source_id });
   if (notice.event_type === "teacher_application" && notice.source_id) return `/teachers/track?reference=${encodeURIComponent(notice.source_id)}`;
@@ -40,7 +74,7 @@ function destination(notice: Notice, roles: string[]) {
   }
   if (academicRole && notice.event_type.startsWith("assignment_")) {
     const role = notice.event_type === "assignment_submitted" && roles.includes("teacher") ? "teacher" : academicRole;
-    return assignmentNoticeHref(role, notice.event_type, notice.source_id);
+    return assignmentNoticeHref(role, notice.source_id);
   }
   if (academicRole && notice.event_type.startsWith("session_")) return `/${academicRole}/schedule`;
   if (academicRole && notice.event_type === "attendance_changed") {

@@ -18,6 +18,7 @@ type Assignment = {
   title: string;
   instructions: string;
   due_on: string | null;
+  allow_late?: boolean;
   archived_at: string | null;
   course_id: string;
 };
@@ -42,7 +43,7 @@ export function AdminAssignmentCard({
 }) {
   const [editOpen, setEditOpen] = useState(false);
   const matching = submissions.filter(({ assignment_id }) => assignment_id === item.id);
-  const open = !item.due_on || item.due_on >= today;
+  const open = item.allow_late || !item.due_on || item.due_on >= today;
   const archived = Boolean(item.archived_at);
 
   return (
@@ -50,7 +51,7 @@ export function AdminAssignmentCard({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">{item.title}</h2>
         {archived ? <span className="text-xs font-semibold text-muted-foreground">مؤرشف</span> : null}
-        {(role === "admin" || role === "teacher") && (
+        {role === "admin" && (
           <div className="flex items-center gap-1">
             <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
               تعديل
@@ -79,6 +80,7 @@ export function AdminAssignmentCard({
 
       <p className="whitespace-pre-line break-words">{item.instructions}</p>
       {item.due_on && <p className="text-sm text-muted-foreground">آخر يوم للتسليم <bdi>{item.due_on}</bdi></p>}
+      {item.allow_late && <p>التسليم المتأخر مسموح ويُسجّل بوقته الفعلي.</p>}
       {matching.map((submission) => {
         const learner = Array.isArray(submission.profiles) ? submission.profiles[0] : submission.profiles;
         return (

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { usePortalPreview } from "@/dashboards/shared/preview-context";
-import { previewStudentId, previewTeacherId } from "@/features/chat/chat-data";
+import { previewStudentId } from "@/features/chat/chat-data";
 import type { DashboardRole } from "@/dashboards/shared/types";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
 import type { LearningGroup } from "@/features/enrollments/data";
@@ -14,13 +14,12 @@ import { canMonitorGroupChat, groupChatHref, isGroupChatMember } from "./groups"
 const timeFormat = new Intl.DateTimeFormat("ar-EG", { timeStyle: "short", timeZone: "Africa/Cairo" });
 
 export function GroupChatWorkspace({ role, groupId }: { role: DashboardRole; groupId?: string }) {
-  const { groups, assignments, isEntityActive, staffMembers } = useEnrollmentPreview();
+  const { groups, isEntityActive, staffMembers } = useEnrollmentPreview();
   const monitor = canMonitorGroupChat(role);
   const authorized = monitor
     ? role === "admin" ? isEntityActive("admin", "preview-admin") : staffMembers.some((member) => member.role === role)
-    : role === "teacher" ? isEntityActive(role, previewTeacherId)
-      : role === "student" && isEntityActive(role, previewStudentId);
-  const visible = authorized ? groups.filter((group) => monitor || isGroupChatMember(role, group, assignments)) : [];
+    : role === "student" && isEntityActive(role, previewStudentId);
+  const visible = authorized ? groups.filter((group) => monitor || isGroupChatMember(role, group)) : [];
   const selected = visible.find(({ id }) => id === groupId);
   return (
     <div className="space-y-4">
@@ -85,7 +84,7 @@ function GroupConversation({ group, role }: { group: LearningGroup; role: Dashbo
           </ol>
         ) : <p className="text-sm text-muted-foreground">مفيش رسائل في المجموعة لسه.</p>}
       </div>
-      {(role === "student" || role === "teacher") && (
+      {role === "student" && (
         <form className="grid gap-2 border-t p-4" onSubmit={(event) => {
           event.preventDefault();
           if (busy) return;

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { reviewableGroupRequests } from "@/features/enrollments/live-group-seats";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   cairoDateMinusDays,
@@ -14,14 +15,12 @@ import type {
   ChartSeries,
   KpiCard,
   ManagementCard,
-  NotificationItem,
   OverviewData,
   PendingRequest,
   RangeKey,
   TrendPoint,
 } from "./types";
 
-type Account = { user: { id: string }; name: string; roles: string[] };
 type ReportRow = { day: string; metric: string; amount: string };
 
 const RANGE_DAYS: Record<RangeKey, number> = { "7": 7, "30": 30, "90": 90 };
@@ -52,15 +51,16 @@ async function sumMinor(
   table: string,
   status: string,
 ): Promise<number | null> {
-  const { data, error } = await client
+  const { data, count: total, error } = await client
     .from(table)
-    .select("amount_minor")
+    .select("amount_minor", { count: "exact" })
     .eq("status", status);
   if (error) {
     console.error(`[Admin Overview] ${table} sum:`, error.message);
     return null;
   }
-  return (data ?? []).reduce(
+  if (!data || total !== data.length) return null;
+  return data.reduce(
     (sum, row) => sum + Number((row as { amount_minor: number }).amount_minor),
     0,
   );
@@ -78,19 +78,19 @@ function buildChart(rows: ReportRow[]): ChartSeries[] {
   return [
     {
       key: "students",
-      label: "الطلاب",
+      label: "طلبات الالتحاق",
       points: seriesFrom(rows, "enrollments_created"),
       emptyMessage: "لا توجد تسجيلات جديدة خلال الفترة المحددة.",
     },
     {
       key: "teachers",
-      label: "المعلمون",
-      points: [],
-      emptyMessage: "لا تتوفر سلسلة يومية للمدرسين في هذه الفترة.",
+      label: "طلبات التدريس المعلقة",
+      points: seriesFrom(rows, "teacher_applications_pending"),
+      emptyMessage: "لا توجد طلبات تدريس معلقة مقدمة في هذه الفترة.",
     },
     {
       key: "payments",
-      label: "المدفوعات",
+      label: "صافي التحصيل",
       points: payments,
       emptyMessage: "لا توجد مدفوعات مؤكدة خلال الفترة المحددة.",
     },
@@ -112,19 +112,19 @@ function buildKpis(input: {
   return [
     {
       id: "students",
-      title: "إجمالي الطلاب",
+      title: "الطلاب النشطون",
       value: formatCount(input.students),
       icon: "students",
       href: "/admin/people?tab=student",
-      note: "حسابات الطلاب المسجلة",
+      note: "حسابات الطلاب النشطة",
     },
     {
       id: "teachers",
-      title: "إجمالي المعلمين",
+      title: "المعلمون النشطون",
       value: formatCount(input.teachers),
       icon: "teachers",
       href: "/admin/people?tab=teacher",
-      note: "حسابات المعلمين",
+      note: "حسابات المعلمين النشطة",
     },
     {
       id: "pending",
@@ -136,7 +136,7 @@ function buildKpis(input: {
     },
     {
       id: "payments",
-      title: "إجمالي المدفوعات",
+      title: "مدفوعات المجموعات",
       value: formatMinorCurrency(input.paymentsMinor),
       icon: "payments",
       href: "/finance",
@@ -149,6 +149,7 @@ function buildPending(input: {
   teachers: number | null;
   enrollments: number | null;
   groups: number | null;
+  remedial: number | null;
   content: number | null;
 }): PendingRequest[] {
   return [
@@ -171,9 +172,17 @@ function buildPending(input: {
     {
       id: "group-requests",
       title: "طلبات المجموعات",
-      description: "طلبات انضمام محجوزة",
+      description: "طلبات مدفوعة أو حجوزات سارية",
       count: input.groups,
       href: "/admin/group-requests",
+      tone: "info",
+    },
+    {
+      id: "remedial-requests",
+      title: "طلبات فصول التقوية",
+      description: "طلبات انضمام قيد المراجعة",
+      count: input.remedial,
+      href: "/admin/remedial-classes",
       tone: "info",
     },
     {
@@ -181,7 +190,7 @@ function buildPending(input: {
       title: "مراجعة المحتوى",
       description: "مقررات قيد المراجعة",
       count: input.content,
-      href: "/admin/catalog?track=all",
+      href: "/admin/catalog?tab=review",
       tone: "info",
     },
   ];
@@ -205,7 +214,6 @@ function buildManagement(input: {
   completedPayments: number | null;
   pendingPayments: number | null;
   supportOpen: number | null;
-  unreadNotifications: number | null;
   chatThreads: number | null;
   paymentsChart: TrendPoint[];
   canManagePlatform: boolean;
@@ -269,35 +277,34 @@ function buildManagement(input: {
       icon: "finance",
       wide: true,
       rows: [
-        { label: "الإيرادات المؤكدة خلال الفترة", value: formatMinorCurrency(input.periodRevenueMinor) },
+        { label: "صافي التحصيل خلال الفترة", value: formatMinorCurrency(input.periodRevenueMinor) },
         { label: "المدفوعات المكتملة", value: formatCount(input.completedPayments) },
         { label: "المدفوعات المعلقة", value: formatCount(input.pendingPayments) },
       ],
       href: "/reports?domain=finance",
       linkLabel: "عرض التقارير المالية",
       chart: input.paymentsChart,
-      chartLabel: "الإيرادات اليومية",
+      chartLabel: "صافي التحصيل اليومي",
     });
   }
 
   cards.push({
     id: "support",
-    title: "الدعم الفني والتنبيهات",
+    title: "الدعم والمحادثات",
     icon: "support",
     wide: true,
     rows: [
       { label: "تذاكر الدعم المفتوحة", value: formatCount(input.supportOpen) },
-      { label: "التنبيهات غير المقروءة", value: formatCount(input.unreadNotifications) },
-      { label: "المحادثات الجماعية", value: formatCount(input.chatThreads) },
+      { label: "إجمالي المحادثات", value: formatCount(input.chatThreads) },
     ],
     href: "/admin/service",
-    linkLabel: "عرض الدعم والتنبيهات",
+    linkLabel: "عرض تذاكر الدعم",
   });
 
   return cards;
 }
 
-async function loadActivity(client: SupabaseClient): Promise<ActivityItem[]> {
+async function loadActivity(client: SupabaseClient): Promise<ActivityItem[] | null> {
   const [admin, teachers, groups, profiles] = await Promise.all([
     client.from("owner_account_activity").select("id,kind,account_id,created_at").order("created_at", { ascending: false }).limit(4),
     client.from("teacher_applications").select("id,full_name,created_at").order("created_at", { ascending: false }).limit(3),
@@ -305,6 +312,7 @@ async function loadActivity(client: SupabaseClient): Promise<ActivityItem[]> {
     client.from("profiles").select("user_id,display_name,created_at").order("created_at", { ascending: false }).limit(3),
   ]);
 
+  if ([admin, teachers, groups, profiles].some(result => result.error)) return null;
   const kindLabels: Record<string, string> = {
     status: "تغيير حالة حساب",
     staff_role: "تغيير دور إداري",
@@ -358,50 +366,18 @@ async function loadActivity(client: SupabaseClient): Promise<ActivityItem[]> {
     .map((item) => ({ ...item, at: relativeTime(item.at) || formatShortDate(item.at) }));
 }
 
-async function loadNotifications(
-  client: SupabaseClient,
-  accountId: string,
-): Promise<NotificationItem[] | null> {
-  const { data, error } = await client
-    .from("in_app_notifications")
-    .select("id,detail,created_at,read_at,thread_id")
-    .eq("recipient_id", accountId)
-    .order("created_at", { ascending: false })
-    .limit(5);
-  if (error) {
-    console.error("[Admin Overview] notifications:", error.message);
-    return null;
-  }
-  return (data ?? []).map((row) => {
-    const record = row as {
-      id: string;
-      detail: string | null;
-      created_at: string;
-      read_at: string | null;
-      thread_id: string | null;
-    };
-    return {
-      id: record.id,
-      text: record.detail?.trim() || "تنبيه جديد",
-      unread: record.read_at === null,
-      at: relativeTime(record.created_at) || formatShortDate(record.created_at),
-      href: record.thread_id ? `/messages?thread=${record.thread_id}` : "/notifications",
-    };
-  });
-}
-
 export async function loadAdminOverview(input: {
-  account: Account;
   owner: SupabaseClient;
   session: SupabaseClient | null;
   range: string | undefined;
   canManagePlatform: boolean;
 }): Promise<OverviewData> {
-  const { account, owner, session } = input;
+  const { owner, session } = input;
   const range = parseRange(input.range);
   const days = RANGE_DAYS[range];
   const today = cairoToday();
-  const from = cairoDateMinusDays(today, days);
+  const until = cairoDateMinusDays(today, -1);
+  const from = cairoDateMinusDays(until, days);
   const canManagePlatform = input.canManagePlatform;
 
   const [
@@ -412,6 +388,7 @@ export async function loadAdminOverview(input: {
     pendingEnrollments,
     pendingTeachers,
     pendingGroups,
+    pendingRemedial,
     courses,
     coursesReview,
     units,
@@ -429,23 +406,26 @@ export async function loadAdminOverview(input: {
     chatThreads,
     paymentsMinor,
     reportResult,
-    notifications,
     activity,
   ] = await Promise.all([
     count(owner, "profiles"),
-    count(owner, "account_roles", { role_code: "student" }),
-    count(owner, "account_roles", { role_code: "teacher" }),
+    owner.from("account_roles").select("user_id,profiles!inner(status)", { head: true, count: "exact" })
+      .eq("role_code", "student").eq("profiles.status", "active").then(result => result.error ? null : result.count),
+    owner.from("account_roles").select("user_id,profiles!inner(status)", { head: true, count: "exact" })
+      .eq("role_code", "teacher").eq("profiles.status", "active").then(result => result.error ? null : result.count),
     count(owner, "account_roles", { role_code: "admin" }),
     count(owner, "course_enrollments", { status: "pending" }),
     count(owner, "teacher_applications", { status: "pending" }),
-    count(owner, "group_join_requests", { status: "reserved" }),
+    reviewableGroupRequests(owner).then(result => result.error ? null : result.count),
+    count(owner, "remedial_join_requests", { status: "pending" }),
     count(owner, "courses"),
     count(owner, "courses", { status: "review" }),
     count(owner, "course_units"),
     count(owner, "course_assignments"),
     count(owner, "learning_groups"),
     count(owner, "class_sessions"),
-    count(owner, "class_sessions", { status: "scheduled" }),
+    owner.from("class_sessions").select("*", { head: true, count: "exact" }).eq("status", "scheduled")
+      .gte("starts_at", new Date().toISOString()).then(result => result.error ? null : result.count),
     count(owner, "remedial_classes"),
     count(owner, "remedial_classes", { status: "active" }),
     count(owner, "remedial_memberships"),
@@ -456,18 +436,15 @@ export async function loadAdminOverview(input: {
     count(owner, "chat_threads"),
     canManagePlatform ? sumMinor(owner, "group_payments", "succeeded") : Promise.resolve(null),
     session
-      ? session.rpc("reporting_activity", { p_from: from, p_until: today })
+      ? session.rpc("reporting_activity", { p_from: from, p_until: until })
       : Promise.resolve(null),
-    session
-      ? loadNotifications(session, account.user.id)
-      : Promise.resolve(null as NotificationItem[] | null),
     loadActivity(owner),
   ]);
 
   const supportOpen =
     supportNew === null || supportInProgress === null ? null : supportNew + supportInProgress;
 
-  const reportFailed = !session || Boolean(reportResult?.error);
+  const reportFailed = !Array.isArray(reportResult?.data) || Boolean(reportResult?.error);
   if (reportResult?.error) {
     console.error("[Admin Overview] reporting_activity:", reportResult.error.message);
   }
@@ -477,21 +454,15 @@ export async function loadAdminOverview(input: {
       : [];
 
   const pendingTotal =
-    pendingEnrollments === null || pendingTeachers === null || pendingGroups === null
+    pendingEnrollments === null || pendingTeachers === null || pendingGroups === null || coursesReview === null || pendingRemedial === null
       ? null
-      : pendingEnrollments + pendingTeachers + pendingGroups;
+      : pendingEnrollments + pendingTeachers + pendingGroups + coursesReview + pendingRemedial;
 
-  const periodRevenueMinor = reportFailed
-    ? null
-    : reportRows
-        .filter((row) => row.metric === "finance_net_collections")
-        .reduce((sum, row) => sum + Number(row.amount), 0);
+  const paymentsChart = seriesFrom(reportRows, "finance_net_collections");
+  const periodRevenueMinor = paymentsChart.length
+    ? paymentsChart.reduce((sum, row) => sum + row.value, 0)
+    : null;
 
-  const unreadNotifications =
-    notifications === null
-      ? null
-      : notifications.filter((item) => item.unread).length;
-  const notificationsError = notifications === null;
 
   return {
     generatedAt: today,
@@ -508,6 +479,7 @@ export async function loadAdminOverview(input: {
       teachers: pendingTeachers,
       enrollments: pendingEnrollments,
       groups: pendingGroups,
+      remedial: pendingRemedial,
       content: coursesReview,
     }),
     chart: buildChart(reportRows),
@@ -529,13 +501,12 @@ export async function loadAdminOverview(input: {
       completedPayments,
       pendingPayments,
       supportOpen,
-      unreadNotifications,
       chatThreads,
-      paymentsChart: seriesFrom(reportRows, "finance_net_collections"),
+      paymentsChart: paymentsChart.some(point => point.value < 0) ? [] : paymentsChart,
       canManagePlatform,
     }),
-    activity,
-    notifications: notifications ?? [],
-    notificationsError,
+    activity: activity ?? [],
+    activityError: activity === null,
+    reportError: reportFailed,
   };
 }

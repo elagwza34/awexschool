@@ -22,8 +22,8 @@ function portalDomains(role: DashboardRole, links: NavigationLink[]) {
     let label = staff ? "الطلبات والنشاط" : "التعليم والمتابعة";
     if (path === home) label = link.label;
     else if (link.href.endsWith("#payments")) label = "المالية";
-    else if (path === "/account" || path === "/teacher/profile") label = "الحساب";
-    else if (path === "/finance" || path === "/teacher/finance") label = "المالية";
+    else if (path === "/account") label = "الحساب";
+    else if (path === "/finance") label = "المالية";
     else if (path === messagesPath) label = "المحادثات";
     else if (path === "/reports") label = "التقارير";
     const group = groups.get(label);
@@ -33,7 +33,7 @@ function portalDomains(role: DashboardRole, links: NavigationLink[]) {
   return Array.from(groups, ([label, links]) => ({ label, links }));
 }
 
-function MobileDashboardNavigation({ links, active }: { links: NavigationLink[]; active?: string }) {
+function MobileDashboardNavigation({ links, active, allWidths }: { links: NavigationLink[]; active?: string; allWidths?: boolean }) {
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
     if (nav.current?.getClientRects().length) {
@@ -41,7 +41,8 @@ function MobileDashboardNavigation({ links, active }: { links: NavigationLink[];
     }
   }, [active]);
   return <nav ref={nav} aria-label="أقسام لوحة التحكم"
-    className="flex min-w-0 max-w-full gap-3 overflow-x-auto whitespace-nowrap px-3 py-2 [scrollbar-width:none] lg:hidden">
+    className={cn("flex min-w-0 max-w-full gap-3 overflow-x-auto whitespace-nowrap px-3 py-2 [scrollbar-width:none]",
+      allWidths ? "dashboard-width" : "lg:hidden")}>
     {links.map(({ href, label }) => <Link key={href} href={href}
       aria-current={href === active ? "page" : undefined}
       className={cn("inline-flex min-h-11 shrink-0 items-center rounded-md px-3 text-sm font-semibold focus-visible:outline-2",
@@ -86,13 +87,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   ];
   const domains = adminWorkspace ? adminNavigationDomains(roles) : current.role === "teacher"
     ? links.map(link => ({ label: link.label, links: [link] })) : portalDomains(current.role, links);
-  const teacherParents: Record<string, string> = {
-    "/teacher/schedule": "/teacher/sessions", "/teacher/session-meeting": "/teacher/sessions",
-    "/teacher/reviews": "/teacher/assignments", "/exam-management": "/teacher/assignments",
-    "/teacher/profile": "/account", "/finance": "/teacher/finance", "/reports": "/teacher/progress",
-  };
-  const matchingPath = adminWorkspace ? adminRelatedSections[pathname] ?? pathname :
-    current.role === "teacher" ? teacherParents[pathname] ?? pathname : pathname;
+  const matchingPath = adminWorkspace ? adminRelatedSections[pathname] ?? pathname : pathname;
   const activeLink = domains.flatMap(({ links }) => links).reduce<NavigationLink | undefined>((best, link) => {
     const path = link.href.split("?")[0];
     return (matchingPath === path || (path !== "/admin" && matchingPath.startsWith(path + "/")))
@@ -179,8 +174,8 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
       </div>
     </div>
 
-    <MobileDashboardNavigation links={links} active={activeLink?.href} />
-    <div className="hidden border-b bg-white lg:block">
+    <MobileDashboardNavigation links={links} active={activeLink?.href} allWidths={current.role==="teacher"} />
+    {current.role!=="teacher" && <div className="hidden border-b bg-white lg:block">
       <nav aria-label="أقسام لوحة التحكم" className="dashboard-width flex flex-wrap items-start gap-4 py-3">
         {domains.map((domain) => (
           <Link key={domain.label} href={domain.links[0].href}
@@ -189,7 +184,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
               domain === activeDomain && "bg-accent text-primary")}>{domain.label}</Link>
         ))}
       </nav>
-    </div>
+    </div>}
     {activeDomain && activeDomain.links.length > 1 && (
       <div className="hidden border-b bg-white lg:block">
         <nav aria-label={activeDomain.label} className="dashboard-width flex flex-wrap gap-x-4">

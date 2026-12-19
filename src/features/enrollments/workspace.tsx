@@ -1,6 +1,5 @@
 "use client";
 import { TeacherAvatar } from "@/shared/components/teacher-avatar";
-import { portalCourseHref } from "@/features/content/routes";
 import { useState } from "react";
 import Link from "next/link";
 import { teachers, getTeacher, getGrade } from "@/features/catalog/mock-data";
@@ -15,10 +14,7 @@ import {
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
 import { Panel } from "@/dashboards/shared/dashboard-panels";
-import {
-  previewStudentId,
-  previewTeacherId,
-} from "@/features/chat/chat-data";
+import { previewStudentId } from "@/features/chat/chat-data";
 import { useEnrollmentPreview } from "./context";
 import { studentFixtures, type LearningGroup } from "./data";
 import { groupChatHref, groupChatPermission } from "@/features/chat/groups";
@@ -559,57 +555,6 @@ export function AdminEnrollments() {
         <GuardianLinks />
       </TabsContent>
     </Tabs>
-  );
-}
-
-export function TeacherGroups() {
-  const { groups, assignments, accounts } = useEnrollmentPreview();
-  const visible = groups.filter(
-    (group) => group.active && assignments[group.courseId] === previewTeacherId,
-  );
-  return (
-    <Panel
-      title="مجموعاتي وطلابي"
-      subtitle="قائمة مشتقة من إسنادات الأدمن. الإدارة هي التي تعدّل الإسناد والعضويات في هذه المعاينة."
-    >
-      <div className="space-y-3">
-        {visible.map((group) => (
-          <article key={group.id} className="rounded-lg border p-3">
-            <h3 className="font-semibold">{group.name}</h3>
-            <Link
-              href={portalCourseHref("teacher", group.courseId)}
-              className="inline-flex min-h-11 items-center text-sm text-primary"
-            >
-              معاينة المقرر
-            </Link>
-            <div><GroupChatLink role="teacher" groupId={group.id} /></div>
-            <ul className="space-y-2">
-              {group.studentIds.map((id) => {
-                const student = accounts.find(
-                  (account) =>
-                    account.kind === "student" && account.entityId === id,
-                );
-                return (
-                  <li key={id} className="text-sm">
-                    {student?.name} · {student?.status}
-                  </li>
-                );
-              })}
-            </ul>
-            {!group.studentIds.length && (
-              <p className="text-sm text-muted-foreground">
-                لا يوجد طلاب في المجموعة بعد.
-              </p>
-            )}
-          </article>
-        ))}
-      </div>
-      {!visible.length && (
-        <p role="status" className="py-4 text-sm">
-          لا توجد مجموعات مسندة إليك حاليًا.
-        </p>
-      )}
-    </Panel>
   );
 }
 

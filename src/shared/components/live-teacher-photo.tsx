@@ -6,5 +6,6 @@ export function LiveTeacherPhoto({ name, path }: { name: string; path: string | 
       {name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join(" ")}
     </span>;
   }
-  return <Image src={path} alt="" width={80} height={80} className="size-20 shrink-0 rounded-full border object-cover" />;
+  const uploaded = /^\/teachers\/u-([a-f0-9-]{36})\.webp$/.exec(path);
+  return <Image unoptimized={!!uploaded} src={uploaded ? "/api/teacher-photo/"+uploaded[1] : path} alt="" width={80} height={80} className="size-20 shrink-0 rounded-full border object-cover" />;
 }

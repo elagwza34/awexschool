@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { RequesterWait } from "@/features/support/requester-wait";
 import { createClient } from "@/lib/supabase/browser";
+import { OperationForm } from "@/features/teachers/operation-form";
+import { Resolution } from "@/features/support/resolution";
 import { useInbox } from "./inbox-provider";
 
 type Thread = { id: string; title: string; kind: string; unread: number };
 type Ticket = { id: string; title: string; status: string; unread: number };
 type Contact = { kind: string; scope: string; counterpart: string | null; title: string };
-type Message = { id: string; body: string; created_at: string; mine: boolean; sender_name?: string };
+type Message = { id: string; body: string; created_at: string; mine: boolean; sender_name?: string; asset?: string };
 type Case = { id: string; created_at: string; status: string };
 type Staff = { id: string; name: string };
 type ConversationFilter = "all" | "unread" | "tickets";
@@ -25,7 +28,8 @@ function unreadLabel(count: number) {
   return count > 99 ? "99+" : count.toLocaleString("ar-EG");
 }
 
-export function MessageWorkspace({ threadId, ticketId, roles }: {
+export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false }: {
+  supportOnly?: boolean;
   threadId?: string; ticketId?: string; roles: string[];
 }) {
   const inbox = useInbox();
@@ -40,17 +44,19 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
   const [older, setOlder] = useState<Message[]>([]);
   const [hasOlder, setHasOlder] = useState(false);
   const [error, setError] = useState("");
+  const [delivery, setDelivery] = useState<{thread:string;note:string}>();
   const [draft, setDraft] = useState("");
+  const [hasAttachment, setHasAttachment] = useState(false);
   const [filter, setFilter] = useState("");
-  const [view, setView] = useState<ConversationFilter>("all");
+  const [view, setView] = useState<ConversationFilter>(supportOnly?"tickets":"all");
   const [visibleCount, setVisibleCount] = useState(conversationPageSize);
   const [pending, setPending] = useState(false);
   const [reload, setReload] = useState(0);
   const sendToken = useRef<{ body: string; id: string } | null>(null);
   const marked = useRef<string | null>(null);
-  const isOwner = roles.includes("owner");
-  const canOpenCase = roles.some((role) => ["student", "parent", "teacher"].includes(role));
-  const canAnnounce = isOwner || roles.includes("admin");
+  const canAssignCases = roles.includes("admin");
+  const canOpenCase = roles.some((role) => ["student", "parent"].includes(role));
+  const canAnnounce = roles.includes("admin");
   const selectedThread = threads?.find((thread) => thread.id === threadId);
   const selectedTicket = tickets.find((ticket) => ticket.id === ticketId);
   const allowedThread = selectedThread?.id;
@@ -64,25 +70,25 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
       client.rpc("messaging_thread_list"),
       client.rpc("messaging_contact_list"),
       client.rpc("messaging_tickets"),
-      ...(isOwner ? [client.rpc("message_administration_queue"), client.rpc("messaging_case_assignees")] : []),
+      ...(canAssignCases ? [client.rpc("message_administration_queue"), client.rpc("messaging_case_assignees")] : []),
     ]).then(([threadData, contactData, ticketData, queue, assignees]) => {
       if (ignore) return;
       if ([threadData, contactData, ticketData, queue, assignees].some((result) => result?.error)) setError("تعذّر تحميل المحادثات.");
-      setThreads(threadData.data ?? []);
-      setContacts(contactData.data ?? []);
+      setThreads((threadData.data ?? []).filter((thread: Thread) => thread.kind !== "academic"));
+      setContacts((contactData.data ?? []).filter((contact: Contact) => contact.kind !== "academic"));
       setTickets(ticketData.data ?? []);
       setCases(queue?.data ?? []);
       setStaff(assignees?.data ?? []);
     });
     return () => { ignore = true; };
-  }, [accountId, revision, reload, isOwner]);
+  }, [accountId, revision, reload, canAssignCases]);
 
   const loadMessages = useCallback(async (before?: Message) => {
     const client = createClient();
     if (allowedTicket) return client.rpc("messaging_ticket_history", {
       p_ticket: allowedTicket, p_before: before?.created_at ?? null, p_before_id: before?.id ?? null,
     });
-    return client.rpc("messaging_thread_history", {
+    return client.rpc("thread_files", {
       p_thread: allowedThread, p_before: before?.created_at ?? null, p_before_id: before?.id ?? null,
     });
   }, [allowedThread, allowedTicket]);
@@ -124,19 +130,43 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const body = draft.trim();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const file = data.get("file");
+    const attached = allowedThread && !allowedTicket && file instanceof File && file.size > 0;
+    // The message RPC requires a nonempty body. Never send the local filename as text.
+    const body = draft.trim() || (attached ? "مرفق" : "");
     if (!body || pending) return;
     if (sendToken.current?.body !== body) sendToken.current = { body, id: crypto.randomUUID() };
     setPending(true);
     setError("");
     const client = createClient();
     const parameters = { p_request: sendToken.current.id, p_body: body };
+    setDelivery(undefined);
+    async function checkDelivery(thread: string) {
+      const status = await client.rpc("my_message_held", { p_thread: thread, p_request: parameters.p_request });
+      if (status.data === true || status.error) setDelivery({thread, note: status.error
+        ? "تعذر التحقق من حالة الرسالة. راجع المحادثة قبل إعادة الإرسال."
+        : "الرسالة محجوبة عن المشاركين لحين المراجعة."});
+    }
+    if (attached && allowedThread) {
+      data.set("request",parameters.p_request);
+      data.set("body",body);
+      const response=await fetch("/api/portal-file?thread="+encodeURIComponent(allowedThread),{method:"POST",body:data}).catch(()=>null);
+      setPending(false);
+      if(!response?.ok) setError("تعذر إرسال المرفق. راجع صلاحية المحادثة وصيغة الملف وحجمه.");
+      else { sendToken.current=null; form.reset(); setHasAttachment(false); setDraft(""); refresh(); await checkDelivery(allowedThread); }
+      return;
+    }
     const result = allowedTicket
       ? await client.rpc("messaging_reply_to_ticket", { ...parameters, p_ticket: allowedTicket })
       : await client.rpc("send_message", { ...parameters, p_thread: allowedThread });
     setPending(false);
     if (result.error) setError(result.error.message === "messaging_rate_limit" ? "تم إرسال رسائل كثيرة. انتظر قليلًا." : "تعذّر إرسال الرسالة.");
-    else { sendToken.current = null; setDraft(""); refresh(); }
+    else {
+      sendToken.current = null; setDraft(""); refresh();
+      if (allowedThread && !allowedTicket) await checkDelivery(allowedThread);
+    }
   }
 
   async function loadOlder() {
@@ -159,7 +189,8 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
     const payload = JSON.stringify(Array.from(values.entries()));
     if (ticketToken.current?.payload !== payload) ticketToken.current = { payload, id: crypto.randomUUID() };
     setPending(true);
-    const { data, error: failure } = await createClient().rpc("messaging_open_ticket", {
+    const { data, error: failure } = await createClient().rpc("open_service_ticket", {
+      p_category:values.get("category"),
       p_request: ticketToken.current.id, p_title: values.get("title"), p_body: values.get("body"),
     });
     setPending(false);
@@ -299,9 +330,13 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
               </li>)}
             </ul>
           </details>}
-          <details className="rounded-lg border border-border p-3">
+          <details open={supportOnly} className="rounded-lg border border-border p-3">
             <summary className="cursor-pointer text-sm font-semibold">طلب دعم جديد</summary>
             <form onSubmit={openTicket} className="mt-3 grid gap-2">
+              <label>نوع الطلب<select name="category" className="field">
+                <option value="general">استفسار عام</option><option value="technical">دعم فني</option>
+                <option value="registration">التسجيل</option><option value="enrollment">الاشتراكات</option>
+              </select></label>
               <label className="grid gap-1 text-sm font-semibold">عنوان الطلب<input name="title" className="field" minLength={3} maxLength={120} required /></label>
               <label className="grid gap-1 text-sm font-semibold">تفاصيل الطلب<textarea name="body" className="field min-h-20" minLength={3} maxLength={2000} required /></label>
               <button type="submit" className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground" disabled={pending}>إرسال طلب الدعم</button>
@@ -311,8 +346,8 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
       </aside>
 
       <section className="soft-card flex min-h-[28rem] flex-col p-4">
-        {!selectedThread && !selectedTicket ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
+        {threads === null ? null : !selectedThread && !selectedTicket ? (
+          <div role="status" className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
             <p className="text-lg font-semibold">{threadId || ticketId ? "المحادثة غير متاحة" : "اختر محادثة"}</p>
             <p className="max-w-sm text-sm text-muted-foreground">{threadId || ticketId ? "قد تكون المحادثة محذوفة أو لم يعد لديك صلاحية الوصول إليها." : "اختر محادثة من القائمة لعرض الرسائل، أو ابدأ محادثة جديدة."}</p>
           </div>
@@ -335,33 +370,47 @@ export function MessageWorkspace({ threadId, ticketId, roles }: {
                     {!own && (selectedThread?.kind === "group" || selectedThread?.kind === "remedial") && message.sender_name &&
                       <p className={`text-xs font-semibold ${own ? "text-primary-foreground/80" : "text-primary"}`}>{message.sender_name}</p>}
                     <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm leading-6">{message.body}</p>
+                    {message.asset&&(/\.(ogg|webm)$/.test(message.asset)
+                      ? <audio className="max-w-full" aria-label="رسالة صوتية" controls preload="none" src={"/api/portal-file?key="+encodeURIComponent(message.asset)}/>
+                      : <a className="underline" href={"/api/portal-file?key="+encodeURIComponent(message.asset)}>فتح المرفق</a>)}
                     <time className={`mt-1 block text-[11px] ${own ? "text-primary-foreground/75" : "text-muted-foreground"}`} dateTime={message.created_at}>{fmt(message.created_at)}</time>
                   </li>;
                 })}</ol>}
             </div>
 
+            {delivery && delivery.thread===allowedThread && <p role="status">{delivery.note}</p>}
             {(selectedThread || (selectedTicket && selectedTicket.status !== "resolved")) ? (
               <form onSubmit={send} className="border-t border-border pt-4">
+                {allowedThread&&!allowedTicket&&<label className="grid gap-1 text-sm">صورة أو PDF أو تسجيل صوتي Opus حتى ٥ ميجابايت
+                  <input className="field min-w-0" name="file" type="file" disabled={pending} accept="image/png,image/jpeg,application/pdf,audio/ogg,audio/webm" onChange={event=>{
+                    sendToken.current=null;
+                    setHasAttachment(Boolean(event.currentTarget.files?.[0]?.size));
+                  }}/>
+                </label>}
                 <label className="grid gap-1">
                   <span className="text-sm font-semibold">رسالتك</span>
-                  <textarea className="field min-h-24" maxLength={2000} value={draft} required placeholder="اكتب رسالتك هنا..." onChange={(event) => setDraft(event.target.value)} />
+                  <textarea className="field min-h-24" maxLength={2000} value={draft} required={!hasAttachment} disabled={pending} placeholder="اكتب رسالتك هنا..." onChange={(event) => setDraft(event.target.value)} />
                 </label>
                 <div className="mt-3 flex items-center justify-between gap-3">
                   <p className="text-xs text-muted-foreground">{draft.trim().length.toLocaleString("ar-EG")} / 2000</p>
-                  <button type="submit" disabled={pending || !draft.trim()} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60">إرسال</button>
+                  <button type="submit" disabled={pending || (!draft.trim() && !hasAttachment)} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60">إرسال</button>
                 </div>
               </form>
             ) : selectedTicket ? (
-              <p className="border-t border-border pt-4 text-sm text-muted-foreground">طلب الدعم مغلق ولا يمكن الرد عليه.</p>
+              <Resolution ticket={selectedTicket.id} key={selectedTicket.id}/>
             ) : null}
+            {selectedTicket && selectedTicket.status !== "resolved" && (roles.includes("support") || roles.includes("customer_service")) &&
+              <RequesterWait ticket={selectedTicket.id} key={"wait-"+selectedTicket.id}/>}
+            {selectedTicket && roles.includes("teacher") &&
+              <OperationForm key={"complaint-"+selectedTicket.id} kind="complaint" resource={selectedTicket.id}/>}
           </>
         )}
       </section>
     </div>
 
-    {(isOwner || canAnnounce) && (
+    {(canAssignCases || canAnnounce) && (
       <div className="grid gap-4 lg:grid-cols-2">
-        {isOwner && <section className="soft-card space-y-3 p-4">
+        {canAssignCases && <section className="soft-card space-y-3 p-4">
           <div>
             <h2 className="font-bold">المحادثات غير المسندة</h2>
             <p className="mt-1 text-sm text-muted-foreground">محادثات الإدارة التي تحتاج إلى إسناد لمسؤول.</p>

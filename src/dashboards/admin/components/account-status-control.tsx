@@ -44,13 +44,21 @@ export function AccountStatusControl({
           <DialogDescription>
             {disabled
               ? `سيتم تفعيل «${name}» واستعادة قدرته على الدخول.`
-              : `سيتم تعطيل «${name}» ومنعه من الدخول فورًا مع الاحتفاظ بجميع بياناته وتعليمه وإلغاء جلساته.`}
+              : `سيتم تعطيل ملف «${name}» وطلب حظر الدخول وفحص الجلسات مع الاحتفاظ بالسجلات.`}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => setOpen(false)}>
             إلغاء
           </Button>
+          {disabled && (
+            <form action={setAccountStatus}>
+              <input type="hidden" name="userId" value={userId} />
+              <input type="hidden" name="tab" value={tab} />
+              <input type="hidden" name="action" value="deactivate" />
+              <Button type="submit" variant="outline">إعادة التحقق من التعطيل</Button>
+            </form>
+          )}
           <form action={setAccountStatus}>
             <input type="hidden" name="userId" value={userId} />
             <input type="hidden" name="tab" value={tab} />

@@ -1,0 +1,35 @@
+"use server";
+
+import {getAccount,sessionClient} from "@/lib/supabase/server";
+import {revalidatePath} from "next/cache";
+
+type Feedback={message:string;quote?:string;request?:string};
+export async function termAction(_:Feedback,data:FormData):Promise<Feedback>{
+  const account=await getAccount(), db=await sessionClient(true);
+  if(!account||!db)return {message:"سجل الدخول مجددًا"};
+  const text=(name:string)=>String(data.get(name)??"").trim();
+  const action=text("action");
+  if(action==="publish"&&account.roles.includes("admin")){
+    const items=data.getAll("offer").map((offer,i)=>({
+      offer,policy:data.getAll("policy")[i],minimum:data.getAll("minimum")[i],
+      path:data.getAll("path")[i]||null,content:data.getAll("content")[i]||null
+    }));
+    const result=await db.rpc("publish_term",{p_label:text("label"),p_term:text("term"),p_multi:text("multi"),p_full:text("full"),p_items:items});
+    if(!result.data||result.error)return {message:"تعذر النشر. تحقق من التفويض وتوافق المواد والعروض والأسعار."};
+    revalidatePath("/account");
+    return {message:"تم نشر الباقة"};
+  }
+  if(!account.roles.includes("student"))return {message:"غير مصرح"};
+  const args={p_package:text("package"),p_kind:text("kind"),p_offers:data.getAll("selected")};
+  if(action==="accept"){
+    let snapshot;
+    try {snapshot=JSON.parse(text("quote"));}catch{return {message:"اطلب عرض سعر جديدًا"};}
+    const r=await db.rpc("accept_term",{...args,p_request:text("request"),p_quote:snapshot});
+    if(r.error||!r.data)return {message:"تعذر إنشاء الحجز. راجع الاشتراكات واطلب سعرًا محدثًا."};
+    revalidatePath("/account");
+    return {message:"سُجّل الطلب "+r.data+"، وتنتظر البنود استكمال الدفع والاعتماد."};
+  }
+  const r=await db.rpc("quote_term",args);
+  if(r.error||!r.data)return {message:"السعر غير متاح. راجع المواد المختارة أو اطلب مراجعة الجدول والسعر من الإدارة."};
+  return {request:crypto.randomUUID(),quote:JSON.stringify(r.data),message:"راجع الأسعار قبل تأكيد الحجز"};
+}

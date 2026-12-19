@@ -2,17 +2,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { deleteRemedialClass, openRemedialConversation, updateRemedialClass } from "@/features/remedial-classes/actions";
-import { TeacherServiceReport, type ServiceFilters } from "@/features/reporting/teacher-service-report";
 import { RemedialSessionSchedule } from "@/features/remedial-classes/session-schedule";
+import { SessionBooking } from "@/features/remedial-classes/session-booking";
 import { RemedialClassFormDialog } from "@/features/remedial-classes/remedial-class-form-dialog";
 
-export type RemedialQuery = ServiceFilters & { class?: string; state?: string; q?: string; edit?: string; name?: string; status?: string; page?: string };
+export type RemedialQuery = { class?: string; state?: string; q?: string; edit?: string; name?: string; status?: string; page?: string };
 type ClassRow = {
   id: string; name: string; description: string; objectives: string; grade_id: string; subject_id: string;
   teacher_id: string | null; starts_on: string; ends_on: string; capacity: number; status: Status;
   grades: { name: string; stages: { name: string } | null } | null;
   subjects: { name: string } | null;
-  teacher_profiles: { full_name: string } | null;
+
 };
 type Status = keyof typeof labels;
 const labels = { draft: "مسودة", scheduled: "مجدول", active: "نشط", completed: "مكتمل", archived: "مؤرشف", cancelled: "ملغي" };
@@ -31,6 +31,7 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   if (!account || !client) redirect("/account");
   const owner = account.roles.includes("owner");
   const role = path.split("/")[1].replace("customer-service", "customer_service");
+  if (role === "teacher") redirect("/account");
   const managing = ["admin", "manager", "customer_service", "support"].includes(role);
   if (!account.roles.includes(role) && !(role === "admin" && owner)) redirect("/account");
   const permissions = managing && !owner
@@ -44,14 +45,13 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   const offset = (page - 1) * 25;
   const fields = "id,name,description,objectives,grade_id,subject_id,teacher_id,starts_on,ends_on,capacity,status";
   let listQuery = client.from("remedial_classes").select(fields).order("starts_on", { ascending: false }).order("id").range(offset, offset + 25);
-  if (role === "teacher") listQuery = listQuery.eq("teacher_id",account.user.id);
   if (name) listQuery = listQuery.ilike("name", "%" + name.replace(/[\\%_]/g, "\\$&") + "%");
   if (statusFilter) listQuery = listQuery.eq("status", statusFilter);
   const [listing, record] = await Promise.all([
     !managing || allowed("view") ? listQuery : null,
     id && (!managing || allowed("view"))
       ? client.from("remedial_classes")
-        .select(`${fields},grades(name,stages(name)),subjects(name),teacher_profiles(full_name)`)
+        .select(`${fields},grades(name,stages(name)),subjects(name)`)
         .eq("id", id).maybeSingle()
       : null,
   ]);
@@ -60,7 +60,6 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   const showForm = Boolean(canEdit || (!id && allowed("create")));
   const working = selected && ["draft", "scheduled", "active"].includes(selected.status);
 
-  const isRemedialTeacher = Boolean(selected && selected.teacher_id === account.user.id);
   const isRemedialStudent = Boolean(selected && account.roles.includes("student"));
   const isRemedialParent = Boolean(selected && account.roles.includes("parent"));
 
@@ -99,14 +98,11 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
     }
   }
 
-  // Teacher scope: teacher may only view classes currently assigned to them.
-  const teacherCanViewClass = isRemedialTeacher && selected && selected.teacher_id === account.user.id;
 
   const authError = parentAuthError || studentAuthError;
 
   const canViewClass = selected && !authError && (
     managing && (owner || allowed("view"))
-    || teacherCanViewClass
     || studentCanViewClass
     || parentCanViewClass
   );
@@ -118,15 +114,13 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   // Conversation read: active class + authorized participant. Parents may view class details
   // but must NOT open/participate in remedial chat threads (server-side RPC enforces this).
   const canOpenConversation = Boolean(selected && selected.status === "active" && !authError && (
-    teacherCanViewClass || studentCanViewClass
+    studentCanViewClass
   ));
-  const [grades, subjects, formTeachers, members, audit, teachers, students] = await Promise.all([
+  const [grades, subjects, members, audit, students] = await Promise.all([
     showForm ? client.from("grades").select("id,name,stages(name)").order("stage_id").order("position").limit(100) : null,
     showForm ? client.from("subjects").select("id,name").order("name").limit(100) : null,
-    showForm ? client.from("teacher_profiles").select("user_id,full_name,subject_id").order("full_name").limit(100) : null,
     selected && allowed("view") ? client.from("remedial_memberships").select("id,student_id,joined_at,removed_at").eq("class_id", selected.id).order("joined_at", { ascending: false }).limit(100) : null,
     selected && allowed("view") ? client.from("remedial_activity").select("id,event,created_at").eq("class_id", selected.id).order("id", { ascending: false }).limit(30) : null,
-    working && allowed("assign") ? client.rpc("remedial_candidates", { p_class: selected.id, p_role: "teacher", p_query: term }) : null,
     working && allowed("members") ? client.rpc("remedial_candidates", { p_class: selected.id, p_role: "student", p_query: term }) : null,
   ]);
   const action = updateRemedialClass.bind(null, path);
@@ -142,7 +136,7 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
     {query.state === "conversation-unavailable" && <p role="alert">محادثة الفصل غير متاحة لحسابك الآن.</p>}
     {query.state === "deleted" && <p role="status">تم حذف الفصل.</p>}
     {managing && !allowed("view") && !allowed("create") && <p>تحتاج إلى تفويض لإدارة فصول التقوية.</p>}
-    {[permissions, listing, record, grades, subjects, formTeachers, members, audit, teachers, students].some((result) => result?.error) &&
+    {[permissions, listing, record, grades, subjects, members, audit, students].some((result) => result?.error) &&
       <p role="alert">تعذّر تحميل بعض بيانات فصول التقوية.</p>}
     {listing?.data && <>
       <form action={path} className="flex flex-wrap items-end gap-2">
@@ -184,14 +178,12 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
           ["المرحلة", selected.grades?.stages?.name],
           ["الصف", selected.grades?.name],
           ["المادة", selected.subjects?.name],
-          ["المدرس", selected.teacher_profiles?.full_name ?? (!selected.teacher_id ? "لم يتم الإسناد بعد" : null)],
         ].map(([label, value]) => value && <div key={label} className="break-words">
           <dt className="font-semibold">{label}</dt><dd>{value}</dd>
         </div>)}
       </dl>
       <p>السعة {selected.capacity} · <bdi>{selected.starts_on}</bdi> – <bdi>{selected.ends_on}</bdi></p>
-      {role === "teacher" && teacherCanViewClass && ["scheduled","active","completed"].includes(selected.status) &&
-        <TeacherServiceReport remedial={selected.id} filters={query} />}
+      {role === "student" && studentCanViewClass && <SessionBooking classId={selected.id} />}
       <RemedialSessionSchedule client={client} classId={selected.id} path={path} role={role}
         canSchedule={canScheduleClass} classStatus={selected.status} state={query.state} />
       {canOpenConversation && (
@@ -200,12 +192,12 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
           <button className={button}>محادثة الفصل</button>
         </form>
       )}
-      {working && (allowed("assign") || allowed("members")) && <form action={path} className="flex flex-wrap gap-2">
+      {working && allowed("members") && <form action={path} className="flex flex-wrap gap-2">
         <input type="hidden" name="class" value={selected.id} />
         <label>اسم المدرس أو الطالب <input type="search" name="q" className="field" maxLength={80} defaultValue={term} /></label>
         <button className={button}>بحث</button>
       </form>}
-      {working && [ { operation: "assign", caption: "إسناد المدرس", data: teachers?.data },
+      {working && [
         { operation: "add", caption: "إضافة طالب", data: students?.data } ].map(({ operation, caption, data }) => data?.length > 0 &&
         <form key={operation} action={action} className="flex flex-wrap gap-2">
           <input type="hidden" name="class" value={selected.id} /><input type="hidden" name="operation" value={operation} />
@@ -241,7 +233,6 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
         canEdit={canEdit}
         grades={grades.data}
         subjects={subjects.data}
-        formTeachers={formTeachers?.data ?? null}
       />
     ) : null}
     {managing && owner && <details className="soft-card p-4">

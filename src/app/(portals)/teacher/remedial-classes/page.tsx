@@ -1,5 +1,5 @@
-import { RemedialClassesPage, type RemedialQuery } from "@/dashboards/shared/remedial-classes-page";
+import { TeacherWorkspace, type Query } from "@/dashboards/teacher/pages/workspace";
 
-export default function Page({ searchParams }: { searchParams: Promise<RemedialQuery> }) {
-  return <RemedialClassesPage path="/teacher/remedial-classes" searchParams={searchParams} />;
+export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+  return <TeacherWorkspace section="remedial" query={await searchParams} />;
 }

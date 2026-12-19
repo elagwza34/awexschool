@@ -1,49 +1,14 @@
 import "server-only";
 import { ownerClient, sessionClient } from "@/lib/supabase/server";
 
-export type AssignmentRole = "admin" | "teacher" | "student" | "parent";
+export type AssignmentRole = "admin" | "student" | "parent";
 export const cairoDate = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", dateStyle: "short" }).format(new Date());
 
 export async function assignmentScope(
-  client: NonNullable<ReturnType<typeof ownerClient>>, role: AssignmentRole, userId: string, selectedLearner?: unknown, review = false,
+  client: NonNullable<ReturnType<typeof ownerClient>>, role: AssignmentRole, userId: string, selectedLearner?: unknown,
 ) {
   if (role === "admin") return { ids: null, students: null, error: false };
-  if (role === "teacher") {
-    const groups = await client.from("learning_groups").select("id,name,course_id,courses!inner(status)")
-      .eq("teacher_id", userId).eq("active", true).eq("courses.status", "published");
-    const assigned = groups.data ?? [];
-    const ids = [...new Set(assigned.map(group => group.course_id))];
-    const memberships = review && !groups.error && ids.length ? await client.from("group_members")
-      .select("group_id,student_id,learning_groups!inner(course_id),profiles!inner(status,account_roles!inner(role_code))")
-      .eq("learning_groups.teacher_id", userId).eq("learning_groups.active", true)
-      .eq("profiles.status", "active").eq("profiles.account_roles.role_code", "student")
-      .in("learning_groups.course_id", ids) : null;
-    const error = !!(groups.error || memberships?.error);
-    const members = new Map<string, Set<string>>();
-    for (const row of memberships?.data ?? []) {
-      const course = (Array.isArray(row.learning_groups) ? row.learning_groups[0] : row.learning_groups)?.course_id;
-      if (!course || !assigned.some(group => group.id === row.group_id && group.course_id === course)) continue;
-      for (const key of [course, course + "/" + row.group_id]) {
-        const students = members.get(key) ?? new Set<string>();
-        students.add(row.student_id);
-        members.set(key, students);
-      }
-    }
-    function canReview(course: string, student: string, group?: string | null) {
-      return review && !error && members.get(group ? course + "/" + group : course)?.has(student) === true;
-    }
-    function submissionFilter(assignments: { id: string; course_id: string; group_id?: string | null }[]) {
-      if (!review || error) return "";
-      const filters: string[] = [];
-      for (const [key, students] of members) {
-        const tasks = assignments.filter(task =>
-          (task.group_id ? task.course_id + "/" + task.group_id : task.course_id) === key).map(task => task.id);
-        if (tasks.length) filters.push("and(assignment_id.in.(" + tasks.join(",") + "),student_id.in.(" + [...students].join(",") + "))");
-      }
-      return filters.join(",");
-    }
-    return { ids, groups: assigned, students: null, error, canReview, submissionFilter };
-  }
+  if (role !== "student" && role !== "parent") return { ids: [], students: [], error: true };
   let students = role === "student" ? [userId] : [];
   let scopeError = false;
   if (role === "parent") {

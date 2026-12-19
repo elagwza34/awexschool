@@ -147,7 +147,7 @@ export async function MyCourses({
     >
       <header className="space-y-2">
         <h1 className="text-2xl font-bold">
-          مقرراتي
+          {role === "parent" ? "مقررات الطالب" : "مقرراتي"}
         </h1>
 
         <p className="text-sm text-muted-foreground">
@@ -261,11 +261,11 @@ export async function MyCourses({
                       <span
                         className={`rounded-md px-3 py-1 text-sm font-semibold ${
                           status === "active"
-                            ? "bg-green-500/10 text-green-600"
+                            ? "bg-green-500/10 text-green-800"
                             : status === "declined"
-                              ? "bg-red-500/10 text-red-600"
+                              ? "bg-red-500/10 text-red-800"
                               : status === "pending"
-                                ? "bg-amber-500/10 text-amber-600"
+                                ? "bg-amber-500/10 text-amber-800"
                                 : "bg-muted text-muted-foreground"
                         }`}
                       >

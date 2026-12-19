@@ -8,9 +8,9 @@ import { readRegistration, requestEmailSignup, signupMetadata, validRegistration
 import { mutationOutcome } from "@/shared/utils/mutation-result";
 import { safeLoginNextPath } from "./auth-redirect";
 import { confirmedSignupDestination } from "./signup-continuation";
-import { clearSignupVerification, readSignupVerification, signupResendCooldown, writeSignupVerification } from "./signup-verification";
+import { clearSignupVerification, readSignupVerification, signupDelivery, writeSignupVerification } from "./signup-verification";
 
-const managedRoles = new Set(["student", "parent", "teacher", "support", "manager", "admin"]);
+const managedRoles = new Set(["student", "parent", "support", "customer_service", "manager", "admin"]);
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const validEmail = (email: string) => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 const validPassword = (password: string) => password.length >= 12 && Buffer.byteLength(password) <= 72;
@@ -39,13 +39,16 @@ export async function signUp(form: FormData) {
   const registration = readRegistration(form);
   if (!registration) redirect("/register?message=invalid");
   const { email, password } = registration;
+  const delivery = await signupDelivery(email, "signup");
+  if (!delivery) redirect("/register?message=unavailable");
+  if (!delivery.allowed) redirect("/register?message=wait");
   const { data, error } = await requestEmailSignup(client, email, password, origin, signupMetadata(registration));
   if (error) {
     console.warn("Signup request failed", { code: error.code, status: error.status });
     redirect(error.status === 429 ? "/register?message=wait" : "/register?message=signup");
   }
   if (data.session) redirect("/account?from=login");
-  await writeSignupVerification(email, Date.now() + signupResendCooldown);
+  await writeSignupVerification(email, delivery.retryAt);
   redirect("/register?message=confirm");
 }
 
@@ -57,7 +60,10 @@ export async function resendSignupCode() {
   if (!client || !origin) redirect("/register?message=code-failed");
   if (context.resendAt > Date.now()) redirect("/register?message=code-wait");
   const { email } = context;
-  await writeSignupVerification(email, Date.now() + signupResendCooldown, context.applicant);
+  const delivery = await signupDelivery(email, "resend");
+  if (!delivery) redirect("/register?message=code-failed");
+  await writeSignupVerification(email, delivery.retryAt, context.applicant);
+  if (!delivery.allowed) redirect("/register?message=code-wait");
   const { error } = await client.auth.resend({
     type: "signup", email,
     options: { emailRedirectTo: new URL("/account/callback", origin).toString() },

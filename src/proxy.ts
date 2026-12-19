@@ -2,6 +2,7 @@ import { isIP } from "node:net";
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 import { applicationRole } from "@/features/auth/application-roles";
+import { conversationHref } from "@/features/messaging/conversation-link";
 import { liveDashboardPaths } from "@/features/auth/dashboard-roles";
 import { routeAccessRedirect, sessionVerificationMode, type SessionVerificationMode } from "@/features/auth/route-access";
 import { redirectWithCookies } from "@/features/auth/proxy-response";
@@ -40,6 +41,8 @@ const headers = {
 const portalPath = /^\/(?:owner$|(?:admin|manager|support|customer-service|teacher|student|parent|workspace|messages|notifications|finance|reports|exams|exam-management)(?:\/|$))/;
 const globalLockExemptPaths = new Set([
   "/login", "/register", "/account", "/account/callback", "/reset-password",
+  "/terms", "/privacy", "/account/mfa",
+  "/account/google", "/account/google/callback",
   "/teachers/apply", "/teachers/track", "/dashboards",
 ]);
 
@@ -225,10 +228,27 @@ async function continueRequest(request: NextRequest, verification: SessionVerifi
   });
   const { data: { session } } = await client.auth.getSession();
   if (!session || verification === "none") return { response, authenticated: false, roles: [] as string[] };
-  const { data: { user } } = await client.auth.getUser();
+  const { data: { user }, error: authError } = await client.auth.getUser();
+  if (user || authError?.code === "user_banned") {
+    const profile = user
+      ? await client.from("profiles").select("status").eq("user_id", user.id).maybeSingle()
+      : null;
+    if (profile?.error?.message === "teacher_mfa_required")
+      return {response,authenticated:true,roles:[],challenge:true};
+    if (authError?.code === "user_banned" || profile?.error?.message === "account_disabled" ||
+        profile?.data?.status === "disabled") {
+      // Only use this request's own session. Never substitute the administrator's JWT.
+      await client.auth.signOut({ scope: "global" }).catch(() => undefined);
+      return { response, authenticated: false, roles: [] as string[] };
+    }
+    if (profile?.error || profile?.data?.status !== "active")
+      return { response, authenticated: false, roles: [] as string[] };
+  }
   let roles: string[] = [];
-  if (user && verification === "roles") {
+  if (user && (verification === "roles" || request.nextUrl.pathname.startsWith("/teacher/") ||
+    ["/teacher","/account","/login","/register"].includes(request.nextUrl.pathname) || user.factors?.some(f=>f.status==="verified"))) {
     const result = await client.from("account_roles").select("role_code").eq("user_id", user.id);
+    if(result.error?.message==="teacher_mfa_required") return {response,authenticated:true,roles:[],challenge:true};
     roles = result.error ? [] : result.data.map(({ role_code }) => role_code).filter(applicationRole);
   }
   return { response, authenticated: Boolean(user), roles };
@@ -240,10 +260,17 @@ async function continueRoutedRequest(
   verifiedAccess?: Awaited<ReturnType<typeof continueRequest>>,
 ) {
   const legacyLesson = /^\/teacher\/learn\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.exec(pathname);
-  if (pathname === "/teacher/content" || legacyLesson) {
+  const teacherChat = pathname === "/teacher/chat" || pathname === "/teacher/admin-chat";
+  const retiredSection = /^\/teacher\/(?:content|profile|reviews|schedule|session-meeting)$/.test(pathname);
+  if (retiredSection || teacherChat || legacyLesson) {
     const access = verifiedAccess ?? await continueRequest(request, "user");
     const login = routeAccessRedirect(pathname, access, request.nextUrl.search);
-    const destination = legacyLesson ? "/courses/" + legacyLesson[1] : "/teacher/courses";
+    const query = request.nextUrl.searchParams;
+    const destination = legacyLesson ? "/courses/" + legacyLesson[1]
+      : teacherChat ? conversationHref({
+        thread: query.getAll("thread").length === 1 ? query.get("thread") : undefined,
+        ticket: query.getAll("ticket").length === 1 ? query.get("ticket") : undefined,
+      }) : "/teacher";
     return redirectWithCookies(request, login ?? destination, access.response);
   }
   if (pathname === "/student/profile") {
@@ -262,11 +289,17 @@ async function continueRoutedRequest(
   }
   if (pathname === "/login" || pathname === "/register") {
     const access = await continueRequest(request, "user");
+    if(access.challenge) return redirectWithCookies(request,"/account/mfa",access.response);
     const destination = routeAccessRedirect(pathname, access, request.nextUrl.search);
     return destination ? redirectWithCookies(request, destination, access.response) : access.response;
   }
+  if(pathname==="/account"){
+    const access=await continueRequest(request,"user");
+    return access.challenge?redirectWithCookies(request,"/account/mfa",access.response):access.response;
+  }
   if (globalLockExemptPaths.has(pathname)) return (await continueRequest(request)).response;
   const access = verifiedAccess ?? await continueRequest(request, sessionVerificationMode(pathname));
+  if(access.challenge) return redirectWithCookies(request,"/account/mfa",access.response);
   const destination = routeAccessRedirect(pathname, access, request.nextUrl.search);
   return destination ? redirectWithCookies(request, destination, access.response) : access.response;
 }

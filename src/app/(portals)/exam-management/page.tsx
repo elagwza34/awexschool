@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {GradingOptions} from "@/features/exams/grading-options";
 import { notFound, redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { manageExam } from "@/features/exams/actions";
@@ -34,20 +35,19 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
   const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams]);
   if (!account || !client) redirect("/login?next=%2Fexam-management");
   const owner = account.roles.includes("admin");
-  const teacher = account.roles.some((role) => role === "teacher" || role === "admin");
-  if (!owner && !teacher && !account.roles.includes("manager")) notFound();
+  if (!owner && !account.roles.includes("manager")) notFound();
   const version = query.version && uuid.test(query.version) ? query.version : undefined;
   const attempt = query.attempt && uuid.test(query.attempt) ? query.attempt : undefined;
   const activeTab = tabs.find((t) => t.key === query.tab)?.key ?? "overview";
   const [scopesResponse, versionsResponse, previewResponse, queueResponse, gradesResponse, reportsResponse, itemsResponse, bankResponse] = await Promise.all([
-    teacher ? client.rpc("exam_author_scopes") : null,
-    teacher ? client.rpc("exam_staff_versions") : null,
-    teacher && version ? client.rpc("exam_staff_preview",{p_version:version}) : null,
-    teacher && version ? client.rpc("exam_grade_queue",{p_version:version}) : null,
-    teacher && attempt ? client.rpc("exam_grade_view",{p_attempt:attempt}) : null,
+    owner ? client.rpc("exam_author_scopes") : null,
+    owner ? client.rpc("exam_staff_versions") : null,
+    owner && version ? client.rpc("exam_staff_preview",{p_version:version}) : null,
+    owner && version ? client.rpc("exam_grade_queue",{p_version:version}) : null,
+    owner && attempt ? client.rpc("exam_grade_view",{p_attempt:attempt}) : null,
     client.rpc("exam_reports"),
-    teacher && version ? client.rpc("exam_item_report",{p_version:version}) : null,
-    teacher ? client.rpc("exam_bank") : null,
+    owner && version ? client.rpc("exam_item_report",{p_version:version}) : null,
+    owner ? client.rpc("exam_bank") : null,
   ]);
   const scopes: Scope[] = scopesResponse?.data ?? [];
   const versions: Version[] = versionsResponse?.data ?? [];
@@ -64,6 +64,7 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
   const allTabs = owner ? [...tabs, { key: "permissions", label: "تفويض الصلاحيات" }] : tabs;
   return (
     <main id="main-content" dir="rtl" className="dashboard-width space-y-6 py-5">
+      {activeTab==="permissions"&&owner&&<GradingOptions manage/>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">إدارة الاختبارات والتقارير</h1>

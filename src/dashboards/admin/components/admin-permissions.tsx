@@ -18,7 +18,7 @@ export function AdminPermissions({ role, ownerWorkspace = false, children }: {
   children?: ReactNode;
 }) {
   const sections = dashboardLinks(role);
-  const access = role === "admin" ? sections : [...sections, { href: "/account", label: "حسابي" }];
+  const access = role === "admin" || role === "teacher" ? sections : [...sections, { href: "/account", label: "حسابي" }];
 
   return (
     <main id="main-content" tabIndex={-1} className={ownerWorkspace ? "container-shell space-y-6 pt-28 pb-8" : "dashboard-width space-y-6 pt-5 pb-8"}>

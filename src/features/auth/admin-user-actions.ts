@@ -98,25 +98,39 @@ export async function setAccountStatus(form: FormData) {
     target.data.user.email?.toLowerCase() === process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase())
     redirect(`${destination}&message=delete-failed`);
 
-  const nextStatus = action === "deactivate" ? "disabled" : "active";
-  const updated = await admin.from("profiles")
-    .update({ status: nextStatus }).eq("user_id", userId).select("user_id").maybeSingle();
-  if (updated.error) {
-    if (updated.error.code === "23514") redirect(`${destination}&message=last-admin`);
-    redirect(`${destination}&message=delete-failed`);
+  const request = {
+    p_actor: account.user.id, p_target: userId, p_action: action, p_request: crypto.randomUUID(),
+  };
+  const transition = (p_step: string) => admin.rpc("transition_account", { ...request, p_step });
+  let message = "status-unknown";
+  try {
+    const started = await transition("begin");
+    if (started.error?.code === "23514") message = "last-admin";
+    else if (started.error) message = "status-unknown";
+    else if (started.data === "busy") message = "status-busy";
+    else if (started.data !== "pending") message = "status-failed";
+    else {
+      message = "status-incomplete";
+      let acknowledged = false;
+      try {
+        const result = await admin.auth.admin.updateUserById(userId, {
+          ban_duration: action === "deactivate" ? "876000h" : "none",
+        });
+        acknowledged = !result.error && result.data?.user?.id === userId;
+      } catch {
+        // A transport error can occur after Auth commits. Keep the profile disabled.
+      }
+      const finished = await transition(acknowledged ? "verify" : "failed");
+      if (finished.error) message = "status-unknown";
+      else if (acknowledged && finished.data === "complete") {
+        message = action === "deactivate" ? "deactivated" : "reactivated";
+      }
+    }
+  } catch {
+    message = "status-unknown";
   }
-  if (!updated.data) redirect(`${destination}&message=delete-failed`);
-
-  // Revoke sessions on deactivate; restore on reactivate. Status is the
-  // authoritative gate, so a ban failure must not block the status change.
-  const ban = await admin.auth.admin.updateUserById(userId, {
-    ban_duration: action === "deactivate" ? "876000h" : "none",
-  } as Parameters<typeof admin.auth.admin.updateUserById>[1]);
-  if (ban.error) console.error("[Account Lifecycle] ban update failed:", ban.error.message);
-
-  await audit(admin, account.user.id, userId, action as "deactivate" | "reactivate");
   revalidatePath("/admin/people");
-  redirect(`${destination}&message=${action === "deactivate" ? "deactivated" : "reactivated"}`);
+  redirect(`${destination}&message=${message}`);
 }
 
 // Permanent, irreversible deletion. Blocks self-deletion, the retired owner,

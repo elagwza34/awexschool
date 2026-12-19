@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { completeLesson } from "@/features/catalog/lesson-progress-actions";
-import { summarizeLessonProgress } from "@/features/catalog/lesson-progress";
+import { LessonBody,LessonMaterial } from "@/features/catalog/lesson-material";
+import { progressPercentage,summarizeLessonProgress } from "@/features/catalog/lesson-progress";
 import { AuthSubmit } from "@/features/auth/form-controls";
 import { readPublishedCourse } from "@/features/catalog/live-catalog";
 
@@ -26,6 +27,7 @@ export default async function CourseLessons({ params, searchParams }: { params: 
   const { data, error } = await client.from("course_units")
     .select("id,title,position,lessons(id,title,body,position)").eq("course_id", course.id).order("position");
   const { progress: progressNotice } = await searchParams;
+  const materials=await client.rpc("lesson_materials",{p_course:course.id});
   const lessonIds = (data ?? []).flatMap(({ lessons }) => lessons.map(({ id }) => id));
   const enrollment = account.roles.includes("student") && lessonIds.length
     ? await client.from("course_enrollments").select("course_id").eq("course_id", course.id)
@@ -36,9 +38,12 @@ export default async function CourseLessons({ params, searchParams }: { params: 
       .eq("lessons.course_units.course_id", course.id)
     : null;
   const completed = new Set(completionResult?.data?.map(({ lesson_id }) => lesson_id));
-  const progress = completionResult && !completionResult.error
+  const visibleProgress = completionResult && !completionResult.error
     ? summarizeLessonProgress(lessonIds, completed)
     : null;
+  const total=visibleProgress?await client.rpc("course_lesson_total",{p_course:course.id}):null;
+  const progress=visibleProgress&&Number.isInteger(total?.data)&&total?.data>=visibleProgress.total
+    ?{...visibleProgress,total:total?.data,percent:progressPercentage(visibleProgress.completed,total?.data)}:visibleProgress;
   return <div className="container-shell grid gap-5 py-8">
     <Link href={`/courses/${courseId}`} className="inline-flex min-h-11 items-center text-primary underline">الرجوع للمقرر</Link>
     <h1 className="text-2xl font-bold">دروس {course.title}</h1>
@@ -48,12 +53,14 @@ export default async function CourseLessons({ params, searchParams }: { params: 
       <p className="soft-card p-3">تم إكمال {progress.completed} من {progress.total} دروس ({progress.percent}٪).</p>
     )}
     {error && <p role="alert">تعذّر تحميل الدروس حاليًا.</p>}
+    {progress&&progress.total>lessonIds.length&&<p>أكمل الدرس الحالي لفتح الدرس التالي.</p>}
     {!error && !data?.length && <p>لم تُنشر دروس لهذا المقرر بعد.</p>}
     {!error && data?.map((unit) => <section key={unit.id} className="soft-card grid gap-3 p-5">
       <h2 className="text-lg font-bold">{unit.title}</h2>
       {unit.lessons.sort((a, b) => a.position - b.position).map((lesson) => <details key={lesson.id} className="rounded-lg border p-3">
         <summary className="cursor-pointer font-semibold">{lesson.title}</summary>
-        <p className="mt-2 whitespace-pre-line leading-7">{lesson.body}</p>
+        <LessonBody body={lesson.body}/>
+        {materials.error?<p role="alert">تعذر تحميل المرفقات.</p>:<LessonMaterial {...materials.data?.[lesson.id]}/>}
         {progress && (completed.has(lesson.id)
           ? <p className="mt-2 font-semibold">تم إكمال الدرس</p>
           : <form className="mt-2" action={completeLesson.bind(null, course.id, lesson.id)}>

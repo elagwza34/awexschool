@@ -1,5 +1,18 @@
 import Link from "next/link";
 import { TeacherApplicationTime } from "@/features/teachers/teacher-application-time";
+import { ProfileReviewQueue } from "@/features/teachers/profile-review";
+import { EditionWorkspace } from "@/features/catalog/edition-workspace";
+import { GroupAllocation } from "@/features/enrollments/group-allocation";
+import { ChatReviewQueue } from "@/features/messaging/review-queue";
+import { AdminRules } from "@/features/attendance/admin-rules";
+import {Evaluations} from "@/features/remedial-classes/evaluations";
+import {TeacherReviews} from "@/features/teachers/teacher-reviews";
+import { AdminOperations } from "@/features/teachers/operation-history";
+import { Recordings } from "@/features/integrations/meetings/recordings";
+import { ServiceControls } from "@/features/support/service-controls";
+import { SessionRequests } from "@/features/sessions/session-requests";
+import { ProviderReviews } from "@/features/integrations/meetings/provider-reviews";
+import { Qualifications } from "@/features/teachers/qualification-review";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
@@ -8,14 +21,13 @@ import { AccountStatusControl } from "@/dashboards/admin/components/account-stat
 import { AdminTabNav } from "@/dashboards/admin/components/admin-tab-nav";
 import { AdminTeachersRoster, teacherAccountSelect, type TeacherAccount } from "@/features/teachers/admin-teachers-roster";
 import { teacherNavLinks } from "@/features/teachers/admin-teachers-nav";
-import { AdminTeacherAssignments } from "@/features/teachers/admin-teacher-assignments";
 import { AddUserDialog } from "@/dashboards/admin/components/add-user-dialog";
 import { formatCount, formatMinorCurrency } from "@/dashboards/admin/components/overview/format";
 import { StructureManager } from "@/dashboards/admin/components/structure-manager";
 import { AdminGroupsManager } from "@/features/enrollments/admin-groups-manager";
 import { loadGroupManagement } from "@/features/enrollments/admin-learning-groups";
 import { reviewGroupSeat } from "@/features/enrollments/live-group-seat-actions";
-import { isGroupReservationExpired } from "@/features/enrollments/live-group-seats";
+import { isGroupReservationExpired, reviewableGroupRequests } from "@/features/enrollments/live-group-seats";
 import { Button } from "@/shared/components/ui/button";
 
 const deleteMessages: Record<string, string> = {
@@ -25,7 +37,11 @@ const deleteMessages: Record<string, string> = {
   "last-admin": "لا يمكن تعطيل أو حذف آخر مدير في المنصة.",
   blocked: "تعذر الحذف لوجود سجلات مرتبطة (حضور/مدفوعات/تعليم) يجب الاحتفاظ بها.",
   "delete-failed": "تعذر تنفيذ الإجراء. تحقق من البيانات المرتبطة.",
-  deactivated: "تم تعطيل المستخدم ومنعه من الدخول.",
+  deactivated: "تم تعطيل الملف وتأكيد الحظر وعدم وجود جلسات أو رموز تحديث نشطة.",
+  "status-unknown": "تعذّر تأكيد النتيجة. راجع حالة الحساب وسجل العملية قبل إعادة المحاولة.",
+  "status-incomplete": "الملف معطّل. لم يكتمل التحقق من المصادقة والجلسات. أعد نفس الإجراء.",
+  "status-busy": "توجد عملية معلقة. راجع السجل وأعد نفس الإجراء بعد انتهاء المهلة.",
+  "status-failed": "رُفض تغيير حالة الحساب.",
   reactivated: "تم تفعيل المستخدم.",
   created: "تم إنشاء المستخدم بنجاح.",
   "create-failed": "تعذر إنشاء المستخدم. تحقق من البيانات وحاول مجددًا.",
@@ -89,23 +105,25 @@ export default async function AdministrationModule({ module, searchParams }: {
 
   if (module === "approvals") {
     title = "الطلبات والموافقات";
-    const [dues, teacherApps, enrollments, groupRequests, remedialMembers] = await Promise.all([
-      privileged?.from("teacher_earnings").select("amount_minor").is("paid_at", null),
+    const [dues, teacherApps, enrollments, groupRequests, remedialMembers, review] = await Promise.all([
+      privileged?.from("teacher_earnings").select("amount_minor", { count: "exact" }).is("paid_at", null),
       privileged?.from("teacher_applications").select("*", { head: true, count: "exact" }).eq("status", "pending"),
       privileged?.from("course_enrollments").select("*", { head: true, count: "exact" }).eq("status", "pending"),
-      privileged?.from("group_join_requests").select("*", { head: true, count: "exact" }).eq("status", "reserved"),
+      privileged ? reviewableGroupRequests(privileged) : null,
       privileged?.from("remedial_join_requests").select("*", { head: true, count: "exact" }).eq("status", "pending"),
+      privileged?.from("courses").select("*", { head: true, count: "exact" }).eq("status", "review"),
     ]);
-    failed = [dues, teacherApps, enrollments, groupRequests, remedialMembers].some(
+    failed = [dues, teacherApps, enrollments, groupRequests, remedialMembers, review].some(
       (result) => !result || Boolean(result.error),
     );
-    const duesMinor = dues?.error
+    const duesMinor = !dues?.data || dues.error || dues.count !== dues.data.length
       ? null
       : (dues?.data ?? []).reduce(
           (sum, row) => sum + Number((row as { amount_minor: number }).amount_minor),
           0,
         );
     const boxes = [
+      { id: "review", title: "مقررات قيد المراجعة", value: formatCount(review?.count ?? null), href: "/admin/catalog?tab=review" },
       { id: "dues", title: "إجمالي مستحقات المدرسين", value: formatMinorCurrency(duesMinor), href: "/finance" },
       { id: "teachers", title: "طلبات المدرسين", value: formatCount(teacherApps?.count ?? null), href: "/admin/teacher-applications?filter=pending" },
       { id: "enrollments", title: "طلبات الالتحاق", value: formatCount(enrollments?.count ?? null), href: "/admin/catalog?tab=enrollments" },
@@ -113,7 +131,7 @@ export default async function AdministrationModule({ module, searchParams }: {
       { id: "remedial", title: "طلبات الانضمام لفصول التقوية", value: formatCount(remedialMembers?.count ?? null), href: "/admin/remedial-classes" },
     ];
     custom = (
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-3">
         {boxes.map((box) => (
           <li key={box.id} className="min-w-0">
             <Link
@@ -134,41 +152,19 @@ export default async function AdministrationModule({ module, searchParams }: {
     links = directoryTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/people?tab=" + key }));
     activeLink = "tab-" + tab.key;
     if (tab.key === "teacher") {
-      const view = ["accounts", "applications", "assignments", "finance"].includes(query.view ?? "")
+      const view = ["accounts", "applications", "finance"].includes(query.view ?? "")
         ? (query.view as string)
         : "accounts";
       const innerNav = (
         <AdminTabNav
           label="أقسام إدارة المدرسين"
           items={teacherNavLinks
-            .filter((link) => link.id !== "finance" && link.id !== "assignments")
+            .filter((link) => link.id !== "finance")
             .map((link) => ({ ...link, href: `/admin/people?tab=teacher&view=${link.id}` }))}
           active={view}
         />
       );
-      if (view === "assignments") {
-        const [courses, groups, teachers] = await Promise.all([
-          privileged?.from("courses").select("id,title,teacher_id").eq("status", "published").order("title"),
-          privileged?.from("learning_groups").select("id,name,teacher_id").order("name"),
-          privileged?.from("profiles").select(teacherAccountSelect).eq("account_roles.role_code", "teacher").order("display_name").overrideTypes<TeacherAccount[], { merge: false }>(),
-        ]);
-        const roster = teachers?.data ?? [];
-        const available = roster.filter(({ status, teacher_profiles }) => status === "active" && teacher_profiles);
-        const teacherNames = new Map(roster.map((teacher) => [teacher.user_id, teacher.teacher_profiles?.full_name ?? teacher.display_name]));
-        failed = !courses || !groups || !teachers || Boolean(courses.error || groups.error || teachers.error);
-        custom = (
-          <div className="space-y-4">
-            {innerNav}
-            <AdminTeacherAssignments
-              courses={courses?.data ?? []}
-              groups={groups?.data ?? []}
-              teacherNames={teacherNames}
-              available={available}
-              teachersError={!teachers || Boolean(teachers.error)}
-            />
-          </div>
-        );
-      } else if (view === "applications") {
+      if (view === "applications") {
         const apps = await privileged?.from("teacher_applications")
           .select("id,full_name,email,status,created_at").eq("status", "pending")
           .order("created_at", { ascending: false }).range(start, start + pageSize);
@@ -411,6 +407,23 @@ export default async function AdministrationModule({ module, searchParams }: {
       <p role="status" className="text-sm font-semibold text-primary">{deleteMessages[query.message]}</p>
     ) : null}
     {links.length > 0 && <AdminTabNav label="روابط القسم" items={links} active={activeLink} />}
+    {module==="service"&&account.roles.includes("admin")&&<ServiceControls message={query.message}/>}
+    {module==="approvals"&&<>
+      {query.message==="invalid-review"&&<p role="alert">تعذر حفظ القرار. أدخل سبب الرفض وتحقق أن الطلب ما زال قيد المراجعة.</p>}
+      {query.message==="reviewed"&&<p role="status">تم تسجيل قرار المراجعة.</p>}
+      <ProfileReviewQueue/>
+      <GroupAllocation message={query.message}/>
+      <AdminRules message={query.message}/>
+      <AdminOperations/>
+      {account.roles.includes("admin") && <ChatReviewQueue/>}
+      <TeacherReviews admin/>
+      <Evaluations view="admin"/>
+      <Recordings admin message={query.message}/>
+      <SessionRequests admin message={query.message}/>
+      <ProviderReviews message={query.message}/>
+      <Qualifications admin message={query.message}/>
+      <EditionWorkspace admin/>
+    </>}
     {showSearch && <form action={path} className="flex flex-wrap gap-2">
       {query.tab && <input type="hidden" name="tab" value={query.tab} />}
       {query.active === "1" && <input type="hidden" name="active" value="1" />}

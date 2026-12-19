@@ -3,7 +3,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { requestEmailSignup, validRegistrationEmail, validRegistrationPassword } from "@/features/auth/registration";
-import { signupResendCooldown, writeSignupVerification } from "@/features/auth/signup-verification";
+import { signupDelivery, writeSignupVerification } from "@/features/auth/signup-verification";
 import { authConfig, ownerClient, sessionClient } from "@/lib/supabase/server";
 
 export async function signUpTeacherApplicant(_previous: string, form: FormData) {
@@ -31,6 +31,9 @@ export async function signUpTeacherApplicant(_previous: string, form: FormData) 
   }).then((response) => response.ok ? response.json() : null).catch(() => null);
   if (settings?.mailer_autoconfirm !== false) return "تأكيد البريد الإلكتروني غير متاح حاليًا.";
 
+  const delivery = await signupDelivery(email, "signup");
+  if (!delivery) return "تعذّر طلب رسالة التفعيل. حاول مرة تانية بعد قليل.";
+  if (!delivery.allowed) return "انتظر قبل طلب رسالة جديدة أو ارجع لشاشة التفعيل.";
   const { error } = await requestEmailSignup(client, email, password, origin, {
     display_name: name, account_kind: "teacher_applicant", teacher_applicant_admission: admission,
   });
@@ -42,6 +45,6 @@ export async function signUpTeacherApplicant(_previous: string, form: FormData) 
     }
     return "تعذّر طلب رسالة التفعيل. راجع البريد الإلكتروني وحاول مرة تانية بعد قليل.";
   }
-  await writeSignupVerification(email, Date.now() + signupResendCooldown, true);
+  await writeSignupVerification(email, delivery.retryAt, true);
   redirect("/register?message=confirm");
 }

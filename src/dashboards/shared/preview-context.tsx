@@ -142,7 +142,7 @@ export function PortalPreviewProvider({ children }: { children: ReactNode }) {
   const sendGroupMessage: PreviewContextValue["sendGroupMessage"] = (role, groupId, text, attachment) => {
     const group = groups.find(({ id }) => id === groupId);
     const memberId = role === "student" ? previewStudentId : previewTeacherId;
-    if (!can(role, groupChatPermission) || !group || !isGroupChatMember(role, group, assignments) ||
+    if (!can(role, groupChatPermission) || !group || !isGroupChatMember(role, group) ||
       !isEntityActive(role, memberId))
       return { ok: false, error: "الشات متاح للأعضاء النشطين في المجموعة." };
     const content = text.trim();

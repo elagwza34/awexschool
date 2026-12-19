@@ -5,6 +5,8 @@ import { sessionClient } from "@/lib/supabase/server";
 import { LiveApplicationForm } from "@/features/teachers/live-application-form";
 import { readTeacherSessionAccount } from "@/features/teachers/teacher-session";
 import { TeacherApplicantSignupForm } from "@/features/teachers/teacher-applicant-signup-form";
+import { GoogleButton } from "@/features/auth/google-button";
+import { googleConfig } from "@/features/auth/google-config";
 import { signOut } from "@/features/auth/account-actions";
 import { Button } from "@/shared/components/ui/button";
 
@@ -17,8 +19,8 @@ const fields = [
   ["qualification", "المؤهل", "text", "off", 160],
 ] as const;
 
-export default async function TeacherApplicationPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  const { message } = await searchParams;
+export default async function TeacherApplicationPage({ searchParams }: { searchParams: Promise<{ message?: string; lang?:string }> }) {
+  const { message,lang } = await searchParams;
   if (message === "confirm") redirect("/register?message=confirm");
   const client = await sessionClient();
   const account = client ? await readTeacherSessionAccount(client, true) : null;
@@ -36,6 +38,7 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
       {!client ? <FormMessage error>تقديم المدرسين غير متاح حاليًا.</FormMessage>
         : !account ? <div className="grid gap-4">
           <h2 className="text-xl font-bold">ابدأ طلب التدريس</h2>
+          {googleConfig()&&<GoogleButton intent="teacher_applicant" en={lang==="en"} message={message}/>}
           <TeacherApplicantSignupForm />
           <Link className="font-semibold text-primary underline" href="/login?next=%2Fteachers%2Fapply">تسجيل الدخول</Link>
         </div>
@@ -47,7 +50,7 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
           <legend className="mb-3 font-bold">بيانات التواصل والخبرة</legend>
           {fields.map(([name, label, type, autoComplete, maxLength]) => <label key={name} className="grid gap-2 text-sm font-semibold">
             {label}<input name={name} type={type} autoComplete={autoComplete} dir={type === "tel" ? "ltr" : undefined}
-              maxLength={maxLength} className="field" required />
+              maxLength={maxLength} className="field" required defaultValue={name==="fullName"?account.name||undefined:undefined} />
           </label>)}
           <label className="grid gap-2 text-sm font-semibold">سنوات الخبرة
             <input name="experience" className="field" type="number" min={0} max={70} step={1} required />

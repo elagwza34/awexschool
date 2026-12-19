@@ -59,14 +59,6 @@ export interface ActivityItem {
   href?: string;
 }
 
-export interface NotificationItem {
-  id: string;
-  text: string;
-  unread: boolean;
-  at: string;
-  href?: string;
-}
-
 export interface ChartSeries {
   key: string;
   label: string;
@@ -84,6 +76,6 @@ export interface OverviewData {
   chart: ChartSeries[];
   management: ManagementCard[];
   activity: ActivityItem[];
-  notifications: NotificationItem[];
-  notificationsError: boolean;
+  activityError?: boolean;
+  reportError?: boolean;
 }

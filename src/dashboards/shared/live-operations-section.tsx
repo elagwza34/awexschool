@@ -1,6 +1,6 @@
 ﻿import Link from "next/link";
-import { TeacherStatement } from "@/dashboards/teacher/components/teacher-statement";
 import { redirect } from "next/navigation";
+import { Recordings } from "@/features/integrations/meetings/recordings";
 import {
   getAccount,
   ownerClient,
@@ -9,16 +9,15 @@ import {
 import type { ReactNode } from "react";
 import { activeLinkedStudentIds } from "../../features/attendance/guardian-learner-scope";
 import { RoleWeekCalendar } from "./role-week-calendar";
-import type { CalendarLesson } from "./calendar-data";
+import type { WeekLesson } from "./role-week-calendar";
 import { AdminScheduleTabs } from "../admin/components/admin-schedule-tabs";
 import { cairoSessionInput } from "../../features/sessions/session-time";
 
-type Role = "admin" | "teacher" | "student" | "parent";
+type Role = "admin" | "student" | "parent";
 
 type Section =
   | "schedule"
   | "sessions"
-  | "groups"
   | "finance"
   | "group-requests";
 
@@ -49,6 +48,7 @@ type TeacherEarning = {
 
 type ScheduleSession = {
   id: string;
+  group_id: string;
   title: string;
   status: string;
   starts_at: string;
@@ -60,7 +60,6 @@ type ScheduleSession = {
 const labels: Record<Section, string> = {
   schedule: "الجدول الأسبوعي",
   sessions: "الحصص والاجتماعات",
-  groups: "مجموعاتي وطلابي",
   finance: "المستحقات",
   "group-requests": "طلبات انضمام المجموعات",
 };
@@ -83,12 +82,6 @@ const allowedSections: Record<Role, Section[]> = {
     "finance",
     "group-requests",
   ],
-  teacher: [
-    "schedule",
-    "sessions",
-    "groups",
-    "finance",
-  ],
   student: ["schedule", "sessions"],
   parent: ["schedule", "sessions"],
 };
@@ -108,13 +101,11 @@ export async function LiveOperationsSection({
   role,
   section,
   requestedLearner,
-  requestedPage,
   children,
 }: {
   role: Role;
   section: Section;
   requestedLearner?: string | string[];
-  requestedPage?: string;
   children?: ReactNode;
 }) {
   const account = await getAccount();
@@ -135,7 +126,7 @@ export async function LiveOperationsSection({
     redirect("/account");
   }
 
-  if (!allowedSections[role].includes(section)) {
+  if (!allowedSections[role]?.includes(section)) {
     redirect("/account");
   }
 
@@ -168,13 +159,10 @@ export async function LiveOperationsSection({
     redirect("/account");
   }
 
-  const page = typeof requestedPage === "string" && /^[1-9]\d{0,5}$/.test(requestedPage) ? Number(requestedPage) : 1;
-  const offset = (page - 1) * 25;
-  let more = false;
   let error = false;
   let unavailableLearner = false;
 
-  let calendarLessons: CalendarLesson[] = [];
+  let calendarLessons: WeekLesson[] = [];
   let scheduleToday = "";
 
   let adminGroups: {
@@ -201,35 +189,10 @@ export async function LiveOperationsSection({
   }[] = [];
 
   // ==========================================
-  // TEACHER LEARNING GROUPS
-  // ==========================================
-
-  if (section === "groups" && role === "teacher") {
-    const result = await client
-      .from("learning_groups")
-      .select("id,name,capacity,active,group_members(count)")
-      .eq("teacher_id", account.user.id)
-      .order("name").order("id")
-      .range(offset, offset + 25);
-
-    error = !!result.error;
-    more = (result.data?.length ?? 0) > 25;
-
-    rows =
-      result.data?.slice(0, 25).map((r) => ({
-        id: r.id,
-        title: r.name,
-        details: `${
-          r.active ? "نشطة" : "غير نشطة"
-        } · عدد الطلاب ${r.group_members?.[0]?.count ?? 0} · السعة ${r.capacity}`,
-      })) ?? [];
-  }
-
-  // ==========================================
   // ADMIN GROUP JOIN REQUESTS
   // ==========================================
 
-  else if (
+  if (
     section === "group-requests" &&
     role === "admin"
   ) {
@@ -296,9 +259,9 @@ export async function LiveOperationsSection({
 
   else if (
     section === "finance" &&
-    (role === "teacher" || role === "admin")
+    role === "admin"
   ) {
-    let query = client
+    const query = client
       .from("teacher_earnings")
       .select(
         `
@@ -316,34 +279,22 @@ export async function LiveOperationsSection({
       .order("approved_at", {
         ascending: false,
       })
-      .order("session_id");
+      .order("session_id").limit(50);
 
-    if (role === "teacher") {
-      query = query.range(offset, offset + 25).eq(
-        "class_sessions.teacher_id",
-        account.user.id
-      );
-    }
-
-    if (role === "admin") query = query.limit(50);
     const result = await query.overrideTypes<
       TeacherEarning[],
       { merge: false }
     >();
 
     error = !!result.error;
-    more = role === "teacher" && (result.data?.length ?? 0) > 25;
 
     rows =
-      result.data?.slice(0, role === "teacher" ? 25 : 50).map((r) => ({
+      result.data?.map((r) => ({
         id: r.session_id,
 
         title: [
           r.class_sessions.title,
-          role === "admin"
-            ? r.class_sessions.teacher_profiles
-                ?.full_name
-            : null,
+          r.class_sessions.teacher_profiles?.full_name,
         ]
           .filter(Boolean)
           .join(" · "),
@@ -374,6 +325,7 @@ export async function LiveOperationsSection({
       .select(
         `
         id,
+        group_id,
         title,
         status,
         starts_at,
@@ -392,10 +344,6 @@ export async function LiveOperationsSection({
     query = query
       .gt("ends_at", now.toISOString())
       .lt("starts_at", nextWeek.toISOString());
-
-    if (role === "teacher") {
-      query = query.eq("teacher_id", account.user.id);
-    }
 
     let canReadSessions = true;
 
@@ -456,7 +404,7 @@ export async function LiveOperationsSection({
         return {
           id: r.id,
           title: r.title,
-          courseId: r.learning_groups?.name ?? "",
+          courseId: r.group_id,
           teacherName: r.teacher_profiles?.full_name ?? "مدرس",
           date: localStart.slice(0, 10),
           time: localStart.slice(11, 16),
@@ -468,14 +416,10 @@ export async function LiveOperationsSection({
                 60
             ),
           ),
-          provider: "google-meet" as const,
           source: "session-preview" as const,
-          status: (r.status === "cancelled"
-            ? "cancelled"
-            : "scheduled") as "scheduled" | "cancelled",
+          status: r.status === "completed" || r.status === "cancelled" ? r.status : "scheduled",
           groupName: r.learning_groups?.name,
-          teacherId: role === "teacher" ? account.user.id : undefined,
-          joinPath: (role === "teacher" || role === "student") && r.status === "scheduled"
+          joinPath: role === "student" && r.status === "scheduled"
             ? `/${role}/session-meeting?session=${r.id}` : undefined,
         };
       });
@@ -548,11 +492,6 @@ export async function LiveOperationsSection({
           : labels[section]}
       </Title>
 
-      {role === "teacher" && section === "finance" && <TeacherStatement />}
-      {role === "teacher" && section === "finance" && <div className="space-y-2">
-        <Link href="/finance?tab=earnings" className="inline-flex min-h-11 items-center font-semibold text-primary underline">كشف مستحقات المقررات والصرف</Link>
-        <h2 className="text-lg font-bold">سجل الحصص المعتمدة</h2>
-      </div>}
       {role === "parent" && section === "schedule" && requestedLearner !== undefined && (
         <Link className="inline-flex min-h-11 items-center text-primary underline" href="/parent/schedule">جدول كل الأبناء</Link>
       )}
@@ -594,7 +533,7 @@ export async function LiveOperationsSection({
               className="soft-card p-4"
             >
               <RowTitle className="font-bold">
-                {role === "teacher" && section === "groups" ? <Link className="inline-flex min-h-11 items-center text-primary underline" href={"/teacher/groups?group=" + row.id}>{row.title}</Link> : row.title}
+                {row.title}
               </RowTitle>
 
               <p className="mt-1 text-sm text-muted-foreground">
@@ -608,11 +547,7 @@ export async function LiveOperationsSection({
           لا توجد سجلات متاحة حاليًا.
         </p>
       )}
-      {!error && role === "teacher" && (section === "groups" || section === "finance") && (more || page > 1) &&
-        <nav aria-label="صفحات السجل" className="flex gap-4 text-primary underline">
-          {page > 1 && <Link className="inline-flex min-h-11 items-center" href={`/teacher/${section}?page=${page - 1}`}>السابق</Link>}
-          {more && <Link className="inline-flex min-h-11 items-center" href={`/teacher/${section}?page=${page + 1}`}>التالي</Link>}
-        </nav>}
+      {section==="schedule"&&role==="student"&&<Recordings/>}
     </main>
   );
 }

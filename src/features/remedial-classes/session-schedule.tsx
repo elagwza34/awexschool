@@ -20,7 +20,7 @@ export async function RemedialSessionSchedule({ client, classId, path, role, can
   const action = updateRemedialSession.bind(null, path, classId);
   const now = new Date().getTime();
   const date = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" });
-  const canJoin = role === "teacher" || role === "student";
+  const canJoin = role === "student";
   const canSave = canSchedule && (classStatus === "scheduled" || classStatus === "active");
   function editor(session?: Session) {
     return <form action={action} className="grid gap-2 sm:grid-cols-2">
@@ -49,7 +49,7 @@ export async function RemedialSessionSchedule({ client, classId, path, role, can
         <p className="break-words">{session.title} · {date.format(starts)} · {statusLabels[session.status]}</p>
         {canJoin && session.status === "scheduled" && starts <= now && now < ends &&
           <Link className="inline-flex min-h-11 items-center underline" href={`/${role}/session-meeting?session=${session.id}`}>الانضمام للحصة</Link>}
-        {["teacher", "student", "parent", "admin"].includes(role) && starts <= now && session.status !== "cancelled" &&
+        {["student", "parent", "admin"].includes(role) && starts <= now && session.status !== "cancelled" &&
           <Link className="inline-flex min-h-11 items-center underline" href={`/${role}/attendance?session=${session.id}`}>الحضور</Link>}
         {canSchedule && session.status === "scheduled" && <>
           {canSave && starts > now && <details><summary className="cursor-pointer">تعديل الموعد</summary>{editor(session)}</details>}

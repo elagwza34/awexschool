@@ -24,7 +24,7 @@ import {
 import { Badge, EmptyState, tones } from "@/shared/components/shared";
 import { Button } from "@/shared/components/ui/button";
 import { DemoDialog } from "@/shared/components/demo-dialog";
-import { getGrade, getSubject, getTeacher } from "@/features/catalog/mock-data";
+import { getSubject, getTeacher } from "@/features/catalog/mock-data";
 import { normalizeArabic } from "@/features/catalog/service";
 import { cn } from "@/shared/utils/class-names";
 import { schedule } from "./mock-data";
@@ -385,64 +385,6 @@ export function ActivityPanel({
           </li>
         ))}
       </ol>
-    </Panel>
-  );
-}
-export function TeacherCourses() {
-  const { getTeacherCourses, groups } = useEnrollmentPreview();
-  const assigned = getTeacherCourses("ahmed-hassan");
-  return (
-    <Panel
-      id="courses"
-      title="مقرراتك.. مساحة لأفكارك"
-      subtitle="مقررات نموذجية مسندة لأ. أحمد حسن"
-    >
-      {!assigned.length && (
-        <p role="status" className="py-4 text-sm text-muted-foreground">
-          لا توجد مقررات مسندة إليك حاليًا.
-        </p>
-      )}
-      <div className="grid gap-3 md:grid-cols-2">
-        {assigned.map((course) => {
-          const id = course.id;
-          const students = new Set(
-            groups
-              .filter((group) => group.active && group.courseId === id)
-              .flatMap((group) => group.studentIds),
-          );
-          return (
-            <article className="rounded-xl border p-4" key={id}>
-              <div className="mb-4 flex items-center justify-between">
-                <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary">
-                  <BookOpen aria-hidden="true" className="size-5" />
-                </span>
-                <Badge>نموذج منشور</Badge>
-              </div>
-              <h3 className="text-sm font-semibold">{course.title}</h3>
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                {getGrade(course.gradeId)?.name} · {students.size} طالبًا
-                افتراضيًا
-              </p>
-              <div className="my-4 flex justify-between border-y py-3 text-xs text-muted-foreground">
-                <span>{course.units.length} وحدات</span>
-                <span>
-                  {course.units.reduce(
-                    (sum, unit) => sum + unit.lessons.length,
-                    0,
-                  )}{" "}
-                  دروس
-                </span>
-              </div>
-              <Button variant="outline" asChild className="w-full text-xs">
-                <Link href={portalCourseHref("teacher", id)}>
-                  معاينة المقرر
-                  <ArrowLeft aria-hidden="true" />
-                </Link>
-              </Button>
-            </article>
-          );
-        })}
-      </div>
     </Panel>
   );
 }

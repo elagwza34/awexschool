@@ -19,7 +19,6 @@ type Grade = {
   stages: unknown;
 };
 type Subject = { id: string; name: string };
-type Teacher = { user_id: string; full_name: string; subject_id: string };
 
 type RemedialClassRow = {
   id: string;
@@ -40,7 +39,6 @@ type RemedialClassFormDialogProps = {
   canEdit: boolean;
   grades: Grade[] | null;
   subjects: Subject[] | null;
-  formTeachers: Teacher[] | null;
 };
 
 export function RemedialClassFormDialog({
@@ -49,7 +47,6 @@ export function RemedialClassFormDialog({
   canEdit,
   grades,
   subjects,
-  formTeachers,
 }: RemedialClassFormDialogProps) {
   const [open, setOpen] = useState(false);
   const label = canEdit ? "تعديل الفصل" : "إنشاء فصل تقوية";
@@ -119,21 +116,6 @@ export function RemedialClassFormDialog({
               <option value="" disabled>اختر المادة</option>
               {subjects?.map((row) => (
                 <option key={row.id} value={row.id}>{row.name}</option>
-              ))}
-            </select>
-          </label>
-          <label className="grid min-w-0 gap-1 text-sm font-semibold">
-            المدرس (الكابستي)
-            <select
-              name="teacher"
-              className="field"
-              defaultValue={selected?.teacher_id ?? ""}
-            >
-              <option value="" disabled>اختر المدرس</option>
-              {formTeachers?.map((row) => (
-                <option key={row.user_id} value={row.user_id}>
-                  {row.full_name}
-                </option>
               ))}
             </select>
           </label>

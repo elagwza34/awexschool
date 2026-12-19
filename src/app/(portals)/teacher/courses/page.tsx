@@ -1,5 +1,5 @@
-import { TeacherCourses } from "@/features/catalog/teacher-courses";
+import { TeacherWorkspace, type Query } from "@/dashboards/teacher/pages/workspace";
 
-export default function Page() {
-  return <TeacherCourses />;
+export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+  return <TeacherWorkspace section="courses" query={await searchParams} />;
 }

@@ -1,5 +1,7 @@
-﻿import { LiveAssignments } from "@/features/assignments/live-assignments";
+import { TeacherWorkspace, type Query } from "@/dashboards/teacher/pages/workspace";
 
-export default function Page({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  return <LiveAssignments role="teacher" searchParams={searchParams} />;
+export const metadata = { title: "الاختبارات والواجبات" };
+
+export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+  return <TeacherWorkspace section="assignments" query={await searchParams} />;
 }

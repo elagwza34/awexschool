@@ -1,7 +1,7 @@
 import { legacyChatPaths, messagesPath } from "@/features/messaging/conversation-link";
 import { parentSections } from "@/dashboards/parent/components/parent-navigation";
 import { studentSections } from "@/dashboards/student/components/student-navigation";
-import { teacherSections } from "@/dashboards/teacher/components/teacher-navigation";
+import { teacherNavigation } from "./teacher-sections.ts";
 import { staffSections } from "@/features/support/staff-data";
 
 import { dashboardRoles } from "./application-roles.ts";
@@ -33,7 +33,7 @@ const sections: Partial<Record<DashboardRole, readonly DashboardLink[]>> = {
 
 export function dashboardLinks(role: DashboardRole) {
   if (role === "admin") return adminWorkspaceSections;
-  if (role === "teacher") return [...teacherSections];
+  if (role === "teacher") return [...teacherNavigation];
   if (role === "customer_service") return [...staffSections("customer-service"), messagesLink];
   return [
     { href: `/${role}`, label: "نظرة عامة" },
@@ -98,7 +98,7 @@ export function isAdminWorkspace(path: string) {
 }
 
 export const liveDashboardPaths = new Set([
-  ...legacyChatPaths,
+  ...legacyChatPaths.filter(path => !path.startsWith("/teacher/")),
   messagesPath,
   "/notifications",
   "/finance",
@@ -110,8 +110,7 @@ export const liveDashboardPaths = new Set([
   "/admin/search",
   "/customer-service/remedial-classes",
   "/support/remedial-classes",
-  "/teacher/schedule", "/teacher/profile", "/teacher/reviews",
-  "/teacher/session-meeting", "/teacher/finance/export",
+
   "/student/session-meeting",
   "/admin/permissions",
   "/admin/settings",

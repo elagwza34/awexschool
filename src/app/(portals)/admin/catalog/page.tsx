@@ -1,9 +1,8 @@
-import { EditionWorkspace } from "@/features/catalog/edition-workspace";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, ownerClient } from "@/lib/supabase/server";
 import { AuthSubmit } from "@/features/auth/form-controls";
-import { archiveCourse, assignDraft, reviewEnrollment, editCourse, deleteCourse } from "@/features/catalog/catalog-admin-actions";
+import { archiveCourse, reviewEnrollment, editCourse, deleteCourse } from "@/features/catalog/catalog-admin-actions";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
 import { PublishedCourseCard } from "@/shared/components/published-course-card";
@@ -13,7 +12,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
   const account = await getAccount();
   const client = ownerClient();
   if (!client || !account?.roles.some((role) => role === "owner" || role === "admin")) redirect("/account");
-  const { notice, published, tab, track, course, page, edit } = await searchParams;
+  const { notice, tab, track, course, page, edit } = await searchParams;
   const activeTrack = track === "languages" ? "languages" : "arabic";
   const showEnrollments = tab === "enrollments";
   const showArchive = tab === "archived";
@@ -24,10 +23,9 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
   const courseId = typeof course === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(course) ? course : undefined;
   const editId = typeof edit === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(edit) ? edit : undefined;
   const publishedCourses = client.from("courses").select("id,title,description,cover_path,grade_id,track,status", { count: "exact" }).eq("track", activeTrack);
-  const [grades, subjects, teachers, requests, courses, archived, editCourseData] = await Promise.all([
+  const [grades, subjects, requests, courses, archived, editCourseData] = await Promise.all([
     showCourses ? client.from("grades").select("id,name").order("stage_id").order("position") : null,
-    showCourses ? client.from("subjects").select("id,name").order("name") : null,
-    showCourses ? client.from("teacher_profiles").select("user_id,full_name").order("full_name") : null,
+    showCourses && editId ? client.from("subjects").select("id,name").order("name") : null,
     showEnrollments ? client.from("course_enrollments")
       .select("course_id, requester_id, student_id, learner_name, student:profiles!course_enrollments_student_id_fkey(display_name)", { count: "exact" })
       .eq("status", "pending").order("created_at").order("course_id").order("requester_id").order("student_id").range(start, start + 11) : null,
@@ -45,52 +43,6 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">إدارة المقررات</h1>
         <div className="flex items-center gap-2">
-          {showCourses && (
-            <Dialog key={published ?? "publish"} defaultOpen={notice === "publish-failed"}>
-              <DialogTrigger asChild>
-                <Button type="button" className="ms-auto min-h-11">إسناد مسودة مقرر</Button>
-              </DialogTrigger>
-              <DialogContent dir="rtl" className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:p-6">
-                <DialogHeader className="pe-12 text-start">
-                  <DialogTitle>إسناد مسودة مقرر</DialogTitle>
-                  <DialogDescription>اختار مدرس المادة لإعداد الدروس وإرسالها للمراجعة قبل النشر.</DialogDescription>
-                </DialogHeader>
-                {notice === "publish-failed" && <p role="alert" className="text-sm text-destructive">تعذّر إسناد المسودة. تأكد من تخصص المدرس.. راجع البيانات وحاول مرة تانية.</p>}
-                <form action={assignDraft} encType="multipart/form-data" className="grid gap-4">
-                  <label className="grid gap-2 text-sm font-semibold">اسم المقرر<input name="title" className="field" minLength={3} maxLength={160} required /></label>
-                  <label className="grid gap-2 text-sm font-semibold">الوصف<textarea name="description" className="field min-h-24 py-2" maxLength={3000} /></label>
-                  <label className="grid gap-2">المدرس
-                    <select className="field" name="teacher" required defaultValue="">
-                      <option value="" disabled>اختر المدرس</option>
-                      {teachers?.data?.map(t => <option key={t.user_id} value={t.user_id}>{t.full_name}</option>)}
-                    </select>
-                  </label>
-                  <div className="grid gap-2 text-sm font-semibold">
-                    <label htmlFor="publish-course-grade">الصف</label>
-                    <select id="publish-course-grade" name="grade" className="field" required defaultValue="">
-                      <option value="" disabled>اختر الصف</option>
-                      {grades?.data?.map((grade) => <option key={grade.id} value={grade.id}>{grade.name}</option>)}
-                    </select>
-                  </div>
-                  <div className="grid gap-2 text-sm font-semibold">
-                    <label htmlFor="publish-course-subject">المادة</label>
-                    <select id="publish-course-subject" name="subject" className="field" required defaultValue="">
-                      <option value="" disabled>اختر المادة</option>
-                      {subjects?.data?.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
-                    </select>
-                  </div>
-                  <div className="grid gap-2 text-sm font-semibold">
-                    <label htmlFor="publish-course-track">المسار</label>
-                    <select id="publish-course-track" name="track" className="field" defaultValue={activeTrack}>
-                      <option value="arabic">عربي</option>
-                      <option value="languages">لغات</option>
-                    </select>
-                  </div>
-                  <AuthSubmit>إسناد المسودة</AuthSubmit>
-                </form>
-              </DialogContent>
-            </Dialog>
-          )}
           {showCourses && editCourseData?.data && (
             <Dialog key={`edit-${editId}`} open>
               <DialogContent dir="rtl" className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:p-6">
@@ -150,7 +102,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
         ))}
       </nav>
       {notice && notice !== "publish-failed" && <p role="status" className="rounded-lg bg-accent p-3">
-        {notice === "assigned" ? "تم إسناد المسودة." : notice === "reviewed" ? "تمت مراجعة الطلب." :
+        {notice === "reviewed" ? "تمت مراجعة الطلب." :
           notice === "identity-unresolved" ? "هوية الطالب في طلب الالتحاق القديم غير محسومة، ولا يمكن قبوله." :
           notice === "archived" ? "اتنقل المقرر لتبويب مقررات مؤرشفة." :
           notice === "archive-failed" ? "تعذّرت أرشفة المقرر. حدّث الصفحة وحاول مرة تانية." :
@@ -224,7 +176,6 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
           ) : <p className="text-muted-foreground">مفيش مقررات منشورة في المسار ده حاليًا.</p>}
         </section>
       }
-      {showReview && <EditionWorkspace admin />}
       {showReview && (
         <section className="space-y-3" aria-labelledby="review-title">
           <h2 id="review-title" className="text-lg font-bold">المقررات قيد المراجعة حسب حالة الفهرس</h2>

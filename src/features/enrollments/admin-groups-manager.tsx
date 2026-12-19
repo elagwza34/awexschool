@@ -9,7 +9,6 @@ import { LiveGroupEditor, type EditableGroup, type StudentOption } from "./live-
 
 type GroupRow = EditableGroup & {
   course_title: string;
-  teacher_name: string;
   member_ids: string[];
   held_seats: number;
 };
@@ -42,10 +41,9 @@ function DeleteGroupButton({ groupId, name, redirectTo }: { groupId: string; nam
   );
 }
 
-export function AdminGroupsManager({ rows, courses, teachers, students, redirectTo, selectedGroup, saved }: {
+export function AdminGroupsManager({ rows, courses, students, redirectTo, selectedGroup, saved }: {
   rows: GroupRow[];
   courses: Option[];
-  teachers: Option[];
   students: StudentOption[];
   redirectTo: GroupsPath;
   selectedGroup?: string;
@@ -53,10 +51,7 @@ export function AdminGroupsManager({ rows, courses, teachers, students, redirect
 }) {
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <LiveGroupEditor redirectTo={redirectTo} courses={courses} teachers={teachers} students={students} memberCount={0} openOnMount={false} />
-        {(!courses.length || !teachers.length) && <p className="text-sm text-muted-foreground">إنشاء مجموعة يحتاج مقررًا منشورًا ومدرسًا نشطًا.</p>}
-      </div>
+      <p className="text-sm text-muted-foreground">إنشاء المجموعات متوقف مؤقتًا. يمكنك تعديل المجموعات الحالية.</p>
       {saved && <p role="status" className="text-sm font-semibold text-primary">تم حفظ المجموعة.</p>}
       {rows.length ? (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -73,7 +68,6 @@ export function AdminGroupsManager({ rows, courses, teachers, students, redirect
                   <p className="text-sm text-muted-foreground">{group.course_title || "—"}</p>
                 </header>
                 <dl className="grid gap-2 text-sm">
-                  <div className="flex justify-between gap-2"><dt className="text-muted-foreground">المدرس</dt><dd className="font-medium">{group.teacher_name || "—"}</dd></div>
                   <div className="flex justify-between gap-2"><dt className="text-muted-foreground">الطلاب من السعة</dt><dd className="font-medium tabular-nums" dir="ltr">{group.member_ids.length} / {group.capacity}</dd></div>
                   <div className="flex justify-between gap-2"><dt className="text-muted-foreground">المحجوزة / المتاحة</dt><dd className="font-medium tabular-nums" dir="ltr">{group.held_seats} / {Math.max(0, group.capacity - group.member_ids.length - group.held_seats)}</dd></div>
                   <div className="flex justify-between gap-2"><dt className="text-muted-foreground">الاشتراك</dt><dd className="font-medium tabular-nums">{money.format(group.fee_minor / 100)}</dd></div>
@@ -83,8 +77,8 @@ export function AdminGroupsManager({ rows, courses, teachers, students, redirect
                   <LiveGroupEditor
                     group={group}
                     memberCount={group.member_ids.length}
+                    heldSeats={group.held_seats}
                     courses={courses}
-                    teachers={teachers}
                     students={students.filter(({ id }) => !group.member_ids.includes(id))}
                     redirectTo={redirectTo}
                     openOnMount={selectedGroup === group.id}

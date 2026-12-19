@@ -25,7 +25,7 @@ export function PendingRequestsPanel({ requests }: { requests: PendingRequest[] 
         </Link>
       </div>
 
-      {actionable.length > 0 ? (
+      {actionable.length > 0 || requests.some(request => request.count === null) ? (
         <ul className="divide-y divide-border">
           {requests.map((request) => {
             const count = request.count ?? 0;

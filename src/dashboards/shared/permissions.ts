@@ -2,14 +2,14 @@ import { adminSections } from "../admin/components/admin-navigation";
 import { parentSections } from "../parent/components/parent-navigation";
 import { isStaffRole, staffSections } from "../../features/support/staff-data";
 import { studentSections } from "../student/components/student-navigation";
-import { teacherSections } from "../teacher/components/teacher-navigation";
+import { teacherNavigation, teacherPagePermissions } from "@/features/auth/teacher-sections";
 import type { DashboardRole } from "./types";
 import { canMonitorGroupChat, groupChatHref, groupChatPermission, supportsGroupChat } from "@/features/chat/groups";
 import { adminWorkspaceSections } from "@/features/auth/dashboard-roles";
 
 export const roleSections = {
   admin: adminSections,
-  teacher: teacherSections,
+  teacher: teacherNavigation,
   student: studentSections,
   parent: parentSections,
   owner: adminWorkspaceSections,
@@ -82,6 +82,7 @@ export function defaultPermission(role: DashboardRole, permission: Permission): 
   if (permission === "groups:approve") return role === "admin";
   if (permission === groupChatPermission) return supportsGroupChat(role);
   if (permission.startsWith("page:")) {
+    if (role === "teacher") return teacherPagePermissions.has(permission);
     return roleSections[role].some(({ id }) => permission === `page:${id}`);
   }
   if (permission.startsWith("users:")) return role === "admin";

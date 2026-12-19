@@ -1,6 +1,8 @@
+import { previewEnabled, previewHierarchy, PreviewSubject } from "@/features/catalog/grade-preview";
 import { notFound } from "next/navigation";
 import { listEducationHierarchy, listPublicTeacherCards, listPublishedCourses, teacherPresentation } from "@/features/catalog/live-catalog";
 import { subjectPresentation } from "@/features/catalog/catalog-presentation";
+import NextImage from "next/image";
 import { stageImageUrl } from "@/features/catalog/stage-image";
 import { filterPublishedCatalog } from "@/features/catalog/catalog-data";
 import { LiveCatalogCourseCard } from "@/features/catalog/live-catalog-card";
@@ -14,11 +16,13 @@ import {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<CatalogSearchParams>;
   params: Promise<{ subjectId: string }>;
 }) {
   const { subjectId } = await params;
-  const hierarchy = await listEducationHierarchy();
+  const hierarchy = previewEnabled(await searchParams) ? previewHierarchy : await listEducationHierarchy();
   if (hierarchy.state === "error") return { title: "المواد التعليمية" };
   return {
     title: hierarchy.data.subjects.find((s) => s.id === subjectId)?.name ?? "مادة غير موجودة",
@@ -32,6 +36,9 @@ export default async function SubjectPage({
   searchParams: Promise<CatalogSearchParams>;
 }) {
   const { subjectId } = await params;
+  const query = await searchParams;
+  const { grade, q, track } = parseCatalogQuery(query);
+  if (previewEnabled(query)) return <PreviewSubject gradeId={grade} subjectId={subjectId} track={track ?? "arabic"} />;
   const [hierarchy, catalog, directory] = await Promise.all([listEducationHierarchy(), listPublishedCourses(), listPublicTeacherCards()]);
   if (hierarchy.state === "error") return <div className="container-shell py-8">
     <PageIntro title="المواد التعليمية" />
@@ -40,7 +47,6 @@ export default async function SubjectPage({
   const { grades, subjects } = hierarchy.data;
   const subject = subjects.find((s) => s.id === subjectId);
   if (!subject) notFound();
-  const { grade, q, track } = parseCatalogQuery(await searchParams);
   const teachers = directory.state === "ready" ? directory.data.filter(({ subject_id }) => subject_id === subject.id).map(teacherPresentation) : [];
   const results = catalog.state === "ready" ? filterPublishedCatalog(catalog.data, { q, grade, track, subject: subject.id }) : [];
   return (
@@ -53,8 +59,8 @@ export default async function SubjectPage({
       />
       <PageIntro title={subject.name} description={subjectPresentation(subject).description} />
       {stageImageUrl(subject.image_path) && (
-        <img
-          src={stageImageUrl(subject.image_path)}
+        <NextImage unoptimized width={1280} height={256}
+          src={stageImageUrl(subject.image_path)!}
           alt=""
           className="mb-7 h-48 w-full rounded-xl border object-cover sm:h-64"
         />
@@ -66,7 +72,7 @@ export default async function SubjectPage({
             title="مدرسو المادة"
             description="المادة ممكن يدرّسها أكثر من مدرس، وكل مدرس مرتبط بمادة واحدة."
           />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div role="region" aria-label="بطاقات مدرسو المادة" className="flex gap-3 overflow-x-auto p-1 max-sm:[&>a]:w-4/5 max-sm:[&>a]:shrink-0 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3">
             {teachers.map((teacher) => (
               <TeacherCard key={teacher.id} teacher={teacher} />
             ))}

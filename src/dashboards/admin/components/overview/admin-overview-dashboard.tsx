@@ -5,7 +5,6 @@ import { PendingRequestsPanel } from "./pending-requests-panel";
 import { QuickActionsPanel } from "./quick-actions-panel";
 import { ManagementOverviewGrid } from "./management-overview-grid";
 import { RecentActivityPanel } from "./recent-activity-panel";
-import { NotificationsPreviewPanel } from "./notifications-preview-panel";
 import AttendanceOverviewCard from "@/features/attendance/components/AttendanceOverviewCard";
 import type { OverviewData } from "./types";
 
@@ -20,29 +19,23 @@ export function AdminOverviewDashboard({ data }: { data: OverviewData }) {
 
       <DashboardKpiGrid cards={data.kpis} />
 
-      <AttendanceOverviewCard />
-
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">
-          <PlatformPerformancePanel series={data.chart} />
+          {data.reportError ? <p role="alert">تعذّر تحميل تقرير الأداء. أعد تحميل الصفحة للمحاولة.</p> :
+            <PlatformPerformancePanel series={data.chart} />}
         </div>
-        <div className="min-w-0 lg:col-span-1">
+        <div className="min-w-0 order-first lg:order-last lg:col-span-1">
           <PendingRequestsPanel requests={data.pending} />
         </div>
       </div>
 
       <QuickActionsPanel canManagePlatform={data.canManagePlatform} />
 
+      <AttendanceOverviewCard />
+
       <ManagementOverviewGrid cards={data.management} />
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <div className="min-w-0 lg:col-span-2">
-          <RecentActivityPanel items={data.activity} />
-        </div>
-        <div className="min-w-0 lg:col-span-1">
-          <NotificationsPreviewPanel items={data.notifications} error={data.notificationsError} />
-        </div>
-      </div>
+      {data.activityError ? <p role="alert">تعذّر تحميل النشاط الأخير. أعد المحاولة.</p> : <RecentActivityPanel items={data.activity} />}
 
       <footer className="border-t pt-4 text-xs text-muted-foreground">
         آخر تحديث للبيانات:{" "}

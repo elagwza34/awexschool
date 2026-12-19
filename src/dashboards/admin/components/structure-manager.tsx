@@ -12,6 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
+import NextImage from "next/image";
 import { stageImageUrl } from "@/features/catalog/stage-image";
 import { saveStructureItem, deleteStructureItem, uploadStageImage } from "@/features/structure/structure-actions";
 
@@ -96,7 +97,7 @@ function ImageField({
         </p>
       )}
       {url && (
-        <img src={url} alt="معاينة صورة المرحلة" className="size-16 rounded-md border object-cover" />
+        <NextImage unoptimized width={64} height={64} src={url} alt="معاينة صورة المرحلة" className="size-16 rounded-md border object-cover" />
       )}
     </div>
   );
@@ -244,7 +245,7 @@ export function StructureManager({
               <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 p-4">
                 <div className="flex min-w-0 items-center gap-3">
                   {url && (
-                    <img src={url} alt="" className="size-11 shrink-0 rounded-md border object-cover" />
+                    <NextImage unoptimized width={44} height={44} src={url} alt="" className="size-11 shrink-0 rounded-md border object-cover" />
                   )}
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{item.name}</p>

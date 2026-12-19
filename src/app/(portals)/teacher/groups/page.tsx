@@ -1,8 +1,5 @@
-import { LiveOperationsSection } from "@/dashboards/shared/live-operations-section";
-import { GroupDetail, type GroupQuery } from "@/dashboards/teacher/pages/group-detail";
+import { TeacherWorkspace, type Query } from "@/dashboards/teacher/pages/workspace";
 
-export default async function Page({ searchParams }: { searchParams: Promise<GroupQuery> }) {
-  const query = await searchParams;
-  if (query.group !== undefined) return <GroupDetail query={query} />;
-  return <LiveOperationsSection role="teacher" section="groups" requestedPage={query.page} />;
+export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+  return <TeacherWorkspace section="groups" query={await searchParams} />;
 }

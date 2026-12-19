@@ -28,9 +28,17 @@ export async function manageExam(form: FormData) {
   const account = await getAccount();
   const client = await sessionClient(true);
   if (!account || !client) redirect("/login?next=%2Fexam-management");
+  const teaching=value(form,"portal")==="teacher";
+  if (teaching ? !account.roles.includes("teacher")||!["bank","save","grade"].includes(value(form,"operation"))
+    : !account.roles.some(role => role === "admin" || role === "manager")) redirect("/account");
   const version = uuid(value(form,"version"));
   const attempt = uuid(value(form,"attempt"));
   const query = new URLSearchParams();
+  const groupContext=uuid(value(form,"group"));
+  if(teaching){
+    query.set("assess","1");
+    if(groupContext) query.set("group",groupContext);
+  }
   if (version) query.set("version",version);
   if (attempt) query.set("attempt",attempt);
   let success = false;
@@ -38,13 +46,14 @@ export async function manageExam(form: FormData) {
     switch (value(form,"operation")) {
       case "save": {
         const [course, group] = value(form,"scope").split(":");
-        if (!uuid(course)) break;
+        if (!uuid(course)||teaching&&(!uuid(group??"")||groupContext&&group!==groupContext)) break;
         const opens = parseOperationTime(value(form,"opens_at"), value(form,"original_opens_at"));
         const closes = parseOperationTime(value(form,"closes_at"), value(form,"original_closes_at"));
         if (!opens || !closes) break;
         const result = await client.rpc("exam_save_draft", {
           p_exam: uuid(value(form,"exam")), p_course: course, p_group: uuid(group ?? ""),
           p_settings: {
+            grading_policy: value(form,"grading_policy")||"highest",
             title: value(form,"title"), instructions: value(form,"instructions"),
             opens_at: opens, closes_at: closes,
             duration_seconds: Number(value(form,"duration")) * 60,
@@ -72,7 +81,7 @@ export async function manageExam(form: FormData) {
         success = !(await client.rpc("exam_release_answers", { p_exam:uuid(value(form,"exam")), p_reason:value(form,"reason") })).error;
         break;
       case "bank":
-        success = !(await client.rpc("exam_bank", { p_title:value(form,"title"), p_questions:JSON.parse(value(form,"questions")) })).error;
+        success = !(await client.rpc("exam_bank", { p_title:(teaching?value(form,"category")+" · ":"")+value(form,"title"), p_questions:JSON.parse(value(form,"questions")) })).error;
         break;
       case "scope":
         success = !(await client.rpc("exam_set_scope", {
@@ -96,5 +105,5 @@ export async function manageExam(form: FormData) {
     success = false;
   }
   query.set("status",success ? "saved" : "failed");
-  redirect(`/exam-management?${query}`);
+  redirect((teaching?"/teacher/assignments?":"/exam-management?")+query.toString());
 }

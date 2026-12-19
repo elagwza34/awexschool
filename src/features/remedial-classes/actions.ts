@@ -34,7 +34,7 @@ export async function updateRemedialSession(path: string, classId: string, form:
 }
 
 export async function openRemedialConversation(path: string, form: FormData) {
-  if (path !== "/student/remedial-classes" && path !== "/teacher/remedial-classes") redirect("/account");
+  if (path !== "/student/remedial-classes") redirect("/account");
   const id = String(form.get("class") ?? "");
   if (!uuid.test(id)) redirect(path);
   const client = await sessionClient(true);
@@ -55,7 +55,13 @@ export async function updateRemedialClass(path: string, form: FormData) {
   let selected = uuid.test(id) ? id : "";
   const subject = read("subject");
   const grade = read("grade");
-  const teacher = read("teacher");
+  if (form.has("teacher") || action === "assign") redirect(path + "?state=failed");
+  let teacher: string | null = null;
+  if (client && selected && action === "save") {
+    const current = await client.from("remedial_classes").select("teacher_id").eq("id", selected).maybeSingle();
+    if (current.error || !current.data) redirect(path + "?state=failed");
+    teacher = current.data.teacher_id;
+  }
   if (client && action === "save" && (!id || selected) && read("name").length >= 3 && read("name").length <= 120 &&
       read("description").length <= 2000 && read("objectives").length <= 2000 && grade && subject &&
       /^\d{4}-\d{2}-\d{2}$/.test(read("start")) && /^\d{4}-\d{2}-\d{2}$/.test(read("end")) &&
@@ -73,10 +79,8 @@ export async function updateRemedialClass(path: string, form: FormData) {
   } else if (client && selected && action === "status") {
     const result = await client.rpc("remedial_transition", { p_class: selected, p_status: read("status") });
     if (!result.error) state = "saved";
-  } else if (client && selected && uuid.test(read("user")) && (action === "assign" || action === "add" || action === "remove")) {
-    const result = action === "assign"
-      ? await client.rpc("remedial_assign", { p_class: selected, p_teacher: read("user") })
-      : await client.rpc("remedial_member", { p_class: selected, p_student: read("user"), p_enrolled: action === "add" });
+  } else if (client && selected && uuid.test(read("user")) && (action === "add" || action === "remove")) {
+    const result = await client.rpc("remedial_member", { p_class: selected, p_student: read("user"), p_enrolled: action === "add" });
     if (!result.error) state = "saved";
   } else if (client && action === "delegate" && uuid.test(read("user"))) {
     const result = await client.rpc("remedial_delegate", {

@@ -1,6 +1,8 @@
 ﻿import Link from "next/link";
 import { SignupActivation } from "@/features/auth/signup-activation";
 import { signUp } from "@/features/auth/account-actions";
+import { GoogleButton } from "@/features/auth/google-button";
+import { googleConfig } from "@/features/auth/google-config";
 import { AuthCard, EmailField, FormMessage, authLink } from "@/features/auth/auth-card";
 import { AuthSubmit, PasswordField, RegistrationPhoneField } from "@/features/auth/form-controls";
 import { registrationPhoneError } from "@/features/auth/registration";
@@ -9,7 +11,7 @@ import { TeacherApplicationCta } from "@/features/auth/teacher-application-cta";
 
 export const metadata = { title: "تسجيل جديد" };
 
-export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ message?: string | string[] }> }) {
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ message?: string | string[]; lang?:string }> }) {
   const params = await searchParams;
   const message = typeof params.message === "string" ? params.message : undefined;
   const activation = message === "confirm" || message === "resent" || message === "code" || message?.startsWith("code-");
@@ -23,11 +25,11 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
     <TeacherApplicationCta />
   </AuthCard>;
   if (verification?.applicant) return <AuthCard title="تفعيل حساب المدرّس">
-    <SignupActivation message={message} waitMs={verification.waitMs} compact />
+    <SignupActivation message={message} waitMs={verification.waitMs} locked={verification.locked} compact />
     <Link href="/teachers/apply" prefetch={false} className={`mt-3 ${authLink}`}>استخدم بريد إلكتروني آخر</Link>
   </AuthCard>;
   if (verification) return <AuthCard title="تفعيل البريد الإلكتروني" description="اكتب الكود اللي وصلك على البريد المستخدم في التسجيل. تقدر كمان تستخدم رابط التأكيد في الرسالة.">
-    <SignupActivation message={message} waitMs={verification.waitMs} />
+    <SignupActivation message={message} waitMs={verification.waitMs} locked={verification.locked} />
     <Link href="/register" className={`mt-3 ${authLink}`}>استخدم بريد مختلف</Link>
   </AuthCard>;
 
@@ -36,6 +38,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
     {message === "invalid" && <FormMessage error>راجع البيانات وتأكد إن كلمتي المرور متطابقتين.</FormMessage>}
     {(message === "signup" || message === "unavailable") && <FormMessage error>تعذّر إنشاء الحساب. جرّب مرة تانية بعد قليل.</FormMessage>}
     {message === "wait" && <FormMessage error>استنى دقيقة قبل إعادة المحاولة.</FormMessage>}
+    {googleConfig()&&<GoogleButton intent="register" en={params.lang==="en"} message={message}/>}
     <form action={signUp} className="grid gap-4">
       <label className="grid gap-2 text-sm font-semibold">الاسم الكامل
         <input className="field" name="name" autoComplete="name" minLength={2} maxLength={100} required />

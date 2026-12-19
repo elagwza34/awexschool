@@ -1,4 +1,7 @@
 import Link from "next/link";
+import {Evaluations} from "@/features/remedial-classes/evaluations";
+import { OperationHistory } from "@/features/teachers/operation-history";
+import { OperationForm } from "@/features/teachers/operation-form";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { progressPercentage } from "@/features/catalog/lesson-progress";
@@ -6,7 +9,7 @@ import { loadEnrollmentLearners } from "@/features/catalog/catalog-data";
 import { selectGuardianLearner } from "./guardian-context";
 import { LiveGuardianSelection } from "./live-guardian-selection";
 
-type ProgressRole = "student" | "parent" | "teacher";
+type ProgressRole = "student" | "parent";
 
 type ProgressRow = {
   course_id: string;
@@ -43,11 +46,6 @@ export async function LiveProgress({ role, requestedLearner }: {
   return (
     <main id="main-content" className="dashboard-width space-y-4 py-5">
       <h1 className="text-2xl font-bold">التقدّم والنشاط</h1>
-      {role === "teacher" && <nav aria-label="تقارير المتابعة" className="flex flex-wrap gap-4 text-primary underline">
-        <Link className="py-3" href="/teacher/groups">تقارير طلاب المجموعات</Link>
-        <Link className="py-3" href="/teacher/remedial-classes">متابعة فصول التقوية</Link>
-        <Link className="py-3" href="/reports?domain=academic">التقرير الأكاديمي حسب الفترة</Link>
-      </nav>}
       {role === "parent" && (linked
         ? <LiveGuardianSelection learners={linked} selected={learner} progress />
         : <p role="alert">تعذّر تحميل الطلاب المرتبطين بحسابك.</p>)}
@@ -76,6 +74,9 @@ export async function LiveProgress({ role, requestedLearner }: {
           })}
         </ul>
       )}
+      {(role==="student"||learner)&&<Evaluations view="family" student={role==="student"?account.user.id:learner?.student_id}/>}
+      {role==="parent"&&learner&&<OperationForm kind="parent_review" resource={learner.student_id} student={learner.student_id}/>}
+      {(role==="student"||learner)&&<OperationHistory view="family" student={role==="student"?account.user.id:learner?.student_id}/>}
     </main>
   );
 }

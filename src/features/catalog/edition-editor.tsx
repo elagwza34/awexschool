@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { changeEdition } from "./edition-actions";
+import { LessonMaterial } from "./lesson-material";
 
 function reorder<T>(items: T[], index: number, direction: number) {
   const copy = [...items];
@@ -10,9 +11,10 @@ function reorder<T>(items: T[], index: number, direction: number) {
   return copy;
 }
 
-export type Unit = { origin?: number; title: string; lessons: { origin?: number; title: string; body: string }[] };
+export type Unit = { origin?: number; title: string; lessons: { origin?: number; title: string; body: string;asset?:string;exercise?:string }[] };
 export type Edition = {
-  id: string; course_id: string; title: string; description: string; units: Unit[];
+  cover_path?: string|null; id: string; course_id: string; title: string; description: string; units: Unit[];
+  sequential?:boolean;
   revision: number; state: "draft" | "review" | "rejected" | "approved" | "published"; reason: string | null;
 };
 
@@ -24,6 +26,9 @@ export function EditionEditor({ edition, id, grades, course }: {
   course?: { grade_id: string; track: string };
 }) {
   const [message, submit, busy] = useActionState(changeEdition, "");
+  const [uploading,setUploading]=useState(false);
+  const [uploadMessage,setUploadMessage]=useState("");
+  const [sequential,setSequential]=useState(edition?.sequential??false);
   const [units, setUnits] = useState<Unit[]>(() => (edition?.units ?? []).map((unit,i) => ({
     ...unit, origin: edition?.state === "published" ? i+1 : unit.origin ?? i+1,
     lessons: unit.lessons.map((lesson,j) => ({
@@ -32,7 +37,7 @@ export function EditionEditor({ edition, id, grades, course }: {
   })));
   const [title, setTitle] = useState(edition?.title ?? "");
   const [description, setDescription] = useState(edition?.description ?? "");
-  const [grade, setGrade] = useState(course?.grade_id ?? "");
+  const [grade, setGrade] = useState(course?.grade_id ?? (grades.length===1?grades[0].id:""));
   const [track, setTrack] = useState(course?.track ?? "arabic");
   function edit(index: number, update: Partial<Unit>) {
     setUnits(units.map((unit, i) => i === index ? { ...unit, ...update } : unit));
@@ -40,7 +45,11 @@ export function EditionEditor({ edition, id, grades, course }: {
   return <form action={submit} className="grid min-w-0 gap-3 py-3">
     <input type="hidden" name="edition" value={id} />
     <input type="hidden" name="course" value={edition?.course_id ?? ""} />
-    <input type="hidden" name="units" value={JSON.stringify(units)} />
+    <input type="hidden" name="units" value={JSON.stringify(units.map((u,i)=>i?u:{...u,sequential}))} />
+    <label><input type="checkbox" checked={sequential} onChange={e=>setSequential(e.target.checked)}/> فتح الدروس بالتتابع بعد إكمال السابق</label>
+    <p role="status">{uploading?"جاري رفع الملف…":uploadMessage||"الحد الأقصى لكل مرفق ٥ ميجابايت أو أقل حسب إعدادات الموقع."}</p>
+    <fieldset className="grid min-w-0 gap-3" disabled={uploading||busy}>
+    <label>غلاف عام اختياري · PNG أو JPEG حتى 750 كيلوبايت<input className="field" type="file" name="cover" accept="image/jpeg,image/png"/></label>
     <label>اسم المقرر<input className="field" name="title" required minLength={3} maxLength={160} value={title} onChange={e => setTitle(e.target.value)} /></label>
     <label>الوصف<textarea className="field min-h-24" name="description" maxLength={3000} value={description} onChange={e => setDescription(e.target.value)} /></label>
     {course ? <>
@@ -59,6 +68,7 @@ export function EditionEditor({ edition, id, grades, course }: {
         <button type="button" className={button} disabled={!i || busy} onClick={() => setUnits(reorder(units,i,-1))}>تقديم الوحدة</button>
         <button type="button" className={button} disabled={i === units.length-1 || busy} onClick={() => setUnits(reorder(units,i,1))}>تأخير الوحدة</button>
       </div>
+      {unit.origin===0&&<button type="button" className={button} disabled={busy} onClick={()=>setUnits(units.filter((_,k)=>k!==i))}>حذف الوحدة الجديدة</button>}
       <label>عنوان الوحدة<input className="field" required value={unit.title} onChange={e => edit(i, { title: e.target.value })} /></label>
       {unit.lessons.map((lesson, j) => {
         const update = (patch: Partial<typeof lesson>) => edit(i, { lessons: unit.lessons.map((l,k) => k === j ? { ...l, ...patch } : l) });
@@ -67,8 +77,27 @@ export function EditionEditor({ edition, id, grades, course }: {
             <button type="button" className={button} disabled={!j || busy} onClick={() => edit(i,{ lessons: reorder(unit.lessons,j,-1) })}>تقديم الدرس</button>
             <button type="button" className={button} disabled={j === unit.lessons.length-1 || busy} onClick={() => edit(i,{ lessons: reorder(unit.lessons,j,1) })}>تأخير الدرس</button>
           </div>
+          {lesson.origin===0&&<button type="button" className={button} disabled={busy} onClick={()=>edit(i,{lessons:unit.lessons.filter((_,k)=>k!==j)})}>حذف الدرس الجديد</button>}
           <label>عنوان الدرس {j+1}<input className="field" required value={lesson.title} onChange={e => update({ title: e.target.value })} /></label>
           <label>محتوى الدرس<textarea className="field min-h-28" required value={lesson.body} onChange={e => update({ body: e.target.value })} /></label>
+          <p className="text-sm">ابدأ سطر العنوان بـ ## ثم مسافة، واستخدم **للنص الغامق**.</p>
+          <label>تدريب اختياري<textarea className="field" maxLength={3000} value={lesson.exercise??""} onChange={e=>update({exercise:e.target.value})}/></label>
+          <LessonMaterial asset={lesson.asset}/>
+          <label>فيديو MP4 أو صورة أو PDF<input className="field" type="file" accept="image/png,image/jpeg,application/pdf,video/mp4" onChange={async e=>{
+            const file=e.target.files?.[0];
+            e.target.value="";
+            if(!file) return;
+            setUploading(true);
+            try{
+              const response=await fetch("/api/lesson-material",{method:"POST",body:file});
+              if(!response.ok) throw new Error();
+              const {key}=await response.json();
+              update({asset:key});
+              setUploadMessage("رُفع الملف. احفظ النسخة لتثبيت التغيير.");
+            }catch{setUploadMessage("تعذر رفع الملف. تحقق من الصيغة والحجم والاتصال.");}
+            finally{setUploading(false);}
+          }}/></label>
+          {lesson.asset&&<button type="button" className={button} onClick={()=>update({asset:undefined})}>فصل الملف عن النسخة</button>}
         </div>;
       })}
       <button type="button" className={button} onClick={() => edit(i, { lessons: [...unit.lessons, blank()] })}>إضافة درس</button>
@@ -82,6 +111,7 @@ export function EditionEditor({ edition, id, grades, course }: {
           <p className="whitespace-pre-wrap">{lesson.body}</p></article>)}</section>)}
     </details>}
     <button disabled={busy || !description.trim() || !units.length} className={button} name="action" value="submit">إرسال للمراجعة</button>
+    </fieldset>
     <p role="status">{message}</p>
   </form>;
 }
@@ -91,9 +121,7 @@ export function ReviewEdition({ edition }: { edition: Edition }) {
   return <form action={submit} className="grid gap-3">
     <input type="hidden" name="edition" value={edition.id} />
     {edition.state === "approved" ? <>
-      <label>السعر بالقرش المصري (صفر للمجاني)<input className="field" type="number" name="minor" min={0} max={999999999999} required /></label>
-      <label>مدة الوصول بالأيام<input className="field" type="number" name="days" min={1} max={3650} required /></label>
-      <button className={button} disabled={busy} name="action" value="publish">نشر النسخة بالسعر المحدد</button>
+      <button className={button} disabled={busy} name="action" value="publish">نشر المحتوى للمشتركين</button>
     </> : <>
       <label>سبب القرار<textarea className="field min-h-24" name="reason" required /></label>
       <button className={button} disabled={busy} name="action" value="approve">اعتماد المحتوى</button>

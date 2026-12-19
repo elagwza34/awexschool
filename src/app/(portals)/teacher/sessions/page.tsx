@@ -1,5 +1,5 @@
-import { TeacherSessions, type TeacherSessionQuery } from "@/dashboards/teacher/pages/teacher-sessions";
+import { TeacherWorkspace, type Query } from "@/dashboards/teacher/pages/workspace";
 
-export default function Page({ searchParams }: { searchParams: TeacherSessionQuery }) {
-  return <TeacherSessions searchParams={searchParams} />;
+export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+  return <TeacherWorkspace section="sessions" query={await searchParams} />;
 }

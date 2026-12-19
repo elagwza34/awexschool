@@ -4,9 +4,9 @@ export function assignmentSelection(value: unknown) {
     ? value.toLowerCase() : null;
 }
 
-export function assignmentNoticeHref(role: string, event: string, source: string | null) {
-  const path = role === "teacher" && event === "assignment_submitted"
-    ? "/teacher/reviews" : `/${role}/assignments`;
+export function assignmentNoticeHref(role: string, source: string | null) {
+  if (role === "teacher") return "/teacher";
+  const path = `/${role}/assignments`;
   const assignment = assignmentSelection(source);
   return assignment ? `${path}?assignment=${assignment}` : path;
 }

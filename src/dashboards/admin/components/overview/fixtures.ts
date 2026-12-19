@@ -3,7 +3,6 @@ import type {
   ChartSeries,
   KpiCard,
   ManagementCard,
-  NotificationItem,
   OverviewData,
   PendingRequest,
   RangeKey,
@@ -228,14 +227,6 @@ function buildActivity(): ActivityItem[] {
   ];
 }
 
-function buildNotifications(): NotificationItem[] {
-  return [
-    { id: "n1", text: "طلب تدريس جديد بانتظار مراجعتك", unread: true, at: "منذ 12 دقيقة", href: "/admin/teacher-applications" },
-    { id: "n2", text: "تم استلام دفعة جديدة بقيمة 1,200 جنيه", unread: true, at: "منذ ساعة", href: "/finance" },
-    { id: "n3", text: "مجموعة جديدة تحتاج اعتمادًا", unread: false, at: "منذ 3 ساعات", href: "/admin/groups" },
-    { id: "n4", text: "تذكير: حصص قادمة اليوم", unread: false, at: "أمس", href: "/admin/schedule" },
-  ];
-}
 
 export function buildFixtureOverview(range: RangeKey): OverviewData {
   return {
@@ -248,7 +239,5 @@ export function buildFixtureOverview(range: RangeKey): OverviewData {
     chart: buildChart(range),
     management: buildManagement(range),
     activity: buildActivity(),
-    notifications: buildNotifications(),
-    notificationsError: false,
   };
 }

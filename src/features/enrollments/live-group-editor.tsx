@@ -10,7 +10,7 @@ const groupWeekdays = ["الاثنين", "الثلاثاء", "الأربعاء",
 type Option = { id: string; name: string };
 export type StudentOption = Option & { courseIds: string[] };
 export type EditableGroup = {
-  id: string; name: string; course_id: string; teacher_id: string; capacity: number;
+  id: string; name: string; course_id: string; capacity: number;
   fee_minor: number; weekday: number; starts_at_local: string; active: boolean;
 };
 
@@ -23,8 +23,9 @@ export function invalidStudentSelections(students: StudentOption[], courseId: st
   return [...selectedIds].filter((id) => !eligibleIds.has(id));
 }
 
-export function LiveGroupEditor({ group, courses, teachers, students, memberCount, redirectTo = "/admin/group-requests", openOnMount = Boolean(group) }: {
-  group?: EditableGroup; courses: Option[]; teachers: Option[]; students: StudentOption[]; memberCount: number;
+export function LiveGroupEditor({ group, courses, students, memberCount, heldSeats=0, redirectTo = "/admin/group-requests", openOnMount = Boolean(group) }: {
+  heldSeats?: number;
+  group?: EditableGroup; courses: Option[]; students: StudentOption[]; memberCount: number;
   redirectTo?: "/admin/groups" | "/admin/group-requests"; openOnMount?: boolean;
 }) {
   const [error, submit, pending] = useActionState(saveLearningGroup.bind(null, group?.id ?? null, redirectTo), "");
@@ -64,8 +65,9 @@ export function LiveGroupEditor({ group, courses, teachers, students, memberCoun
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-2 text-sm font-semibold">
+              {group && <input type="hidden" name="course" value={group.course_id} />}
               <label htmlFor={`${fieldsId}-course`}>المقرر</label>
-              <select className="field" id={`${fieldsId}-course`} name="course" value={courseId} onChange={(event) => {
+              <select disabled={Boolean(group)} className="field" id={`${fieldsId}-course`} name="course" value={courseId} onChange={(event) => {
                 setCourseId(event.target.value);
                 setSelectedStudents(new Set());
                 setSelectionError("");
@@ -75,15 +77,9 @@ export function LiveGroupEditor({ group, courses, teachers, students, memberCoun
                 {courses.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
               </select>
             </div>
-            <div className="grid gap-2 text-sm font-semibold">
-              <label htmlFor={`${fieldsId}-teacher`}>المدرس</label>
-              <select className="field" id={`${fieldsId}-teacher`} name="teacher" defaultValue={group?.teacher_id ?? ""} required>
-                <option value="" disabled>اختار المدرس</option>
-                {teachers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-              </select>
-            </div>
             <label className="grid gap-2 text-sm font-semibold">سعة المجموعة
-              <input className="field" type="number" name="capacity" min={Math.max(memberCount, 1)} max={500} defaultValue={group?.capacity ?? 12} required />
+              <input className="field" type="number" name="capacity" min={Math.max(memberCount+heldSeats, 1)} max={500} defaultValue={group?.capacity ?? 10} required />
+              {heldSeats>0&&<span className="text-sm text-muted-foreground">الحد الأدنى {memberCount+heldSeats} شامل {heldSeats} مقاعد محجوزة.</span>}
             </label>
             <label className="grid gap-2 text-sm font-semibold">سعر الاشتراك بالجنيه
               <input className="field" type="number" name="fee" min={0} max={999999.99} step="0.01" defaultValue={(group?.fee_minor ?? 0) / 100} required />
@@ -127,7 +123,7 @@ export function LiveGroupEditor({ group, courses, teachers, students, memberCoun
             عرض المجموعة في صفحة المجموعات الدراسية
           </label>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={pending || !courses.length || !teachers.length}>
+            <Button type="submit" disabled={pending || !courses.length}>
               {pending ? "جارٍ الحفظ…" : "حفظ المجموعة"}
             </Button>
             <DialogClose asChild><Button type="button" variant="outline" disabled={pending}>إلغاء</Button></DialogClose>

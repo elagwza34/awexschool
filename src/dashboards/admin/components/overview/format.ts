@@ -2,7 +2,7 @@ const numberFormatter = new Intl.NumberFormat("ar-EG");
 const currencyFormatter = new Intl.NumberFormat("ar-EG", {
   style: "currency",
   currency: "EGP",
-  maximumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
 const relativeFormatter = new Intl.RelativeTimeFormat("ar-EG", { numeric: "auto" });
 

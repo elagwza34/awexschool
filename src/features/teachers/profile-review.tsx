@@ -1,26 +1,39 @@
-import { sessionClient } from "@/lib/supabase/server";
-import { decideProfileChange, requestProfileChange } from "./profile-change-actions";
+import { EducationalName } from "./educational-name";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
+import { decideProfileChange, requestProfileChange, updatePortrait } from "./profile-change-actions";
 
 export async function ProfileChangeForm({userId,bio,qualification}:{userId:string;bio?:string|null;qualification?:string|null}) {
+  const account=await getAccount();
+  if(account?.user.id!==userId||!account.roles.includes("teacher")) return null;
   const db = await sessionClient();
   const history = await db?.from("teacher_profile_changes").select("approved,reason,reviewed_at")
     .eq("teacher_id",userId).order("created_at",{ascending:false}).limit(1);
   if (!history || history.error) return <p role="status">تعديل الملف غير متاح حاليًا.</p>;
   const last = history.data?.[0];
-  if (last && !last.reviewed_at) return <p role="status">طلب تعديل الملف قيد المراجعة. تظل بياناتك الحالية ظاهرة لحين الاعتماد.</p>;
-  return <form action={requestProfileChange} className="soft-card grid gap-3 p-4">
+  return <>
+    <form action={updatePortrait} className="soft-card grid gap-3 p-4">
+      <label>الصورة الشخصية (JPEG أو PNG أو WebP حتى 750 كيلوبايت)
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required className="field max-w-full"/>
+      </label>
+      <button className="min-h-11 rounded-lg border">تحديث الصورة مباشرة</button>
+    </form>
+    {last && !last.reviewed_at ? <p role="status">طلب تعديل الملف قيد المراجعة. تظل بياناتك الحالية ظاهرة لحين الاعتماد.</p> :
+  <form action={requestProfileChange} className="soft-card grid gap-3 p-4">
     <h2 className="font-bold">طلب تحديث الملف المهني</h2>
     {last && <p>{last.approved ? "اعتمدت الإدارة آخر تعديل." : "أعيد الطلب للتعديل · " + last.reason}</p>}
+    <EducationalName />
+    <label>سنوات الخبرة الجديدة (اختياري)<input type="number" className="field" name="years" min={0} max={32767} step={1}/></label>
     <label>رقم التواصل<input className="field" type="tel" name="phone" required pattern="[+]?[0-9]{8,15}" dir="ltr" autoComplete="tel" /></label>
     <label>المؤهل<input className="field" name="qualification" defaultValue={qualification ?? ""} required minLength={2} maxLength={160} /></label>
     <label>النبذة المهنية<textarea className="field min-h-32" name="bio" defaultValue={bio ?? ""} required minLength={20} maxLength={1500} /></label>
     <button className="min-h-11 rounded-lg bg-primary px-3 font-semibold text-primary-foreground">إرسال التعديلات للإدارة</button>
-  </form>;
+  </form>}</>;
 }
 
 export async function ProfileReviewQueue() {
+  if(!(await getAccount())?.roles.includes("admin")) return null;
   const db = await sessionClient();
-  const queue = await db?.from("teacher_profile_changes").select("id,bio,phone,qualification,teacher_id")
+  const queue = await db?.from("teacher_profile_changes").select("id,bio,phone,qualification,teacher_id,educational_name,years")
     .is("reviewed_at",null).order("created_at").limit(25);
   if (!queue || queue.error) return <p role="status">تعذّر تحميل تعديلات الملفات المهنية.</p>;
   if (!queue.data?.length) return null;
@@ -29,6 +42,8 @@ export async function ProfileReviewQueue() {
     <h2 className="font-bold">طلبات تعديل الملفات المهنية</h2>
     {queue.data.map(row => <form key={row.id} action={decideProfileChange.bind(null,row.id)} className="soft-card grid gap-2 break-words p-4">
       <h3 className="font-semibold">{profiles?.data?.find(profile=>profile.user_id===row.teacher_id)?.full_name ?? row.teacher_id}</h3>
+      {row.educational_name && <p>الاسم التعليمي المقترح · {row.educational_name}</p>}
+      {row.years != null && <p>سنوات الخبرة المقترحة · {row.years}</p>}
       <p>{row.qualification} · <bdi>{row.phone}</bdi></p><p>{row.bio}</p>
       <label>سبب الرفض عند إعادة الطلب<input className="field" name="reason" maxLength={500} /></label>
       <div className="flex gap-3">

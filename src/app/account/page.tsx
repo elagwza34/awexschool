@@ -1,28 +1,38 @@
 import Link from "next/link";
+import { Availability } from "@/dashboards/teacher/pages/availability";
+import { OperationForm } from "@/features/teachers/operation-form";
+import { OperationHistory } from "@/features/teachers/operation-history";
+import { ProfileChangeForm } from "@/features/teachers/profile-review";
+import { Qualifications } from "@/features/teachers/qualification-review";
+import {TeacherReviews} from "@/features/teachers/teacher-reviews";
+import { SecurityPolicy } from "@/features/auth/authenticator";
 import { redirect } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { addUser, removeUser, signOut } from "@/features/auth/account-actions";
 import { dashboardFor, dashboardRoles } from "@/features/auth/dashboard-roles";
 import { LivePortalNavigation } from "@/shared/components/layout/live-portal-navigation";
-import { ApplicantDashboard } from "@/dashboards/teacher/pages/applicant-dashboard";
+import { ApplicantDashboard } from "@/features/teachers/applicant-dashboard";
 import { isTeacherApplicant } from "@/features/teachers/teacher-session";
 import { FinanceWorkspace } from "@/features/finance/finance-workspace";
 import { InboxProvider } from "@/features/messaging/inbox-provider";
 import { Notifications } from "@/features/messaging/notifications";
 
 const labels: Record<string, string> = {
-  owner: "المالك", admin: "الإدارة", manager: "مدير", support: "الدعم الفني",
+  admin: "الإدارة", manager: "مدير", support: "الدعم الفني", customer_service: "خدمة العملاء",
   teacher: "مدرس", student: "طالب", parent: "ولي أمر",
 };
 const messages: Record<string, string> = {
+  "photo-saved": "تم تحديث الصورة الشخصية.",
+  "photo-failed": "تعذر تحديث الصورة. تحقق من نوع الصورة وحجمها ثم حاول مجددًا.",
+  "profile-sent": "طلب تحديث الملف قيد المراجعة.",
+  "profile-failed": "تعذر تقديم الطلب. راجع رقم التواصل والبيانات المهنية.",
   unavailable: "ربط الحسابات غير متاح في النسخة الحالية.",
   login: "تعذّر تسجيل الدخول. راجع البريد وكلمة المرور وتأكيد البريد.",
   invalid: "راجع البيانات المطلوبة وكلمة المرور.",
   signup: "تعذّر إكمال التسجيل. جرّب مرة تانية.",
   confirm: "لو التسجيل متاح للبريد ده، راجع بريدك وافتح رابط التأكيد في نفس المتصفح.",
   callback: "رابط التأكيد انتهى أو اتفتح في متصفح مختلف.",
-  owner: "تأكد البريد، لكن تفعيل دور المالك محتاج مراجعة إعدادات المشروع.",
   denied: "صلاحية المالك مطلوبة للعملية دي.",
   "portal-denied": "اللوحة دي مخصصة للحسابات اللي عندها الدور المطلوب.",
   "section-unavailable": "القسم ده لسه مش متاح. اختار قسم من تبويبات لوحتك.",
@@ -53,13 +63,32 @@ function Credentials({ newUser = false }: { newUser?: boolean }) {
 export default async function AccountPage({
   searchParams,
 }: {
-  searchParams: Promise<{ message?: string; page?: string; from?: string; portal?: string }>;
+  searchParams: Promise<{ message?: string; page?: string; from?: string; portal?: string; hours?: string }>;
 }) {
-  const { message, page, from, portal } = await searchParams;
+  const { message, page, from, portal, hours } = await searchParams;
   const account = await getAccount();
   if (!account?.roles.length) {
     const client = await sessionClient();
+    if (account && client) {
+      const { data, error } = await client.rpc("final_teacher_statement");
+      if (!error && Array.isArray(data?.items)) {
+        return <main dir="rtl" className="mx-auto max-w-2xl space-y-6 p-6">
+          <h1 className="text-2xl font-bold">كشف الحساب بعد انتهاء التعاون</h1>
+          {!data.items.length && <p>لا توجد قيود مالية مسجلة.</p>}
+          {data.items.map((item: {id:string;gross:string;paid:string|null;approved:string|null;replies:string[]}) =>
+            <section key={item.id} className="space-y-3 rounded-xl border p-4">
+              <h2>إجمالي القيد {item.gross.padStart(3,"0").replace(/(\d{2})$/, ".$1")} جنيه</h2>
+              <p>{item.paid ? "تم الصرف" : item.approved ? "معتمد ولم يصرف" : "قيد المراجعة"}</p>
+              {item.replies.map((reply,index) => <p key={index}>{reply}</p>)}
+              <OperationForm kind="inquiry" resource={item.id}/>
+            </section>)}
+          <form action={signOut}><Button variant="outline">تسجيل الخروج</Button></form>
+        </main>;
+      }
+    }
     if (client && await isTeacherApplicant(client)) return <ApplicantDashboard />;
+    if (client && process.env.LIVESCHOOL_GOOGLE_AUTH_ENABLED==="true" &&
+      (await client.rpc("google_account_state")).data==="incomplete") redirect("/account/google");
     if (!account) redirect("/login");
   }
   const dashboard = dashboardFor(account.roles);
@@ -68,14 +97,11 @@ export default async function AccountPage({
   const accountRole = (isOwner ? "admin" : dashboardRoles.find(({ role }) => role === portal &&
     account.roles.includes(role))?.role) ??
     dashboardRoles.find(({ role }) => account.roles.includes(role) && dashboardFor([role]) === dashboard)?.role;
+  const policy=isOwner?await (await sessionClient())?.rpc("teacher_mfa_policy"):null;
   const admin = account?.roles.includes("admin") ? ownerClient() : null;
   const pageNumber = Math.max(1, Math.min(1000, Number.parseInt(page ?? "1", 10) || 1));
   const directory = admin ? await admin.auth.admin.listUsers({ page: pageNumber, perPage: 25 }) : null;
-  return (
-    <>
-    {accountRole && <InboxProvider accountId={account.user.id} roles={account.roles}>
-      <LivePortalNavigation name={account.name} roles={account.roles} accountRole={accountRole} notifications={<Notifications />} />
-    </InboxProvider>}
+  const content = (
     <main id="main-content" tabIndex={-1} className={`dashboard-width space-y-5 pb-8 ${accountRole ? "pt-5" : "pt-28"}`}>
       <h1 className="text-2xl font-bold sm:text-3xl">{account ? `حساب ${account.name}` : "حساب LiveSchool"}</h1>
       {isOwner && <Button variant="outline" asChild><Link href="/admin">لوحة الإدارة</Link></Button>}
@@ -131,10 +157,29 @@ export default async function AccountPage({
               )}
             </section>
           )}
+          {(account.roles.includes("teacher")||isOwner)&&<Link className="inline-flex min-h-11 items-center underline" href="/account/mfa">إدارة تطبيق المصادقة</Link>}
+          {isOwner&&typeof policy?.data==="boolean"&&<SecurityPolicy mandatory={policy.data}/>}
           {accountRole === "student" && <FinanceWorkspace embedded />}
-          {account.roles.includes("teacher") && <div className="flex flex-wrap items-center gap-3"><span>الحساب نشط</span><Link className="inline-flex min-h-11 items-center text-primary underline" href="/reset-password">إعادة تعيين كلمة المرور</Link><Link className="inline-flex min-h-11 items-center text-primary underline" href="/teacher/profile">الملف المهني للمدرس</Link></div>}
+          {accountRole === "teacher" && account.roles.includes("teacher") && <>
+            <TeacherReviews/>
+            <OperationForm resource={account.user.id} kind="termination"/>
+            <OperationHistory view="teacher" kind="termination"/>
+            <OperationHistory view="teacher" kind="complaint"/>
+            <Availability result={hours} />
+            <Link href="/teacher/finance" className="inline-flex min-h-11 items-center underline">مراجعة اتفاقيات أجر الحصص</Link>
+            <ProfileChangeForm userId={account.user.id} />
+            <Qualifications/>
+          </>}
+          {account.roles.includes("teacher") && <div className="flex flex-wrap items-center gap-3"><span>الحساب نشط</span><Link className="inline-flex min-h-11 items-center text-primary underline" href="/reset-password">إعادة تعيين كلمة المرور</Link></div>}
           <form action={signOut}><Button variant="outline">تسجيل الخروج</Button></form>
     </main>
-    </>
+  );
+  if (!accountRole) return content;
+  return (
+    <InboxProvider accountId={account.user.id} roles={account.roles}>
+      <LivePortalNavigation name={account.name} roles={account.roles} accountRole={accountRole} notifications={<Notifications />}>
+        {content}
+      </LivePortalNavigation>
+    </InboxProvider>
   );
 }

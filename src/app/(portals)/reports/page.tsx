@@ -77,6 +77,7 @@ const pageSize = 50;
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Query> }) {
   const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams]);
   if (!account) redirect("/login?next=%2Freports");
+  if (account.roles.includes("teacher") && !account.roles.some(role => role !== "teacher")) redirect("/teacher");
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", dateStyle: "short" }).format(new Date());
   const period = reportingPeriod(query.from, query.until, today);
   const course = query.course || undefined;

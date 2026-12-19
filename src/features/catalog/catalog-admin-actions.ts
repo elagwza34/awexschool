@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
-import { applyEnrollmentReview, readCoursePublication, readEnrollmentReview, editCourse, deleteCourse, clearCatalogCache } from "./catalog-mutations";
+import { applyEnrollmentReview, readEnrollmentReview, editCourse, deleteCourse, clearCatalogCache } from "./catalog-mutations";
 
 export { editCourse, deleteCourse, clearCatalogCache };
 
@@ -12,21 +12,6 @@ async function requireCatalogAdmin() {
   const client = ownerClient();
   if (!client || !account?.roles.some((role) => role === "owner" || role === "admin")) redirect("/account");
   return client;
-}
-
-export async function assignDraft(form: FormData) {
-  await requireCatalogAdmin();
-  const publication = readCoursePublication(form);
-  const client = await sessionClient(true);
-  const teacher = String(form.get("teacher") ?? "");
-  if (!publication || !client || !teacher) redirect("/admin/catalog?notice=publish-failed");
-  const { title, description, track, grade, subject } = publication;
-  const { data, error } = await client.rpc("assign_course_draft", {
-    p_teacher: teacher, p_title: title, p_description: description, p_track: track, p_grade: grade, p_subject: subject,
-  });
-  if (error || !data) redirect(`/admin/catalog?track=${track}&notice=publish-failed`);
-  revalidatePath("/teacher/courses");
-  redirect("/admin/catalog?tab=review&notice=assigned");
 }
 
 export async function archiveCourse(course: string, track: string) {

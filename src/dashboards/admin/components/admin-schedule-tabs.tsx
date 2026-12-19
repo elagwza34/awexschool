@@ -3,7 +3,7 @@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/components/ui/tabs";
 import { RoleWeekCalendar } from "../../shared/role-week-calendar";
 import { SessionManagementView } from "../../../features/sessions/session-management";
-import type { CalendarLesson } from "../../shared/calendar-data";
+import type { WeekLesson } from "../../shared/role-week-calendar";
 
 export type AdminGroupOption = {
   id: string;
@@ -29,7 +29,7 @@ export function AdminScheduleTabs({
   sessions,
   today,
 }: {
-  lessons: CalendarLesson[];
+  lessons: WeekLesson[];
   groups: AdminGroupOption[];
   sessions: AdminSessionRow[];
   today?: string;
