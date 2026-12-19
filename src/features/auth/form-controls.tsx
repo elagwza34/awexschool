@@ -5,12 +5,21 @@ import { useFormStatus } from "react-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { registrationPhoneError, registrationPhonePattern } from "./registration";
+import { useAuthField, type DraftScreen } from "./auth-draft";
+
+export function EmailField({screen}: {screen: DraftScreen}) {
+  const email = useAuthField(screen, "email");
+  return <label className="grid gap-2 text-sm font-semibold">البريد الإلكتروني
+    <input {...email} name="email" className="field" type="email" dir="ltr" autoComplete="email" maxLength={254} required />
+  </label>;
+}
 
 export function RegistrationPhoneField() {
   const id = useId();
+  const phone = useAuthField("register", "phone");
   return <div className="grid gap-2 text-sm">
     <label className="font-semibold" htmlFor={id}>رقم الهاتف</label>
-    <input id={id} className="field" name="phone" dir="ltr" type="tel" autoComplete="tel" maxLength={25}
+    <input {...phone} id={id} className="field" name="phone" dir="ltr" type="tel" autoComplete="tel" maxLength={25}
       pattern={registrationPhonePattern} aria-describedby={`${id}-hint`} required
       onInvalid={(event) => event.currentTarget.setCustomValidity(registrationPhoneError)}
       onInput={(event) => event.currentTarget.setCustomValidity("")} />

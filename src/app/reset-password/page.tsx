@@ -1,7 +1,7 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { requestPasswordCode, resetPassword } from "@/features/auth/account-actions";
-import { AuthCard, EmailField, FormMessage, authLink } from "@/features/auth/auth-card";
-import { AuthSubmit, PasswordField } from "@/features/auth/form-controls";
+import { AuthCard, FormMessage, authLink } from "@/features/auth/auth-card";
+import { AuthSubmit, EmailField, PasswordField } from "@/features/auth/form-controls";
 
 export const metadata = { title: "استعادة كلمة المرور" };
 
@@ -16,7 +16,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
     {message === "invalid" && <FormMessage error>راجع البيانات وتأكد إن كلمتي المرور متطابقتين.</FormMessage>}
     {message === "failed" && <FormMessage error>تعذّر تغيير كلمة المرور. اطلب كود جديد واختار كلمة مرور مختلفة.</FormMessage>}
     <form action={code ? resetPassword : requestPasswordCode} className="grid gap-4">
-      <EmailField />
+      <EmailField screen="reset" />
       {code && <>
         <label className="grid gap-2 text-sm font-semibold">كود التفعيل
           <input className="field" name="code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,10}" maxLength={10} required />

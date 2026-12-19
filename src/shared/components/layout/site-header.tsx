@@ -8,8 +8,7 @@ import { Brand } from "@/shared/components/shared";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/utils/class-names";
 import { signOut } from "@/features/auth/account-actions";
-import { SocialLinks } from "./social-links";
-import type { SocialLinksConfig } from "@/features/auth/social-links";
+import { maintainAuthDrafts } from "@/features/auth/auth-draft";
 import { isAdminWorkspace } from "@/features/auth/dashboard-roles";
 
 const navigation = [
@@ -21,10 +20,14 @@ const navigation = [
   { href: "/faq", title: "الأسئلة الشائعة" },
 ];
 
-export function SiteHeader({ socialLinks, dashboardHref }: { socialLinks: SocialLinksConfig; dashboardHref?: string }) {
+export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const isHome = path === "/";
+  const showLogin = path !== "/login" && path !== "/register";
+  useEffect(() => {
+    maintainAuthDrafts(Boolean(dashboardHref) || path === "/account" || path.startsWith("/account/"));
+  }, [dashboardHref, path]);
   useEffect(() => {
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape" && open) {
@@ -66,7 +69,6 @@ export function SiteHeader({ socialLinks, dashboardHref }: { socialLinks: Social
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <SocialLinks links={socialLinks} className="hidden xl:flex" />
           {dashboardHref ? (
             <>
               <Button asChild variant="ghost" className="hidden rounded-full sm:inline-flex">
@@ -76,7 +78,7 @@ export function SiteHeader({ socialLinks, dashboardHref }: { socialLinks: Social
                 <Button variant="ghost" className="hidden rounded-full sm:inline-flex">تسجيل الخروج</Button>
               </form>
             </>
-          ) : (
+          ) : showLogin && (
             <Button asChild variant="ghost" className="hidden rounded-full sm:inline-flex">
               <Link href="/login">تسجيل الدخول</Link>
             </Button>
@@ -135,15 +137,14 @@ export function SiteHeader({ socialLinks, dashboardHref }: { socialLinks: Social
               </Link>
             )
           })}
-          {!dashboardHref && <div className="mt-3 grid grid-cols-2 gap-2 border-t pt-4">
-            <Button asChild variant="outline" className="min-h-11">
+          {!dashboardHref && <div className={cn("mt-3 grid gap-2 border-t pt-4",showLogin && "grid-cols-2")}>
+            {showLogin && <Button asChild variant="outline" className="min-h-11">
               <Link href="/login" onClick={() => setOpen(false)}>تسجيل الدخول</Link>
-            </Button>
+            </Button>}
             <Button asChild className="min-h-11">
               <Link href="/register" onClick={() => setOpen(false)}>تسجيل جديد</Link>
             </Button>
           </div>}
-          <SocialLinks links={socialLinks} className="mt-3 justify-center" channels={["facebook", "whatsapp", "instagram", "tiktok"]} />
         </nav>
       )}
       {isHome && (

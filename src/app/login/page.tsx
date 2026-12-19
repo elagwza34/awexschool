@@ -1,9 +1,9 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { signIn } from "@/features/auth/account-actions";
 import { GoogleButton } from "@/features/auth/google-button";
 import { googleConfig } from "@/features/auth/google-config";
-import { AuthCard, EmailField, FormMessage, authLink } from "@/features/auth/auth-card";
-import { AuthSubmit, PasswordField } from "@/features/auth/form-controls";
+import { AuthCard, FormMessage, authLink } from "@/features/auth/auth-card";
+import { AuthSubmit, EmailField, PasswordField } from "@/features/auth/form-controls";
 
 export const metadata = { title: "تسجيل الدخول" };
 
@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     {message === "revoke" && <FormMessage error>تم تغيير كلمة المرور، لكن تعذّر إنهاء الجلسات الموجودة. سجّل الخروج من الأجهزة الأخرى أو راجع الدعم.</FormMessage>}
     <form action={signIn} className="grid gap-4">
       {next && <input type="hidden" name="next" value={next} />}
-      <EmailField />
+      <EmailField screen="login" />
       <PasswordField />
       <Link href="/reset-password" className={authLink}>نسيت كلمة المرور؟</Link>
       <AuthSubmit>تسجيل الدخول</AuthSubmit>

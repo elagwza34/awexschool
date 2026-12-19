@@ -473,12 +473,21 @@ test("valid fake auth submissions use same-origin Server Actions and do not stor
     expect(new URL(posts.at(-1)!.url).origin).toBe(origin);
     expect(new URL(posts.at(-1)!.url).pathname).toBe(pathname);
     expect(posts.at(-1)!.nextAction).toBeTruthy();
-    await expect(page.getByLabel("البريد الإلكتروني", { exact: true })).toHaveValue("");
+    await expect(page.getByLabel("البريد الإلكتروني", { exact: true })).toHaveValue(email);
     await expect(page.getByLabel("كلمة المرور", { exact: true })).toHaveValue("");
   }
 
   expect(external).toEqual([]);
-  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  const drafts = await page.evaluate(() => JSON.stringify(sessionStorage));
+  expect(drafts).not.toContain(password);
+  expect(drafts).not.toContain("confirmPassword");
+  expect(drafts).not.toContain("/courses");
+  await page.goto("/register");
+  await expect(page.locator('input[name="name"]')).toHaveValue("زائر تجربة آمن");
+  await expect(page.locator('input[name="phone"]')).toHaveValue("01000000000");
+  await expect(page.locator('select[name="kind"]')).toHaveValue("student");
+  await expect(page.locator('input[name="confirmPassword"]')).toHaveValue("");
   const cookies = JSON.stringify(await page.context().cookies());
   expect(cookies).not.toContain(email);
   expect(cookies).not.toContain(password);
@@ -526,6 +535,11 @@ for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/login", "/register"]) {
       await page.goto(path);
+      const header = page.locator("header[data-home-header]");
+      if (width < 1536) await header.locator("#mobile-toggle").click();
+      await expect(header.locator('a[href="/login"]')).toHaveCount(0);
+      await expect(header.locator('[aria-label="التواصل الاجتماعي"]')).toHaveCount(0);
+      if (width < 1536) await header.locator("#mobile-toggle").click();
       if (path === "/login") {
         await expect(page.getByRole("heading", { name: "هل أنت مدرس؟" })).toHaveCount(0);
         await expect(page.locator('a[href="/register?message=code"]')).toHaveCount(0);

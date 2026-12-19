@@ -14,12 +14,6 @@ export function AuthCard({ title, description, children }: { title: string; desc
   </main>;
 }
 
-export function EmailField() {
-  return <label className="grid gap-2 text-sm font-semibold">البريد الإلكتروني
-    <input name="email" className="field" type="email" dir="ltr" autoComplete="email" maxLength={254} required />
-  </label>;
-}
-
 export function FormMessage({ children, error = false }: { children: ReactNode; error?: boolean }) {
   return <p role={error ? "alert" : "status"} className={`mb-4 rounded-lg border p-3 text-sm leading-7 ${error ? "text-destructive" : "bg-accent"}`}>{children}</p>;
 }

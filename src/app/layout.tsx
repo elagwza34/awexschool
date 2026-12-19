@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/shared/components/layout/site-header";
-import { getAccount, getSocialLinks } from "@/lib/supabase/server";
+import { getAccount } from "@/lib/supabase/server";
 import { dashboardFor } from "@/features/auth/dashboard-roles";
 import { TeacherApplicationsProvider } from "@/features/teachers/applications-context";
 import { PermissionPreviewProvider } from "@/dashboards/shared/permissions-context";
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [socialLinks, account] = await Promise.all([getSocialLinks(), getAccount()]);
+  const account = await getAccount();
   return (
     <html lang="ar" dir="rtl">
       <body>
@@ -32,7 +32,7 @@ export default async function RootLayout({
         >
           انتقل إلى المحتوى
         </a>
-        <SiteHeader socialLinks={socialLinks} dashboardHref={account ? dashboardFor(account.roles) : undefined} />
+        <SiteHeader dashboardHref={account ? dashboardFor(account.roles) : undefined} />
         <PermissionPreviewProvider>
           <EnrollmentPreviewProvider>
             <StaffPreviewProvider>
