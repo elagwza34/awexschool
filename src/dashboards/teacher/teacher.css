@@ -148,6 +148,8 @@ button.ts-action:hover {background:var(--ts-deep)}
 .teacher-shell main .field {border-radius:var(--ts-round);color:var(--foreground)}
 .teacher-shell main .field:focus {border-color:var(--ts-focus)}
 .teacher-shell main .field:user-invalid {border-color:var(--ts-danger);box-shadow:0 0 0 1px var(--ts-danger)}
+.teacher-shell main label.grid:has(>.field:required) {display:block}
+.teacher-shell main label.grid>.field:required {display:block}
 .teacher-shell main label:has(>.field:required)::before {content:"* ";color:var(--ts-danger);font-weight:bold}
 .teacher-shell main input[type=file]::file-selector-button {padding:5px 10px;background:var(--ts-soft);color:var(--primary);border-radius:var(--ts-round);margin-inline-end:8px}
 .teacher-shell main :is(button,summary) {min-height:var(--ts-target)}
