@@ -30,3 +30,26 @@ test("Google uses its registered HTTPS origin even behind a loopback proxy", () 
     process.env = previous;
   }
 });
+
+test("only the LiveSchool production project defaults to Google with the registered public origin", () => {
+  const previous = process.env;
+  try {
+    process.env = {
+      NODE_ENV: "production",
+      NEXT_PUBLIC_SUPABASE_URL: "https://ttldhvtrhsaiqxddcdwa.supabase.co/",
+      SUPABASE_SECRET_KEY: "x".repeat(40),
+      LIVESCHOOL_WEB_ORIGIN: "http://127.0.0.1:3000",
+    };
+    assert.equal(googleConfig().origin, "https://liveschool.awexen.com");
+    process.env.LIVESCHOOL_GOOGLE_AUTH_ENABLED = "false";
+    assert.equal(googleConfig(), null);
+    delete process.env.LIVESCHOOL_GOOGLE_AUTH_ENABLED;
+    process.env.NODE_ENV = "development";
+    assert.equal(googleConfig(), null);
+    process.env.NODE_ENV = "production";
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://test.supabase.co";
+    assert.equal(googleConfig(), null);
+  } finally {
+    process.env = previous;
+  }
+});
