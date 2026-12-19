@@ -3,6 +3,16 @@ import test from "node:test";
 import * as routeAccess from "../../src/features/auth/route-access.ts";
 const { routeAccessRedirect, sessionVerificationMode } = routeAccess;
 
+test("only exact private material endpoints use the signed-in file path", () => {
+  for (const path of ["/api/portal-file", "/api/lesson-material"]) {
+    for (const method of ["GET", "POST"]) assert.equal(routeAccess.isPrivateFileRequest(path, method), true);
+    assert.equal(routeAccess.isPrivateFileRequest(path, "DELETE"), false);
+    assert.equal(routeAccess.isPrivateFileRequest(path + "/other", "GET"), false);
+  }
+  for (const path of ["/api/meeting-sync", "/api/held-file", "/api/service-deadlines"])
+    assert.equal(routeAccess.isPrivateFileRequest(path, "POST"), false);
+});
+
 test("the owner dashboard requires an admin role (owner-free)", () => {
   assert.equal(sessionVerificationMode("/owner"), "roles");
   assert.equal(routeAccessRedirect("/owner", { authenticated: false, roles: [] }), "/login?next=%2Fowner");

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { applicationRole } from "@/features/auth/application-roles";
 import { conversationHref } from "@/features/messaging/conversation-link";
 import { liveDashboardPaths } from "@/features/auth/dashboard-roles";
-import { routeAccessRedirect, sessionVerificationMode, type SessionVerificationMode } from "@/features/auth/route-access";
+import { isPrivateFileRequest, routeAccessRedirect, sessionVerificationMode, type SessionVerificationMode } from "@/features/auth/route-access";
 import { redirectWithCookies } from "@/features/auth/proxy-response";
 import { readSupabaseEnvironment } from "@/config/environment";
 import { requestBodyLimit } from "@/config/request-body-limits";
@@ -358,6 +358,10 @@ export async function proxy(request: NextRequest) {
     );
     if (globalAuthorized && pathAuthorized) return continueRoutedRequest(request, pathname);
 
+    if (!globalAuthorized && globalLock && pathAuthorized && isPrivateFileRequest(pathname, request.method)) {
+      const account = await continueRequest(request, "user");
+      if (account.authenticated && !account.challenge) return account.response;
+    }
     if (!globalAuthorized && globalLock && portalPath.test(pathname)) {
       const access = await continueRequest(request, sessionVerificationMode(pathname));
       if (access.authenticated) {

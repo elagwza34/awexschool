@@ -4,6 +4,12 @@ const customerServiceRoute = /^\/customer-service(?:\/|$)/;
 const authRoute = /^\/(?:login|register)(?:\/|$)/;
 const adminRoles = new Set(["admin", "manager"]);
 
+// The route still verifies the account and object access on every request.
+export function isPrivateFileRequest(pathname: string, method: string) {
+  return (method === "GET" || method === "POST") &&
+    (pathname === "/api/portal-file" || pathname === "/api/lesson-material");
+}
+
 export type RouteAccess = {
   authenticated: boolean;
   roles: readonly string[];
