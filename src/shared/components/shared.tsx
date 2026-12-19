@@ -189,7 +189,7 @@ export function Brand({ inverse = false }: { inverse?: boolean }) {
       )}
     >
       <Image
-        src="/awex-school-transparent.png"
+        src="/awex-school-emerald.png"
         alt="AWEX School"
         width={2172}
         height={724}

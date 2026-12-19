@@ -29,7 +29,7 @@ export function TeacherShell({name, notifications, children, applicantSection}: 
   }, []);
   const menu = <nav aria-label="أقسام لوحة المدرس">
     <div className="ts-brand">
-      <Image src="/awex-school-transparent.png" alt="AWEX School" width={2172} height={724} className="h-auto w-14 lg:w-20" unoptimized/>
+      <Image src="/awex-school-emerald.png" alt="AWEX School" width={2172} height={724} className="h-auto w-14 lg:w-20" unoptimized/>
       <strong>لوحة المدرس</strong>
       <button aria-label="إغلاق القائمة" className="ms-auto lg:hidden" onClick={()=>panel.current?.close()}><X/></button>
     </div>
