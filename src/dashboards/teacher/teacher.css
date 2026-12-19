@@ -53,7 +53,7 @@ body:has(dialog.ts-rail[open]) {overflow:hidden}
 .ts-rail nav a[aria-current] {background:var(--primary);color:white;box-shadow:0 3px 9px #0a45351c}
 .ts-bar {position:sticky;top:0;z-index:25;background:var(--card);min-height:var(--ts-bar);border-bottom:1px solid var(--line);padding:9px var(--ts-gutter);font-size:var(--ts-heading)}
 .teacher-shell :is(.ts-brand,.ts-bar)>button {width:var(--ts-target);height:var(--ts-target);flex:none;border-radius:var(--ts-round);background:#eff6f3;padding:10px}
-.teacher-shell main.dashboard-width {width:100%;max-width:var(--ts-width);margin-inline:auto;padding:var(--ts-gutter);overflow-wrap:anywhere;min-width:0}
+.teacher-shell :is(main,.ts-page).dashboard-width {width:100%;max-width:var(--ts-width);margin-inline:0 auto;padding:var(--ts-gutter);overflow-wrap:anywhere;min-width:0}
 .teacher-shell :is(button,summary,select) {cursor:pointer}
 .teacher-shell summary {min-height:var(--ts-target);align-content:center;color:var(--ink)}
 .teacher-shell :disabled {cursor:not-allowed;opacity:.65}

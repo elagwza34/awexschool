@@ -852,6 +852,14 @@ test("confirmed roleless applicants reach the application even when profile RLS 
   await page.setViewportSize({width:1440,height:900});
   await header.getByRole("link",{name:"لوحة التحكم"}).click();
   await expect(page.getByRole("link", {name:/استكمال طلب التدريس/})).toBeVisible();
+  for (const width of [320,375,768,1024,1440,1920]) {
+    await page.setViewportSize({width,height:850});
+    const offset = await page.evaluate(() => {
+      const edge = (selector:string) => document.querySelector(selector)!.getBoundingClientRect().right;
+      return Math.abs(edge(".ts-bar > strong") - edge("main h1"));
+    });
+    expect(offset).toBeLessThan(1);
+  }
   const applicantBell = page.locator(".ts-bar summary");
   await applicantBell.click();
   await expect(page.locator(".ts-bar details a")).toHaveAttribute("href", "/teachers/apply");
@@ -1634,6 +1642,12 @@ test("all twelve teacher screens fit four widths and allow keyboard access",asyn
       }
       for(const width of [375,768,1024,1440]){
         await page.setViewportSize({width,height:900});
+        const offset = await page.evaluate(() => {
+          const main = document.querySelector("main.dashboard-width")!;
+          const start = main.getBoundingClientRect().right - parseFloat(getComputedStyle(main).paddingRight);
+          return Math.abs(document.querySelector(".ts-bar > strong")!.getBoundingClientRect().right - start);
+        });
+        expect.soft(offset, path!).toBeLessThan(1);
         await expect.soft.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth),{timeout:2000,message:path!}).toBeLessThanOrEqual(width);
         await page.keyboard.press("Tab");
         expect.soft(await page.evaluate(()=>document.activeElement!==document.body),path!).toBeTruthy();
