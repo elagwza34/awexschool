@@ -330,10 +330,17 @@ const fixtures = createServer((request, response) => {
       const record={details:{grades:[]},email:"fixture@example.test",created_at:"2026-12-19T15:00:00Z"};
       responses[path]=[
         {...record,id:attemptId,full_name:"طلب تجريبي",status:"pending"},
-        {...record,id:examId,full_name:"طلب مقبول",status:"accepted"}
-      ].filter(row=>!searchParams.has("status")||searchParams.get("status")==="eq."+row.status);
+        {...record,id:examId,full_name:"طلب مقبول",status:"accepted"},
+        {...record,id:secondCourse,full_name:"طلب بمستندات",status:"accepted"}
+      ].filter(row=>(!searchParams.has("status")||searchParams.get("status")?.includes(row.status))&&
+        (!searchParams.has("id")||searchParams.get("id")?.includes(row.id)));
     }
-    if(path==="/rest/v1/teacher_intake_records")responses[path]=[{reference:examId,kind:"application",details:{additional:[]}}];
+    if(path==="/rest/v1/teacher_intake_records")responses[path]=[
+      {reference:examId,kind:"application",details:{additional:[]}},
+      {reference:secondCourse,kind:"application",details:{additional:[]}},
+      {reference:secondCourse,kind:"review",details:{interview:"مقبول"}},
+      {reference:secondCourse,kind:"identity",created_at:"2026-12-19T16:00:00Z",details:{formVersion:"2",name:"اسم مدرس تجريبي كامل",card:"yes",degree:"yes"}}
+    ];
   }
   if(!portal&&!googleFixture&&path==="/rest/v1/teacher_applications") responses[path]=[];
   if(googleFixture&&path==="/rest/v1/teacher_applications"){
@@ -1831,7 +1838,9 @@ test("admin overview uses scoped totals, Cairo days, RTL tabs and the review que
     expect(Date.parse(reportWindow!.p_until) - Date.parse(today)).toBe(86400000);
     expect(Date.parse(reportWindow!.p_until) - Date.parse(reportWindow!.p_from)).toBe(7 * 86400000);
     await expect(page.locator("dt").filter({hasText:"الحصص القادمة"}).locator("..")).toContainText("٦");
-    await expect(page.getByRole("region",{name:"المؤشرات الرئيسية"})).toContainText("١٦");
+    // Sixteen other requests, one initial application and one submitted identity.
+    await expect(page.getByRole("region",{name:"المؤشرات الرئيسية"})).toContainText("١٨");
+    await expect(page.locator('#pending-title').locator("../..").getByRole("link",{name:/اعتماد المعلمين/})).toContainText("٢");
     await expect(page.locator("main").getByText("التنبيهات غير المقروءة")).toHaveCount(0);
     await expect(page.locator('summary[aria-label^="الإشعارات"]')).toHaveCount(1);
     await expect(page.locator('summary[aria-label^="الإشعارات"]')).toHaveAttribute("aria-label", /17/);
@@ -2143,6 +2152,11 @@ test("admin retains teacher accounts and reviews applications inside user manage
     await expect(page.getByRole("button",{name:"إتاحة الاتفاقية وطلب المستندات"})).toBeVisible();
     await expect(page.getByRole("button",{name:"قبول مبدئي"})).toHaveCount(0);
     await expect(page.getByRole("link",{name:"استكمال إنشاء حساب المدرس"})).toHaveCount(0);
+    await page.getByRole("link",{name:"قيد المراجعة",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"طلب مقبول",exact:true})).toHaveCount(0);
+    await expect(page.getByText("المستندات قيد المراجعة",{exact:true})).toBeVisible();
+    await expect(page.getByRole("button",{name:"اعتماد التوثيق"})).toBeVisible();
+    await expect(page.getByRole("button",{name:"قبول مبدئي"})).toHaveCount(1);
     await page.getByRole("link",{name:"تعديلات الملف والتخصصات"}).click();
     await expect(page.getByText("طلبات التخصص",{exact:true})).toBeVisible();
     await page.goto("/admin/attendance?tab=rules");

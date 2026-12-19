@@ -1,4 +1,5 @@
 import {IntakeSummary} from "@/features/teachers/intake-panels";
+import { pendingApplications } from "@/features/teachers/pending-applications";
 import Link from "next/link";
 import { TeacherApplicationTime } from "@/features/teachers/teacher-application-time";
 import { redirect } from "next/navigation";
@@ -18,7 +19,11 @@ export async function TeacherApplications({ searchParams }: { searchParams: Prom
   const url = "/admin/people?tab=teacher&view=applications&filter=";
   const query = client.from("teacher_applications").select("id, full_name, email, subject_id, details, status, teacher_user_id, created_at")
     .order("created_at", { ascending: false }).order("id").range(start, start + 25);
-  const { data: rows, error } = await (focus ? query.eq("id", selected) : state === "all" ? query : query.eq("status", state));
+  const pending = !focus && state === "pending" ? await pendingApplications(client) : null;
+  const pageIds = pending?.ids.slice(start, start + 25);
+  const { data: rows, error } = pageIds
+    ? pageIds.length ? await query.in("id", pageIds).range(0, 24) : {data: [], error: pending?.error}
+    : await (focus ? query.eq("id", selected) : state === "all" ? query : query.eq("status", state));
   const data = rows?.slice(0, 25);
   const [records,subjects,grades]=await Promise.all([
     data?.length?client.from("teacher_intake_records").select("kind,reference,details,created_at").in("reference",data.map(a=>a.id)).in("kind",["application","identity","verified","review"]):null,
@@ -40,7 +45,8 @@ export async function TeacherApplications({ searchParams }: { searchParams: Prom
             <h3 className="font-bold">{application.full_name}</h3>
             <span className="rounded-full bg-secondary px-3 py-1 text-sm">{application.status === "pending" ? "قيد المراجعة" :
               application.status === "rejected" ? "مرفوض" : application.teacher_user_id ? "تم إنشاء الحساب" :
-              records?.data?.some(row=>row.reference===application.id && row.kind==="verified") ? "تم التوثيق" : "قبول مبدئي"}</span>
+              records?.data?.some(row=>row.reference===application.id && row.kind==="verified") ? "تم التوثيق" :
+              records?.data?.some(row=>row.reference===application.id && row.kind==="identity") ? "المستندات قيد المراجعة" : "قبول مبدئي"}</span>
           </div>
           <TeacherApplicationTime createdAt={application.created_at} />
           <p className="text-sm"><bdi>{application.email}</bdi> · <bdi>{application.details?.phone}</bdi></p>
@@ -60,7 +66,7 @@ export async function TeacherApplications({ searchParams }: { searchParams: Prom
         </article>) : !error && <p className="text-muted-foreground">{state === "pending" ? "مفيش طلبات تقديم قيد المراجعة." : "مفيش طلبات تقديم حتى الآن."}</p>}
         <div className="flex gap-4 text-primary">
           {current > 1 && <Link href={url + state + "&page=" + (current - 1)}>السابق</Link>}
-          {rows && rows.length > 25 && <Link href={url + state + "&page=" + (current + 1)}>التالي</Link>}
+          {(pending ? pending.ids.length > start + 25 : rows && rows.length > 25) && <Link href={url + state + "&page=" + (current + 1)}>التالي</Link>}
         </div>
       </section>
   );

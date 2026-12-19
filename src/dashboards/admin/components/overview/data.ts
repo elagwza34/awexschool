@@ -1,4 +1,5 @@
 import "server-only";
+import { pendingApplications } from "@/features/teachers/pending-applications";
 
 import { reviewableGroupRequests } from "@/features/enrollments/live-group-seats";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -415,7 +416,7 @@ export async function loadAdminOverview(input: {
       .eq("role_code", "teacher").eq("profiles.status", "active").then(result => result.error ? null : result.count),
     count(owner, "account_roles", { role_code: "admin" }),
     count(owner, "course_enrollments", { status: "pending" }),
-    count(owner, "teacher_applications", { status: "pending" }),
+    pendingApplications(owner).then(result => result.count),
     reviewableGroupRequests(owner).then(result => result.error ? null : result.count),
     count(owner, "remedial_join_requests", { status: "pending" }),
     count(owner, "courses"),

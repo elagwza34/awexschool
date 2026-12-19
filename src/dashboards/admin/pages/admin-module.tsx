@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { pendingApplications } from "@/features/teachers/pending-applications";
 import { TeacherApplications } from "./teacher-applications";
 import { TeacherAccounts } from "./teacher-accounts";
 import { ProfileReviewQueue } from "@/features/teachers/profile-review";
@@ -101,7 +102,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     title = "الطلبات والموافقات";
     const [dues, teacherApps, enrollments, groupRequests, remedialMembers, review] = await Promise.all([
       privileged?.from("teacher_earnings").select("amount_minor", { count: "exact" }).is("paid_at", null),
-      privileged?.from("teacher_applications").select("*", { head: true, count: "exact" }).eq("status", "pending"),
+      privileged ? pendingApplications(privileged) : null,
       privileged?.from("course_enrollments").select("*", { head: true, count: "exact" }).eq("status", "pending"),
       privileged ? reviewableGroupRequests(privileged) : null,
       privileged?.from("remedial_join_requests").select("*", { head: true, count: "exact" }).eq("status", "pending"),

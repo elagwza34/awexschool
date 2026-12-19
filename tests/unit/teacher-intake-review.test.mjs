@@ -17,7 +17,7 @@ const {recordIntake,readIntakeEvidence}=await import("../../src/features/teacher
 const id="11111111-1111-4111-8111-111111111111";
 test("identity is gated by acceptance, linked account and agreement version; admin downloads require audit",async()=>{
   const rows=[{actor:"teacher",kind:"application"}],audit=[];
-  let status="pending",auditFails=false;
+  let status="pending",auditFails=false,writeFails=false;
   globalThis.intakeMock={from(table){
     const filters={};
     const data=()=>rows.filter(r=>Object.entries(filters).every(([k,v])=>r[k]===v));
@@ -25,6 +25,7 @@ test("identity is gated by acceptance, linked account and agreement version; adm
       get data(){return data();},
       maybeSingle(){return {data:table==="teacher_applications"?{status}:data()[0]};},
       insert(row){
+        if(writeFails)return {error:true};
         if(table==="teacher_intake_access"){if(auditFails)return {error:true};audit.push(row);}
         else rows.push({...row,created_at:"version"});
         return {error:null};
@@ -44,7 +45,14 @@ test("identity is gated by acceptance, linked account and agreement version; adm
   form.set("version","version");
   form.delete("national");
   form.set("official","user@example.test");await recordIntake("",form);assert.equal(rows.length,2);
-  form.set("official","one two three four");await recordIntake("",form);assert.equal(rows.length,3);
+  form.set("official","one two three four");
+  writeFails=true;
+  assert.match(await recordIntake("",form),/تعذّر تأكيد حفظ المستندات/);
+  assert.equal(rows.length,2);
+  writeFails=false;
+  assert.equal(await recordIntake("",form),"تم الحفظ.");
+  assert.equal(await recordIntake("",form),"تم الحفظ.");
+  assert.equal(rows.length,3);
   assert.equal(rows.at(-1).details.name,"one two three four");
   assert.deepEqual(Object.keys(rows.at(-1).files).sort(),["card","degree"]);
   assert.equal(await readIntakeEvidence("identity",id,"card"),null);

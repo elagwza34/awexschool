@@ -21,7 +21,7 @@ export async function IdentityRequests(){
     const subject=Array.isArray(app.subjects)?app.subjects[0]:app.subjects;
     return <section key={app.id} className="soft-card my-4 grid min-w-0 gap-3 p-4">
       <h2 className="text-lg font-bold">القبول المبدئي · {subject?.name}</h2>
-      {data?.some(r=>r.kind==="identity")?<p>{data.some(r=>r.kind==="verified")?"تم التوثيق. في انتظار تفعيل الحساب.":"المستندات قيد المراجعة."}</p>:
+      {data?.some(r=>r.kind==="identity")?<p role="status">{data.some(r=>r.kind==="verified")?"تم التوثيق. في انتظار تفعيل الحساب.":"تم استلام مستنداتك. في انتظار القبول النهائي من الإدارة."}</p>:
       !review?<p>في انتظار إتاحة اتفاقية التعاون من الإدارة.</p>:
       <IntakeForm id={app.id} kind="identity" label="إرسال المستندات للمراجعة">
         <label>الاسم الرباعي الرسمي<input className="field" name="official" autoComplete="off" maxLength={160} required/></label>

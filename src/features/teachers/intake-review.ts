@@ -19,16 +19,22 @@ export async function recordIntake(_:string,form:FormData){
   if(app.error||app.data?.status!=="accepted"||app.data.teacher_user_id)return invalid;
   const records=await owner.from("teacher_intake_records").select("actor,kind,created_at").eq("reference",reference);
   const source=records.data?.find(r=>r.kind==="application");
-  if(!source||records.data?.some(r=>r.kind===kind))return invalid;
+  if(records.error||!source)return invalid;
+  const existing=records.data?.find(r=>r.kind===kind);
+  if(existing){
+    if(kind!=="identity"||existing.actor!==actor||actor!==source.actor)return invalid;
+    revalidatePath("/account/teacher");
+    return "تم الحفظ.";
+  }
   let details:Record<string,string>;
   let files={};
   if(kind==="identity"){
     const review=records.data?.find(r=>r.kind==="review");
     if(actor!==source.actor||!review||review.created_at!==read("version")||read("agree")!=="yes")return invalid;
     const name=read("official");
-    if(name.split(/\s+/).length<4||name.length>160||name.includes("@"))return invalid;
+    if(name.split(/\s+/).length<4||name.length>160||name.includes("@"))return "اكتب الاسم الرباعي الرسمي كاملًا كما في بطاقة الهوية.";
     const docs=await intakeFiles(form,["card","degree","experienceProof","training"]);
-    if(!docs?.card||!docs.degree)return "ارفع البطاقة والمؤهل بصيغة PDF أو صورة واضحة ضمن الحجم المسموح.";
+    if(!docs?.card||!docs.degree)return "تعذّر قراءة المرفقات. راجع البطاقة والمؤهل وأي ملفات إضافية. الصيغ المقبولة PDF أو JPEG أو PNG، بإجمالي ٥ ميجابايت.";
     files=docs;
     details={name,formVersion:"2",acceptedVersion:review.created_at,...Object.fromEntries(Object.keys(docs).map(key=>[key,"yes"]))};
   }else if(kind==="review"){
@@ -41,8 +47,12 @@ export async function recordIntake(_:string,form:FormData){
     details={start:read("start")};
   }
   const result=await owner.from("teacher_intake_records").insert({kind,actor,reference,details,files});
-  if(result.error)return "لم يتم الحفظ. حدّث الصفحة وراجع حالة الطلب.";
-  for(const path of ["/account","/teachers/apply","/account/teacher","/admin/people"])revalidatePath(path);
+  if(kind==="identity"){
+    const saved=await owner.from("teacher_intake_records").select("actor").eq("reference",reference)
+      .eq("kind","identity").maybeSingle();
+    if(saved.error||saved.data?.actor!==actor)return "تعذّر تأكيد حفظ المستندات. حدّث الصفحة ثم أعد المحاولة إذا ظهر النموذج.";
+  }else if(result.error)return "لم يتم الحفظ. حدّث الصفحة وراجع حالة الطلب.";
+  for(const path of ["/account","/teachers/apply","/account/teacher","/admin/people","/admin","/admin/approvals"])revalidatePath(path);
   return "تم الحفظ.";
 }
 
