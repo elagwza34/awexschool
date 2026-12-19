@@ -5,8 +5,8 @@ export function assignmentSelection(value: unknown) {
 }
 
 export function assignmentNoticeHref(role: string, source: string | null) {
-  if (role === "teacher") return "/teacher";
   const path = `/${role}/assignments`;
   const assignment = assignmentSelection(source);
+  if (role === "teacher") return assignment ? `${path}?task=${assignment}` : path;
   return assignment ? `${path}?assignment=${assignment}` : path;
 }

@@ -852,6 +852,11 @@ test("confirmed roleless applicants reach the application even when profile RLS 
   await page.setViewportSize({width:1440,height:900});
   await header.getByRole("link",{name:"لوحة التحكم"}).click();
   await expect(page.getByRole("link", {name:/استكمال طلب التدريس/})).toBeVisible();
+  const applicantBell = page.locator(".ts-bar summary");
+  await applicantBell.click();
+  await expect(page.locator(".ts-bar details a")).toHaveAttribute("href", "/teachers/apply");
+  await page.locator(".ts-bar strong").first().click();
+  await expect(page.locator(".ts-bar details")).not.toHaveAttribute("open", "");
   const logout = page.getByRole("button", {name:"تسجيل الخروج"});
   await expect(logout).toHaveCount(0);
   await page.goto("/account/teacher?section=account");
@@ -1638,6 +1643,50 @@ test("all twelve teacher screens fit four widths and allow keyboard access",asyn
       }
     }
   }finally{teachingFixture=false;portal=undefined;}
+});
+
+test("teacher bell opens scoped destinations and dismisses outside the menu", async ({page,baseURL}) => {
+  portal = {role:"teacher",active:true};
+  teachingFixture = true;
+  try {
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    const source="11111111-1111-4111-8111-111111111111";
+    const events=["assignment_submitted","support_reply","message","announcement","finance_teacher_payout"];
+    const notices=events.map((event_type,index)=>({
+      event_type,id:source.slice(0,-1)+index,source_id:source,thread_id:index===2?source:null,
+      detail:"Fixture "+index,created_at:"2026-12-18T12:00:00Z",read_at:null
+    }));
+    await page.route("**/rest/v1/in_app_notifications**",route=>route.fulfill({
+      json:notices,headers:{"content-range":"0-4/5","access-control-expose-headers":"content-range"}
+    }));
+    await page.goto("/teacher");
+    const bar=page.locator(".ts-bar");
+    await expect(bar.locator("strong").first()).toHaveText("لوحة المدرس");
+    const bell=bar.locator("summary");
+    await expect(bell).toHaveAttribute("aria-label",/5/);
+    for(const width of [1440,375]){
+      await page.setViewportSize({width,height:850});
+      await bell.click();
+      const links=bar.locator("details li a");
+      await expect(links).toHaveCount(5);
+      const targets=["/teacher/assignments?task="+source,"/teacher/help?ticket="+source,
+        "/teacher/inbox?thread="+source,"/notifications?notice="+notices[3].id,"/teacher/finance"];
+      for(const [i,target] of targets.entries()) await expect(links.nth(i)).toHaveAttribute("href",target);
+      await page.mouse.click(10,820);
+      await expect(links.first()).toBeHidden();
+    }
+    await bell.click();
+    await page.keyboard.press("Escape");
+    await expect(bar.locator("details section")).toBeHidden();
+    await bell.click();
+    await bar.getByText("Fixture 4").click();
+    await expect(page).toHaveURL(/\/teacher\/finance$/);
+    await expect(bar.locator("details section")).toBeHidden();
+    await page.getByRole("button",{name:"فتح القائمة"}).click();
+    await page.locator("dialog .ts-brand a").click();
+    await expect(page).toHaveURL(baseURL+"/");
+  } finally {teachingFixture=false;portal=undefined;}
 });
 
 test("teacher RTL dashboard V2 across four widths with accessible navigation", async ({page,baseURL}) => {

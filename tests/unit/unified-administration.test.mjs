@@ -63,7 +63,7 @@ test("student navigation uses separate conversations and reports without a finan
 
 test("the header notification badge uses the inbox count and preserves scoped read actions", () => {
   const notifications = source("src/features/messaging/notifications.tsx");
-  assert.match(notifications, /unread > 0.*unread > 99 \? "99\+" : unread/);
+  assert.match(source("src/features/messaging/notification-menu.tsx"), /unread > 0.*unread > 99 \? "99\+" : unread/);
   assert.match(notifications, /from\("in_app_notifications"\)/);
   assert.match(notifications, /rpc\("mark_notifications_read"/);
   assert.match(notifications, /inbox\?\.revision/);

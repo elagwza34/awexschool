@@ -8,6 +8,7 @@ import {ApplicantDashboard} from "@/features/teachers/applicant-dashboard";
 import {IdentityRequests} from "@/features/teachers/intake-panels";
 import {TeacherApplicationTime} from "@/features/teachers/teacher-application-time";
 import {TeacherShell} from "../teacher-shell";
+import {NotificationMenu} from "@/features/messaging/notification-menu";
 
 const states={
   pending:{title:"موافقة الإدارة قيد الانتظار",description:"استلمنا طلبك. هتظهر نتيجة المراجعة هنا بمجرد صدور قرار الإدارة.",Icon:Clock3},
@@ -23,7 +24,13 @@ export default async function ApplicantPage({searchParams}:{searchParams:Promise
   const {section}=await searchParams;
   const active=teacherNavigation.find(item=>item.id===section)??teacherNavigation[0];
   if(current.state==="active")redirect(active.href);
-  if(current.state==="empty")return <TeacherShell name="مدرس" applicantSection={active.id} notifications={null}>
+  if(current.state==="empty")return <TeacherShell name="مدرس" applicantSection={active.id} notifications={
+    <NotificationMenu>
+      <Link href="/teachers/apply" className="block rounded-lg p-2 hover:bg-secondary">
+        <strong>تم تأكيد بريدك الإلكتروني</strong>
+        <span className="block text-primary underline">استكمال طلب التدريس</span>
+      </Link>
+    </NotificationMenu>}>
     {active.id==="overview"||active.id==="account"?<ApplicantDashboard showSignOut={active.id==="account"}/>:
       <main id="main-content" tabIndex={-1} className="dashboard-width space-y-4">
         <h1 className="text-2xl font-bold">{active.label}</h1>
@@ -37,12 +44,18 @@ export default async function ApplicantPage({searchParams}:{searchParams:Promise
   </main>;
   const {title,description,Icon}=states[current.status];
   const overview=active.id==="overview";
-  return <TeacherShell name={current.name} applicantSection={active.id} notifications={null}>
+  return <TeacherShell name={current.name} applicantSection={active.id} notifications={
+    <NotificationMenu>
+      <Link href="/account/teacher#application-status" className="block rounded-lg p-2 hover:bg-secondary">
+        <strong className="text-primary underline">{title}</strong>
+        <span className="block">{description}</span>
+      </Link>
+    </NotificationMenu>}>
     <main id="main-content" tabIndex={-1} className="dashboard-width space-y-5">
       <h1 className="text-2xl font-bold">{overview?"أهلًا، "+current.name:active.label}</h1>
       {overview?<section className={"flex items-start gap-3 rounded-2xl border p-5 "+(current.status==="pending"?"border-amber-200 bg-amber-50 text-amber-950":current.status==="accepted"?"border-emerald-200 bg-emerald-50 text-emerald-950":"border-red-200 bg-red-50 text-red-950")}>
         <Icon aria-hidden className="shrink-0"/>
-        <div className="space-y-2"><h2 className="text-lg font-bold">{title}</h2><p>{description}</p>
+        <div id="application-status" className="scroll-mt-24 space-y-2"><h2 className="text-lg font-bold">{title}</h2><p>{description}</p>
           {current.status==="rejected"&&<Link href="/teachers/apply" className="inline-block py-3 underline">تقديم طلب جديد</Link>}
         </div>
       </section>:null}

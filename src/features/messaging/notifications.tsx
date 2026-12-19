@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { examDestination } from "@/features/exams/access";
 import Link from "next/link";
-import { Bell } from "lucide-react";
+import { NotificationMenu } from "./notification-menu";
 import { dashboardFor } from "@/features/auth/dashboard-roles";
 import { createClient } from "@/lib/supabase/browser";
-import { conversationHref } from "./conversation-link";
+import { conversationHref, conversationSelection } from "./conversation-link";
 import { assignmentNoticeHref } from "@/features/assignments/assignment-selection";
 import { useInbox } from "./inbox-provider";
 
 type Notice = { id: string; event_type: string; source_id: string | null; thread_id: string | null; detail: string | null; created_at: string; read_at: string | null };
 const labels: Record<string, string> = {
+  course_decision: "قرار مراجعة المقرر",
   message: "رسالة جديدة", announcement: "إعلان إداري", enrollment_active: "تم قبول التسجيل",
   enrollment_declined: "لم يُقبل التسجيل", assignment_new: "واجب جديد", assignment_submitted: "تم تسليم واجب",
   exam_published: "اختبار جديد", exam_reminder: "اختبار قريب", exam_rescheduled: "تغيير موعد الاختبار",
@@ -36,6 +37,21 @@ const labels: Record<string, string> = {
   schedule_request:"طلب جديد بخصوص موعد حصة",schedule_reply:"رد الإدارة على طلب الجدول",schedule_cancelled:"ألغيت حصة مجدولة",
 };
 function destination(notice: Notice, roles: string[]) {
+  const detail = "/notifications?notice=" + encodeURIComponent(notice.id);
+  if (notice.event_type === "announcement") return detail;
+  if (roles.length === 1 && roles[0] === "teacher") {
+    const {thread,ticket}=conversationSelection({thread:notice.thread_id,ticket:notice.event_type==="support_reply"?notice.source_id:null});
+    if (ticket) return "/teacher/help?ticket="+ticket;
+    if (thread) return "/teacher/inbox?thread="+thread;
+    if (notice.event_type==="support_reply") return "/teacher/help";
+    if (notice.event_type==="message") return "/teacher/inbox";
+    if (notice.event_type==="schedule_cancelled") return "/teacher/sessions";
+    if (notice.event_type==="academic_update") return "/teacher/progress";
+    if (notice.event_type==="operation_excuse") return "/teacher/attendance";
+    if (notice.event_type==="teacher_application") return "/account?portal=teacher";
+    if (notice.event_type.startsWith("assignment_")) return assignmentNoticeHref("teacher",notice.source_id);
+    if (notice.event_type.startsWith("remedial_")) return "/teacher/remedial-classes";
+  }
   if(notice.event_type==="operation_parent_review"&&roles.includes("parent"))return "/parent/progress?student="+encodeURIComponent(notice.source_id??"");
   if(notice.event_type==="exam_review_requested") return "/exam-management?tab=exams&version="+encodeURIComponent(notice.source_id??"");
   if(["teacher_specialization","destination_review","production_review"].includes(notice.event_type))return "/account?portal=teacher";
@@ -54,7 +70,7 @@ function destination(notice: Notice, roles: string[]) {
   if (roles.includes("teacher")) {
     if (notice.event_type === "course_decision") return "/teacher/courses";
     if (notice.event_type === "remedial_teacher") return "/teacher/remedial-classes";
-    if (notice.event_type === "assignment_submitted") return "/teacher/assignments";
+    if (notice.event_type === "assignment_submitted") return assignmentNoticeHref("teacher",notice.source_id);
     if (notice.event_type.startsWith("finance_teacher_")) return "/teacher/finance";
     if (roles.length === 1 && !notice.thread_id) {
       if (notice.event_type.startsWith("session_")) return "/teacher/sessions";
@@ -66,8 +82,7 @@ function destination(notice: Notice, roles: string[]) {
   if (notice.event_type === "support_reply" && notice.source_id) return conversationHref({ ticket: notice.source_id });
   if (notice.event_type === "teacher_application") return roles.includes("admin") ? "/admin/teacher-applications" : "/account/teacher";
   if (notice.event_type.startsWith("finance_")) return dashboardFor(roles) === "/student" ? "/account#payments" : "/finance";
-  if (notice.event_type.startsWith("exam_")) return examDestination(roles);
-  if (notice.event_type === "announcement") return null;
+  if (notice.event_type.startsWith("exam_")) return examDestination(roles) ?? detail;
   const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));
   if (academicRole && notice.event_type.startsWith("remedial_") && notice.source_id) {
     return `/${academicRole}/remedial-classes?class=${encodeURIComponent(notice.source_id)}`;
@@ -84,7 +99,7 @@ function destination(notice: Notice, roles: string[]) {
       ? `${route}?session=${encodeURIComponent(source)}` : route;
   }
   if (academicRole && notice.event_type.startsWith("enrollment_")) return `/${academicRole}/courses`;
-  return "/account";
+  return detail;
 }
 
 export function Notifications() {
@@ -147,17 +162,11 @@ function AccountBell() {
       <ul className="divide-y">{notices.map((notice) => {
         const href = destination(notice, inbox.roles);
         return <li key={notice.id} className="space-y-1 py-3">
-          {href ? (
-            <Link className="block min-h-11 break-words text-primary underline" href={href}>
-              {labels[notice.event_type] ?? "إشعار"}{notice.read_at ? "" : " •"}
-            </Link>
-          ) : (
-            <p className="block min-h-11 break-words font-semibold">
-              {labels[notice.event_type] ?? "إشعار"}{notice.read_at ? "" : " •"}
-            </p>
-          )}
-          {notice.detail && <p className="whitespace-pre-wrap break-words">{notice.detail}</p>}
-          <time className="block text-xs" dateTime={notice.created_at}>{new Date(notice.created_at).toLocaleString("ar-EG")}</time>
+          <Link className="block min-h-11 space-y-1 break-words rounded-lg p-2 hover:bg-secondary" href={href} prefetch={false}>
+            <span className="block font-bold text-primary underline">{labels[notice.event_type] ?? "إشعار"}{notice.read_at ? "" : " •"}</span>
+            {notice.detail && <span className="block whitespace-pre-wrap break-words">{notice.detail}</span>}
+            <time className="block text-xs" dateTime={notice.created_at}>{new Date(notice.created_at).toLocaleString("ar-EG")}</time>
+          </Link>
           {!notice.read_at && <button type="button" className="min-h-11 text-primary underline" disabled={pending}
             onClick={() => void markAsRead(notice.id)}>تحديد كمقروء</button>}
         </li>;
@@ -166,18 +175,5 @@ function AccountBell() {
     {notices?.length === limit && <button type="button" className="min-h-11 text-primary underline" onClick={() => setLimit((value) => value + 25)}>إشعارات أقدم</button>}
   </div>;
 
-  return <details className="relative shrink-0" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}
-    onKeyDown={(event) => {
-      if (event.key !== "Escape" || !expanded) return;
-      event.stopPropagation();
-      setExpanded(false);
-      event.currentTarget.querySelector("summary")?.focus();
-    }}>
-    <summary aria-label={unread ? `الإشعارات، غير مقروءة: ${unread}` : "الإشعارات"}
-      className="relative grid size-11 cursor-pointer list-none place-items-center rounded-lg hover:bg-secondary focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
-      <Bell size={21} aria-hidden="true" />
-      {unread !== null && unread > 0 && <span aria-hidden="true" className="absolute end-0 top-0 rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">{unread > 99 ? "99+" : unread}</span>}
-    </summary>
-    <section className="absolute end-0 z-30 max-h-[min(65dvh,32rem)] w-[min(85vw,22rem)] overflow-y-auto rounded-lg border bg-white p-4 shadow-lg max-sm:fixed max-sm:inset-x-3 max-sm:w-auto">{content}</section>
-  </details>;
+  return <NotificationMenu unread={unread} onExpand={setExpanded}>{content}</NotificationMenu>;
 }

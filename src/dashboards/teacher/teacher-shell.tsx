@@ -27,12 +27,14 @@ export function TeacherShell({name, notifications, children, applicantSection}: 
     desktop.addEventListener("change",close);
     return () => desktop.removeEventListener("change",close);
   }, []);
-  const menu = <nav aria-label="أقسام لوحة المدرس">
+  const menu = <>
     <div className="ts-brand">
-      <Image src="/awex-school-emerald.png" alt="AWEX School" width={2172} height={724} className="h-auto w-14 lg:w-20" unoptimized/>
-      <strong>لوحة المدرس</strong>
+      <Link href="/" aria-label="AWEX School، الصفحة الرئيسية" className="flex min-h-11 items-center" onClick={()=>panel.current?.close()}>
+        <Image src="/awex-school-emerald.png" alt="AWEX School" width={2172} height={724} className="h-auto w-36" unoptimized/>
+      </Link>
       <button aria-label="إغلاق القائمة" className="ms-auto lg:hidden" onClick={()=>panel.current?.close()}><X/></button>
     </div>
+    <nav aria-label="أقسام لوحة المدرس">
     {["المساحة الأكاديمية","عمليات التدريس","التواصل والخدمات"].map((title,i)=>
       <section key={title}>
         <h2>{title}</h2>
@@ -42,7 +44,8 @@ export function TeacherShell({name, notifications, children, applicantSection}: 
             onClick={()=>panel.current?.close()}><Icon size={20} aria-hidden/>{item.label}</Link>;
         })}
       </section>)}
-  </nav>;
+    </nav>
+  </>;
   return <div className="teacher-shell" dir="rtl">
     <aside className="ts-rail hidden lg:block print:hidden">{menu}</aside>
     <dialog className="ts-rail" aria-label="قائمة المدرس" ref={panel}
@@ -52,7 +55,7 @@ export function TeacherShell({name, notifications, children, applicantSection}: 
     <div className="min-w-0 flex-1">
       <header className="ts-bar print:hidden">
         <button aria-label="فتح القائمة" aria-haspopup="dialog" className="lg:hidden" onClick={()=>{panel.current?.showModal();panel.current?.querySelector("[aria-current]")?.scrollIntoView({block:"nearest"});}}><Menu/></button>
-        <strong className="me-auto">{active?.label}</strong>
+        <strong className="me-auto">لوحة المدرس</strong>
         {notifications}
         <Link href={applicantSection?"/account/teacher?section=account":"/account?portal=teacher"} className="flex items-center gap-2 sm:border-s sm:ps-4">
           <span className="sr-only">حسابي، </span>
