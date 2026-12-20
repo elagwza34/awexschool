@@ -9,11 +9,17 @@ import { Courses, Sessions } from "./study";
 export default async function StudentOverview() {
   const context = await studentContext();
   const now = new Date();
-  const [courses,sessions,tasks,attendance] = await Promise.all([
-    studentCourses(context),studentSchedule(context,now),upcomingAssignments(),
+  const [courses,sessions,tasks,orders,attendance] = await Promise.all([
+    studentCourses(context),studentSchedule(context,now),upcomingAssignments(),context.db?.rpc("finance_my_orders"),
     context.db?.from("session_attendance").select("status,class_sessions!inner(status)").eq("student_id",context.id)
       .eq("class_sessions.status","completed").order("marked_at",{ascending:false}).limit(100)
   ]);
+  const purchases:{id:string;title:string;subscription_state:string;payment_state:string}[]|null=
+    !orders?.error&&Array.isArray(orders?.data)?orders.data:null;
+  const labels:Record<string,string>={
+    pending_payment:"بانتظار الدفع", pending_academic_approval:"بانتظار الاعتماد الأكاديمي",
+    scheduled:"يبدأ لاحقًا",active:"نشط",expired:"منتهٍ",suspended:"معلّق",cancelled:"ملغى",refunded:"مسترد"
+  };
   const today=cairoSessionInput(now).slice(0,10);
   const stats=[
     ["مقررات نشطة",courses?.length,"/student/courses"],
@@ -31,6 +37,15 @@ export default async function StudentOverview() {
         </Link>)}
       </div>
     </section>
+    {!purchases?<p role="alert">تعذرت قراءة حالة الاشتراكات.</p>:purchases.length?
+      <section className="soft-card grid gap-3 p-4">
+        <h2 className="font-bold">حالة طلباتي</h2>
+        {purchases.slice(0,5).map(o=><Link key={o.id} className="flex min-h-11 flex-wrap items-center justify-between gap-2 underline"
+          href={"/account?portal=student#order-"+o.id}>{o.title}
+          <span>{o.subscription_state==="pending_payment"&&["pending","under_review"].includes(o.payment_state)?"الدفع قيد المراجعة":
+          o.subscription_state==="pending_payment"&&o.payment_state==="rejected"?"إثبات الدفع مرفوض":
+          labels[o.subscription_state]??"تفاصيل الطلب"}</span></Link>)}
+      </section>:courses?.length===0?<Link className="soft-card block p-4 underline" href="/student/subscriptions">ابدأ باختيار مواد الترم</Link>:null}
     <h2 className="flex items-center justify-between text-xl font-bold">أقرب الحصص<Link className="py-3 text-sm text-primary underline" href="/student/schedule">الجدول كاملًا</Link></h2>
     <Sessions rows={next} now={now.getTime()}/>
     <h2 className="text-xl font-bold">واجبات مطلوبة</h2>

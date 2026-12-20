@@ -490,7 +490,7 @@ const fixtures = createServer((request, response) => {
         { id: examId, course_title: "Math", status: "approved", amount_minor: "12000", payout_minor: null },
         { id: attemptId, course_title: "Art", status: "pending", amount_minor: "1500", payout_minor: null },
       ],
-      term_catalog: [], session_recordings: [],
+      term_catalog: [], student_term_holds: [], session_recordings: [],
       student_my_groups_v2: calendarStart!==undefined ? [attemptId,examId].map(group_id=>({group_id,group_name:"مجموعة 1",enrolled_at:"2020-01-01T00:00:00Z"})) : [],
       read_lesson_progress: family.map(({ student_id, profiles }, i) => ({
         student_id, student_name: profiles.display_name, course_title: "Progress " + (i + 1),
@@ -576,8 +576,8 @@ const fixtures = createServer((request, response) => {
       }
       if (bookingFixture && args.p_kind === "single" && args.p_package === attemptId &&
           args.p_offers?.length === 1 && args.p_offers[0] === examId) {
-        if (action === "quote_term") responses[action] = {
-          lines: [{ offer: examId, amount: "6000", r: 1, n: 2 }], total: "6000"
+        if (action === "student_term_quote") responses[action] = {request:attemptId, minutes:15,until:"2030-01-01T12:00:00Z",quote:{
+          lines: [{ offer: examId, amount: "6000", r: 1, n: 2 }], total: "6000"}
         };
         if (action === "accept_term" && args.p_quote?.total === "6000" &&
             /^[a-f0-9-]{36}$/.test(args.p_request)) responses[action] = attemptId;

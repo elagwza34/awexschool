@@ -1,3 +1,4 @@
+import {verifyStudent} from "./student-production-screens.mjs";
 import { randomUUID, randomBytes } from "node:crypto";
 import { writeFileSync, readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
@@ -16,7 +17,7 @@ const paths = ["","/courses","/groups","/remedial-classes","/sessions","/attenda
 const roles = ["teacher","student","parent"];
 const [mode, run] = process.argv.slice(2);
 const visual=mode==="teacher-only"&&["before","after"].includes(process.argv[4])?process.argv[4]:null;
-check(/^[0-9a-f-]{36}$/.test(run) && ["preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
+check(/^[0-9a-f-]{36}$/.test(run) && ["student-only","preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
 const connected=mode==="connected";
 const file = "test-results/qa-"+run+".json";
 const parentOnly = mode==="parent-only";
@@ -212,9 +213,9 @@ try {
     browser = await chromium.launch({headless:true});
     console.log("preflight OK");
   }
-  if(connected||mode==="start"||mode==="teacher-only"||parentOnly){
+  if(mode==="student-only"||connected||mode==="start"||mode==="teacher-only"||parentOnly){
     if(!parentOnly) writeFileSync(file,"{}",{flag:"wx"});
-    for(const role of parentOnly?["parent"]:mode==="teacher-only"?["teacher"]:roles){
+    for(const role of mode==="student-only"?["student"]:parentOnly?["parent"]:mode==="teacher-only"?["teacher"]:roles){
       step = role+" create";
       const password = randomBytes(32).toString("hex")+"-A9a!";
       const created = await admin.auth.admin.createUser({email:email(role),password,email_confirm:true,user_metadata:{display_name:"QA "+role},app_metadata:{qa_run:run}});
@@ -250,7 +251,7 @@ try {
         check(parentOnly?linked.data?.length===0:linked.data?.length===1 && linked.data[0].student_id===ids.student,"linked");
         console.log(parentOnly?"disabled learner hidden":"active learner visible");
       }
-      if(!parentOnly&&!visual){
+      if(!parentOnly&&!visual&&mode!=="student-only"){
         step=role+" operations";
         await liveChecks(role,ssr);
       }
@@ -258,6 +259,12 @@ try {
       const context = await browser.newContext({serviceWorkers:"block"});
       await context.addCookies([...jar].map(([name,value])=>({name,value,url:origin,secure:true})));
       const page = await context.newPage();
+      if(mode==="student-only"){
+        step="student checks";
+        await verifyStudent(page,run,observe);
+        await context.close();
+        continue;
+      }
       if(visual) {
         page.on("pageerror",err=>console.log("client error",err.name));
         page.on("response",res=>{if(res.request().resourceType()==="script"&&res.status()>=400)console.log("script",res.status());});

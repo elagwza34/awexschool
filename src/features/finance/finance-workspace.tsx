@@ -1,3 +1,4 @@
+import { StatementExport } from "@/shared/components/statement-export";
 import { OperationHistory } from "@/features/teachers/operation-history";
 import { TeacherReviews } from "@/features/teachers/teacher-reviews";
 
@@ -82,7 +83,12 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
     offers: rawCatalog.offers.filter(offer => !termOffers.has(offer.id)),
   };
   const orders: Order[] = ordersResult?.data ?? [];
-  const summary = customer && orders.length ? await client.rpc("booking_payment_summary") : null;
+  const [summary,holds] = customer && orders.length ? await Promise.all([
+    client.rpc("booking_payment_summary"),client.rpc("student_term_holds")
+  ]) : [null,null];
+  const reservations = new Map<string,{expires:string;available:boolean}>(
+    Array.isArray(holds?.data)?holds.data.map((h:{booking:string;expires:string;available:boolean})=>[h.booking,h] as const):[]
+  );
   const groups = new Map<string,PaymentGroup>(
     Array.isArray(summary?.data) ? summary.data.map((row: PaymentGroup) => [row.order_id,row] as const) : []
   );
@@ -213,7 +219,8 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
                     <span className="text-sm font-semibold">تجديد طلب سابق</span>
                     <select className="field" name="p_renewal">
                       <option value="">اشتراك جديد</option>
-                      {orders.map((order) => (
+                      {!ordersResult?.error&&<StatementExport title="كشف الطلبات والمدفوعات" columns={["رقم الطلب","الخدمة","السعر","الخصم","المستحق","الدفع","الاشتراك"]} rows={orders.map(o=>[o.id,o.title,egpMinor(o.price_minor),egpMinor(o.discount_minor),egpMinor(o.payable_minor),status(o.payment_state),status(o.subscription_state)])}/>}
+            {orders.map((order) => (
                         <option key={order.id} value={order.id}>{order.title} · {order.id}</option>
                       ))}
                     </select>
@@ -231,9 +238,10 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
             {summary?.error && <p role="alert">تعذر التحقق من إجمالي الحجز. لا ترسل دفعة قبل إعادة التحميل.</p>}
             {orders.map((order) => {
               const group = groups.get(order.id);
+              const seat=group && reservations.get(group.booking);
               const collect = !summary?.error && (!group || group.first_paid_item === order.id);
               return (
-              <article key={order.id} className="space-y-2 border-b border-border py-3">
+              <article id={"order-"+order.id} key={order.id} className="space-y-2 border-b border-border py-3">
                 <h3 className="font-semibold">{order.title}</h3>
                 {group && <p>الحجز <bdi className="break-all">{group.booking}</bdi> · عدد البنود {group.items}
                   {" · "}إجمالي الحجز {egpMinor(group.total_minor)}
@@ -250,7 +258,10 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
                     <label><input type="checkbox" required /> أوافق على إلغاء الطلب وكل بنود الحجز المرتبطة به قبل الدفع</label>
                     <button type="submit" className="min-h-11 rounded-lg border">إلغاء الحجز غير المدفوع بالكامل</button>
                   </FinanceOperationForm>}
-                {collect && order.subscription_state === "pending_payment" &&
+                {collect && group && holds?.error && <p role="alert">تعذر التحقق من مهلة الحجز.</p>}
+                {collect && seat && order.subscription_state==="pending_payment" && ["none","rejected"].includes(order.payment_state) &&
+                  <p>{seat.available?"المقعد محجوز حتى "+new Date(seat.expires).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})+" بتوقيت القاهرة":"انتهت المهلة. إذا لم تدفع، ألغِ الحجز واطلب سعرًا جديدًا. إذا دفعت تواصل مع الدعم."}</p>}
+                {collect && (!group||(!holds?.error&&seat?.available!==false)) && order.subscription_state === "pending_payment" &&
                   (order.payment_state === "none" || order.payment_state === "rejected") &&
                   !!catalog?.methods.length && (
                     <FilePayment order={order.id} payer={account.user.id} methods={catalog.methods} />

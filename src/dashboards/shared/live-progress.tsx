@@ -1,3 +1,4 @@
+import { StatementExport } from "@/shared/components/statement-export";
 import Link from "next/link";
 import {Evaluations} from "@/features/remedial-classes/evaluations";
 import { OperationHistory } from "@/features/teachers/operation-history";
@@ -46,6 +47,7 @@ export async function LiveProgress({ role, requestedLearner }: {
   return (
     <main id="main-content" className="dashboard-width space-y-4 py-5">
       <h1 className="text-2xl font-bold">التقارير والتقدم الأكاديمي</h1>
+      {!!result && !result.error && <StatementExport title="تقدم الدروس" columns={["الطالب","المقرر","مكتمل","إجمالي الدروس","آخر إنجاز"]} rows={rows.map(r=>[r.student_name??"",r.course_title,String(r.completed_lessons),String(r.total_lessons),r.last_completed_at?activityDate.format(new Date(r.last_completed_at)):"—"])}/>}
       {role === "parent" && (linked
         ? <LiveGuardianSelection learners={linked} selected={learner} progress />
         : <p role="alert">تعذّر تحميل الطلاب المرتبطين بحسابك.</p>)}

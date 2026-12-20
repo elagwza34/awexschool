@@ -5,6 +5,8 @@ do $$ begin
 end $$;
 \set connected_qa on
 \ir paid-booking-review.sql
+\ir ../../supabase/migrations/20261220022000_term_reservations.sql
+\ir term-holds.sql
 \ir ../../supabase/migrations/20261220020000_student_my_groups_v2.sql
 \ir student-groups-v2.sql
 \ir message-hold.sql

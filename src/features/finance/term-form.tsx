@@ -25,6 +25,7 @@ export function TermForm({packages,admin}:{packages:Package[];admin:boolean}){
  }} onChange={()=>setFresh(false)} className="soft-card grid gap-3 p-4">
  <h2 className="font-bold">{admin?"نشر باقة دراسية":"حجز مواد الترم"}</h2>
  {admin?<><label>اسم المسار<input name="label" className="field" required/></label>
+ <label>مدة صلاحية العرض وحجز المقعد بالدقائق<input name="minutes" className="field" type="number" min="1" required/></label>
  <label>الترم<input name="term" className="field" required/></label>
  <p>القيم بالقروش. اختر عروض مجموعات منشورة من صف ولغة واحدة، بمادة مختلفة لكل عرض.</p>
  {Array.from({length:count},(_,i)=><fieldset className="grid gap-2 sm:grid-cols-2" key={i}>
@@ -49,7 +50,8 @@ export function TermForm({packages,admin}:{packages:Package[];admin:boolean}){
  onChange={e=>setSelected(kind==="single"?[i.offer]:e.target.checked?[...selected,i.offer]:selected.filter(id=>id!==i.offer))}/>} {i.title} · {egpMinor(i.base)} قبل الخصم والتسعير</label>)}
  <button name="action" value="quote" disabled={pending} onClick={()=>setFresh(true)} className="min-h-11 rounded-lg border">احسب السعر</button>
  {quote&&<><input name="request" type="hidden" value={state.request}/><input name="quote" type="hidden" value={state.quote}/>
- {quote.lines.map((line:{offer:string;amount:string;n:number;r:number})=><p key={line.offer}>{pack.items.find(i=>i.offer===line.offer)?.title} · {line.r} من {line.n} متبقية · {egpMinor(line.amount)}</p>)}
+ {quote.lines.map((line:{offer:string;amount:string;n:number;r:number;allocation?:{day:number;time:string}})=><p key={line.offer}>{pack.items.find(i=>i.offer===line.offer)?.title} · {line.allocation&&["","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"][line.allocation.day]} {line.allocation?.time?.slice(0,5)} · {line.r} من {line.n} متبقية · {egpMinor(line.amount)}</p>)}
+ {state.until&&<p>العرض صالح حتى {new Date(state.until).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})} بتوقيت القاهرة. بعد التأكيد يُحجز المقعد لمدة {state.minutes} دقيقة.</p>}
  <strong>الإجمالي {egpMinor(quote.total)}</strong>
  <button name="action" value="accept" disabled={pending} className="min-h-11 rounded-lg bg-primary text-white">تأكيد طلب الحجز</button></>}</>}
  </>}

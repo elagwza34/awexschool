@@ -848,8 +848,8 @@
     "id": "S11-D02",
     "text": "S11-D02: حجز مؤقت للمقعد بمهلة تحددها الإدارة وتحريره عند انتهاء المهلة.",
     "route": "/student/subscriptions",
-    "file": "src/dashboards/student/pages/subscriptions.tsx",
-    "dependency": "temporary seat reservation required",
+    "file": "src/features/finance/term-actions.ts",
+    "dependency": "student_term_quote, accept_term, finance.reserve_basket, student_term_holds, finance.check_term_payment",
     "acceptance": [
       "SA-04",
       "SA-07",
@@ -862,8 +862,9 @@
       "SA-37",
       "SA-43"
     ],
-    "status": "missing",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "evidence": "tests/database/term-holds.sql — capacity, expiration and cancellation only"
   },
   {
     "id": "S11-D03",
@@ -890,8 +891,8 @@
     "id": "S11-D04",
     "text": "S11-D04: منع تأكيد الحجز المتعارض قبل حل إداري أو موعد بديل، قبل الدفع.",
     "route": "/student/subscriptions",
-    "file": "src/dashboards/student/pages/subscriptions.tsx",
-    "dependency": "term_catalog",
+    "file": "src/features/finance/term-actions.ts",
+    "dependency": "student_term_quote, accept_term, finance.reserve_basket, student_term_holds, finance.check_term_payment",
     "acceptance": [
       "SA-04",
       "SA-07",
@@ -904,15 +905,16 @@
       "SA-37",
       "SA-43"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "evidence": "tests/database/term-holds.sql — capacity, expiration and cancellation only"
   },
   {
     "id": "S11-D05",
     "text": "S11-D05: تثبيت عرض السعر لمدة إدارية وإعادة التسعير عند انتهائها قبل الدفع.",
     "route": "/student/subscriptions",
-    "file": "src/dashboards/student/pages/subscriptions.tsx",
-    "dependency": "quote_term + expiry policy required",
+    "file": "src/features/finance/term-actions.ts",
+    "dependency": "student_term_quote, accept_term, finance.reserve_basket, student_term_holds, finance.check_term_payment",
     "acceptance": [
       "SA-04",
       "SA-07",
@@ -925,8 +927,9 @@
       "SA-37",
       "SA-43"
     ],
-    "status": "missing",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "evidence": "tests/database/term-holds.sql — capacity, expiration and cancellation only"
   },
   {
     "id": "S11-D06",
@@ -2712,8 +2715,8 @@
     "id": "SD-11-05",
     "text": "SD-11-05 [A/D] عرض سعر مثبّت حتى المهلة؛ بعد انتهائها وقبل الدفع إعادة التحقق من السعر والموعد والتوفر، عرض الفروق وتأكيد الطالب؛ لا تعديل صامت لطلب مدفوع أو تحصيل مكرر. حفظ snapshot عند الالتزام.",
     "route": "/student/subscriptions",
-    "file": "src/dashboards/student/pages/subscriptions.tsx",
-    "dependency": "term_catalog",
+    "file": "src/features/finance/term-actions.ts",
+    "dependency": "student_term_quote, accept_term, finance.reserve_basket, student_term_holds, finance.check_term_payment",
     "acceptance": [
       "SA-04",
       "SA-07",
@@ -2726,8 +2729,9 @@
       "SA-37",
       "SA-43"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "evidence": "tests/database/term-holds.sql — capacity, expiration and cancellation only"
   },
   {
     "id": "SD-11-06",

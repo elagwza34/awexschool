@@ -1,0 +1,7 @@
+# Term reservations · 20261220022000
+
+Target ttldhvtrhsaiqxddcdwa. Preflight found zero packages, bookings, claims and group requests, no term_seats or history entry for this version. Existing quote, acceptance, allocation and payment functions are retained. Only newly published packages using publish_reserved_term opt in. Keep catalog publication closed during verification.
+
+The migration runs in one transaction with a lock timeout. A failed statement aborts the transaction. On postflight failure stop publishing, roll back the web release to the previous compatible build, and disable new publication by revoking authenticated EXECUTE on public.publish_reserved_term(text,text,jsonb,bigint,bigint,integer). Verify counts on finance.term_windows, finance.term_quotes and finance.term_seats. If all remain empty, a reviewed forward correction can disable the four added triggers ONLY (reserve_basket on finance.bookings, release_term_hold on finance.orders, check_term_payment on finance.claims, guard_term_seat on public.group_join_requests). If populated, retain enforcement, freeze intake and reconcile outstanding claims, seats and allocations by booking before any forward correction. Preserve tables and audit data. Full disaster recovery remains unproven.
+
+Check RPC grants, RLS, trigger states and denied direct access with verify-term-reservations.sql. Repeat the disposable connected contract before resuming publication.
