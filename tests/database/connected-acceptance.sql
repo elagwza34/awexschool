@@ -10,6 +10,10 @@ end $$;
 \ir ../../supabase/migrations/20261220023000_subject_installments.sql
 \ir ../../supabase/migrations/20261220025000_staged_subject_access.sql
 \ir subject-installments.sql
+alter table public.grades add column if not exists name text,add column if not exists position smallint;
+update public.grades set name=id where name is null;
+\ir ../../supabase/migrations/20261220040000_academic_operations.sql
+\ir learner-record.sql
 \ir stage-payments.sql
 \ir ../../supabase/migrations/20261220030000_term_credit_upgrade.sql
 \ir term-credit.sql
@@ -26,6 +30,7 @@ end $$;
 \ir additional-specializations.sql
 \ir v21-grades.sql
 \ir ../../supabase/migrations/20261220021000_student_homework_drafts.sql
+\ir ../../supabase/migrations/20261220041000_homework_revisions.sql
 \ir connected-operations.sql
 \ir assessment-commissions.sql
 \ir connected-review.sql

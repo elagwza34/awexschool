@@ -34,6 +34,34 @@ begin
  else
  assert teacher_review_mark(s,u,'absent',null,null);
  assert confirm_execution(s)='review';
+ declare issue uuid; note uuid;
+ begin
+ assert submit_operation('recommend',g,u,'Practice recommendation',gen_random_uuid());
+ assert submit_operation('shared',g,u,'Reviewed note',gen_random_uuid());
+ select id into strict note from liveschool_internal.operational_requests where body='Reviewed note';
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert not (operation_history('family',u)::text like '%Reviewed note%');
+ assert object_to_mark(s,'late','Check arrival',gen_random_uuid());
+ select id into strict issue from liveschool_internal.operational_requests where kind='attendance_review' and resource=s;
+ assert not review_mark_dispute(issue,'correct','Self');
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ assert review_mark_dispute(issue,'reject','No proof');
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert review_mark_dispute(issue,'escalate',null);
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert decide_operation(issue,true,'Verified arrival');
+ assert decide_operation(note,true,'Reviewed');
+ select id into strict note from liveschool_internal.operational_requests where body='Practice recommendation';
+ assert decide_operation(note,true,'Eligible');
+ assert learner_periods(u)='[]'::jsonb;
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert recommendation_choice(note,'saved');
+ assert recommendation_choice(note,'declined');
+ assert exists(select from jsonb_array_elements(learner_periods(u)) periods where (periods->>'late')::int>=1);
+ assert operation_history('family',u)::text like '%Reviewed note%';
+ assert (select status='late' from public.session_attendance where student_id=u and session_id=s);
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ end;
  end if;
  end loop;
  assert (select count(*) from finance.earnings where agreement=x)=2;
@@ -70,6 +98,22 @@ begin
  assert teacher_homework_responses(k)->0->>'response'='QA85 answer';
  assert teacher_assignment_write('review',k,p_student=>u,p_feedback=>'QA85 reviewed')=k;
  assert teacher_homework_responses(k)->0->>'feedback'='QA85 reviewed';
+ declare ticket uuid;
+ begin
+ assert permit_revision(k,u,(teacher_homework_responses(k)->0->>'submitted')::timestamptz);
+ select (homework_revisions(k,u)->>'permission')::uuid into ticket;
+ assert ticket is not null;
+ perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
+ assert homework_revisions(k,u) is null;
+ assert not replace_homework(k,ticket,'Different learner');
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert replace_homework(k,ticket,'Revised submission');
+ assert not replace_homework(k,ticket,'Second use');
+ assert homework_revisions(k,u)->'versions'->0->>'feedback'='QA85 reviewed';
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ assert teacher_homework_responses(k)->0->>'response'='Revised submission';
+ assert teacher_assignment_write('review',k,p_student=>u,p_feedback=>'Revised feedback')=k;
+ end;
 end $$;
 commit;
 select 'QA85 verified homework submission';
@@ -125,3 +169,5 @@ begin
 end $$;
 commit;
 select 'QA85 verified prepaid sessions';
+
+select 'PASS moderated observations, attendance escalation, recommendation response, revision and history';

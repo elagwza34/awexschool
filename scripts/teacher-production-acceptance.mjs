@@ -289,6 +289,24 @@ try {
         observe("unowned withdrawal denied",!withdrawal.error&&withdrawal.data===false);
         const prefs=await ssr.rpc("my_thread_controls");
         observe("private controls available",!prefs.error&&prefs.data!=null);
+        for(const [name,args] of [
+          ["request_group_change",{p_item:run,p_target:run,p_token:run,p_reason:"QA"}],
+          ["object_to_mark",{p_session:run,p_desired:"late",p_body:"QA",p_token:run}],
+          ["recommendation_choice",{p_id:run,p_action:"saved"}],
+          ["progress_learner",{p_current:run,p_year:new Date().getFullYear(),p_grade:"QA"}],
+          ["permit_revision",{p_task:run,p_student:run,p_at:new Date().toISOString()}],
+          ["replace_homework",{p_task:run,p_permission:run,p_answer:"QA"}],
+          ["decide_operation",{p_id:run,p_accept:true,p_reply:"QA"}],
+        ]){
+          const result=await ssr.rpc(name,args);
+          observe(name+" denied",!result.error&&result.data===false);
+        }
+        for(const [name,args] of [["student_group_choices",{}],["learner_periods",{p_student:run}],["operation_history",{p_view:"self"}]]){
+          const result=await ssr.rpc(name,args);
+          observe(name+" isolated",!result.error&&Array.isArray(result.data)&&result.data.length===0);
+        }
+        const history=await ssr.rpc("homework_revisions",{p_task:run,p_student:run});
+        observe("private submission history",!history.error&&history.data===null);
         await verifyStudent(page,run,observe);
         await context.close();
         continue;

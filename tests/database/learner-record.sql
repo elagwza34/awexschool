@@ -1,0 +1,23 @@
+begin;
+do $$ declare u uuid:=md5('student')::uuid; a uuid:=md5('admin')::uuid; yr int:=extract(year from now())::int;
+g text; n text; k uuid;
+begin
+select id into strict g from public.grades limit 1;
+select display_name into n from public.profiles where user_id=u;
+perform set_config('request.jwt.claim.sub',u::text,true);
+assert request_student_record(g,yr,'Reviewed Learner','Correction',gen_random_uuid());
+select id into strict k from liveschool_internal.operational_requests where kind='learner_record' and student=u;
+assert not decide_operation(k,true,'Self');
+assert (select display_name is not distinct from n from public.profiles where user_id=u);
+perform set_config('request.jwt.claim.sub',a::text,true);
+assert decide_operation(k,true,'Verified');
+assert (select display_name='Reviewed Learner' from public.profiles where user_id=u);
+assert progress_learner(k,g,yr+1);
+assert progress_learner(k,g,yr+1);
+assert (select count(*)=2 from liveschool_internal.learner_changes where student=u);
+perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
+assert not progress_learner(k,g,yr+1);
+assert not (learner_record_options()::text like '%Reviewed Learner%');
+end $$;
+rollback;
+select 'PASS reviewed learner record and idempotent rollover';

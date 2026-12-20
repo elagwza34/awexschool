@@ -65,6 +65,26 @@ begin
  perform set_config('request.jwt.claim.sub',u::text,true);
  assert jsonb_array_length(student_installments(false)->0->'schedule')=4;
  assert jsonb_array_length(refund_items())=4;
+ -- Change the group of the item that will be refunded later.
+ select gen_random_uuid() into g;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ insert into public.learning_groups(id,teacher_id,course_id,name,weekday,starts_at_local,timezone,active,capacity,fee_minor)
+ select g,l.teacher_id,l.course_id,'Replacement',4,'15:00',l.timezone,true,1,l.fee_minor from public.learning_groups l
+ join finance.entitlements e on e.group_id=l.id where e.order_id=y;
+ insert into public.class_sessions(id,teacher_id,title,starts_at,ends_at,status,group_id)
+ select gen_random_uuid(),teacher_id,'Replacement',now()+interval '18 days',now()+interval '18 days 1 hour','scheduled',g from public.learning_groups where id=g;
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert jsonb_array_length(student_group_choices())>0;
+ assert request_group_change(y,g,gen_random_uuid(),'Move');
+ assert not request_group_change(y,g,gen_random_uuid(),'Duplicate');
+ select id into strict request from liveschool_internal.operational_requests where resource=y and kind='transfer';
+ assert not decide_operation(request,true,'Not admin');
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert decide_operation(request,true,'Equivalent');
+ assert not decide_operation(request,true,'Duplicate');
+ assert exists(select from public.group_members where group_id=g and student_id=u);
+ assert exists(select from finance.entitlements where order_id=y and group_id=g);
+ assert (select sum(amount_minor)=600 from finance.postings where order_id in(x,y) and kind='collection');
  for payment,amount in select id,installment_minor from finance.claims where order_id=y order by installment_no loop
    perform set_config('request.jwt.claim.sub',u::text,true);
    request:=finance_request_refund(payment,amount,gen_random_uuid(),'Refund stage');
@@ -76,6 +96,7 @@ begin
  end loop;
  assert exists(select from finance.entitlements where order_id=x and revoked_at is null);
  assert exists(select from finance.entitlements where order_id=y and revoked_at is not null);
+ assert not exists(select from public.group_members where group_id=g and student_id=u);
 end $$;
 rollback;
 select 'PASS staged payment, replay, amount check and entitlement extension';

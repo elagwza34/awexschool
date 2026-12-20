@@ -1,5 +1,6 @@
 "use client";
 
+import {Revisions} from "./revisions";
 import { StudentAnswer } from "./student-answer";
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
@@ -90,6 +91,7 @@ export function AdminAssignmentCard({
               {role === "parent" && learner ? `${learner.display_name} · ` : ""}تم التسليم
             </p>
             {role === "student" && <p className="mt-1 whitespace-pre-line break-words text-sm">{submission.response}</p>}
+            {role==="student"&&!archived&&<Revisions task={item.id} student={submission.student_id} open={open}/>}
             {submission.feedback && (
               <p className="mt-1 whitespace-pre-line break-words text-sm">{submission.feedback}</p>
             )}

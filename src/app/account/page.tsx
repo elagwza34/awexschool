@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Availability } from "@/dashboards/teacher/pages/availability";
 import { OperationForm } from "@/features/teachers/operation-form";
-import { OperationHistory } from "@/features/teachers/operation-history";
+import {LearnerRecords, OperationHistory } from "@/features/teachers/operation-history";
 import { ProfileChangeForm } from "@/features/teachers/profile-review";
 import { Qualifications } from "@/features/teachers/qualification-review";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
@@ -159,6 +159,7 @@ export default async function AccountPage({
           {accountRole==="teacher"&&<h2 className="ts-heading">أمان الحساب</h2>}
           {(account.roles.includes("teacher")||isOwner)&&<Link className="inline-flex min-h-11 items-center underline" href="/account/mfa">إدارة تطبيق المصادقة</Link>}
           {isOwner&&typeof policy?.data==="boolean"&&<SecurityPolicy mandatory={policy.data}/>}
+          {accountRole === "student" && <LearnerRecords/>}
           {accountRole === "student" && <FinanceWorkspace embedded />}
           {accountRole === "teacher" && account.roles.includes("teacher") && <>
             <div className="ts-settings space-y-3">

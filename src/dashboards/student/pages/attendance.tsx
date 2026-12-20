@@ -1,3 +1,5 @@
+import {AcademicRequest} from "@/features/teachers/academic-request";
+import {OperationHistory} from "@/features/teachers/operation-history";
 import {cairoSessionInput} from "@/features/sessions/session-time";
 import Link from "next/link";
 import {studentContext} from "@/features/enrollments/student-study";
@@ -34,6 +36,7 @@ export default async function StudentAttendance({searchParams}:{searchParams:Pro
       <button className="min-h-11 underline">تصفية آخر ١٠٠ سجل</button>
     </form>
     {!valid&&<p role="alert">راجع التاريخ أو رابط الحصة.</p>}
+    <OperationHistory view="self" kind="attendance_review"/>
     {rows && <div className="soft-card space-y-2 p-5">
       <h2 className="font-bold">نسبة الحضور المؤقتة للحصص المكتملة في آخر ١٠٠ سجل</h2>
       <strong className="text-2xl">{summary.percent}</strong>
@@ -46,6 +49,7 @@ export default async function StudentAttendance({searchParams}:{searchParams:Pro
         <h2 className="font-bold">{r.class_sessions?.title??"حصة دراسية"}</h2>
         {r.class_sessions&&<p>{cairo.format(new Date(r.class_sessions.starts_at))}</p>}
         <p>{r.class_sessions?.status==="completed" ? labels[r.status]??"قيد المراجعة" : "خارج النسبة"}</p>
+        {r.class_sessions?.status==="completed"&&["present","absent","late"].includes(r.status)&&<AcademicRequest mode="mark" id={r.session_id} current={r.status}/>}
         {r.class_sessions?.status==="completed"&&r.status==="absent"&&<OperationForm kind="excuse" student={id} resource={r.session_id}/>}
       </article>}
     </StudyList>

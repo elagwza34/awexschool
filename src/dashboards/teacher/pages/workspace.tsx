@@ -1,3 +1,4 @@
+import {Revisions} from "@/features/assignments/revisions";
 import { action, card, grid, Heading, Empty, empty, Status, Indicator, Page } from "../presentation";
 import { Records } from "@/shared/components/ui/records";
 import { GraduationCap, Wallet, NotebookPen, ArrowLeft, ClipboardList, LibraryBig, ChartNoAxesCombined } from "lucide-react";
@@ -130,8 +131,8 @@ async function Reviews({task,group}:{task:string;group?:string}) {
   const rows=await (await sessionClient())?.rpc("teacher_homework_responses",{p_task:task});
   if(!rows||rows.error) return unavailable;
   if(!rows.data?.length) return <p>لا توجد تسليمات متاحة للمراجعة.</p>;
-  return rows.data.map((row:{student:string;name:string;response:string;feedback:string|null})=>
-    <form key={row.student} action={reviewHomework} className="grid gap-3 border-t pt-3">
+  return rows.data.map((row:{student:string;name:string;response:string;feedback:string|null;submitted:string})=>
+    <section key={row.student+row.submitted}><form action={reviewHomework} className="grid gap-3 border-t pt-3">
       <input type="hidden" name="task" value={task}/>
       {group&&<input type="hidden" name="contextGroup" value={group}/>}
       <input type="hidden" name="student" value={row.student}/>
@@ -139,7 +140,7 @@ async function Reviews({task,group}:{task:string;group?:string}) {
       <p className="whitespace-pre-wrap">{row.response}</p>
       <label>تعليق التصحيح<textarea required className="field" name="feedback" maxLength={5000} defaultValue={row.feedback??""}/></label>
       <button className={action}>حفظ التعليق للطالب</button>
-    </form>);
+    </form><Revisions task={task} student={row.student} submitted={row.submitted}/></section>);
 }
 
 async function Academic({section,data:workspace,query}:{section:Section;data:TeacherData;query:Query}) {

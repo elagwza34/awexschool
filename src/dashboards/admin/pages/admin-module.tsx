@@ -6,7 +6,7 @@ import { ProfileReviewQueue } from "@/features/teachers/profile-review";
 import { GroupAllocation } from "@/features/enrollments/group-allocation";
 import { ChatReviewQueue } from "@/features/messaging/review-queue";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
-import { AdminOperations, OperationHistory } from "@/features/teachers/operation-history";
+import {LearnerRecords, AdminOperations, OperationHistory } from "@/features/teachers/operation-history";
 import { ServiceControls } from "@/features/support/service-controls";
 import { Qualifications } from "@/features/teachers/qualification-review";
 import { redirect } from "next/navigation";
@@ -239,7 +239,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     activeLink = tab;
     showSearch = false;
     if (tab === "allocation") {
-      custom = <GroupAllocation message={query.message} />;
+      custom = <><OperationHistory view="admin" kind="transfer"/><GroupAllocation message={query.message} /></>;
     } else if (tab === "requests") {
       const result = await privileged?.from("group_join_requests")
         .select("id,status,fee_minor,created_at,expires_at,reviewed_at,learning_groups(name),student:profiles!group_join_requests_student_id_fkey(display_name)")
@@ -360,8 +360,10 @@ export default async function AdministrationModule({ module, searchParams }: {
     {module==="service"&&account.roles.includes("admin")&&<ServiceControls message={query.message}/>}
     {module === "service" && account.roles.includes("admin") && <>
       <ChatReviewQueue />
+      <OperationHistory view="admin" kind="attendance_review"/>
       <AdminOperations />
     </>}
+    {module==="people"&&query.tab==="student"&&account.roles.includes("admin")&&<LearnerRecords admin/>}
     {showSearch && <form action={path} className="flex flex-wrap gap-2">
       {query.tab && <input type="hidden" name="tab" value={query.tab} />}
       {query.active === "1" && <input type="hidden" name="active" value="1" />}

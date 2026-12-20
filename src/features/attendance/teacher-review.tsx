@@ -36,7 +36,7 @@ export async function TeacherReview({session,result,group,day}:{session:string;r
         <div key={key}><dt>{label}</dt><dd>{rows.data.filter((r:{reviewed:string|null;status:string|null})=>
           (r.reviewed&&r.status?r.status:"pending")===key).length}</dd></div>)}
     </dl>
-    <OperationHistory view="executor" resource={session} kind="excuse"/>
+    <OperationHistory view="executor" resource={session}/>
     {rows.data.some((r:{reviewed:string|null})=>!r.reviewed)&&<p role="status">الكشف غير مكتمل. نسبة الحضور مؤقتة حتى حسم السجلات المتبقية.</p>}
     {result==="marked"&&<p role="status">تم حفظ المراجعة.</p>}
     {result==="failed"&&<p role="alert">تعذر الحفظ. راجع مهلة المراجعة وآخر حالة وسبب التصحيح.</p>}

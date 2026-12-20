@@ -1,3 +1,4 @@
+import {OperationHistory} from "@/features/teachers/operation-history";
 import Link from "next/link";
 import {studentContext} from "@/features/enrollments/student-study";
 import {openRemedialConversation} from "@/features/remedial-classes/actions";
@@ -12,6 +13,7 @@ export default async function Remedial({searchParams}:{searchParams:Promise<{cla
   const classes=ids?.length ? await db?.from("remedial_classes").select("id,name,description,starts_on,ends_on").in("id",ids) : null;
   const rows=!ids||memberships?.error ? null : ids.length ? classes?.data??null : [];
   return <StudyPage title="فصول التقوية" href="/student/reports" label="نتائج التقييم">
+    <OperationHistory view="family" student={id} kind="recommend"/>
     {query.state&&<p role="alert">تعذّر إتمام الطلب. تحقق من الحجز والعضوية قبل إعادة المحاولة.</p>}
     <StudyList items={rows} empty="لا توجد عضويات تقوية نشطة.">
       {row=><article key={row.id} className="soft-card space-y-3 p-5">
