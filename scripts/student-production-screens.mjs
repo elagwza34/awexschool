@@ -6,8 +6,8 @@ const sections=["/student","/student/courses","/student/groups","/student/remedi
 
 export async function verifyStudent(page,run,observe) {
   const origin="https://liveschool.awexen.com";
-  const folder="test-results/student-production-"+run;
-  mkdirSync(folder,{recursive:false});
+  const folder="docs/production-closure/screenshots/student/"+run;
+  mkdirSync(folder,{recursive:true});
   for(const [index,path] of sections.entries()){
     const response=await page.goto(origin+path,{waitUntil:"domcontentloaded",timeout:45000});
     if(response?.status()!==200||page.url()!==origin+path){
@@ -34,13 +34,12 @@ export async function verifyStudent(page,run,observe) {
       }).catch(()=>false);
       observe("student profile draft with grades",preview);
     }
-    for(const width of [375,768,1024,1440]){
+    for(const width of [375,768,1024,1440,1920]){
       await page.setViewportSize({width,height:940});
       await page.waitForTimeout(260);
       const ok=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&
         getComputedStyle(document.body).direction==="rtl"&&!!document.querySelector("h1"));
       observe(path+" RTL width heading "+width,ok);
-      if(!["/student/courses","/student/subscriptions","/account?portal=student"].includes(path))continue;
       await page.screenshot({path:folder+"/"+String(index+1).padStart(2,"0")+"-"+width+".png",
         fullPage:true,animations:"disabled",mask:[page.getByText(/@example\.com/i),page.locator("input,textarea")]});
     }

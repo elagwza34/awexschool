@@ -7,6 +7,7 @@ import { GroupAllocation } from "@/features/enrollments/group-allocation";
 import { ChatReviewQueue } from "@/features/messaging/review-queue";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
 import {LearnerRecords, AdminOperations, OperationHistory } from "@/features/teachers/operation-history";
+import { FamilyPanel } from "@/features/enrollments/family-panel";
 import { ServiceControls } from "@/features/support/service-controls";
 import { Qualifications } from "@/features/teachers/qualification-review";
 import { redirect } from "next/navigation";
@@ -363,7 +364,7 @@ export default async function AdministrationModule({ module, searchParams }: {
       <OperationHistory view="admin" kind="attendance_review"/>
       <AdminOperations />
     </>}
-    {module==="people"&&query.tab==="student"&&account.roles.includes("admin")&&<LearnerRecords admin/>}
+    {module==="people"&&query.tab==="student"&&account.roles.includes("admin")&&<><FamilyPanel role="admin"/><LearnerRecords admin/></>}
     {showSearch && <form action={path} className="flex flex-wrap gap-2">
       {query.tab && <input type="hidden" name="tab" value={query.tab} />}
       {query.active === "1" && <input type="hidden" name="active" value="1" />}

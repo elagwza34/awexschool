@@ -6,6 +6,7 @@ import { ProfileChangeForm } from "@/features/teachers/profile-review";
 import { Qualifications } from "@/features/teachers/qualification-review";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
 import { SecurityPolicy } from "@/features/auth/authenticator";
+import { FamilyPanel } from "@/features/enrollments/family-panel";
 import { redirect } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
@@ -97,6 +98,7 @@ export default async function AccountPage({
     account.roles.includes(role))?.role) ??
     dashboardRoles.find(({ role }) => account.roles.includes(role) && dashboardFor([role]) === dashboard)?.role;
   const policy=isOwner?await (await sessionClient())?.rpc("teacher_mfa_policy"):null;
+  const studentPolicy=isOwner?await (await sessionClient())?.rpc("student_mfa_policy"):null;
   const admin = account?.roles.includes("admin") ? ownerClient() : null;
   const pageNumber = Math.max(1, Math.min(1000, Number.parseInt(page ?? "1", 10) || 1));
   const directory = admin ? await admin.auth.admin.listUsers({ page: pageNumber, perPage: 25 }) : null;
@@ -156,10 +158,14 @@ export default async function AccountPage({
               )}
             </section>
           )}
-          {accountRole==="teacher"&&<h2 className="ts-heading">أمان الحساب</h2>}
-          {(account.roles.includes("teacher")||isOwner)&&<Link className="inline-flex min-h-11 items-center underline" href="/account/mfa">إدارة تطبيق المصادقة</Link>}
+          {(accountRole==="teacher"||accountRole==="student")&&<h2 className="ts-heading">أمان الحساب</h2>}
+          {(account.roles.includes("teacher")||accountRole==="student"||isOwner)&&<Link className="inline-flex min-h-11 items-center underline" href="/account/mfa">إدارة تطبيق المصادقة</Link>}
           {isOwner&&typeof policy?.data==="boolean"&&<SecurityPolicy mandatory={policy.data}/>}
+          {isOwner&&(typeof studentPolicy?.data==="boolean"
+            ? <SecurityPolicy audience="student" mandatory={studentPolicy.data}/>
+            : <p role="alert">تعذر تحميل سياسة التحقق للطلاب.</p>)}
           {accountRole === "student" && <LearnerRecords/>}
+          {(accountRole==="student"||accountRole==="parent")&&<FamilyPanel role={accountRole}/>}
           {accountRole === "student" && <FinanceWorkspace embedded />}
           {accountRole === "teacher" && account.roles.includes("teacher") && <>
             <div className="ts-settings space-y-3">

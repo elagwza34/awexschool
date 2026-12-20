@@ -499,6 +499,8 @@ const fixtures = createServer((request, response) => {
       ],
       student_installments: [], term_catalog: [], student_term_holds: [], session_recordings: [],
       student_attendance_totals: {present:10,late:2,absent:2,excused:1,eligible:16},
+      family_requests: {requests:[],links:[]},
+      student_mfa_policy: false,
       student_my_groups_v2: sixCourses?[{group_id:examId,course_id:attemptId,group_name:"QA",enrolled_at:"2020-01-01T00:00:00Z"}]:calendarStart!==undefined ? [attemptId,examId].map(group_id=>({group_id,group_name:"مجموعة 1",enrolled_at:"2020-01-01T00:00:00Z"})) : [],
       read_lesson_progress: sixCourses?Array.from({length:6},(_,i)=>({course_id:attemptId.slice(0,-1)+i,student_id:assignmentActors.student,course_title:"QA course "+i,total_lessons:6,completed_lessons:i})):family.map(({ student_id, profiles }, i) => ({
         student_id, student_name: profiles.display_name, course_title: "Progress " + (i + 1),
@@ -2486,6 +2488,13 @@ for (const width of [375,768,1024,1440,1920]) {
         if(path==="/student/attendance"){
           await expect(page.getByText("85.7%",{exact:true})).toBeVisible();
           await expect(page.getByText("اكتمال التسجيل 93.75% · 15 من 16")).toBeVisible();
+        }
+        if(path.startsWith("/account")){
+          await expect(page.getByRole("link",{name:"إدارة تطبيق المصادقة"})).toHaveAttribute("href","/account/mfa");
+          await page.getByText("روابط الأسرة",{exact:true}).click();
+          await expect(page.getByRole("button",{name:"إنشاء رمز ربط"})).toBeVisible();
+          await expect(page.getByRole("button",{name:"تسجيل القرار",exact:true})).toHaveCount(0);
+          await page.getByText("روابط الأسرة",{exact:true}).click();
         }
         const nav=page.getByRole("navigation",{name:"أقسام لوحة الطالب"});
         await expect(page.locator("header.ts-bar")).toHaveCount(1);

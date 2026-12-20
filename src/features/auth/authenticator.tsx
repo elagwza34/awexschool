@@ -76,18 +76,24 @@ export function Authenticator(){
  </div>;
 }
 
-export function SecurityPolicy({mandatory}:{mandatory:boolean}){
+export function SecurityPolicy({mandatory,audience="teacher"}:{mandatory:boolean;audience?:"teacher"|"student"}){
  const [status,setStatus]=useState("");
- return <section className="soft-card grid gap-3 p-4"><h2>التحقق بخطوتين للمدرسين</h2>
+ const students=audience==="student";
+ const label=students?"الطلاب":"المدرسين";
+ return <section className="soft-card grid gap-3 p-4"><h2>{students?"التحقق بخطوتين للطلاب":"التحقق بخطوتين للمدرسين"}</h2>
+   <p>الحالة الحالية {mandatory?"إلزامي":"اختياري"}</p>
    <p>يتطلب التغيير تحقق المسؤول بتطبيق المصادقة.</p>
    <button className={button} disabled={status==="pending"} onClick={async()=>{
+     if(!window.confirm(mandatory?`جعل التحقق اختياريًا لكل ${label}؟ ستبقى الأجهزة المربوطة فعالة.`:`سيُطلب من جميع ${label} ربط تطبيق المصادقة أو إدخال الرمز قبل المتابعة. هل تؤكد الإلزام؟`))return;
      setStatus("pending");
      try{
-       const {data}=await createClient().rpc("set_teacher_mfa",{p_required:!mandatory});
+       const api=createClient();
+       const {data}=students?await api.rpc("set_student_mfa",{p_required:!mandatory})
+         :await api.rpc("set_teacher_mfa",{p_required:!mandatory});
        if(data===true){window.location.reload();return;}
      }catch{}
      setStatus("failed");
-   }}>{mandatory?"جعل التحقق اختياريًا":"إلزام جميع المدرسين بالتحقق"}</button>
+   }}>{mandatory?`جعل التحقق اختياريًا لكل ${label}`:`إلزام جميع ${label} بالتحقق`}</button>
    {status==="failed"&&<p role="alert">لم تتغير السياسة. تحقق من صلاحيتك ومستوى الجلسة.</p>}
  </section>;
 }

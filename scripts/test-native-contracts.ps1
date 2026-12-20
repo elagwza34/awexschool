@@ -362,6 +362,14 @@ try {
   Invoke-FixtureSql reporting024 @('-f','tests/database/assurance-fixture.sql')
   Invoke-FixtureSql reporting024 @('-f','docs/teacher-dashboard-v2/08_SQL_HANDOFF/batch06-preflight.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261219020000_teacher_assurance.sql')
+  Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261220050000_student_assurance.sql')
+  Invoke-FixtureSql reporting024 @('-f','tests/database/student-assurance.sql')
+  Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261220051000_family_requests.sql')
+  Invoke-FixtureSql reporting024 @('-f','tests/database/family-requests.sql')
+  Invoke-FixtureSql postgres @('-c','create database family_race template reporting024')
+  Invoke-FixtureSql family_race @('-f','tests/database/auto-group-setup.sql')
+  & node tests/database/family-concurrency.mjs $FixturePort
+  if ($LASTEXITCODE) { throw 'Concurrent family link contract failed' }
   Invoke-FixtureSql reporting024 @('-f','tests/database/teacher-assurance.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261219021000_additional_specializations.sql')
   Invoke-FixtureSql reporting024 @('-f','tests/database/additional-specializations.sql')

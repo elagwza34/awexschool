@@ -1,0 +1,32 @@
+begin;
+\ir auto-group-setup.sql
+do $$ declare a uuid:=md5('admin')::uuid; s uuid:=md5('student')::uuid;
+begin
+ perform set_config('request.jwt.claim.sub',s::text,true);
+ assert liveschool_internal.assurance_ok() and not public.set_student_mfa(true);
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert not public.set_student_mfa(true);
+ insert into auth.mfa_factors values(a,'totp','verified');
+ perform set_config('request.jwt.claims','{"aal":"aal2"}',true);
+ assert public.set_student_mfa(true) and not public.teacher_mfa_policy();
+ assert public.set_student_mfa(true);
+ assert (select count(*)=1 from liveschool_internal.student_security);
+ perform set_config('request.jwt.claims','{"aal":"aal1"}',true);
+ perform set_config('request.jwt.claim.sub',md5('teacher')::uuid::text,true);
+ perform public.require_assurance();
+ perform set_config('request.jwt.claim.sub',s::text,true);
+ begin perform public.require_assurance();assert false;
+ exception when insufficient_privilege then assert sqlerrm='teacher_mfa_required';end;
+ insert into auth.mfa_factors values(s,'totp','verified');
+ assert not liveschool_internal.assurance_ok();
+ perform set_config('request.jwt.claims','{"aal":"aal2"}',true);
+ perform public.require_assurance();
+ assert not public.set_student_mfa(false);
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert public.set_student_mfa(false);
+ perform set_config('request.jwt.claim.sub',s::text,true);
+ perform set_config('request.jwt.claims','{"aal":"aal1"}',true);
+ assert not liveschool_internal.assurance_ok();
+end $$;
+rollback;
+select 'PASS SA-40 student assurance independent, verified admin only, no duplicate, voluntary preserved';

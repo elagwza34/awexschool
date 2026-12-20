@@ -1,5 +1,5 @@
 import {verifyStudent} from "./student-production-screens.mjs";
-import { randomUUID, randomBytes } from "node:crypto";
+import { createHmac, randomUUID, randomBytes } from "node:crypto";
 import { writeFileSync, readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
@@ -19,6 +19,21 @@ const [mode, run] = process.argv.slice(2);
 const visual=mode==="teacher-only"&&["before","after"].includes(process.argv[4])?process.argv[4]:null;
 check(/^[0-9a-f-]{36}$/.test(run) && ["teacher-contract","student-only","preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
 const connected=mode==="connected"||mode==="teacher-contract";
+// Only the new synthetic user's own Auth enrollment is passed to this test helper.
+function enrollmentCode(secret){
+  const bits=[...secret.replace(/=+$/,"")].map(c=>{
+    const n="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c);
+    check(n>=0,"invalid factor encoding");
+    return n.toString(2).padStart(5,"0");
+  }).join("");
+  const bytes=Buffer.from(bits.match(/.{8}/g).map(b=>parseInt(b,2)));
+  const counter=Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
+  try{
+    const mac=createHmac("sha1",bytes).update(counter).digest();
+    return String((mac.readUInt32BE(mac[19]&15)&0x7fffffff)%1000000).padStart(6,"0");
+  }finally{bytes.fill(0);}
+}
 let linkedParent;
 const file = "test-results/qa-"+run+".json";
 const parentOnly = mode==="parent-only";
@@ -406,7 +421,40 @@ try {
         if(process.argv[4]!=="history-only")await verifyStudent(page,run,observe);
         if(process.argv[4]==="private-flows"){
           check(owned(user,role)&&role==="student","MFA fixture ownership");
-          await page.goto(origin+"/account/mfa");
+          step="private invitation";
+          await page.goto(origin+"/account?portal=student");
+          const panel=page.locator("details").filter({has:page.getByText("روابط الأسرة",{exact:true})});
+          const requests=async()=>{
+            const current=await ssr.rpc("family_requests");
+            check(!current.error&&current.data?.links?.length===0&&Array.isArray(current.data.requests),"private request state");
+            return current.data.requests;
+          };
+          check(!(await requests()).length,"fresh private requests");
+          try{
+            await panel.locator("summary").click({timeout:8000});
+            await panel.getByRole("button",{name:"إنشاء رمز ربط"}).click();
+            await panel.locator("code").waitFor({state:"attached"});
+            await page.reload();
+            await panel.locator("code").waitFor({state:"attached"});
+            const list=await requests();
+            check(list.length===1&&!list[0].paired&&list[0].id===await panel.locator("code").textContent(),"persisted private invitation");
+            observe("private invitation after reload",true);
+            const review=await ssr.rpc("review_family_link",{p_id:list[0].id,p_approve:true,p_verified:true,p_evidence:"QA"});
+            check(!review.error&&review.data===false,"family review denied");
+            observe("student cannot approve own request",true);
+            await panel.locator("summary").click();
+            await panel.getByRole("button",{name:"سحب الطلب"}).click();
+            await panel.locator("code").waitFor({state:"detached"});
+            check(!!(await requests())[0].closed,"withdrawal durable");
+            observe("invitation withdrawn without access",true);
+          }finally{
+            for(const request of await requests()){
+              if(!request.paired&&!request.closed)await ssr.rpc("request_family_link",{p_action:"cancel",p_id:request.id});
+            }
+            check((await requests()).every(r=>r.closed&&!r.paired),"no outstanding invitation");
+          }
+          step="MFA verification";
+          await page.getByRole("link",{name:"إدارة تطبيق المصادقة"}).click();
           const enroll=page.getByRole("button",{name:"ربط تطبيق المصادقة"});
           await enroll.waitFor({timeout:15000});
           const factors=await ssr.auth.mfa.listFactors();
@@ -419,11 +467,30 @@ try {
               observe("unconfirmed factor never grants assurance",!factorList.error&&!factorList.data.totp.length&&
                 factorList.data.all.some(f=>f.id===started.data.id&&f.status==="unverified")&&
                 (await ssr.auth.mfa.getAuthenticatorAssuranceLevel()).data?.currentLevel==="aal1");
+              const verified=await ssr.auth.mfa.challengeAndVerify({factorId:started.data.id,code:enrollmentCode(started.data.totp.secret)});
+              check(!verified.error&&verified.data.user.id===user.id,"synthetic TOTP confirmation");
+              sessions[role]=(await ssr.auth.getSession()).data.session;
+              check((await ssr.auth.mfa.getAuthenticatorAssuranceLevel()).data?.currentLevel==="aal2","factor assurance");
+              observe("verified student AAL2",true);
+              const policyWrite=await ssr.rpc("set_student_mfa",{p_required:false});
+              check(!policyWrite.error&&policyWrite.data===false,"not a policy administrator");
+              observe("student policy mutation denied at AAL2",true);
+              const authorized=await ssr.rpc("student_mfa_policy");
+              observe("policy readable with second factor",!authorized.error&&typeof authorized.data==="boolean");
+              const restricted=await page.goto(origin+"/student/attendance");
+              await page.waitForURL(origin+"/account/mfa",{timeout:12000}).catch(()=>{});
+              observe("old browser session challenged",page.url()===origin+"/account/mfa"||restricted?.status()===403);
             }finally{
               await ssr.auth.mfa.unenroll({factorId:started.data.id});
               const after=await ssr.auth.mfa.listFactors();
               check(!after.error&&after.data.all.length===0,"synthetic factor removed");
               observe("synthetic factor removed",true);
+              const renewed=await ssr.auth.refreshSession();
+              check(renewed.data.user?.id===user.id,"session renewal");
+              sessions[role]=renewed.data.session;
+              cookies[role]=[...jar].map(([k,v])=>k+"="+v).join("; ");
+              await context.clearCookies();
+              await context.addCookies([...jar].map(([name,value])=>({name,value,url:origin,secure:true})));
             }
           }
         }
@@ -485,7 +552,7 @@ try {
               check(await menu.locator('[aria-current="page"]').count()===1,"current page");
               check(await page.locator('summary[aria-label^="الإشعارات"]:visible').count()===1,"canonical bell");
               if(width<1024){
-                if(index==="01")await page.screenshot({path:`docs/teacher-dashboard-v2/ui-ux-review/screenshots/unified/drawer-${width}.png`,animations:"disabled"});
+                if(index==="01")await page.screenshot({path:`docs/production-closure/screenshots/teacher/${run}/drawer-${width}.png`,animations:"disabled",mask:[page.getByText(/@example\.com/i)]});
                 await page.keyboard.press("Escape");
                 check(await toggle.evaluate(el=>document.activeElement===el),"restore focus");
               }
@@ -519,7 +586,7 @@ try {
             const metrics=await page.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.dir,Array.from(document.querySelectorAll('[aria-current=page]')).filter(e=>e.getClientRects().length).length]);
             console.log(index,width,...metrics);
             if([375,1440].includes(width)){
-              await page.screenshot({path:`docs/teacher-dashboard-v2/ui-ux-review/screenshots/${visual==="after"?"unified":"before"}/${index}-${width}.png`,fullPage:true,animations:"disabled",mask:[page.getByText(/@example\.com/i),page.locator('input[type="email"]')],maskColor:"#b4c3ba"});
+              await page.screenshot({path:`docs/production-closure/screenshots/teacher/${run}/${index}-${width}.png`,fullPage:true,animations:"disabled",mask:[page.getByText(/@example\.com/i),page.locator('input,textarea')],maskColor:"#b4c3ba"});
             }
           }
           fit &&= await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
