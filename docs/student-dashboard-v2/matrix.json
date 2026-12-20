@@ -1,0 +1,3158 @@
+[
+  {
+    "id": "S01-D01",
+    "text": "S01-D01: الحجز له صفحة مستقلة للحجز والاشتراكات.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-02",
+      "SA-32"
+    ],
+    "status": "isolated_verified",
+    "evidence": "tests/portal-fixtures.ts",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S01-D02",
+    "text": "S01-D02: تعرض جميع المقررات، لا عددًا مقتطعًا من الأحدث.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S01-D03",
+    "text": "S01-D03: المؤشرات الأربعة: المقررات النشطة، حصص اليوم، التكليفات المطلوبة، الحضور.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S01-D04",
+    "text": "S01-D04: ترتيب الأولويات ثابت، وليس تخصيص واجهة يعيد ترتيب المهام تلقائيًا.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S01-D05",
+    "text": "S01-D05: التقوية وتوصيات الحجز تعرض في صفحة فصول التقوية فقط.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S02-D01",
+    "text": "S02-D01: التبديل بين البطاقات والجدول.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S02-D02",
+    "text": "S02-D02: إكمال الدروس مختلط حسب نوع المحتوى وإعداداته المعتمدة.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S02-D03",
+    "text": "S02-D03: تقدم المقرر من جميع الدروس المطلوبة في النسخة المعتمدة.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S02-D04",
+    "text": "S02-D04: المعاينة فقط للمحتوى، لا تنزيل مباشر للدروس.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S02-D05",
+    "text": "S02-D05: تبويب المقررات السابقة وحفظ التاريخ مع تقييد المحتوى وفق الأهلية.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S03-D01",
+    "text": "S03-D01: التبديل بين البطاقات والجدول.",
+    "route": "/student/groups",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "implemented_unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S03-D02",
+    "text": "S03-D02: إظهار الأسماء التعليمية المسموح بها للأعضاء دون بيانات شخصية أو أكاديمية.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S03-D03",
+    "text": "S03-D03: تغيير المجموعة بطلب وموافقة الإدارة.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "group_members (existing membership only)",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "missing",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S03-D04",
+    "text": "S03-D04: نقل الطالب لمجموعة مكافئة ضمن اشتراكه الحالي بلا رسوم، والخدمة المختلفة تخضع للمراجعة.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S03-D05",
+    "text": "S03-D05: المجموعات السابقة في تبويب مستقل، مع حفظ التاريخ والصلاحيات التاريخية.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "group_members (existing membership only)",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "missing",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S04-D01",
+    "text": "S04-D01: عرض الفصول المعتمدة المطابقة لأهلية الطالب بالإضافة إلى التوصيات.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S04-D02",
+    "text": "S04-D02: التقييم القبلي غير المكتمل يؤدي إلى تذكير وتنبيه المدرس والإدارة، ولا يلغي حق الحضور تلقائيًا.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S04-D03",
+    "text": "S04-D03: الحصص الإضافية بطلب حجز جديد للحصص المتاحة واعتماده وفق السياسة.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S04-D04",
+    "text": "S04-D04: تقرير التحسن الإجمالي وتفاصيل كل مهارة للطالب وولي الأمر.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S04-D05",
+    "text": "S04-D05: التوصية قابلة للحجز أو الحفظ أو الرفض مع حفظ السجل.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S05-D01",
+    "text": "S05-D01: أسبوعي افتراضي على الكمبيوتر وقائمة زمنية على الموبايل، مع إمكانية التبديل.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S05-D02",
+    "text": "S05-D02: الطالب يحدد مواعيد التذكيرات ضمن الحدود المسموحة.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S05-D03",
+    "text": "S05-D03: تحذير التعارض وطلب المعالجة بموافقة الإدارة.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S05-D04",
+    "text": "S05-D04: الوصول إلى نفس التسجيل المصرح من تفاصيل الحصة والمقرر المرتبط.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S05-D05",
+    "text": "S05-D05: زر الإبلاغ في تفاصيل الحصة ينشئ طلب دعم مرتبطًا بها.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S06-D01",
+    "text": "S06-D01: الترم الحالي افتراضيًا مع إمكانية تغيير الفترة.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S06-D02",
+    "text": "S06-D02: العذر قبل الحصة أو بعدها وفق مهل الإدارة.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S06-D03",
+    "text": "S06-D03: الإدارة تحدد الحالات التي تتطلب إثباتًا، والبقية اختياري.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S06-D04",
+    "text": "S06-D04: الاعتراض يراجعه المدرس المخول مع التصعيد للإدارة عند الحاجة.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S06-D05",
+    "text": "S06-D05: تصدير التقرير من شاشة التقارير.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S07-D01",
+    "text": "S07-D01: المدرس يحدد التنقل الحر أو المتتابع لكل اختبار.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S07-D02",
+    "text": "S07-D02: المدرس يحدد إمكانية الترتيب العشوائي للأسئلة والإجابات لكل اختبار.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S07-D03",
+    "text": "S07-D03: حفظ تلقائي لمسودة الواجب مع زر التسليم النهائي.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/student-answer.tsx",
+    "dependency": "student_homework_draft",
+    "acceptance": [
+      "SA-20"
+    ],
+    "status": "isolated_verified",
+    "evidence": "tests/database/connected-operations.sql",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S07-D04",
+    "text": "S07-D04: زر إبلاغ مرتبط بالمحاولة مع حفظ السجل وطلب التعويض عند الحاجة.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S07-D05",
+    "text": "S07-D05: مراجعة اعتراض الدرجة بواسطة المدرس المخول مع التصعيد للإدارة.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S07-D06",
+    "text": "S07-D06: عدم إظهار ترتيب الطلاب والاكتفاء بالأداء الشخصي.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S08-D01",
+    "text": "S08-D01: الترم الحالي افتراضيًا وإمكانية اختيار فترة أخرى.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S08-D02",
+    "text": "S08-D02: مؤشرات منفصلة مع مؤشر عام اختياري بأوزان الإدارة.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S08-D03",
+    "text": "S08-D03: مقارنة أداء الطالب بأدائه السابق في فترات ومهارات قابلة للمقارنة.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S08-D04",
+    "text": "S08-D04: الملاحظات المشتركة لا تظهر قبل اعتماد الإدارة لكل ملاحظة.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S08-D05",
+    "text": "S08-D05: الإدارة تحدد دورية التقارير مع عرض تقرير لأي فترة.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S08-D06",
+    "text": "S08-D06: تصدير PDF وExcel للبيانات المصرح بها.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S08-D07",
+    "text": "S08-D07: اقتراحات آلية للمراجعة واستكمال المحتوى وتوصيات المدرس المشتركة.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S09-D01",
+    "text": "S09-D01: محادثة فردية مستقلة مع المدرس لكل مقرر أو مجموعة.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S09-D02",
+    "text": "S09-D02: عدم إظهار الاتصال أو آخر ظهور.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S09-D03",
+    "text": "S09-D03: تأكيد القراءة للمحادثات الفردية دون كشف أسماء القراء في المجموعات.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S09-D04",
+    "text": "S09-D04: كتم المحادثة باختيار الطالب دون تعطيل التنبيهات الأكاديمية والإدارية الإلزامية.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S09-D05",
+    "text": "S09-D05: المدرس المخول يثبت الرسائل التعليمية المهمة وفق الصلاحيات.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S09-D06",
+    "text": "S09-D06: إبلاغ مباشر عن الرسالة/المحادثة ينشئ شكوى سرية مرتبطة بها.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S09-D07",
+    "text": "S09-D07: تبويب مستقل للمحادثات المؤرشفة والمنتهية وفق سياسة الاحتفاظ.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S10-D01",
+    "text": "S10-D01: مقالات تديرها الإدارة مع اقتراح المقال المرتبط دون منع إنشاء الطلب.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "approved articles required",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "missing",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S10-D02",
+    "text": "S10-D02: تنبيه بطلب مفتوح لنفس المشكلة واستكماله ومنع تكرار نفس الإجراء.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S10-D03",
+    "text": "S10-D03: الولي يرى الطلبات المتعلقة بالابن بحسب الصلاحية مع حماية الشكاوى السرية.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S10-D04",
+    "text": "S10-D04: سحب الطلب المؤهل قبل تنفيذ الإجراء مع حفظ السجل واستثناء الحالات الحساسة.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S10-D05",
+    "text": "S10-D05: عرض القسم المسؤول فقط لا بيانات الموظف.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S10-D06",
+    "text": "S10-D06: عرض حالة الطلب فقط دون مهلة الرد والحل للطالب.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S10-D07",
+    "text": "S10-D07: الصور والملفات التعليمية والأدلة والصوت وفق الإدارة.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S11-D01",
+    "text": "S11-D01: الطالب يختار الموعد فقط والإدارة تخصص المدرس.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S11-D02",
+    "text": "S11-D02: حجز مؤقت للمقعد بمهلة تحددها الإدارة وتحريره عند انتهاء المهلة.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "temporary seat reservation required",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "missing",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S11-D03",
+    "text": "S11-D03: عند اكتمال المجموعات وعدم وجود موعد صالح، طلب انتظار أو فتح مجموعة دون تحصيل حتى تأكيد توفر الخدمة.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S11-D04",
+    "text": "S11-D04: منع تأكيد الحجز المتعارض قبل حل إداري أو موعد بديل، قبل الدفع.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S11-D05",
+    "text": "S11-D05: تثبيت عرض السعر لمدة إدارية وإعادة التسعير عند انتهائها قبل الدفع.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "quote_term + expiry policy required",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "missing",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S11-D06",
+    "text": "S11-D06: احتساب المبالغ المدفوعة المؤهلة ضمن ترقية باقة الترم وفق السياسة دون تكرار التحصيل.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "paid credit reconciliation required",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "missing",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S11-D07",
+    "text": "S11-D07: الدفع الكامل أو الأقساط التي تسمح بها الإدارة مع حقوق وصول لكل خطة.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "installment plan and access policy required",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "missing",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S11-D08",
+    "text": "S11-D08: تجديد يدوي بعد مراجعة الأسعار والمواعيد الجديدة وتذكير الطالب.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S12-D01",
+    "text": "S12-D01: جميع تعديلات البيانات الشخصية والتعليمية تحتاج موافقة الإدارة.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S12-D02",
+    "text": "S12-D02: ترحيل سنوي تديره الإدارة مع حفظ التاريخ وإتاحة طلب التصحيح.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S12-D03",
+    "text": "S12-D03: طلب ربط ولي من الطالب أو ولي الأمر، تحقق واعتماد الإدارة، دعم أكثر من ولي.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S12-D04",
+    "text": "S12-D04: تذكيرات وفترة سماح وإجراء إداري على الوصول عند تأخر الأقساط مع حفظ السجلات السابقة.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S12-D05",
+    "text": "S12-D05: إيصالات PDF وكشف مدفوعات PDF وExcel للبيانات المصرح بها.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S12-D06",
+    "text": "S12-D06: MFA اختيارية للطلاب مع إمكانية إلزامها إداريًا.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S12-D07",
+    "text": "S12-D07: طلب إغلاق الحساب مع مراجعة الهوية والالتزامات وسياسة الاحتفاظ.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "S12-D08",
+    "text": "S12-D08: حفظ التفضيلات بمستوى الحساب مع حماية التنبيهات الإلزامية.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-G-01",
+    "text": "SD-G-01 [A] واجهة RTL عربية، نظام تصميم موحد مع لوحة المدرس، قائمة جانبية RTL على الكمبيوتر ودرج جانبي على الموبايل بدل شريط تنقل علوي مزدحم. لغة المسار التعليمية ليست لغة الواجهة.",
+    "route": "shared",
+    "file": "src/features/auth/student-sections.ts",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "partial_isolated",
+    "evidence": "tests/unit/student-v2.test.mjs",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-G-02",
+    "text": "SD-G-02 [A] جرس واحد بجوار اسم المستخدم أعلى اليسار؛ العداد من المصدر الموحد. لا صفحة/رابط إشعارات مكرر، لا أيقونات سوشيال ولا تسجيل خروج في الهيدر؛ الخروج من حسابي. عداد المحادثات غير المقروءة مسموح كنشاط محادثات، لا مركز إشعارات ثانٍ.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-G-03",
+    "text": "SD-G-03 [D] استخدام المكونات المشتركة: PortalShell، PageHeader، MetricCard، FilterBar، ResponsiveTable/CardList، Tabs، StatusBadge، Empty/Error/Loading/RestrictedState، Pagination، فرم/حوار تأكيد، تفاصيل Drawer/Page. أسماء المكونات استرشادية. إعادة استخدام المكونات الموجودة قبل الإضافة. حالات تحميل/فشل/لا بيانات/غير مصرح مختلفة، دون أعداد مصطنعة أو نجاح من URL.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-G-04",
+    "text": "SD-G-04 [D] الخادم مصدر الأهلية والزمن والسعر والحالة. استخدام RLS وأحكام RBAC/العلاقات في كل قراءة وكتابة وRPC وتصدير وStorage وRealtime وتحقق حالة الحساب الحالية؛ لا تفويض من cookie/query/metadata قابلة للتعديل؛ المنع الافتراضي؛ وصول الطالب إلى بياناته فقط.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-G-05",
+    "text": "SD-G-05 [D] حفظ أزمنة مطلقة وتنسيق Africa/Cairo، حدود الترم واليوم بتوقيت القاهرة. كل حدث له معرف/فاعل/مرجع/زمن/نسخة سياسة عند الحاجة. منع تكرار العمليات وتضارب التزامن ومعالجة الأخطاء؛ لا كشف أسرار أو بيانات شخصية في السجلات.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-G-06",
+    "text": "SD-G-06 [D] مقاسات 375 و768 و1024 و1440 (و1920 عند الحاجة)، لا تجاوز أفقي على الصفحة، الأزرار وعناصر التركيز قابلة للوصول، النماذج المرسلة تعطي حالة فعلية، رسائل عربية واضحة، دعم لوحة المفاتيح وتقليل الحركة، قائمة طويلة مقسمة/بحث خادمي. لا نصوص زخرفية أو بيانات وهمية في نسخة الإنتاج.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-G-07",
+    "text": "SD-G-07 [A/D] مصادر موحدة للاشتراكات والمقررات والحضور والتقييم والمالية والمحادثات والتقارير والموافقات؛ لا نسخة أخرى من المنطق خاصة بلوحة الطالب.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-G-08",
+    "text": "SD-G-08 [D] حماية البيانات التاريخية وفق الفترة والحق الفعلي وقت الحدث؛ لا إعادة صلاحيات قديمة لمجرد تجديد اشتراك أو تغيير مجموعة. القراءة التاريخية تختلف عن الأهلية للعمل الجديد.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-01-01",
+    "text": "SD-01-01 [A/D] المؤشرات تُحسب من الخدمات المؤهلة الفعلية، مع تمييز النشط من التاريخي؛ لا تضاعف مقررًا بسبب عضوية مكررة أو نقل المجموعة.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-01-02",
+    "text": "SD-01-02 [D] حصص اليوم تشمل الحصص العادية والتقوية المؤهلة؛ تعكس الملغاة بالإلغاء لا بوصفها قادمة. إدراج اختبار أو واجب ضمن المطلوب حسب الموعد والأهلية وعدم الاكتمال؛ لا تكرار من أكثر من مسار.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-01-03",
+    "text": "SD-01-03 [A/D] الحصة القادمة تعرض الوقت والمدرس والمادة والإجراء الفعلي؛ «انضم الآن» حسب أهلية الشاشة 05، لا رابط مضيف أو تسجيل قبل الإتاحة.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-01-04",
+    "text": "SD-01-04 [D] الحضور من المحرك الرسمي مع إظهار عدم اكتمال البيانات؛ صفر حقيقي مختلف عن عدم التوافر.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-01-05",
+    "text": "SD-01-05 [D] حالات طالب جديد بلا اشتراك؛ حجز ينتظر الدفع؛ دفع قيد المراجعة؛ انتظار التخصيص؛ نشاط؛ لا حصص اليوم؛ معاملات انتهت. CTA إلى السجل الصحيح، لا تفعيل من واجهة الرئيسية.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-01-06",
+    "text": "SD-01-06 [A/D] المقررات جميعها ضمن النطاق، مع تمييز الحالة ورابط «استكمل» للدرس المؤهل. الوصول التاريخي وفق شاشة 02.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-01-07",
+    "text": "SD-01-07 [D] لا إجراءات اعتماد إداري أو تحرير بيانات أو تقارير مقارنة زملاء. للطالب فقط معرفات موارده.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-02-01",
+    "text": "SD-02-01 [A] اشتراك المجموعة يشمل المقرر والخدمات المحددة، لا شراء مستقل للمقرر. دعم نص وفيديو وملفات وأنشطة وتقييمات، واجتماعات Zoom/Google Meet/Teams بوصفها نشاطًا مرتبطًا بحصة فعلية.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-02-02",
+    "text": "SD-02-02 [A/D] لا دروس مجانية. المعلم يحدد طريقة الإتاحة لكل مقرر (كل المحتوى أو تدريجي حسب الإعداد المعتمد)؛ الطالب لا يفتح مقفلًا أو مسودة عبر معرف أو رابط.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-02-03",
+    "text": "SD-02-03 [A/D] مراجعة الإدارة للمقرر كاملًا وكل إصدار تحديث. المشترك المؤهل ينتقل للإصدار المعتمد مع حفظ الإنجاز المطابق عبر هوية الدرس المنطقية وخريطة النسخ؛ الدرس الجديد أو المتغير جوهريًا يعالج وفق متطلبات اعتماده، لا إسقاط تاريخ أو منح إكمال عشوائي.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-02-04",
+    "text": "SD-02-04 [A/D] قواعد الإكمال المختلط حسب النوع: فيديو وفق حد مشاهدة معتمد، نص/ملف وفق الإقرار أو شرط الدرس المعتمد، نشاط حسب متطلبه المنشور، مباشر وفق سجل التنفيذ/الحضور المنطبق إذا كان إكماله مطلوبًا؛ الضغط فقط ليس إثبات حضور. الحدود ليست رقمًا ثابتًا من مثال واجهة.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-02-05",
+    "text": "SD-02-05 [D] progress = عدد الدروس المطلوبة المكتملة في النسخة الحالية ÷ جميع الدروس المطلوبة في تلك النسخة. الدرس المقفل المطلوب ضمن المقام. صفر دروس مطلوبة = غير متاح. فرق التقدم والدرجة والحضور. حفظ لحظة الاستكمال ونسخة المحتوى.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-02-06",
+    "text": "SD-02-06 [A/D] المعاينة داخل المنصة، مسارات خاصة ورخصة وصول قصيرة أو وسيط آمن؛ لا زر تنزيل للدرس. لا وعد بمنع نسخ الشاشة تمامًا؛ لا روابط Storage عامة أو كشف مسودات. حق تصدير تقارير الطالب مستقل.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-02-07",
+    "text": "SD-02-07 [D] صلاحية المؤلف للمحتوى لا تمنحه قراءة طلاب كل المجموعات؛ الطالب يرى فقط المقرر المعتمد المضمن في حقه الفعلي.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-02-08",
+    "text": "SD-02-08 [A/D] السابقة تعرض تاريخ الاشتراك والإنجاز والنتائج المصرح بها. إتاحة المحتوى والتسجيلات بعد الانتهاء تعتمد على حق محفوظ وسياسة الوصول، لا مجرد ظهور البطاقة.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-02-09",
+    "text": "SD-02-09 [D] حالة الدرس: مقفل/متاح/بدأ/مكتمل؛ حالة الإصدار: معتمد ساري/مستبدل تاريخيًا؛ غير المعتمد لا يظهر. حفظ الاستئناف دون مضاعفة سجلات الإنجاز؛ التحقق من الأحداث المرسلة من العميل.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-03-01",
+    "text": "SD-03-01 [A] التوزيع بعد تأكيد الدفع والأهلية والاعتماد، إلى مجموعة مطابقة بها أماكن، أو إنشاء واحدة تلقائيًا بعد توفر الشروط. اختيار الطالب للموعد فقط وتخصيص المدرس بيد الإدارة/التكليف المعتمد؛ شاشة 11.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-03-02",
+    "text": "SD-03-02 [A/D] سعة افتراضية 10 وقابلية تحديد الافتراضية والخاصة لكل مجموعة إداريًا. يتزامن التخصيص مع الحجز المؤقت للمقعد ولا يتجاوز السعة مع الطلبات المتوازية.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-03-03",
+    "text": "SD-03-03 [A] المجموعة تبدأ من أول طالب بعد تجهيز الجدول. دعم الحصص المتكررة والفردية في الجدولة الإدارية/المخولة. إضافة طالب متأخر مسموحة مع حفظ تاريخ الانضمام.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-03-04",
+    "text": "SD-03-04 [D] الطالب لا ينشئ أو يحرر أو يلغي مجموعة ولا يغير المدرس ولا يضيف عضوًا. مؤلف المقرر قد يختلف عن مدرس المجموعة. القراءات والكتابات تحدد بالتكليف/العضوية.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "partial_isolated",
+    "evidence": "tests/database/student-groups-v2.sql",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-03-05",
+    "text": "SD-03-05 [A/D] عند النقل تحقق التكافؤ، الصف والمسار والمادة والترم والمواعيد والسعة والحق والسعر. انتقال ذري: بدء عضوية جديدة وإنهاء القديمة، حفظ سجل الحضور والتقييم والتواصل، عدم مضاعفة الاشتراك أو التحصيل. الخدمة المختلفة لها مراجعة عرض/التزام مستقل قبل التنفيذ.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-03-06",
+    "text": "SD-03-06 [A/D] لا يسجل غياب قبل الانضمام؛ لا يعاد فتح اختبار منتهي، ولا تقرأ الرسائل قبل العضوية أو في الانقطاع. السابقة تعرض السجل المصرح فقط.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-03-07",
+    "text": "SD-03-07 [A] محادثة جماعية تنشأ مرة واحدة تلقائيًا لكل مجموعة. حقوق القراءة والإرسال من فترات العضوية.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-03-08",
+    "text": "SD-03-08 [D] طلب نقل: مقدم/قيد المراجعة/يحتاج معلومات/معتمد/مرفوض/مسحوب/منفذ أو فشل التنفيذ. الموافقة وحدها ليست تنفيذ النقل. لا تغير المجموعة تلقائيًا من تعديل URL.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-04-01",
+    "text": "SD-04-01 [A] المدرس المؤهل ينشئ مقترح الفصل داخل المرحلة والصف والمادة المعتمدة له فقط، وتراجعه الإدارة قبل الإتاحة. فردي أو جماعي بسعة تحددها الإدارة. الطالب يطلب مباشرة أو يستجيب لترشيح مدرس، والاعتماد الإداري مطلوب.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-04-02",
+    "text": "SD-04-02 [A] خدمة مستقلة عن المقرر والمجموعة. يحدد السعر إداريًا لكل حصة فقط. حجز ودفع حصة واحدة أو عدة حصص محددة مقدمًا؛ لا منح حق بالحصة الثالثة لمجرد دفع اثنتين. حفظ حق كل حصة وربطه بالطلب.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-04-03",
+    "text": "SD-04-03 [D] السعة والحق والتخصيص لكل نطاق/حصة محجوزة؛ عدم مضاعفة الحجز أو تجاوز المقعد؛ طلب جديد لغير المحجوز مع نفس ضوابط التحصيل. لا اشتراط اشتراك مقرر آخر لمجرد التقوية.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-04-04",
+    "text": "SD-04-04 [A] قبلي وبعدي إلزاميان لقياس التحسن. أسئلة مختلفة متكافئة، نفس المهارات والسلم والأوزان القابلة للمقارنة. غياب القبلي لا يمنع حضورًا مؤهلًا؛ الحالة ناقصة وتذكير للطالب وتنبيه للمخول.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-04-05",
+    "text": "SD-04-05 [A/D] فرق التحسن بالنقاط المئوية = البعدي − القبلي للنتائج المعتمدة القابلة للمقارنة إجمالًا ولكل مهارة؛ إن نقص أحدهما «غير مكتمل». لا نتيجة مخمنة أو استبدال الامتحان السابق بتاريخ جديد.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-04-06",
+    "text": "SD-04-06 [A] الإغلاق التشغيلي للحصص منفصل عن الإغلاق الأكاديمي ونتائج القياس. الإلغاء/الاسترداد حسب سياسة الإدارة للحالة والمهلة؛ لا فقد حقوق مؤكدة دون إجراء.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-04-07",
+    "text": "SD-04-07 [A/D] اقتراح النظام للتقوية يراجعه المدرس قبل إرساله للإدارة. توصية لا تعني شراء أو نفاذ؛ حفظ/رفض/بدء حجز يحفظ القرار والتاريخ. لا تكرار الترشيح كمطالبة مالية أو في الرئيسية.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-04-08",
+    "text": "SD-04-08 [A/D] محادثة تلقائية ضمن عضويات التقوية المؤهلة، تقييد التاريخ والإرسال بعد الانتهاء. لا ولي أمر كعضو تلقائي.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-04-09",
+    "text": "SD-04-09 [D] حالات الفصل: مقترح/مراجعة/معتمد/نشط/موقوف/منتهٍ/ملغى؛ حالة العضوية والحجز والدفع والقياس مستقلة. النتائج منشورة فقط.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-05-01",
+    "text": "SD-05-01 [A] الاجتماعات عبر Zoom وMeet وTeams بالتكامل المهيأ؛ إنشاء رابط تلقائي. الإدارة أو المدرس المخول يجهز الموعد ضمن الصلاحيات. لا رابط وهمي إن لم يجهز المزود.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-05-02",
+    "text": "SD-05-02 [A/D] المدرس يدخل قبل 15 دقيقة؛ الطالب المؤهل من وقت بداية الحصة وحتى نهاية نافذة الاجتماع الفعلية المعتمدة، شاملاً الدخول المتأخر وإعادة الاتصال. التحقق بالخادم من الحصة والتكليف/الحجز والحساب والزمن؛ لا كشف رابط مضيف أو token.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-05-03",
+    "text": "SD-05-03 [A/D] تمديد ضمن حد إداري ودون تعارض، أكبر بموافقة. تغيير مزود لكل حالة بموافقة الإدارة، مع الحفاظ على هوية الحصة التعليمية. لا تمديد ضمني لمقام حضور الطالب.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-05-04",
+    "text": "SD-05-04 [A] المدرس يطلب تعديل/إلغاء؛ اعتذار عادي قبل 24 ساعة وطارئ متاح. الإدارة تختار البديل أو إعادة الجدولة أو الإلغاء/الاسترداد أو الاستكمال والتعويض، ولا يغير الطالب الموعد بنفسه. حضور البديل وفق التكليف، أجر المنفذ مرة واحدة.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-05-05",
+    "text": "SD-05-05 [D] حالات: مجدولة/متاحة/جارية/انتهت بانتظار التأكيد/منفذة/مؤجلة/ملغاة/تعذر الاجتماع؛ انتهاء الساعة لا يساوي تنفيذ. غياب المدرس دون اعتذار مراجعة يدوية.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-05-06",
+    "text": "SD-05-06 [A/D] تعارض مع جدول الطالب يظهر بوضوح، طلب معالجة من محرك الموافقات. التعارض أثناء الحجز يمنع التأكيد والدفع قبل الحل (شاشة 11). التعارض الطارئ بعد الحجز لا يلغي الحصة أو يخلق عذرًا تلقائيًا.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-05-07",
+    "text": "SD-05-07 [A/D] تسجيل واحد مرجعي للحصة، سواء فتح من المقرر أو تفاصيل الحصة؛ مراقبة أهلية الطالب وحقوق التسجيل قبل كل وصول. يجوز إتاحته لعضو متأخر إن كان ضمن الحقوق المصرح بها؛ المعاينة ليست حضورًا.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-05-08",
+    "text": "SD-05-08 [A/D] التذكيرات محددة ضمن إعدادات الإدارة، المصدر الموحد، منع التكرار عند الإعادة والجدولة. تنبيه تغيير وإلغاء الحصة إلزامي. مشكلة بلا رابط أو مزود متعطل تظهر سببًا وإجراء دعم مرتبطًا بالحصة.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-05-09",
+    "text": "SD-05-09 [D] لا تعرض تقويمات طلاب أو مدرسين غير مرتبطين. الحجز غير المخصص لا يولّد جلسات وهمية في جدول الطالب.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-06-01",
+    "text": "SD-06-01 [A] الحضور مختلط: بيانات مزود موثوق ومراجعة المدرس. حد المدة 75% والسماح بالتأخر 15 دقيقة افتراضيًا، قابلان للتعديل إداريًا مع سياسة مؤرخة. دمج اتحاد فترات الاتصال دون تكرار، لا مطابقة اسم شخص وحده.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-06-02",
+    "text": "SD-06-02 [A/D] المقام الزمني للحصة هو المدة التعليمية الفعلية المطلوبة للطالب، تستبعد الأعطال الموثقة وتأخر بدء المدرس ولا يعاقب الطالب بالتمديد. الحضور الكافي قبل حد التأخر = حاضر؛ بعده = متأخر؛ مدة غير كافية بعد مراجعة الأدلة = غائب بسبب موضح؛ بيانات ناقصة = غير محسوم، لا غياب آلي.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-06-03",
+    "text": "SD-06-03 [A] المدرس يراجع ويعتمد خلال 24 ساعة من انتهاء الحصة؛ التأخر حالة متابعة، لا اعتماد تلقائي. تصحيح المعتمد بواسطة المدرس المخول مع سبب وسجل سابق/لاحق وإشعار؛ الإدارة تعتمد حضور المدرس نفسه.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-06-04",
+    "text": "SD-06-04 [A] العذر حالة طلب قبل/بعد ضمن مهل الإدارة؛ الأدلة وفق النوع؛ المدرس يراجع ويوصي، الإدارة تعتمد العذر. الطالب أو الولي المخول يقدمان الطلب ولا يحرران سجل الحضور. العذر المعتمد غياب بعذر مستقل وليس حضورًا ولا استردادًا تلقائيًا.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-06-05",
+    "text": "SD-06-05 [A/D] الاعتراض على سجل رسمي يختلف عن العذر، المدرس المخول يصحح أو يرفض بسبب، وإمكانية التصعيد. التعديلات تظهر في التقارير دون تكرار أجر أو تحرير قيد مالي مغلق.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-06-06",
+    "text": "SD-06-06 [A/D] نسبة الحضور المؤقتة = (حاضر + متأخر) ÷ (حاضر + متأخر + غائب غير معذور) × 100. المعذور وغير المسجل والملغى وما قبل الانضمام وغير المؤهل مستبعد. لا مقام = غير متاح. جمع البسط والمقام عبر النطاق قبل النسبة.",
+    "route": "/student/attendance",
+    "file": "src/features/attendance/student-summary.ts",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "partial_isolated",
+    "evidence": "tests/unit/student-v2.test.mjs",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-06-07",
+    "text": "SD-06-07 [D] اكتمال التسجيل = السجلات الرسمية المحسومة بما فيها المعذور ÷ سجلات الحصص المؤهلة التي انتهت وتحتاج تسجيلًا. لقطة roster عند الحصة تحفظ بعد النقل. مثال 16 مؤهلة: 10 حاضر + 2 متأخر + 2 غائب + 1 بعذر + 1 غير محسوم؛ النسبة 12/14 = 85.7%، الاكتمال 15/16 = 93.75%. البيانات مثال لا سياسة إضافية.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-06-08",
+    "text": "SD-06-08 [D] مشاهدة درس أو تسجيل لا تسجل حضور مباشر. إشعار الغياب الرسمي فقط بعد اعتماد الحالة، لا من فشل استيراد. التصدير من شاشة 08، نفس الفلاتر والمصدر.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-01",
+    "text": "SD-07-01 [A] المدرس ينشئ واجباته داخل النطاق مباشرة، والامتحانات تحتاج مراجعة الإدارة قبل الإتاحة. المضمن في المقرر تحت مراجعة نسخته؛ المركزي إدارة. مؤلف المقرر لا يحصل على محاولات مجموعات غير مخولة.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-02",
+    "text": "SD-07-02 [D] الأهلية من الحساب والاشتراك/العضوية والهدف المنشور والنافذة؛ لا امتحان خارج النطاق ولا إعادة فتح سابق للعضو المتأخر بلا قرار معتمد.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-03",
+    "text": "SD-07-03 [A] محاولة واحدة افتراضيًا، المدرس يحدد العدد وسياسة الدرجة ضمن المسموح، الأعلى افتراضيًا (أو آخر/متوسط المحاولات الصالحة وفق الإعداد). الإدارة تحدد النجاح والأوزان. عرض السياسة قبل البدء.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-04",
+    "text": "SD-07-04 [A/D] عند بدء المحاولة تثبت نسخة الأسئلة والسلم والإعداد والترتيب العشوائي الخاص بها. التنقل الحر أو المتتابع يطبق على الخادم كذلك؛ لا إعادة عشوائية بعد التحديث أو إعادة الاتصال، ولا الحصول على مفتاح الإجابة.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-05",
+    "text": "SD-07-05 [A/D] مؤقت الخادم؛ الموعد النهائي هو الأسبق من بدء المحاولة + مدتها أو نهاية نافذة الامتحان. إعادة اتصال لا تصفر الوقت، منع بدء متزامن أو تجاوز الحد؛ حفظ تدريجي مرقّم/مؤكد ومؤشر صادق للحفظ.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-06",
+    "text": "SD-07-06 [A] انتهاء الوقت يسلم آخر إجابات محفوظة فعليًا على الخادم. محاولة مسلمة مقفلة؛ لا درجة صفر تلقائية لمن لم يبدأ دون أساس معتمد. وضع أو علامة انتهاء بلا محاولة منفصلة.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-07",
+    "text": "SD-07-07 [D] سؤال اختيار واحد/متعدد، صح وخطأ، قصير/مقالي، رفع جواب، مطابقة وترتيب حيث يدعم المحرك المعتمد؛ لا إتاحة نوع غير جاهز. تصحيح تلقائي للأنواع المناسبة ويدوي للبقية، تثبيت السلم والتحقق من مدى الدرجة.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-08",
+    "text": "SD-07-08 [A] حفظ مسودة الواجب تلقائيًا وإرسال نهائي صريح؛ مسودة أو رفع ملف غير مكتمل ليس تسليمًا. المدرس يحدد السماح بالتأخر لكل واجب؛ إعادة التسليم فقط إن كانت مؤهلة وتحفظ النسخ. ملفات خاصة وفق الأنواع والحجوم المعتمدة.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/student-answer.tsx",
+    "dependency": "student_homework_draft",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "partial_isolated",
+    "evidence": "tests/database/connected-operations.sql",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-09",
+    "text": "SD-07-09 [A] الامتحان: نشر نتائج مكتملة على دفعات بعد النهاية واعتماد الإدارة؛ الواجب: المدرس المخول يعتمد وينشر مباشرة مع الرقابة. لا نتائج غير منشورة أو تصحيح ناقص في الملخصات أو API أو الإشعارات أو تقرير ولي الأمر.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-10",
+    "text": "SD-07-10 [A/D] الإجابات الصحيحة بعد إعلان النتيجة ونهاية النافذة وفق إعداد المدرس، مع مراعاة المحاولات التعويضية المتاحة وعدم تسريب الأسئلة. لا ترتيب للطالب مقارنة بزملائه.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-11",
+    "text": "SD-07-11 [A/D] الإبلاغ أثناء الامتحان مرتبط بالمحاولة/السؤال عند الحاجة، لا يوقف الوقت تلقائيًا؛ يدعم مراجعة عطل وطلب محاولة تعويضية، المدرس يراجع والإدارة تعتمد التعويض؛ دون تغيير المحاولة القديمة أو إعادة الوقت بلا قرار.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-12",
+    "text": "SD-07-12 [A] اعتراض الدرجة مسار مراجعة المدرس المخول وإمكان التصعيد؛ التصحيح بعد الإعلان مع سبب وسجل وإشعار، تحديث النتيجة الموحدة دون طمس التاريخ.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-07-13",
+    "text": "SD-07-13 [D] الحالات: قادم/متاح/قيد الأداء/مسلمة/بانتظار تصحيح/بانتظار اعتماد/نتيجة منشورة/انتهى بلا أداء/ملغى. للواجب: مطلوب/مسودة/مسلم في موعد أو متأخر/يحتاج تعديل مصرح/بانتظار تصحيح/منشور/انتهى بلا تسليم. فصل حالة محاولة عن حالة التقييم.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-08-01",
+    "text": "SD-08-01 [A] محرك التقارير موحد؛ نفس المقياس والنطاق والفترة ونسخة السياسة تعيد نفس القيم للطالب ووليه والمدرس والإدارة المخولة.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-08-02",
+    "text": "SD-08-02 [D] التقدم من جميع الدروس المطلوبة في النسخة المعتمدة (شاشة 02)؛ العرض التاريخي باستخدام النسخة المناسبة. الأداء من درجات منشورة فقط وسياسة المحاولات وأوزان الإدارة؛ لا يحول غير المنشور إلى صفر.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-08-03",
+    "text": "SD-08-03 [D] نسبة الحضور والاكتمال نفس صيغة شاشة 06. التزام الواجبات: مسلمة في الموعد/متأخرة/انتهت دون تسليم/مطلوبة مستقبلًا. لا يعد الموعد المستقبلي إخفاقًا. تعريف نسبة التسليم والمقام يثبت في سجل المؤشرات المعتمد؛ لا متوسط نسب غير موزون دون تعريف.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-08-04",
+    "text": "SD-08-04 [A] المؤشر العام اختياري إن جهزت الإدارة مكوناته وأوزانه وحدود اكتماله؛ لا وزن افتراضي مخترع أو دمج بيانات غير متاحة. تصنيف التعثر وفق سياسة الإدارة وبصياغة مناسبة للطالب؛ لا مقارنة ترتيب أو بيانات زملاء.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-08-05",
+    "text": "SD-08-05 [A/D] المقارنة الزمنية للطالب بنفسه، بفترات وأدوات ونسخ ومهارات قابلة للمقارنة؛ عند عدم المقارنة يوضح السبب. تحليل التقوية بعد نتيجتين صالحتين، إجمالًا وبالمهارة. الأرقام والحدود في تصورات الواجهة ليست قواعد.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-08-06",
+    "text": "SD-08-06 [A] ملاحظات المدرس الداخلية محمية. الملاحظة المشتركة الموجهة للطالب تمر باعتماد الإدارة لكل ملاحظة قبل ظهورها للطالب أو وليه؛ تعديل النص المعتمد لا ينشر نسخة جديدة دون مراجعة. اقتراحات عامة آلية لاستكمال التعلم من بيانات مؤهلة وتوصيات مدرس مشتركة مع الضابط نفسه عند كونها ملاحظة؛ لا كشف تصنيف داخلي.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-08-07",
+    "text": "SD-08-07 [A] توصية التقوية التي تحتاج حجز/حفظ/رفض تبقى في صفحة التقوية وحدها؛ مؤشرات أثر التقوية الأكاديمية مسموح في التقارير، لا حجز أو دفع من التقرير.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-08-08",
+    "text": "SD-08-08 [A/D] تقارير دورية وفق إعداد الإدارة، وإتاحة لأي فترة مناسبة، تلقائيًا للولي المرتبط بالابن المحدد. حفظ مصدر التقرير والفلاتر ووقت الإنشاء ونسخة المقياس وحالة اكتمال البيانات؛ فروق التصحيح التاريخي موثقة.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-08-09",
+    "text": "SD-08-09 [A/D] PDF وExcel آمنان لنفس الفلاتر والصلاحيات؛ يتضمنان الهوية المسموحة والفترة ومصدر/تحديث البيانات؛ لا بيانات زملاء أو ملاحظات داخلية أو درجات معلقة. تصدير الحضور من هنا. حماية صيغ Excel المدخلة من المستخدم، ملفات خاصة وصلاحيات عند التوليد والوصول.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-08-10",
+    "text": "SD-08-10 [D] عرض لا تعديل للدرجات والحضور من التقرير؛ روابط التفاصيل تذهب لمصدرها ويعاد التحقق من الأهلية. عدم البيانات/عدم كفاية البيانات/فشل القراءة حالات مختلفة.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-09-01",
+    "text": "SD-09-01 [A/D] علاقة تعليمية نشطة شرط بدء الفردية من أحد الطرفين. مفتاح محادثة فردية يتضمن الأطراف والسياق المعتمد (مقرر أو مجموعة أو فصل تقوية مؤهل)، لا دمج تلقائي عبر المقررات؛ لا محادثة عامة مدرس-طالب خارج السياق. تحديد سياق واحد غير متعارض لكل علاقة عند المطابقة [C/P]. المؤلف لا يتواصل بلا علاقة. لا فردية بين الطلاب. مدرس-ولي مرتبط بابن محدد.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-09-02",
+    "text": "SD-09-02 [A] غرف المجموعات وفصول التقوية تلقائية مرة واحدة؛ جميع الأعضاء المؤهلين يرسلون إلا عند تقييد المخول. الأسماء التعليمية فقط؛ لا هواتف أو بريد أو درجات زملاء.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-09-03",
+    "text": "SD-09-03 [A/D] القراءة من بداية العضوية إلى نهايتها للفترة المؤهلة فقط؛ لا رسائل قبل الانضمام أو أثناء فجوة أو بعد الخروج؛ السابقة قراءة مقيدة بالاحتفاظ، لا إرسال جديد. النقل لا ينقل الرسائل. الاشتراك Realtime والبحث والملفات والعدادات تحترم نفس الحدود؛ سحب الحق يوقف الجديد.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-09-04",
+    "text": "SD-09-04 [A] لا تعديل أو حذف رسائل المستخدم المؤكدة. يسمح بالنص والصور والملفات التعليمية والصوت ضمن أنواع وحجوم الإدارة. فحص MIME/المحتوى والمخاطر، تخزين خاص، فشل رفع واضح، منع تكرار إرسال.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-09-05",
+    "text": "SD-09-05 [A/D] المحتوى المشتبه بمخالفته (هواتف/روابط خارجية غير مصرّح بها أو بلاغ إساءة) يحجب عند الاشتباه وفق المحرك ويعرض على مخول مع سبب وقرار سماح/رفض وسجل. لا تسريب لغير المخول عبر بحث أو إشعار أو Realtime أو download أو معاينة مثبتة. لا افتراض تغطية كاملة لكل OCR أو صوت دون قدرة مثبتة.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-09-06",
+    "text": "SD-09-06 [A] لا ظهور اتصال أو آخر نشاط. قراءة الفردية تؤكد دون كشف أسماء قراء الجماعية. لا endpoint بديل يعرض قائمة قراء مجموعة للطالب.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-09-07",
+    "text": "SD-09-07 [A/D] الطالب يكتم إشعارات محادثة بعينها، ولا يكتم الأحداث الأكاديمية/الإدارية الإلزامية أو التنبيه الأمني. العداد والجرس من المصدر الموحد؛ منع تكرار الحدث، إخفاء التفاصيل الحساسة.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-09-08",
+    "text": "SD-09-08 [A/D] تثبيت وإلغاء تثبيت رسالة تعليمية من المدرس المخول داخل المجموعة مع أثر موثق؛ لا يكشف التثبيت تاريخًا سابقًا لعضو جديد أو رسالة محجوبة. الطالب لا يثبت ولا يدير الأعضاء.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-09-09",
+    "text": "SD-09-09 [A] إبلاغ مرتبط بالرسالة أو المحادثة يفتح شكوى سرية مع مرجع دليل محفوظ؛ لا معاقبة آلية، لا إسناد للمشكو في حقه. مراجعة رقابية بامتياز وسبب وسجل.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-09-10",
+    "text": "SD-09-10 [A] الوالد يطلب مراجعة محادثة الابن من الإدارة، لا يدخل غرفة الابن أو يقرأ مباشرة؛ رد مصرح محدود يحمي الآخرين. السياسة الإدارية تحدد مدد الإتاحة والأرشفة والاحتفاظ وتمنع حذف أدلة الشكاوى المحمية.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-10-01",
+    "text": "SD-10-01 [A] توجيه تلقائي حسب نوع الطلب إلى القسم المخول، النظام يقترح الأولوية والموظف المخول يراجعها؛ إعادة إسناد الإدارة. أقسام فنية/اشتراكات/مالية/أكاديمية/رقابة/حسابات ضمن الأدوار السبعة، لا أدوار عليا إضافية.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-10-02",
+    "text": "SD-10-02 [D] إنشاء طلب عام أو مرتبط بالمقرر أو الحصة أو المحاولة أو الحجز أو العذر أو الرسالة أو الحساب؛ التحقق من حق المصدر، حفظ المرجع، دليل ومرفقات خاصة. اقتراح مقالات معتمدة ومنشورة بحسب المشكلة، لا بوابة إجبارية قبل التذكرة.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-10-03",
+    "text": "SD-10-03 [A/D] التنبيه عند طلب مفتوح مطابق للنطاق والسبب والإجراء؛ إتاحة الاستكمال. idempotency ومنع تكرار الأثر المالي/الأكاديمي دون دمج شكاوى مختلفة أو منع بلاغ مشروع.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-10-04",
+    "text": "SD-10-04 [A] محرك موافقات واحد، تذكرة مرتبطة بمرجع الطلب الإداري دون نسخ المعاملة. إغلاق الدعم ليس اعتمادًا أو تنفيذًا أو استردادًا؛ دعم/خدمة العملاء لا يكتسبان صلاحية تعديل درجة أو قيد مالي.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-10-05",
+    "text": "SD-10-05 [A] SLA داخلي: الحرجة 24/7 والبقية حسب ساعات العمل الإدارية والعطلات؛ مهلة الرد الفعلي مختلفة عن الحل؛ الرد الآلي ليس الرد الأول. توقف عداد الحل فقط انتظار معلومات ضرورية من المستخدم؛ التصعيد متعدد المستويات دون تصفير التاريخ بإعادة الإسناد.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-10-06",
+    "text": "SD-10-06 [A/D] الطالب يرى الحالة والقسم وإن أمكن زمن آخر تحديث فقط، لا مهلة متوقعة أو عداد SLA أو هوية الموظف. يمكن للطالب معرفة حالة المعالجة دون كشف ملاحظة داخلية. بيانات SLA والموظف تبقى للمخولين.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-10-07",
+    "text": "SD-10-07 [A] حفظ الحل وتأكيد الإغلاق من الطالب أو إغلاق آلي للمؤهل بعد مهلة إدارية. إعادة فتح ضمن مدة إدارية، بعد ذلك طلب مرتبط. الشكاوى الحساسة لا تغلق تلقائيًا ولا تسحب كطلب عادي. تقييم اختياري بعد الحل.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-10-08",
+    "text": "SD-10-08 [A/D] سحب الطلب فقط قبل الأثر النهائي مع شروط نوعه، تحفظ الحالة والسجل ولا تلغى آثار مؤكدة خفية. معالجة السحب والتنفيذ بتزامن، لا تعارض أو سباق.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-10-09",
+    "text": "SD-10-09 [A] سرية الشكاوى؛ فريق الرقابة/الإدارة المخولة فقط بحسب النطاق، عدم إسناد للمشكو في حقه وحماية الهوية والدليل، رد محدود عند اللزوم. لا اطلاع ولي الأمر على شكوى سرية لمجرد الارتباط.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-10-10",
+    "text": "SD-10-10 [A/D] مرفقات صور وملفات وأدلة وصوت ضمن سياسة الإدارة؛ وصول كالتذكرة نفسها، سجل مراجعة واحتفاظ خاص بالأدلة. لا خدمات مالية أو أكاديمية مباشرة في الدعم.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-10-11",
+    "text": "SD-10-11 [D] حالات التذكرة جديدة/مسندة/قيد المعالجة/بانتظار معلومات/قدم الحل/مغلقة/أعيد فتحها/مسحوبة؛ التصعيد علامة ومسار مستقل. حالات الطلب المرتبط منفصلة.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-01",
+    "text": "SD-11-01 [A] لا بيع مستقل للمقرر: اشتراك المجموعة يشمل المقرر وخدماتها المحددة ويظل كل بند/مادة مستقلًا من حيث الحقوق والتخصيص والاسترداد. التقوية على أساس حصة مستقلة. لا اختيار مباشر للمدرس أو المجموعة من الطالب حتى لو عرض الاسم بعد التعيين.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-02",
+    "text": "SD-11-02 [A/D] اختيار المرحلة والصف من الأهلية المعتمدة للحساب، المسار قبل عرض الترم والمواد. باقة الترم تضم جميع المواد المحددة إداريًا، عدة مواد مجموع الأسعار مع خصم إداري عند وجوده. عدم اختراع أسعار أو خطط غير منشورة.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-03",
+    "text": "SD-11-03 [A/D] سعر المسار للمادة أولًا، السعر المرجعي للمقرر عند عدم وجود سعر المسار وفق السياسة؛ تحقق خادمي من العملة والسعر والخصم والأهلية. خصم الباقة يوزع على البنود أولًا، ثم الانضمام المتأخر لكل مادة (OD-01/02).",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-04",
+    "text": "SD-11-04 [A/D] ثابت B، نسبي B×R/N، مركب C+(B−C)×R/N، حيث B سعر البند بعد توزيع الخصم، N عدد الحصص الفعلية المؤهلة حسب البرنامج، R المتبقية، C جزء المحتوى الثابت المعتمد. تطبق حدود الإدارة، لا حصة ملغاة نهائيًا في N، المؤجلة المتبقية تعامل وفق الجدول، لا تقسم على صفر عند N=0 بل مراجعة. أقرب جنيه للسعر التعليمي، حساب صحيح بالقرش/decimal دون floating-point، توزيع بواقي التقريب بطريقة حتمية مجموعها يساوي الإجمالي [D؛ طريقة البواقي التفصيلية P]. حفظ نسخة السياسة والعرض وتاريخ الصلاحية.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-05",
+    "text": "SD-11-05 [A/D] عرض سعر مثبّت حتى المهلة؛ بعد انتهائها وقبل الدفع إعادة التحقق من السعر والموعد والتوفر، عرض الفروق وتأكيد الطالب؛ لا تعديل صامت لطلب مدفوع أو تحصيل مكرر. حفظ snapshot عند الالتزام.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-06",
+    "text": "SD-11-06 [A/D] حجز مقعد مؤقت ذري له انتهاء زمني خادمي. منع السعة الزائدة عبر active seats + holds الصالحة في النطاق؛ تحرير منتهي بإعادة محاولة آمنة. إعادة التحقق عند الدفع/الاعتماد؛ لا تحرير مقعد مدفوع صالح بسبب job متأخر. لو تأخر إثبات/تأكيد الدفع لما بعد انتهاء الحجز، مسار مصالحة ومراجعة تخصيص/تعويض، لا قبول مزدوج أو إعادة دفع تلقائي.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-07",
+    "text": "SD-11-07 [A/D] الطالب يحدد موعدًا؛ الإدارة تعين المدرس المؤهل بما يطابق مرحلة/صف/مسار/مادة/مقرر/ترم وجدول، ثم يخصص النظام المجموعة المطابقة المتاحة ويمنع عضوية مكررة حتى في التزامن. عند انعدام المقعد يمكن إنشاء مجموعة مستوفية الإعدادات أو طلب انتظار؛ لا تحصيل حتى يتأكد توفر خدمة صالحة. السعة 10 افتراضيًا وتخصيص إداري. بدء أول طالب بعد الجدول. ",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-08",
+    "text": "SD-11-08 [A/D] كشف تعارض بين المواد المختارة والجدول المؤهل الحالي؛ منع تأكيد الحجز والدفع قبل موعد بديل أو قرار حل إداري موثق. تحقق مرة أخرى عند التخصيص/تغير الجدول. لا تسليم اشتراك متعارض بصمت.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-09",
+    "text": "SD-11-09 [A/D] طلب موحد مع بنود مستقلة لكل مادة أو حصة تقوية؛ دفع موحد ممكن، تخصيص المبلغ والخصم والاسترداد للبند، مصدر محاسبي موحد. منع طلب/دفع/اعتماد مكرر بمعرفات فريدة وسلامة التزامن. إثبات الدفع pending لا confirmed؛ الدفع الحقيقي من مصدر مؤكد أو مراجعة مخولة. لا نجاح من URL، لا مزود وهمي.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-10",
+    "text": "SD-11-10 [A/D] الدفع الكامل أو خطة أقساط منشورة صالحة، snapshot لقيمها ومواعيدها وصلاحيات كل مرحلة؛ مجموع الالتزامات يطابق السعر. لا تعميم تفعيل كامل عند سداد قسط غير كافٍ؛ لا تحصيل أو تمديد تلقائي بلا صلاحية أو موافقة. قرارات التأخر والسماح شاشة 12. تفاصيل تخصيص دفعة ناقصة أو استرداد قسط حسب السياسة [C/P].",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-11",
+    "text": "SD-11-11 [A/D] ترقية من مواد إلى الترم: تحديد البنود المؤهلة، قيمة مدفوعة مؤكدة بعد خصم المبالغ المعكوسة/المستردة، وفق سياسة الإدارة؛ عرض الفرق قبل تحصيله، منع احتساب نفس المبلغ مرتين، حفظ الحقوق والعضويات القائمة. عدم اختراع رصيد سالب/مكافأة أو رد تلقائي إذا زادت القيمة المؤهلة؛ مراجعة القاعدة.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-12",
+    "text": "SD-11-12 [A/D] إلغاء غير المدفوع أو طلب إلغاء/استرداد مدفوع وفق سياسة إدارية وحالته والمهلة والأهلية؛ الاسترداد الكامل أو الجزئي على مستوى البند يدعم حفظ بقية المواد. لا تجاوز الرصيد القابل للاسترداد تحت تزامن، لا حذف دفع أصلي، تصحيح مالي موثق. لا منح استرداد من عذر أو تذكرة مغلقة.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-13",
+    "text": "SD-11-13 [A] تجديد يدوي؛ تذكير قبل/عند انتهاء وفق الإعداد؛ مراجعة أسعار وجداول وأهلية وخطة جديدة؛ لا debit تلقائي ولا إعادة حق قديم دون اشتراك جديد أو تمديد مصرح.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-14",
+    "text": "SD-11-14 [A/D] تفعيل الوصول بعد تأكيد الدفع الكافي حسب الخطة، الاعتماد وتوفر خدمة/تخصيص صالح؛ المقرر المشمول ومحتواه السابق المؤهل والتسجيلات المصرح بها والحصص التالية، لا سبق الغياب/تقييمات منتهية. حق التقوية للحصص المدفوعة فقط، لا وصول لمقرر آخر.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-11-15",
+    "text": "SD-11-15 [D] عرض حالات منفصلة: مسودة/انتظار توفر/مقعد محجوز/عرض منتهي/دفع معلق أو مؤكد أو مرفوض/اعتماد معلق أو مرفوض/انتظار التخصيص/نشط حسب الخطة/مقيد/ملغى/منتهٍ؛ الاسترداد طلب مستقل. «مدفوع» ليس «مخصص» وليس «نشط». لكل انتقال مرجع وأثر موثق. لا إنشاء حصة أو عضوية زائفة.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-01",
+    "text": "SD-12-01 [A] جميع التعديلات الشخصية والتعليمية للطالب بما فيها الصورة والاسم الرسمي والتعليمي والميلاد والهاتف والبريد والمرحلة والصف والمسار تمر بمراجعة الإدارة؛ لا تعديل مباشر للصورة كما في سياسة المدرس. يحتفظ الملف بالقيم المعتمدة السابقة حتى القرار والتنفيذ الصحيح. التحقق من الملف/الهوية/القناة الجديدة لازم حيث يلزم، والموافقة الإدارية ليست بديلًا عن تحقق Auth. لا يغير الطالب UID أو الدور أو الحالة.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-02",
+    "text": "SD-12-02 [D] طلب تعديل موحد مع السابق والمقترح والحقول والأدلة الخاصة وسبب وقرار وفاعل وزمن؛ لا تسريب لمرفق إثبات أو صورة غير معتمدة. تغيير البريد/الهاتف ينفذ بعملية Auth موثوقة بعد الاعتماد وإثبات التحكم في القناة الجديدة؛ إعادة تحقق عند إجراءات حساسة. تفصل الموافقة عن إتمام التنفيذ. لا وصول أو دور جديد من البريد.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-03",
+    "text": "SD-12-03 [A/D] ترحيل سنوي إداري مؤرخ ويحفظ المرحلة/الصف/المسار/السنة السابقة. لا تعديل عضوية أو حذف درجات أو تاريخ أو ربط ولي تلقائي خاطئ. تحقق أثر الاشتراكات القائمة وحل الانتقال قبل التنفيذ؛ طلب تصحيح منفصل.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-04",
+    "text": "SD-12-04 [A/D] طلب ربط ولي من الطرفين المسموحين، تحقق هوية وعلاقة واعتماد الإدارة قبل تفعيل الرابط؛ N:M طفل ↔ ولي؛ لا lookup يكشف بيانات أي طفل عبر معرفة بريد/رقم. لكل رابط حالة وبداية/نهاية وقرار وصلاحيات؛ إزالة الرابط طلب مراجعة، السحب الآمن للحقوق والجلسات ذات النطاق. لا مشاركة دخول ولا كلمة مرور. عرض الطالب ووليّه ضمن العلاقة المؤهلة، لا دخول محادثات الابن مباشرة ولا شكاوى سرية.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-05",
+    "text": "SD-12-05 [A/D] المدفوعات من الدفتر الموحد؛ فصل المدفوع والمؤكد والمعلق والمسترد والمستحق والمتبقي؛ عدم جمع بند وطلب مرتين؛ لا تغيير رصيد يدوي، لا عرض مستحقات مدرس أو بيانات مالية لغيره. دفع قسط يبدأ العملية الحقيقية المرتبطة بالخطة، لا يغير السعر أو حالة القيد من الواجهة.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-06",
+    "text": "SD-12-06 [A/D] تذكيرات قبل/بعد الاستحقاق وفترة سماح تحددها الإدارة؛ بعد المهلة يطبق إجراء الوصول المحدد للخطة (تقييد ما تسمح به السياسة دون إلغاء تاريخ أو عضوية بغير إجراء). بعد سداد مؤكد ومراجعة الشروط تستعاد الحقوق المؤهلة دون عضوية جديدة أو رسوم مكررة. لا تجميد أو محو التاريخ المالي/الأكاديمي.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-07",
+    "text": "SD-12-07 [A/D] إيصالات PDF للدفعات المؤكدة وكشف PDF/Excel في النطاق المصرح؛ رقم ومرجع معاملة وإيصال، الطالب، الخدمة، مبلغ/عملة/خصم وتواريخ الدفع والتأكيد وحالته. يحجب معلومات دفع حساسة. المرفقات والتصدير خاصة ويمنع CSV/Excel injection، لا إيصال نجاح بناء على URL أو إثبات معلق.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-08",
+    "text": "SD-12-08 [A/D] MFA اختيارية مع إلزام إداري؛ عمليات إدارة عوامل المصادقة، تغيير كلمة المرور واستردادها تظل تدفقات Auth آمنة لا «تعديل ملف» بقرار موظف ولا تتطلب كشف كلمة المرور/OTP للإدارة. تنفيذ سياسات إعادة تحقق مناسبة وعدم تجاوز MFA. Google حيث مهيأ دون منح أدوار تلقائي. لا ينشئ الطالب دورًا آخر.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-09",
+    "text": "SD-12-09 [D] تمييز القنوات المدعومة لإدارة الجلسات/الأجهزة والأحداث الأمنية؛ إلغاء جلسات عند الحاجة مع فحص حالة الحساب والحقوق على كل طلب وعدم افتراض انتهاء JWT فوريًا بمجرد signout. منع قراءة وكتابة API/Storage/Realtime لحساب موقوف حتى مع token قديم؛ لا كشف مفاتيح الجلسات.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-10",
+    "text": "SD-12-10 [A/D] الإغلاق بطلب، تحقق هوية وأهلية، مراجعة اشتراكات ومدفوعات والتزامات وشكاوى واحتفاظ قبل تنفيذ أثر مصرح. إيقاف الحقوق الجديدة وحفظ التاريخ اللازم، لا زر حذف شامل مباشر وقواعد حذف أو إخفاء هوية حسب السياسة، لا حذف أدلة محمية.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-11",
+    "text": "SD-12-11 [A] تفضيلات مستوى الحساب، تذكيرات اختيارية للمواعيد، كتم محدد للمحادثات، اختيار التسويق، مع حماية التنبيهات الإلزامية (الأمن والقرارات الأكاديمية/الإدارية المهمة)؛ لا خلط تفضيل مع صلاحية. خيار تغيير اللغة إن دعمه المنتج لا يغير المسار؛ لا اختلاق دعم لغوي.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  },
+  {
+    "id": "SD-12-12",
+    "text": "SD-12-12 [A/D] تسجيل الخروج من حسابي فقط؛ التعامل مع النجاح والفشل الحقيقي. لا تعرض إدارة مستخدمين أو أدوات مدرس/إدارة داخل /account للطالب. طلبات الملف/الربط/الإغلاق تظهر في المساعدة والدعم عبر الموافقات الموحدة.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false
+  }
+]
