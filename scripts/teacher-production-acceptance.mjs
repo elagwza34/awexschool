@@ -19,6 +19,7 @@ const [mode, run] = process.argv.slice(2);
 const visual=mode==="teacher-only"&&["before","after"].includes(process.argv[4])?process.argv[4]:null;
 check(/^[0-9a-f-]{36}$/.test(run) && ["teacher-contract","student-only","preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
 const connected=mode==="connected"||mode==="teacher-contract";
+let linkedParent;
 const file = "test-results/qa-"+run+".json";
 const parentOnly = mode==="parent-only";
 const ids = mode==="close"||parentOnly?JSON.parse(readFileSync(file,"utf8")):{};
@@ -249,6 +250,8 @@ try {
       const password = randomBytes(32).toString("hex")+"-A9a!";
       const created = await admin.auth.admin.createUser({email:email(role),password,email_confirm:true,user_metadata:{display_name:"QA "+role},app_metadata:{qa_run:run}});
       const user = created.data.user;
+      if(created.error)console.log("Auth create failed",created.error.name,created.error.status,
+        /^[a-z_]{1,60}$/.test(created.error.code??"")?created.error.code:"no-code");
       check(owned(user,role),"create");
       ids[role]=user.id;
       writeFileSync(file,JSON.stringify(ids));
@@ -289,6 +292,7 @@ try {
         const linked=await ssr.from("guardian_links").select("student_id").eq("guardian_id",user.id);
         check(parentOnly?linked.data?.length===0:linked.data?.length===1 && linked.data[0].student_id===ids.student,"linked");
         console.log(parentOnly?"disabled learner hidden":"active learner visible");
+        if(mode==="connected") linkedParent=ssr;
       }
       if(!parentOnly&&!visual&&mode!=="student-only"){
         step=role+" operations";
@@ -530,6 +534,20 @@ try {
       await context.close();
     }
   }
+    if(linkedParent){
+      step="parent revocation";
+      const before=await linkedParent.rpc("family_learning_report",{p_student:ids.student});
+      check(!before.error&&Array.isArray(before.data?.work),"linked access prerequisite");
+      linkSyntheticPair(false);
+      const after=await linkedParent.rpc("family_learning_report",{p_student:ids.student});
+      check(!after.error&&after.data===null,"stale family report");
+      observe("existing parent session lost report access",true);
+      const child=await linkedParent.from("profiles").select("user_id").eq("user_id",ids.student);
+      check(!child.error&&child.data.length===0,"stale profile access");
+      observe("existing parent session lost profile access",true);
+      const identity=await linkedParent.auth.getUser();
+      check(!identity.error&&identity.data.user.id===ids.parent,"parent still authenticated");
+    }
 } catch (error) {
   console.log("stopped",step,error.name,error.stack?.match(/teacher-production-acceptance\.mjs:\d+:\d+/g));
 

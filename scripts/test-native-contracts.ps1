@@ -143,6 +143,9 @@ try {
     if ($LASTEXITCODE) { throw 'Catalog comparison failed' }
     Invoke-FixtureSql drift_fixture @('-f','supabase/migrations/20261217010000_guard_admin_role_updates.sql')
     Invoke-FixtureSql drift_fixture @('-f','tests/database/drift-role-contract.sql')
+    if ($CaptureCatalog) {
+      Invoke-FixtureSql drift_fixture @('-A','-t','-o',"$results/acceptance-history.json",'-f','scripts/acceptance-fingerprints.sql')
+    }
     Write-Output 'Reconstructed lifecycle and role contract PASS'
     return
   }
@@ -438,6 +441,9 @@ try {
   if ($ConnectedOnly) {
     Invoke-FixtureSql postgres @('-c','create database qa85_connected template transfer_race')
     Invoke-FixtureSql qa85_connected @('-f','tests/database/connected-acceptance.sql')
+    if ($CaptureCatalog) {
+      Invoke-FixtureSql qa85_connected @('-A','-t','-o',"$results/acceptance-local.json",'-f','scripts/acceptance-fingerprints.sql')
+    }
     return
   }
   if ($CaptureCatalog) {
