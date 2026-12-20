@@ -6,6 +6,7 @@ do $$ declare
 begin
  perform set_config('request.jwt.claim.sub',a::text,true);
  for r in select distinct on (course_id) * from public.learning_groups where active order by course_id limit 2 loop
+   insert into finance.delegations values(a,r.course_id,'refunds'),(md5('reviewer')::uuid,r.course_id,'refunds') on conflict do nothing;
    slot:=slot+1; g:=gen_random_uuid(); o:=gen_random_uuid();
    insert into public.learning_groups(id,teacher_id,course_id,name,weekday,starts_at_local,timezone,active,capacity)
    values(g,r.teacher_id,r.course_id,'Installment '||slot,slot,'12:00','Africa/Cairo',true,1);
@@ -51,13 +52,30 @@ begin
    assert review_paid_booking(b,jsonb_build_object(x,'{}'::jsonb,y,'{}'::jsonb));
    select ends_at into strict first_end from finance.entitlements where order_id=x;
    assert first_end=now()+interval '125 minutes';
+   -- Simulate elapsed time on the isolated entitlement only, leaving the original term unchanged.
+   update finance.entitlements set starts_at=now()-interval '2 days',ends_at=now()-interval '1 day',
+     grace_ends_at=now()-interval '1 day' where order_id=x;
+   assert (select not finance.access_allowed(student,course,group_id) from finance.entitlements where order_id=x);
+   assert (select grace_ends_at=first_end from finance.entitlements where order_id=y);
  end if;
  end loop;
+ assert (select finance.access_allowed(student,course,group_id) from finance.entitlements where order_id=x);
  assert (select ends_at>first_end from finance.entitlements where order_id=x);
  assert (select sum(amount_minor)=600 from finance.postings where order_id in(x,y) and kind='collection');
  perform set_config('request.jwt.claim.sub',u::text,true);
  assert jsonb_array_length(student_installments(false)->0->'schedule')=4;
  assert jsonb_array_length(refund_items())=4;
+ for payment,amount in select id,installment_minor from finance.claims where order_id=y order by installment_no loop
+   perform set_config('request.jwt.claim.sub',u::text,true);
+   request:=finance_request_refund(payment,amount,gen_random_uuid(),'Refund stage');
+   perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+   assert finance_approve_refund(request,'Reviewed installment');
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   assert finance_settle_refund(request,request::text,'Verified settlement');
+   assert not finance_settle_refund(request,request::text,'Replay settlement');
+ end loop;
+ assert exists(select from finance.entitlements where order_id=x and revoked_at is null);
+ assert exists(select from finance.entitlements where order_id=y and revoked_at is not null);
 end $$;
 rollback;
 select 'PASS staged payment, replay, amount check and entitlement extension';

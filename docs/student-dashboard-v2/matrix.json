@@ -662,8 +662,13 @@
       "SA-27",
       "SA-28"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S09-D04",
@@ -677,8 +682,13 @@
       "SA-27",
       "SA-28"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S09-D05",
@@ -692,8 +702,13 @@
       "SA-27",
       "SA-28"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S09-D06",
@@ -722,8 +737,13 @@
       "SA-27",
       "SA-28"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S10-D01",
@@ -737,7 +757,12 @@
       "SA-31"
     ],
     "status": "missing",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S10-D02",
@@ -750,8 +775,13 @@
       "SA-30",
       "SA-31"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S10-D03",
@@ -778,8 +808,13 @@
       "SA-30",
       "SA-31"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S10-D05",
@@ -792,8 +827,13 @@
       "SA-30",
       "SA-31"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S10-D06",
@@ -950,7 +990,12 @@
       "SA-43"
     ],
     "status": "missing",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "ترقية صافية ومنع التكرار وحفظ الحق الأصلي",
+      "test": "tests/database/term-credit.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S11-D07",
@@ -971,7 +1016,12 @@
       "SA-43"
     ],
     "status": "missing",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "أقساط كل مادة وانقضاء السماح واستعادة الحق في اختبار معزول",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S11-D08",
@@ -1063,8 +1113,13 @@
       "SA-40",
       "SA-41"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "أقساط كل مادة وانقضاء السماح واستعادة الحق في اختبار معزول",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S12-D05",
@@ -2410,8 +2465,13 @@
       "SA-27",
       "SA-28"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-09-07",
@@ -2425,8 +2485,13 @@
       "SA-27",
       "SA-28"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-09-08",
@@ -2440,8 +2505,13 @@
       "SA-27",
       "SA-28"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-09-09",
@@ -2512,8 +2582,13 @@
       "SA-30",
       "SA-31"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-10-04",
@@ -2554,8 +2629,13 @@
       "SA-30",
       "SA-31"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-10-07",
@@ -2582,8 +2662,13 @@
       "SA-30",
       "SA-31"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-10-09",
@@ -2835,8 +2920,13 @@
       "SA-37",
       "SA-43"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "أقساط كل مادة وانقضاء السماح واستعادة الحق في اختبار معزول",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-11-11",
@@ -2856,8 +2946,13 @@
       "SA-37",
       "SA-43"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "ترقية صافية ومنع التكرار وحفظ الحق الأصلي",
+      "test": "tests/database/term-credit.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-11-12",
@@ -3048,8 +3143,13 @@
       "SA-40",
       "SA-41"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "أقساط كل مادة وانقضاء السماح واستعادة الحق في اختبار معزول",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-12-07",

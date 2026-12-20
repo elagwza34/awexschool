@@ -6,6 +6,7 @@ do $$ declare
 begin
  perform set_config('request.jwt.claim.sub',a::text,true);
  for r in select distinct on (course_id) * from public.learning_groups where active order by course_id limit 2 loop
+   insert into finance.delegations values(a,r.course_id,'refunds'),(md5('reviewer')::uuid,r.course_id,'refunds') on conflict do nothing;
    slot:=slot+1; g:=gen_random_uuid(); o:=gen_random_uuid();
    insert into public.learning_groups(id,teacher_id,course_id,name,weekday,starts_at_local,timezone,active,capacity)
    values(g,r.teacher_id,r.course_id,'Installment '||slot,slot,'12:00','Africa/Cairo',true,1);
@@ -30,8 +31,15 @@ begin
  assert finance_settle_payment(payment,true,amount,'Verified');
  assert review_paid_booking(b,jsonb_build_object(x,'{}'::jsonb));
  perform set_config('request.jwt.claim.sub',u::text,true);
+ request:=finance_request_refund(payment,100,gen_random_uuid(),'Partial refund before upgrade');
+ begin perform student_term_quote(k,'upgrade','{}');assert false;exception when raise_exception then assert sqlerrm='credit_review_required';end;
+ perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+ assert finance_approve_refund(request,'Approve partial');
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert finance_settle_refund(request,'PARTIAL-UPGRADE','Confirmed partial');
+ perform set_config('request.jwt.claim.sub',u::text,true);
  q:=student_term_quote(k,'upgrade','{}'); b:=(q->>'request')::uuid;
- assert (q->'quote'->>'total')::bigint=600-amount;
+ assert (q->'quote'->>'total')::bigint=600-amount+100;
  assert accept_term(k,'upgrade','{}',b,q->'quote')=b;
  assert accept_term(k,'upgrade','{}',b,q->'quote')=b;
  assert (select count(*)=1 from finance.credit_uses where source_order=x);

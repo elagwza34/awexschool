@@ -28,6 +28,19 @@ export async function verifyStudent(page,run,observe) {
       await page.screenshot({path:folder+"/"+String(index+1).padStart(2,"0")+"-"+width+".png",
         fullPage:true,animations:"disabled",mask:[page.getByText(/@example\.com/i),page.locator("input,textarea")]});
     }
+    if(path==="/messages"){
+      const archive=page.getByRole("button",{name:"الأرشيف",exact:true});
+      const pressed=await archive.click({timeout:6000}).then(async()=>{
+        await page.waitForSelector('button[aria-pressed="true"]:text-is("الأرشيف")',{timeout:3000});
+        return true;
+      }).catch(()=>false);
+      observe("switch to private archive",pressed);
+    }
+    if(path==="/student/support"){
+      const title=page.locator('input[name="title"]').first();
+      const filled=await title.fill("QA-"+run,{timeout:6000}).then(()=>title.inputValue()).catch(()=>null);
+      observe("support draft without sending",filled==="QA-"+run);
+    }
     if(path==="/student/courses"){
       await page.getByRole("link",{name:"السابقة",exact:true}).click();
       await page.waitForURL("**/student/courses?view=previous");
