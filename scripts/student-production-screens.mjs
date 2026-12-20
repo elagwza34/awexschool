@@ -17,7 +17,17 @@ export async function verifyStudent(page,run,observe) {
     await page.locator("header.ts-bar").first().waitFor({timeout:15000});
     await page.evaluate(()=>document.fonts.ready);
     const alerts=await page.locator('[role="alert"]:visible').count();
-    console.log(path,"alerts",alerts);
+    const visible=await page.locator('main [role="alert"]:visible').evaluateAll(nodes=>nodes.filter(node=>node.textContent?.trim()).length);
+    console.log(path,"alerts",alerts,"content warnings",visible);
+    if(path==="/account?portal=student"){
+      const control=page.getByText("طلب تعديل الاسم والصف",{exact:true});
+      const preview=await control.click({timeout:6000}).then(async()=>{
+        const form=control.locator("..").locator("form");
+        await form.locator('input[name="name"]').fill("QA STUDENT",{timeout:3000});
+        return (await form.locator('select[name="grade"] option').count())>1;
+      }).catch(()=>false);
+      observe("student profile draft with grades",preview);
+    }
     for(const width of [375,768,1024,1440]){
       await page.setViewportSize({width,height:940});
       await page.waitForTimeout(260);

@@ -180,7 +180,12 @@
       "SA-09"
     ],
     "status": "missing",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "نقل ثم استرداد مع حفظ المادة الأخرى",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S03-D04",
@@ -193,8 +198,13 @@
       "SA-08",
       "SA-09"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "نقل ثم استرداد مع حفظ المادة الأخرى",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S03-D05",
@@ -272,8 +282,13 @@
       "SA-10",
       "SA-11"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "ترشيح وحفظ ورفض دون تحصيل",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S05-D01",
@@ -398,8 +413,13 @@
       "SA-16",
       "SA-17"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "رفض اعتراض الحضور ثم التصعيد والتصحيح",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S06-D05",
@@ -553,8 +573,13 @@
       "SA-23",
       "SA-24"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "تقرير الحضور الشهري",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S08-D04",
@@ -569,8 +594,13 @@
       "SA-23",
       "SA-24"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "حجب ملاحظة الأسرة حتى الموافقة",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S08-D05",
@@ -1059,8 +1089,13 @@
       "SA-40",
       "SA-41"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "مراجعة الاسم والصف وترحيل فردي بتاريخ محفوظ",
+      "test": "tests/database/learner-record.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S12-D02",
@@ -1077,8 +1112,13 @@
       "SA-40",
       "SA-41"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "مراجعة الاسم والصف وترحيل فردي بتاريخ محفوظ",
+      "test": "tests/database/learner-record.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "S12-D03",
@@ -1608,8 +1648,13 @@
       "SA-08",
       "SA-09"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "نقل ثم استرداد مع حفظ المادة الأخرى",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-03-06",
@@ -1650,8 +1695,13 @@
       "SA-08",
       "SA-09"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "نقل ثم استرداد مع حفظ المادة الأخرى",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-04-01",
@@ -1741,8 +1791,13 @@
       "SA-10",
       "SA-11"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "ترشيح وحفظ ورفض دون تحصيل",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-04-08",
@@ -1963,8 +2018,13 @@
       "SA-16",
       "SA-17"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "رفض اعتراض الحضور ثم التصعيد والتصحيح",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-06-06",
@@ -2136,7 +2196,12 @@
     ],
     "status": "partial_isolated",
     "evidence": "tests/database/connected-operations.sql",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "مراجعة ثانية بعد إعادة التسليم بإذن",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-07-09",
@@ -2295,8 +2360,13 @@
       "SA-23",
       "SA-24"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "تقرير الحضور الشهري",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-08-06",
@@ -2311,8 +2381,13 @@
       "SA-23",
       "SA-24"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "حجب ملاحظة الأسرة حتى الموافقة",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-08-07",
@@ -2327,8 +2402,13 @@
       "SA-23",
       "SA-24"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "ترشيح وحفظ ورفض دون تحصيل",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-08-08",
@@ -3053,8 +3133,13 @@
       "SA-40",
       "SA-41"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "مراجعة الاسم والصف وترحيل فردي بتاريخ محفوظ",
+      "test": "tests/database/learner-record.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-12-02",
@@ -3089,8 +3174,13 @@
       "SA-40",
       "SA-41"
     ],
-    "status": "unverified",
-    "liveAcceptance": false
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "مراجعة الاسم والصف وترحيل فردي بتاريخ محفوظ",
+      "test": "tests/database/learner-record.sql",
+      "status": "partial"
+    }
   },
   {
     "id": "SD-12-04",
