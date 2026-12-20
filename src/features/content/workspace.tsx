@@ -14,8 +14,6 @@ import {
 import { Panel } from "@/dashboards/shared/dashboard-panels";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
 import { usePermissions } from "@/dashboards/shared/permissions-context";
-import Link from "next/link";
-import { portalCourseHref } from "./routes";
 import { grades, getGrade, getSubject, stages, subjects } from "@/features/catalog/mock-data";
 import { courseTrackLabels, type CourseTrack } from "@/features/catalog/types";
 import { ContentEditor } from "./editor";
@@ -381,52 +379,6 @@ export function ContentWorkspace({
           ))}
         </div>
         {!visible.length && <EmptyState title="لا توجد مقررات مطابقة" />}
-      </Panel>
-    </div>
-  );
-}
-export function StudentContentLibrary() {
-  const { records } = useContent();
-  const { getStudentCourses } = useEnrollmentPreview();
-  const ids = new Set(getStudentCourses("youssef").map((c) => c.courseId));
-  const visible = records.filter((r) => r.published && ids.has(r.working.id));
-  return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold sm:text-3xl">المكتبة التعليمية</h1>
-      <p className="text-sm leading-7 text-muted-foreground">
-        المحتوى المعتمد المرتبط بمجموعاتك في المحاكاة. نفس المقررات الظاهرة في
-        مقرراتي، والبيانات مؤقتة.
-      </p>
-      <Panel
-        title="المقررات المعتمدة"
-        subtitle="المسودات وطلبات المراجعة غير ظاهرة هنا."
-      >
-        <div className="grid gap-3 md:grid-cols-2">
-          {visible.map((record) => (
-            <article
-              key={record.working.id}
-              data-published-content={record.working.id}
-              className="space-y-3 rounded-lg border p-3"
-            >
-              <h3 className="break-words font-bold">
-                {record.published!.title}
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                {getSubject(record.published!.subjectId)?.name} · نسخة{" "}
-                {record.publishedRevision}
-              </p>
-              <PreviewDialog record={record} published />
-              <Button asChild variant="outline">
-                <Link href={portalCourseHref("student", record.working.id)}>
-                  فتح المقرر
-                </Link>
-              </Button>
-            </article>
-          ))}
-        </div>
-        {!visible.length && (
-          <EmptyState title="لا يوجد محتوى معتمد مرتبط بك حاليًا" />
-        )}
       </Panel>
     </div>
   );

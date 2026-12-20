@@ -57,9 +57,13 @@ test("the administrative sidebar has five ordered groups and eighteen unique adm
 test("student navigation uses separate conversations and reports without a finance shortcut", () => {
   const roles = source("src/features/auth/dashboard-roles.ts");
   const nav = source("src/shared/components/layout/live-portal-navigation.tsx");
-  assert.match(roles, /role === "student" \? \{ \.\.\.messagesLink, label: "المحادثات"/);
-  assert.match(nav, /current\.role !== "student".*roles\.every/);
-  assert.match(nav, /reportingDashboardHref\(current\.role === "student" \? \["student"\] : roles\)/);
+  const sections = source("src/features/auth/student-sections.ts");
+  assert.match(roles, /if \(role === "student"\) return \[\.\.\.studentNavigation\]/);
+  assert.match(nav, /current\.role === "student".*AcademicShell student/);
+  assert.equal(sections.match(/href:/g).length, 12);
+  assert.ok(sections.includes('href: "/messages"'));
+  assert.ok(sections.includes('href: "/student/reports"'));
+  assert.doesNotMatch(sections, /finance|payments|notifications/);
   assert.doesNotMatch(nav, /action=\{signOut\}|href: "\/notifications"/);
 });
 

@@ -75,6 +75,9 @@ try {
   if ($IntakeOnly) {
     Invoke-FixtureSql postgres @('-c','create role anon; create role authenticated; create role service_role bypassrls')
     Invoke-TeacherIntakeContracts
+    if ($CaptureCatalog) {
+      Invoke-FixtureSql public_teacher_intake @('-A','-t','-o',"$results/rpc-public_teacher_intake.jsonl",'-f','docs/teacher-dashboard-v2/08_SQL_HANDOFF/75-rpc-catalog.sql')
+    }
     return
   }
   if ($SchemaOnly) {
@@ -418,12 +421,19 @@ try {
   if ($CaptureCatalog) {
     Invoke-FixtureSql transfer_race @('--csv','-o',"$results/qualification-catalog.csv",'-f','docs/teacher-dashboard-v2/08_SQL_HANDOFF/rc-catalog.sql')
   }
+  # The fixture uses psql conditionals for the connected QA cluster.
+  Invoke-FixtureSql transfer_race @('-f','tests/database/auto-group-setup.sql')
   & node tests/database/settlement-concurrency.mjs $FixturePort transfers
   if ($LASTEXITCODE) { throw 'Concurrent transfer evidence test failed' }
+  Invoke-FixtureSql reporting024 @('-f','tests/database/auto-group-setup.sql')
   & node tests/database/settlement-concurrency.mjs $FixturePort cycles
   if ($LASTEXITCODE) { throw 'Concurrent settlement cycle test failed' }
 
-  Invoke-TeacherIntakeContracts
+  # Intake uses a different Supabase service role fixture. Do not change the shared test cluster's roles.
+  $intakePort = if ($FixturePort -eq 56424) { 56425 } else { 56424 }
+  $extraArguments = if ($CaptureCatalog) { @('-CaptureCatalog') } else { @() }
+  & powershell.exe -NoProfile -File $PSCommandPath -IntakeOnly -FixturePort $intakePort -PgBin $PgBin @extraArguments
+  if ($LASTEXITCODE) { throw 'Isolated intake contracts failed' }
 
   Invoke-FixtureSql postgres @('-c', 'create database admin_protection')
   Invoke-FixtureSql admin_protection @('-f', 'tests/database/admin-protection-baseline.sql')
@@ -460,7 +470,7 @@ try {
   Invoke-FixtureSql transfer_race @('-f','supabase/migrations/20261208140000_remedial_class_delete_and_teacher.sql')
   Invoke-FixtureSql transfer_race @('-f','tests/database/remedial-overload.sql')
   if ($CaptureCatalog) {
-    foreach ($database in 'transfer_race','status_checks','public_teacher_intake','editions_fixture','account_lifecycle') {
+    foreach ($database in 'transfer_race','status_checks','editions_fixture','account_lifecycle') {
       Invoke-FixtureSql $database @('-A','-t','-o',"$results/rpc-$database.jsonl",'-f','docs/teacher-dashboard-v2/08_SQL_HANDOFF/75-rpc-catalog.sql')
     }
   }

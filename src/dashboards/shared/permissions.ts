@@ -1,7 +1,6 @@
 import { adminSections } from "../admin/components/admin-navigation";
 import { parentSections } from "../parent/components/parent-navigation";
 import { isStaffRole, staffSections } from "../../features/support/staff-data";
-import { studentSections } from "../student/components/student-navigation";
 import { teacherNavigation, teacherPagePermissions } from "@/features/auth/teacher-sections";
 import type { DashboardRole } from "./types";
 import { canMonitorGroupChat, groupChatHref, groupChatPermission, supportsGroupChat } from "@/features/chat/groups";
@@ -10,7 +9,7 @@ import { adminWorkspaceSections } from "@/features/auth/dashboard-roles";
 export const roleSections = {
   admin: adminSections,
   teacher: teacherNavigation,
-  student: studentSections,
+  student: [{ id: "overview", href: "/student", label: "الرئيسية" }],
   parent: parentSections,
   owner: adminWorkspaceSections,
   manager: staffSections("manager"),
@@ -83,6 +82,8 @@ export function defaultPermission(role: DashboardRole, permission: Permission): 
   if (permission === groupChatPermission) return supportsGroupChat(role);
   if (permission.startsWith("page:")) {
     if (role === "teacher") return teacherPagePermissions.has(permission);
+    // Preserve existing permission defaults independently of the student navigation.
+    if (role === "student") return ["overview","courses","library","progress","schedule","attendance","assignments","profile","chat"].includes(permission.slice(5));
     return roleSections[role].some(({ id }) => permission === `page:${id}`);
   }
   if (permission.startsWith("users:")) return role === "admin";

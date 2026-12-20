@@ -36,7 +36,7 @@ export async function LiveAttendance({
   role,
   searchParams,
 }: {
-  role: AttendanceRole;
+  role: Extract<AttendanceRole, "parent">;
   searchParams: Promise<{
     session?: string;
     student?: string | string[];
@@ -48,7 +48,7 @@ export async function LiveAttendance({
     searchParams,
   ]);
 
-  if ((role !== "student" && role !== "parent") || !account?.roles.includes(role)) {
+  if (role !== "parent" || !account?.roles.includes(role)) {
     redirect("/account");
   }
 

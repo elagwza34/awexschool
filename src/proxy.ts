@@ -281,6 +281,19 @@ async function continueRoutedRequest(
       }) : "/teacher";
     return redirectWithCookies(request, login ?? destination, access.response);
   }
+  const legacyStudent = new Map([
+    ["/student/assignments", "/student/assessments"], ["/student/progress", "/student/reports"],
+    ["/student/help", "/student/support"], ["/student/library", "/student/courses"],
+    ["/student/chat", "/messages"], ["/student/admin-chat", "/student/support"],
+    ["/student/session-meeting", "/student/schedule"],
+  ]).get(pathname);
+  const lesson = /^\/student\/learn\/([a-f0-9-]{36})$/i.exec(pathname);
+  if (legacyStudent || lesson) {
+    const access = verifiedAccess ?? await continueRequest(request, "user");
+    if (access.challenge) return redirectWithCookies(request, "/account/mfa", access.response);
+    const destination = legacyStudent ?? "/courses/" + lesson?.[1] + "/lessons";
+    return redirectWithCookies(request, routeAccessRedirect("/student", access) ?? destination + request.nextUrl.search, access.response);
+  }
   if (pathname === "/student/profile") {
     const access = verifiedAccess ?? await continueRequest(request);
     return redirectWithCookies(request, "/account?portal=student", access.response);

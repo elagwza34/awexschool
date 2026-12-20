@@ -171,7 +171,12 @@ test("a global lock admits authenticated portals without bypassing role checks",
     const invalid = await proxy(new NextRequest("https://liveschool.test/parent/courses/fixture"));
     assert.match(invalid.headers.get("location"), /section-unavailable/);
 
-    const restricted = await proxy(new NextRequest("https://liveschool.test/student/subscriptions"));
+    const current = await proxy(new NextRequest("https://liveschool.test/student/subscriptions"));
+    assert.equal(current.status, 200);
+    const retired = await proxy(new NextRequest("https://liveschool.test/student/assignments"));
+    assert.equal(retired.status, 307);
+    assert.equal(retired.headers.get("location"), "https://liveschool.test/student/assessments");
+    const restricted = await proxy(new NextRequest("https://liveschool.test/student/unknown"));
     assert.equal(restricted.status, 307);
     assert.equal(restricted.headers.get("location"), "https://liveschool.test/account?message=section-unavailable&portal=student");
 

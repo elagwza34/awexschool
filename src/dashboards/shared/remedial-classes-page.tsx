@@ -3,9 +3,8 @@ import { Evaluations } from "@/features/remedial-classes/evaluations";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
-import { deleteRemedialClass, openRemedialConversation, updateRemedialClass } from "@/features/remedial-classes/actions";
+import { deleteRemedialClass, updateRemedialClass } from "@/features/remedial-classes/actions";
 import { RemedialSessionSchedule } from "@/features/remedial-classes/session-schedule";
-import { SessionBooking } from "@/features/remedial-classes/session-booking";
 import { RemedialClassFormDialog } from "@/features/remedial-classes/remedial-class-form-dialog";
 
 export type RemedialQuery = { class?: string; state?: string; q?: string; edit?: string; name?: string; status?: string; page?: string };
@@ -62,7 +61,6 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   const showForm = Boolean(canEdit || (!id && allowed("create")));
   const working = selected && ["draft", "scheduled", "active"].includes(selected.status);
 
-  const isRemedialStudent = Boolean(selected && account.roles.includes("student"));
   const isRemedialParent = Boolean(selected && account.roles.includes("parent"));
 
   // Parent scope: parent may only view classes where a linked child has an active membership.
@@ -83,29 +81,10 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
     }
   }
 
-  // Student scope: student role alone must never grant class access; requires active membership.
-  let studentCanViewClass = false;
-  let studentAuthError = false;
-  if (isRemedialStudent && selected) {
-    const membershipResult = await client.from("remedial_memberships")
-      .select("student_id,removed_at")
-      .eq("class_id", selected.id)
-      .eq("student_id", account.user.id)
-      .is("removed_at", null)
-      .maybeSingle();
-    if (membershipResult?.error) {
-      studentAuthError = true;
-    } else {
-      studentCanViewClass = Boolean(membershipResult?.data);
-    }
-  }
-
-
-  const authError = parentAuthError || studentAuthError;
+  const authError = parentAuthError;
 
   const canViewClass = selected && !authError && (
     managing && (owner || allowed("view"))
-    || studentCanViewClass
     || parentCanViewClass
   );
 
@@ -113,11 +92,6 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   // Teachers cannot schedule sessions (RPC enforces remedial_allowed('schedule') = owner + delegated staff only).
   const canScheduleClass = Boolean(selected && !authError && managing && allowed("schedule"));
 
-  // Conversation read: active class + authorized participant. Parents may view class details
-  // but must NOT open/participate in remedial chat threads (server-side RPC enforces this).
-  const canOpenConversation = Boolean(selected && selected.status === "active" && !authError && (
-    studentCanViewClass
-  ));
   const [grades, subjects, members, audit, students] = await Promise.all([
     showForm ? client.from("grades").select("id,name,stages(name)").order("stage_id").order("position").limit(100) : null,
     showForm ? client.from("subjects").select("id,name").order("name").limit(100) : null,
@@ -185,15 +159,8 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
         </div>)}
       </dl>
       <p>السعة {selected.capacity} · <bdi>{selected.starts_on}</bdi> – <bdi>{selected.ends_on}</bdi></p>
-      {role === "student" && studentCanViewClass && <SessionBooking classId={selected.id} />}
       <RemedialSessionSchedule client={client} classId={selected.id} path={path} role={role}
         canSchedule={canScheduleClass} classStatus={selected.status} state={query.state} />
-      {canOpenConversation && (
-        <form action={openRemedialConversation.bind(null, path)}>
-          <input type="hidden" name="class" value={selected.id} />
-          <button className={button}>محادثة الفصل</button>
-        </form>
-      )}
       {working && allowed("members") && <form action={path} className="flex flex-wrap gap-2">
         <input type="hidden" name="class" value={selected.id} />
         <label>اسم المدرس أو الطالب <input type="search" name="q" className="field" maxLength={80} defaultValue={term} /></label>

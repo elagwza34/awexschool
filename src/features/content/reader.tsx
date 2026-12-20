@@ -12,14 +12,14 @@ export function PortalCourseReader({
   studentId,
   lessonId,
 }: {
-  role: CourseReaderRole;
+  role: Exclude<CourseReaderRole, "student">;
   courseId: string;
   studentId?: string;
   lessonId?: string;
 }) {
   const registry = useEnrollmentPreview();
   const { records } = useContent();
-  const learnerId = role === "student" ? "youssef" : studentId;
+  const learnerId = studentId;
   const child =
     role === "parent"
       ? registry.getParentChildren().find((c) => c.id === studentId)

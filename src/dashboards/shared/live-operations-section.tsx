@@ -1,6 +1,5 @@
 ﻿import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Recordings } from "@/features/integrations/meetings/recordings";
 import {
   getAccount,
   ownerClient,
@@ -13,7 +12,7 @@ import type { WeekLesson } from "./role-week-calendar";
 import { AdminScheduleTabs } from "../admin/components/admin-schedule-tabs";
 import { cairoSessionInput } from "../../features/sessions/session-time";
 
-type Role = "admin" | "student" | "parent";
+type Role = "admin" | "parent";
 
 type Section =
   | "schedule"
@@ -82,7 +81,6 @@ const allowedSections: Record<Role, Section[]> = {
     "finance",
     "group-requests",
   ],
-  student: ["schedule", "sessions"],
   parent: ["schedule", "sessions"],
 };
 
@@ -349,23 +347,17 @@ export async function LiveOperationsSection({
 
     let canReadSessions = true;
 
-    if (role === "student" || role === "parent") {
+    if (role === "parent") {
       let studentIds: string[] = [];
 
-      if (role === "student") {
-        studentIds = [account.user.id];
-      }
-
-      if (role === "parent") {
-        const guardianClient = await sessionClient();
-        if (guardianClient) {
-          const scope = await activeLinkedStudentIds(guardianClient, account.user.id, requestedLearner);
-          error ||= scope.error;
-          studentIds = scope.ids;
-          unavailableLearner = requestedLearner !== undefined && !studentIds.length;
-        } else {
-          error = true;
-        }
+      const guardianClient = await sessionClient();
+      if (guardianClient) {
+        const scope = await activeLinkedStudentIds(guardianClient, account.user.id, requestedLearner);
+        error ||= scope.error;
+        studentIds = scope.ids;
+        unavailableLearner = requestedLearner !== undefined && !studentIds.length;
+      } else {
+        error = true;
       }
 
       const memberships =
@@ -421,8 +413,6 @@ export async function LiveOperationsSection({
           source: "session-preview" as const,
           status: r.status === "completed" || r.status === "cancelled" ? r.status : "scheduled",
           groupName: r.learning_groups?.name,
-          joinPath: role === "student" && r.status === "scheduled"
-            ? `/${role}/session-meeting?session=${r.id}` : undefined,
         };
       });
     }
@@ -550,7 +540,6 @@ export async function LiveOperationsSection({
           لا توجد سجلات متاحة حاليًا.
         </p>
       )}
-      {section==="schedule"&&role==="student"&&<Recordings/>}
     </main>
   );
 }

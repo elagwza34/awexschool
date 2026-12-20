@@ -10,10 +10,6 @@ import { attachmentError } from "@/features/chat/attachment";
 import { groupChatPermission, isGroupChatMember } from "@/features/chat/groups";
 import { previewStudentId } from "../../features/chat/chat-data";
 import {
-  studentProfileFixture,
-  type StudentProfileDraft,
-} from "../student/components/student-profile-data";
-import {
   chatMessageFixtures,
   previewTeacherId,
   type ChatMessage,
@@ -63,8 +59,6 @@ interface PreviewContextValue {
   ) => { ok: boolean; error?: string };
   sendGroupMessage: (role: "student" | "teacher", groupId: string, text: string, attachment?: File) => { ok: boolean; error?: string };
   groupMessages: ChatMessage[];
-  studentProfile: StudentProfileDraft;
-  saveStudentProfile: (profile: StudentProfileDraft) => void;
   teacherProfile: TeacherProfileDraft;
   saveTeacherProfile: (profile: TeacherProfileDraft) => {
     ok: boolean;
@@ -137,7 +131,6 @@ export function PortalPreviewProvider({ children }: { children: ReactNode }) {
     ]);
     return { ok: true };
   };
-  const [studentProfile, saveStudentProfile] = useState(studentProfileFixture);
   const [teacherProfile, setTeacherProfile] = useState(teacherProfileFixture);
   const sendGroupMessage: PreviewContextValue["sendGroupMessage"] = (role, groupId, text, attachment) => {
     const group = groups.find(({ id }) => id === groupId);
@@ -152,7 +145,7 @@ export function PortalPreviewProvider({ children }: { children: ReactNode }) {
       return { ok: false, error: "اكتب رسالة لحد ٢٠٠٠ حرف أو اختار مرفق." };
     const message = {
       id: crypto.randomUUID(), threadId: groupId, sender: role,
-      senderName: role === "student" ? studentProfile.displayName : teacherProfile.displayName,
+      senderName: role === "student" ? "طالب" : teacherProfile.displayName,
       text: content, attachment, sentAt: new Date().toISOString(),
     };
     setGroupMessages((previous) => [...previous, message]);
@@ -396,8 +389,6 @@ export function PortalPreviewProvider({ children }: { children: ReactNode }) {
         sendChatMessage,
         sendGroupMessage,
         groupMessages,
-        studentProfile,
-        saveStudentProfile,
         teacherProfile,
         saveTeacherProfile,
         providers,

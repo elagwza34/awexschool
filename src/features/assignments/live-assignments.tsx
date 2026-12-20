@@ -15,7 +15,7 @@ export async function LiveAssignments({ role, searchParams }: {
   const [account, { message, assignment, student }] = await Promise.all([getAccount(), searchParams]);
   const selected = assignmentSelection(assignment);
   const client = ownerClient();
-  if (!["admin", "student", "parent"].includes(role) || !client || !account?.roles.some((item) => item === role || (role === "admin" && item === "owner"))) redirect("/account");
+  if (!["admin", "student", "parent"].includes(role) || !client || !account?.roles.some((item) => item === role)) redirect("/account");
 
   const guardians = role === "parent" ? await loadEnrollmentLearners(await sessionClient(), account.user.id) : null;
   const linked = guardians?.state === "ready" ? guardians.data : null;
@@ -29,7 +29,7 @@ export async function LiveAssignments({ role, searchParams }: {
       <Link href="/parent/courses" className="inline-flex min-h-11 items-center text-primary underline">اختيار الطالب</Link>
     </main>;
   }
-  const allAssignmentsPath = `/${role}/assignments`;
+  const allAssignmentsPath = role === "student" ? "/student/assessments" : `/${role}/assignments`;
   let assignmentQuery = client
     .from("course_assignments")
     .select("id,course_id,group_id,title,instructions,due_on,archived_at,allow_late")
@@ -59,27 +59,28 @@ export async function LiveAssignments({ role, searchParams }: {
     .order("submitted_at", { ascending: false }).limit(200);
   submissionQuery = submissionQuery.in("assignment_id", ids);
   if (scope.students?.length) submissionQuery = submissionQuery.in("student_id", scope.students);
-  const canReadSubmissions = role === "student" || (role === "parent" && Boolean(scope.students?.length));
+  const canReadSubmissions = (role !== "admin" && Boolean(scope.students?.length));
   const submissionResult = ids.length && canReadSubmissions ? await submissionQuery : null;
   const submissions = submissionResult?.data ?? [];
   const cardSubmissions = role === "parent"
     ? submissions.map((submission) => ({ ...submission, response: "" }))
     : submissions;
   const submittedAssignmentIds = new Set(submissions.map(({ assignment_id }) => assignment_id));
-  const visibleAssignments = role === "student" || role === "parent"
+  const visibleAssignments = role !== "admin"
     ? assignments.filter(({ id, archived_at }) => !archived_at || submittedAssignmentIds.has(id))
     : assignments;
   const failed = enrollment?.error || scope.error || assignmentResult?.error || courseResult?.error || submissionResult?.error;
 
   return <main id="main-content" className="dashboard-width space-y-5 py-5">
-    <h1 className="text-2xl font-bold">الواجبات والتكليفات</h1>
+    <h1 className="text-2xl font-bold">{role==="student"?"الاختبارات والواجبات":"الواجبات والتكليفات"}</h1>
+    {role==="student" && <Link className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 text-white" href="/exams">عرض الاختبارات والنتائج</Link>}
     {selected !== undefined && <Link href={learner ? `${allAssignmentsPath}?student=${encodeURIComponent(learner)}` : allAssignmentsPath}
       className="inline-flex min-h-11 items-center text-primary underline">عرض جميع الواجبات</Link>}
     {learner && <Link className="inline-flex min-h-11 items-center text-primary underline" href={`/parent/courses?student=${encodeURIComponent(learner)}`}>الطالب: {chosen?.profiles.display_name} · تغيير الطالب</Link>}
     {learner && <Link href={`/parent/progress?student=${encodeURIComponent(learner)}`}
         className="inline-flex min-h-11 items-center text-primary underline">تقدّم الطالب</Link>}
     {failed && <p role="alert" className="soft-card p-4">تعذّر تحميل الواجبات.</p>}
-    {message && <AssignmentNotice message={message} />}
+    {message && role !== "student" && <AssignmentNotice message={message} />}
     {courseResult?.data?.length ? (
       <div className="flex justify-end mb-4">
         <AdminAssignmentCreateDialog courses={courseResult.data} />

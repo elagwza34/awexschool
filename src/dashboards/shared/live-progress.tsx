@@ -40,12 +40,12 @@ export async function LiveProgress({ role, requestedLearner }: {
   const linked = guardians?.state === "ready" ? guardians.data : null;
   const learner = selectGuardianLearner(linked ?? [], requestedLearner);
   const rows = ((result?.data ?? []) as ProgressRow[]).filter(
-    ({ student_id }) => role !== "parent" || student_id === learner?.student_id,
+    ({ student_id }) => role === "student" ? student_id === account.user.id : student_id === learner?.student_id,
   );
 
   return (
     <main id="main-content" className="dashboard-width space-y-4 py-5">
-      <h1 className="text-2xl font-bold">التقدّم والنشاط</h1>
+      <h1 className="text-2xl font-bold">التقارير والتقدم الأكاديمي</h1>
       {role === "parent" && (linked
         ? <LiveGuardianSelection learners={linked} selected={learner} progress />
         : <p role="alert">تعذّر تحميل الطلاب المرتبطين بحسابك.</p>)}

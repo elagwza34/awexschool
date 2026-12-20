@@ -1,5 +1,1 @@
-﻿import { LiveAttendance } from "@/features/attendance/live-attendance";
-
-export default function Page({ searchParams }: { searchParams: Promise<{ session?: string; message?: string }> }) {
-  return <LiveAttendance role="student" searchParams={searchParams} />;
-}
+export { default } from "@/dashboards/student/pages/attendance";

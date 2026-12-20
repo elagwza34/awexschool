@@ -1,5 +1,1 @@
-﻿import { LiveOperationsSection } from "@/dashboards/shared/live-operations-section";
-
-export default function Page() {
-  return <LiveOperationsSection role="student" section="schedule" />;
-}
+export { Schedule as default } from "@/dashboards/student/pages/study";

@@ -45,15 +45,21 @@ export async function submitPortalAssignment(id: string, form: FormData) {
   if (!client || !account?.roles.includes("student")) redirect("/account");
   const response = read(form, "response");
   const [assignment, scope] = await Promise.all([
-    client.from("course_assignments").select("course_id,due_on,archived_at,allow_late").eq("id", id).maybeSingle(),
+    client.from("course_assignments").select("course_id,group_id,due_on,archived_at,allow_late").eq("id", id).maybeSingle(),
     assignmentScope(client, "student", account.user.id),
   ]);
   if (assignment.error || scope.error || !uuid.test(id) || !assignment.data || assignment.data.archived_at ||
       !scope.ids?.includes(assignment.data.course_id) || (!assignment.data.allow_late && assignment.data.due_on && assignment.data.due_on < cairoDate()) ||
-      !response || response.length > 10000) redirect(assignmentResult("/student/assignments", form, id, "failed"));
+      !response || response.length > 10000) redirect(assignmentResult("/student/assessments", form, id, "failed"));
+  if (assignment.data.group_id) {
+    const membership = await client.from("group_members").select("group_id,learning_groups!inner(active,course_id)")
+      .eq("student_id", account.user.id).eq("group_id", assignment.data.group_id)
+      .eq("learning_groups.active", true).eq("learning_groups.course_id", assignment.data.course_id).maybeSingle();
+    if (membership.error || !membership.data) redirect("/student/assessments?message=failed");
+  }
   const result = await client.from("course_assignment_submissions")
     .insert({ assignment_id: id, student_id: account.user.id, response }).select("assignment_id,student_id").single();
-  redirect(assignmentResult("/student/assignments", form, id, mutationOutcome(result) === "saved" ? "saved" : "failed"));
+  redirect(assignmentResult("/student/assessments", form, id, mutationOutcome(result) === "saved" ? "saved" : "failed"));
 }
 
 export async function updatePortalAssignment(assignmentId: string, form: FormData) {

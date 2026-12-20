@@ -5,11 +5,14 @@ do $$ begin
 end $$;
 \set connected_qa on
 \ir paid-booking-review.sql
+\ir ../../supabase/migrations/20261220020000_student_my_groups_v2.sql
+\ir student-groups-v2.sql
 \ir message-hold.sql
 \ir portal-files.sql
 \ir service-levels.sql
 \ir additional-specializations.sql
 \ir v21-grades.sql
+\ir ../../supabase/migrations/20261220021000_student_homework_drafts.sql
 \ir connected-operations.sql
 \ir assessment-commissions.sql
 \ir connected-review.sql

@@ -42,7 +42,7 @@ export async function manageClassSession(id: string | null, _previous: string, f
   if (error || typeof data !== "string" || !isUuid(data)) {
     return messages[error?.message ?? ""] ?? "تعذّر حفظ الحصة. حاول مرة أخرى.";
   }
-  for (const path of ["/admin/schedule", "/student/schedule", "/parent/schedule"]) {
+  for (const path of ["/admin/schedule", "/student", "/student/schedule", "/parent/schedule"]) {
     revalidatePath(path);
   }
   return cancel ? "تم إلغاء الحصة." : "تم حفظ الحصة.";

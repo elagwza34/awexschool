@@ -33,28 +33,15 @@ export function PortalShell({
       account.entityId ===
         (role === "teacher"
           ? "ahmed-hassan"
-          : role === "student"
-            ? "youssef"
             : role === "parent"
               ? "preview-parent"
               : "preview-admin"),
   );
-  const { teacherProfile, studentProfile } = usePortalPreview();
+  const { teacherProfile } = usePortalPreview();
   const profile =
     role === "teacher"
       ? { ...baseProfile, name: teacherProfile.displayName }
-      : role === "student"
-        ? {
-            ...baseProfile,
-            name: studentProfile.displayName,
-            initials: studentProfile.displayName
-              .trim()
-              .split(/\s+/)
-              .slice(0, 2)
-              .map((part) => part[0])
-              .join(" "),
-          }
-        : baseProfile;
+      : baseProfile;
   const pathname = usePathname();
   const navigationPath = pathname.startsWith(`/${role}/learn/`)
     ? `/${role}/${role === "admin" ? "content" : "courses"}`
@@ -98,14 +85,9 @@ export function PortalShell({
             معاينة واجهة فقط · بيانات افتراضية، بدون حساب أو صلاحيات فعلية
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            {(role === "student" || role === "parent") && can(role, "page:help") && (
+            {role === "parent" && can(role, "page:help") && (
               <Link href={`/${role}/help`} className="inline-flex min-h-11 items-center px-2 text-xs font-bold text-primary underline underline-offset-4">
                 قدّم شكوى أو طلب
-              </Link>
-            )}
-            {role === "student" && can(role, "page:subscriptions") && (
-              <Link href="/student/subscriptions" className="inline-flex min-h-11 items-center px-2 text-xs font-bold text-primary underline underline-offset-4">
-                اشتراكاتي
               </Link>
             )}
           </div>
@@ -113,9 +95,7 @@ export function PortalShell({
         <div className="border-b bg-white">
           <nav
             aria-label={
-              role === "student"
-                ? "أقسام لوحة الطالب"
-                : role === "parent"
+              role === "parent"
                   ? "أقسام لوحة ولي الأمر"
                   : role === "admin"
                     ? "أقسام لوحة الإدارة"

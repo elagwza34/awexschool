@@ -2,12 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PortalMetrics } from "@/shared/components/layout/portal-metrics";
 import { getAccount } from "@/lib/supabase/server";
-import { isPreviewFixtureEnvironment } from "@/config/environment";
 import { getCourseEnrollments, getEnrollmentLearners } from "./enrollment-actions";
 import { LiveGuardianSelection } from "@/dashboards/shared/live-guardian-selection";
 import { selectGuardianLearner } from "@/dashboards/shared/guardian-context";
 import { listPublishedCourses } from "./live-catalog";
-import { getMockCourses, getMockEnrollments } from "./mock-data";
 
 type Enrollment = {
   course_id: string;
@@ -34,7 +32,7 @@ export async function MyCourses({
   overview = false,
   requestedLearner,
 }: {
-  role: "student" | "parent";
+  role: "parent";
   overview?: boolean;
   requestedLearner?: string | string[];
 }) {
@@ -44,24 +42,21 @@ export async function MyCourses({
     redirect("/login");
   }
 
-  if (!account.roles.includes(role)) {
+  if (role !== "parent" || !account.roles.includes(role)) {
     redirect("/account?message=portal-denied");
   }
-
-  const preview = isPreviewFixtureEnvironment();
 
   let requests: Enrollment[] = [];
   let courses: Course[] = [];
 
   let enrollmentError = false;
   let catalogError = false;
-  let usingFixtures = false;
 
   const [enrollmentResult, catalogResult, guardianResult] =
     await Promise.allSettled([
       getCourseEnrollments(),
       listPublishedCourses(),
-      role === "parent" ? getEnrollmentLearners() : null,
+      getEnrollmentLearners(),
     ]);
 
   if (
@@ -82,32 +77,16 @@ export async function MyCourses({
     catalogError = true;
   }
 
-  // Never mix live enrollments with fictional enrollments.
-  // Fixtures are available only during explicit test previews.
-  if (role === "student" && preview && enrollmentError) {
-    requests = getMockEnrollments();
-    courses = getMockCourses();
-    usingFixtures = true;
-  }
-
   const guardians = guardianResult.status === "fulfilled" && guardianResult.value?.state === "ready"
     ? guardianResult.value.data : null;
   const learner = selectGuardianLearner(guardians ?? [], requestedLearner);
-  if (role === "parent") {
-    requests = learner ? requests.filter(({ student_id }) => student_id === learner.student_id) : [];
-  } else if (!usingFixtures) {
-    // A session may also be a guardian or staff member with wider read access.
-    requests = requests.filter(({ student_id, requester_id }) =>
-      (student_id ?? requester_id) === account.user.id);
-  }
+  requests = learner ? requests.filter(({ student_id }) => student_id === learner.student_id) : [];
 
   const titles = new Map(
     courses.map(({ id, title }) => [id, title])
   );
 
-  const unavailable = (enrollmentError && !usingFixtures) || (role === "parent" && !learner);
-  const continueCourse = role === "student" && !usingFixtures
-    ? requests.find(({ status, course_id }) => status === "active" && titles.has(course_id)) : undefined;
+  const unavailable = enrollmentError || !learner;
 
   const metrics = [
     {
@@ -147,7 +126,7 @@ export async function MyCourses({
     >
       <header className="space-y-2">
         <h1 className="text-2xl font-bold">
-          {role === "parent" ? "مقررات الطالب" : "مقرراتي"}
+          مقررات الطالب
         </h1>
 
         <p className="text-sm text-muted-foreground">
@@ -171,35 +150,15 @@ export async function MyCourses({
         </div>
       )}
 
-      {usingFixtures && (
-        <p
-          role="status"
-          className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm"
-        >
-          بيانات تجريبية للمعاينة فقط.
-          لا تمثل اشتراكات حقيقية.
-        </p>
-      )}
-
-      {role === "parent" && (guardians
+      {guardians
         ? <LiveGuardianSelection learners={guardians} selected={learner} />
-        : <p role="alert">تعذّر تحميل الطلاب المرتبطين بحسابك.</p>)}
+        : <p role="alert">تعذّر تحميل الطلاب المرتبطين بحسابك.</p>}
 
-      {overview && continueCourse && <Link className="soft-card flex min-h-11 items-center p-4 font-semibold text-primary"
-        href={`/courses/${encodeURIComponent(continueCourse.course_id)}/lessons`}>متابعة التعلّم: {titles.get(continueCourse.course_id)}</Link>}
       {overview && <PortalMetrics items={metrics} />}
-
-      <Link
-        href="/courses"
-        className="inline-flex min-h-11 items-center font-semibold text-primary underline"
-      >
-        تصفّح المقررات
-      </Link>
 
       {!unavailable && (
         <>
           {catalogError &&
-            !usingFixtures &&
             requests.length > 0 && (
               <p
                 role="alert"
@@ -239,7 +198,7 @@ export async function MyCourses({
                     key={`${course_id}-${requester_id ?? index}-${student_id ?? "legacy"}`}
                     className="soft-card space-y-3 p-4"
                   >
-                    {courseTitle && !usingFixtures ? (
+                    {courseTitle ? (
                       <Link
                         href={`/courses/${encodeURIComponent(course_id)}`}
                         className="font-bold text-primary underline"

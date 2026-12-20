@@ -34,7 +34,7 @@ async function approve(form:FormData) {
   revalidatePath("/admin/groups");
   revalidatePath("/teacher","layout");
   revalidatePath("/admin/groups");
-  revalidatePath("/student/courses");
+  for (const path of ["/student", "/student/groups", "/student/courses", "/student/schedule", "/student/subscriptions"]) revalidatePath(path);
   redirect(path+(result?.error?.message==="alternate_slot_required"?"allocation-slot":result?.data?"allocation-saved":"allocation-error"));
 }
 

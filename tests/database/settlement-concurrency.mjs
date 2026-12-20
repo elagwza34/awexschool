@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import pg from "pg";
 import { setTimeout as delay } from "node:timers/promises";
 
@@ -41,7 +40,7 @@ try {
   assert.equal(server.rows[0].addr,"127.0.0.1");
   assert.match(server.rows[0].path,/native-contracts-[a-f0-9]{32}[/\\]pgdata$/);
   if(cycles){
-    await a.query(readFileSync(new URL("auto-group-setup.sql",import.meta.url),"utf8"));
+    assert.equal((await a.query("select count(*) from public.learning_groups where id=md5('group')::uuid")).rows[0].count,"1");
     const ids=await a.query("select md5('admin')::uuid creator,md5('reviewer')::uuid approver");
     recorder=ids.rows[0].creator;
     approver=ids.rows[0].approver;

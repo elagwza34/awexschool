@@ -1,5 +1,5 @@
 "use client";
-import { TeacherShell } from "@/dashboards/teacher/teacher-shell";
+import { AcademicShell, TeacherShell } from "@/dashboards/teacher/teacher-shell";
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -76,14 +76,12 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
     ["/parent", "/parent/courses", "/parent/progress", "/parent/attendance", "/parent/schedule", "/parent/assignments", "/exams"].includes(link.href)
       ? { ...link, href: link.href + "?student=" + student } : link);
   const exams = examDestination(roles);
-  const links = current.role === "teacher" ? sections : [...sections,
+  const links = current.role === "student" || current.role === "teacher" ? sections : [...sections,
     ...(children && exams && !sections.some(section => section.href.split("?")[0] === exams)
       ? [{ href: current.role === "parent" && students.length && exams === "/exams" ? exams + "?student=" + student : exams, label: "الاختبارات" }] : []),
-    ...(children && current.role === "student"
-      ? [{ href: "/account?portal=student#payments", label: "المدفوعات" }] : []),
-    ...(children && current.role !== "student" && !roles.every((role) => role === "support")
+    ...(children && !roles.every((role) => role === "support")
       ? [{ href: "/finance", label: "الاشتراكات والمالية" }] : []),
-    ...(children || current.role === "student" ? [{ href: reportingDashboardHref(current.role === "student" ? ["student"] : roles), label: "التقارير" }] : []),
+    ...(children ? [{ href: reportingDashboardHref(roles), label: "التقارير" }] : []),
     { href: `/account?portal=${current.role}`, label: "حسابي" },
   ];
   const domains = adminWorkspace ? adminNavigationDomains(roles) : current.role === "teacher"
@@ -162,6 +160,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
     </div>;
   }
 
+  if (current.role === "student") return <AcademicShell student name={name} notifications={notifications}>{children}</AcademicShell>;
   if (current.role === "teacher") return <TeacherShell name={name} notifications={notifications}>{children}</TeacherShell>;
 
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");

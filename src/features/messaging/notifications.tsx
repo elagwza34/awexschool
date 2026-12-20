@@ -52,6 +52,10 @@ function destination(notice: Notice, roles: string[]) {
     if (notice.event_type.startsWith("assignment_")) return assignmentNoticeHref("teacher",notice.source_id);
     if (notice.event_type.startsWith("remedial_")) return "/teacher/remedial-classes";
   }
+  if (dashboardFor(roles)==="/student" && notice.event_type==="support_reply") {
+    const {ticket}=conversationSelection({ticket:notice.source_id});
+    return ticket?"/student/support?ticket="+ticket:"/student/support";
+  }
   if(notice.event_type==="operation_parent_review"&&roles.includes("parent"))return "/parent/progress?student="+encodeURIComponent(notice.source_id??"");
   if(notice.event_type==="exam_review_requested") return "/exam-management?tab=exams&version="+encodeURIComponent(notice.source_id??"");
   if(["teacher_specialization","destination_review","production_review"].includes(notice.event_type))return "/account?portal=teacher";
@@ -61,9 +65,9 @@ function destination(notice: Notice, roles: string[]) {
   if(notice.event_type==="operation_report"||notice.event_type==="operation_recommend") return "/teacher/progress";
   if(notice.event_type==="academic_update"||notice.event_type==="operation_excuse") {
     const student=notice.event_type==="academic_update"&&notice.source_id?"?student="+encodeURIComponent(notice.source_id):"";
-    return roles.includes("parent")?"/parent/progress"+student:"/student/progress";
+    return roles.includes("parent")?"/parent/progress"+student:"/student/reports";
   }
-  if(notice.event_type==="group_allocated") return roles.includes("teacher")?"/teacher/groups":"/student/courses";
+  if(notice.event_type==="group_allocated") return roles.includes("teacher")?"/teacher/groups":"/student/groups";
   if(notice.event_type==="schedule_request") return "/admin/schedule";
   if(notice.event_type==="schedule_reply") return "/teacher/sessions";
   if(notice.event_type==="schedule_cancelled") return "/student/schedule";

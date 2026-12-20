@@ -1,6 +1,6 @@
+import { studentNavigation } from "./student-sections.ts";
 import { legacyChatPaths, messagesPath } from "@/features/messaging/conversation-link";
 import { parentSections } from "@/dashboards/parent/components/parent-navigation";
-import { studentSections } from "@/dashboards/student/components/student-navigation";
 import { teacherNavigation } from "./teacher-sections.ts";
 import { staffSections } from "@/features/support/staff-data";
 
@@ -28,19 +28,19 @@ const sections: Partial<Record<DashboardRole, readonly DashboardLink[]>> = {
   manager: staffSections("manager").filter(({ id }) => id === "requests"),
   support: staffSections("support").filter(({ id }) => id !== "overview"),
   parent: parentSections.filter(({ id }) => ["courses", "schedule", "attendance", "progress", "assignments"].includes(id)),
-  student: studentSections.filter(({ id }) => ["courses", "schedule", "attendance", "progress", "assignments"].includes(id)),
 };
 
 export function dashboardLinks(role: DashboardRole) {
+  if (role === "student") return [...studentNavigation];
   if (role === "admin") return adminWorkspaceSections;
   if (role === "teacher") return [...teacherNavigation];
   if (role === "customer_service") return [...staffSections("customer-service"), messagesLink];
   return [
     { href: `/${role}`, label: "نظرة عامة" },
     ...(sections[role] ?? []),
-    ...(["manager", "student", "parent"].includes(role)
+    ...(["manager", "parent"].includes(role)
       ? [{ href: `/${role}/remedial-classes`, label: "فصول التقوية" }] : []),
-    role === "student" ? { ...messagesLink, label: "المحادثات" } : messagesLink,
+    messagesLink,
   ];
 }
 
@@ -111,7 +111,6 @@ export const liveDashboardPaths = new Set([
   "/customer-service/remedial-classes",
   "/support/remedial-classes",
 
-  "/student/session-meeting",
   "/admin/permissions",
   "/admin/settings",
   "/admin/integrations",

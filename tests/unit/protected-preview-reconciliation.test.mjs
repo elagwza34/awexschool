@@ -130,6 +130,7 @@ registerHooks({
                     }
 
                     const records = {
+                      guardian_links: [{ student_id: '44444444-4444-4444-8444-444444444444' }],
                       class_sessions: [
                         {
                           id: '11111111-1111-4111-8111-111111111111',
@@ -393,95 +394,50 @@ test(
   }
 );
 
-test(
-  "protected course fallback remains available only for explicit previews",
-  async () => {
-    globalThis.__previewCatalogState = "error";
-
-    const production = await withPreviewEnvironment(
-      undefined,
-      () => MyCourses({ role: "student" })
-    );
-
-    assert.match(
-      textOf(production),
-      /تعذّر تحميل طلبات الالتحاق/
-    );
-
-    assert.doesNotMatch(
-      textOf(production),
-      /يوسف أحمد/
-    );
-
-    const preview = await withPreviewEnvironment(
-      "test",
-      () => MyCourses({ role: "student" })
-    );
-
-    assert.match(
-      textOf(preview),
-      /تعذّر تحميل طلبات الالتحاق/
-    );
-
-    assert.match(
-      textOf(preview),
-      /يوسف أحمد/
-    );
-
-    assert.match(
-      textOf(preview),
-      /الرياضيات للصف الثاني الثانوي/
-    );
+test("retired student views cannot render through parent components", async () => {
+  for (const env of [undefined, "test"]) {
+    await assert.rejects(withPreviewEnvironment(env, () => MyCourses({ role: "student" })), /redirect:\/account/);
+    await assert.rejects(withPreviewEnvironment(env, () => LiveAttendance({
+      role: "student", searchParams: Promise.resolve({}),
+    })), /redirect:\/account/);
   }
-);
+});
 
-test(
-  "ready course data uses authoritative learner names and retains legacy rows",
-  async () => {
-    globalThis.__previewCatalogState = "ready";
+function setupParent(t) {
+  globalThis.__previewAccountRoles = ["parent"];
+  globalThis.__previewGuardianLearners = [{ student_id: "student-1", profiles: { display_name: "Authoritative Learner" } }];
+  t.after(() => {
+    delete globalThis.__previewAccountRoles;
+    delete globalThis.__previewGuardianLearners;
+    globalThis.__previewAttendanceMode = "error";
+  });
+}
 
-    const element = await withPreviewEnvironment(
-      "test",
-      () => MyCourses({ role: "student" })
-    );
-
-    assert.match(
-      textOf(element),
-      /Authoritative Learner/
-    );
-
-    assert.match(
-      textOf(element),
-      /Legacy Learner/
-    );
-
-    assert.match(
-      textOf(element),
-      /Real Course/
-    );
-
-    assert.match(
-      textOf(element),
-      /Legacy Course/
-    );
-
-    assert.doesNotMatch(
-      textOf(element),
-      /Stale Learner|Other Learner/
-    );
-
-    assert.doesNotMatch(
-      textOf(element),
-      /يوسف أحمد/
-    );
+test("parent course failures never substitute student demo data", async (t) => {
+  setupParent(t);
+  globalThis.__previewCatalogState = "error";
+  for (const env of [undefined, "test"]) {
+    const view = await withPreviewEnvironment(env, () => MyCourses({ role: "parent" }));
+    assert.match(textOf(view), /تعذّر تحميل طلبات الالتحاق/);
+    assert.doesNotMatch(textOf(view), /يوسف أحمد|الرياضيات للصف الثاني الثانوي/);
   }
-);
+});
 
-test("student attendance never exposes a roster or write form on read failure", async () => {
+test("parent courses use authoritative names and exclude unidentified legacy rows", async (t) => {
+  setupParent(t);
+  globalThis.__previewCatalogState = "ready";
+  const view = await withPreviewEnvironment("test", () => MyCourses({ role: "parent" }));
+  assert.match(textOf(view), /Authoritative Learner/);
+  assert.match(textOf(view), /Real Course/);
+  assert.doesNotMatch(textOf(view), /Legacy Learner|Legacy Course|Stale Learner|Other Learner|يوسف أحمد/);
+});
+
+test("parent attendance never exposes a roster or write form on read failure", async (t) => {
+  setupParent(t);
   globalThis.__previewAttendanceMode = "error";
   for (const env of [undefined, "test"]) {
     const result = await withPreviewEnvironment(env, () => LiveAttendance({
-      role: "student", searchParams: Promise.resolve({}),
+      role: "parent", searchParams: Promise.resolve({}),
     }));
     assert.match(textOf(result), /تعذّر تحميل الحضور/);
     assert.doesNotMatch(textOf(result), /حصة رياضيات - الجبر/);
@@ -489,13 +445,12 @@ test("student attendance never exposes a roster or write form on read failure", 
   }
 });
 
-test("student attendance remains read-only for real records", async () => {
+test("parent attendance remains read-only for a present learner", async (t) => {
+  setupParent(t);
   globalThis.__previewAttendanceMode = "ready";
-  try {
-    const result = await LiveAttendance({role:"student",searchParams:Promise.resolve({})});
-    assert.match(textOf(result), /حاضر/);
-    assert.equal(containsForm(result), false);
-  } finally { globalThis.__previewAttendanceMode = "error"; }
+  const result = await LiveAttendance({ role: "parent", searchParams: Promise.resolve({}) });
+  assert.match(textOf(result), /حاضر/);
+  assert.equal(containsForm(result), false);
 });
 
 test("teacher attendance is unavailable through the learner page even with a roster", async () => {

@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { sessionClient } from "@/lib/supabase/server";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { parseCairoSessionStart } from "@/features/sessions/session-time";
 import { manualMeetingUrl } from "@/features/integrations/meetings/manual";
 
@@ -33,16 +33,16 @@ export async function updateRemedialSession(path: string, classId: string, form:
     : result?.error?.message === "session_conflict" ? "session-conflict" : "session-failed"));
 }
 
-export async function openRemedialConversation(path: string, form: FormData) {
-  if (path !== "/student/remedial-classes") redirect("/account");
+export async function openRemedialConversation(form: FormData) {
+  if (!(await getAccount())?.roles.includes("student")) redirect("/account");
   const id = String(form.get("class") ?? "");
-  if (!uuid.test(id)) redirect(path);
+  if (!uuid.test(id)) redirect("/student");
   const client = await sessionClient(true);
   const thread = await client?.rpc("open_remedial_thread", { p_class: id });
   if (!thread?.error && typeof thread?.data === "string" && uuid.test(thread.data)) {
     redirect("/messages?" + new URLSearchParams({ thread: thread.data }));
   }
-  redirect(path + "?" + new URLSearchParams({ class: id, state: "conversation-unavailable" }));
+  redirect("/student/remedial-classes?state=conversation-unavailable");
 }
 
 export async function updateRemedialClass(path: string, form: FormData) {

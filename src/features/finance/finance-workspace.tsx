@@ -54,7 +54,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   if (!embedded && dashboardFor(account.roles) === "/student") redirect("/account#payments");
   const roles = embedded ? ["student"] : account.roles;
   const customer = roles.some(role => role === "student" || role === "parent");
-  const catalogTerms=roles.includes("student")?await client.rpc("term_catalog"):null;
+  const catalogTerms=!embedded&&roles.includes("student")?await client.rpc("term_catalog"):null;
   const staff = roles.some(role => ["admin", "manager", "customer_service"].includes(role));
   if (!customer && !staff) notFound();
   const report = roles.some(role => ["admin", "manager"].includes(role));
@@ -172,6 +172,8 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       {/* Orders Tab (Customer) */}
       {(embedded || activeTab === "orders") && customer && (
         <section className="space-y-5">
+          {embedded && <Link href="/student/subscriptions" className="inline-flex min-h-11 items-center text-primary underline">الحجز والاشتراكات</Link>}
+          {!embedded && <>
           {catalogTerms?.error && <p role="alert">تعذر تحميل باقات الترم. أعد المحاولة لاحقًا.</p>}
           {packages.length > 0 && <TermForm admin={false} packages={packages}/>}
           <div className="soft-card space-y-4 p-4">
@@ -222,6 +224,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
             ))}
           </div>
 
+          </>}
           <div className="soft-card space-y-3 p-4">
             <h2 className="font-bold">طلبات اشتراكات</h2>
             {!ordersResult?.error && !orders.length && <p className="text-sm text-muted-foreground">لا توجد طلبات مسجلة.</p>}

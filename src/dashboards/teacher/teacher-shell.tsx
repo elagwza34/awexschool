@@ -5,21 +5,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { LayoutDashboard, LibraryBig, Users, GraduationCap, CalendarDays, ClipboardCheck,
-  NotebookPen, ChartNoAxesCombined, Wallet, MessagesSquare, LifeBuoy, UserRound, Menu, X } from "lucide-react";
+  NotebookPen, ChartNoAxesCombined, Wallet, MessagesSquare, LifeBuoy, UserRound, Menu, X, CalendarPlus } from "lucide-react";
 import { teacherNavigation } from "@/features/auth/teacher-sections";
+import { studentNavigation } from "@/features/auth/student-sections";
 import "./teacher.css";
 
-const icons = { overview: LayoutDashboard, courses: LibraryBig, groups: Users, remedial: GraduationCap,
+const icons = { booking: CalendarPlus, overview: LayoutDashboard, courses: LibraryBig, groups: Users, remedial: GraduationCap,
   sessions: CalendarDays, attendance: ClipboardCheck, assignments: NotebookPen, progress: ChartNoAxesCombined,
   finance: Wallet, chat: MessagesSquare, help: LifeBuoy, account: UserRound };
 
-export function TeacherShell({name, notifications, children, applicantSection}: {
-  applicantSection?:typeof teacherNavigation[number]["id"]; name: string; notifications: ReactNode; children: ReactNode;
+export function AcademicShell({student = false, name, notifications, children, applicantSection}: {
+  student?: boolean; applicantSection?:typeof teacherNavigation[number]["id"]; name: string; notifications: ReactNode; children: ReactNode;
 }) {
-  const path = usePathname();
-  const href=(item:typeof teacherNavigation[number])=>applicantSection?
+  const navigation = student ? studentNavigation : teacherNavigation;
+  const title = student ? "الطالب" : "المدرس";
+  const pathname = usePathname();
+  const path = student && (pathname === "/exams" || pathname.startsWith("/exams/")) ? "/student/assessments" : pathname;
+  const href=(item:typeof navigation[number])=>applicantSection?
     (item.id==="overview"?"/account/teacher":"/account/teacher?section="+item.id):item.href;
-  const active = applicantSection?teacherNavigation.find(item=>item.id===applicantSection):teacherNavigation.findLast(item => path === item.href.split("?")[0] || path.startsWith(item.href+"/"));
+  const active = applicantSection?teacherNavigation.find(item=>item.id===applicantSection):navigation.findLast(item => path === item.href.split("?")[0] || path.startsWith(item.href+"/"));
   const panel = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const desktop = matchMedia("(min-width:1024px)");
@@ -34,11 +38,11 @@ export function TeacherShell({name, notifications, children, applicantSection}: 
       </Link>
       <button aria-label="إغلاق القائمة" className="ms-auto lg:hidden" onClick={()=>panel.current?.close()}><X/></button>
     </div>
-    <nav aria-label="أقسام لوحة المدرس">
-    {["المساحة الأكاديمية","عمليات التدريس","التواصل والخدمات"].map((title,i)=>
+    <nav aria-label={"أقسام لوحة " + title}>
+    {["المساحة الأكاديمية",student?"الدراسة والمتابعة":"عمليات التدريس","التواصل والخدمات"].map((title,i)=>
       <section key={title}>
         <h2>{title}</h2>
-        {teacherNavigation.slice(i*4,i*4+4).map(item=>{
+        {navigation.slice(i*4,i*4+4).map(item=>{
           const Icon = icons[item.id];
           return <Link key={item.id} href={href(item)} prefetch={applicantSection?false:undefined} aria-current={active===item?"page":undefined}
             onClick={()=>panel.current?.close()}><Icon size={20} aria-hidden/>{item.label}</Link>;
@@ -48,15 +52,15 @@ export function TeacherShell({name, notifications, children, applicantSection}: 
   </>;
   return <div className="teacher-shell" dir="rtl">
     <aside className="ts-rail hidden lg:block print:hidden">{menu}</aside>
-    <dialog className="ts-rail" aria-label="قائمة المدرس" ref={panel}
+    <dialog className="ts-rail" aria-label={"قائمة " + title} ref={panel}
       onClick={e=>{if(e.target===e.currentTarget && e.clientX<e.currentTarget.getBoundingClientRect().left) panel.current?.close();}}>
       {menu}
     </dialog>
     <div className="min-w-0 flex-1">
       <header className="ts-bar print:hidden">
-        <strong className="me-auto">لوحة المدرس</strong>
+        <strong className="me-auto">لوحة {title}</strong>
         {notifications}
-        <Link href={applicantSection?"/account/teacher?section=account":"/account?portal=teacher"} className="flex items-center gap-2 sm:border-s sm:ps-4">
+        <Link href={student?"/account?portal=student":applicantSection?"/account/teacher?section=account":"/account?portal=teacher"} className="flex items-center gap-2 sm:border-s sm:ps-4">
           <span className="sr-only">حسابي، </span>
           <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-emerald-50 font-bold text-primary"><UserRound size={22}/></span>
           <span className="max-sm:sr-only max-w-44 truncate text-sm font-bold">{name}</span>
@@ -67,3 +71,5 @@ export function TeacherShell({name, notifications, children, applicantSection}: 
     </div>
   </div>;
 }
+
+export const TeacherShell = AcademicShell;

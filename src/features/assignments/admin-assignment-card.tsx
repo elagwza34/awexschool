@@ -1,5 +1,6 @@
 "use client";
 
+import { StudentAnswer } from "./student-answer";
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -98,10 +99,7 @@ export function AdminAssignmentCard({
       {!archived && role === "student" && !matching.length && (open ? (
         <form action={submitPortalAssignment.bind(null, item.id)} className="grid gap-3">
           {selectedHidden(item.id)}
-          <label className="grid gap-2 text-sm font-semibold">
-            الإجابة
-            <textarea className="field min-h-24 py-2" name="response" maxLength={10000} required />
-          </label>
+          <StudentAnswer key={item.id} assignment={item.id}/>
           <AuthSubmit>تسليم الواجب</AuthSubmit>
         </form>
       ) : !archived && role === "student" && !matching.length ? (
