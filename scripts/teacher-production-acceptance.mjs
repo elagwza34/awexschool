@@ -17,8 +17,8 @@ const paths = ["","/courses","/groups","/remedial-classes","/sessions","/attenda
 const roles = ["teacher","student","parent"];
 const [mode, run] = process.argv.slice(2);
 const visual=mode==="teacher-only"&&["before","after"].includes(process.argv[4])?process.argv[4]:null;
-check(/^[0-9a-f-]{36}$/.test(run) && ["student-only","preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
-const connected=mode==="connected";
+check(/^[0-9a-f-]{36}$/.test(run) && ["teacher-contract","student-only","preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
+const connected=mode==="connected"||mode==="teacher-contract";
 const file = "test-results/qa-"+run+".json";
 const parentOnly = mode==="parent-only";
 const ids = mode==="close"||parentOnly?JSON.parse(readFileSync(file,"utf8")):{};
@@ -109,7 +109,7 @@ async function liveChecks(role,db){
   const teacher=role==="teacher";
   const hours={p_day:3,p_start:600,p_end:630,p_remove:null};
   const read=async()=>db.rpc("teacher_hours",{p_teacher:ids.teacher});
-  const mutation=await db.rpc("change_teacher_hours",hours);
+  const mutation=mode==="teacher-contract"?null:await db.rpc("change_teacher_hours",hours);
   if(teacher){
     if(connected){
       const image=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=","base64");
@@ -132,9 +132,12 @@ async function liveChecks(role,db){
       const proof=JSON.parse(execFileSync(cli,["db","query","--linked","--project-ref",ref,"-o","json","--file",contract],{encoding:"utf8",stdio:"pipe",timeout:90000}));
       observe("rolled back course edit and remedial proposal",proof.rows[0]?.clean===true);
     }catch(error){
-      console.log("draft contract",String(error.stderr).match(/SQLSTATE [A-Z0-9]{5}/)?.[0]??"no result");
+      const reason=String(error.stderr);
+      console.log("draft contract",error.name,error.status,reason.match(/SQLSTATE [A-Z0-9]{5}/)?.[0],
+        reason.match(/timeout|login role|duplicate key|read.only|denied|does not exist|violates|permission|statement|unexpected|context canceled|failed to connect|rate limit|invalid|connection refused/gi)?.slice(-6));
       observe("rolled back drafts",false);
     }
+    if(mode==="teacher-contract")return;
     const slot=(await read()).data?.[0];
     observe("availability persisted",mutation.data===true&&slot?.start===600&&slot?.end===630);
     if(slot){
@@ -215,7 +218,7 @@ try {
   }
   if(mode==="student-only"||connected||mode==="start"||mode==="teacher-only"||parentOnly){
     if(!parentOnly) writeFileSync(file,"{}",{flag:"wx"});
-    for(const role of mode==="student-only"?["student"]:parentOnly?["parent"]:mode==="teacher-only"?["teacher"]:roles){
+    for(const role of mode==="student-only"?["student"]:parentOnly?["parent"]:(mode==="teacher-only"||mode==="teacher-contract")?["teacher"]:roles){
       step = role+" create";
       const password = randomBytes(32).toString("hex")+"-A9a!";
       const created = await admin.auth.admin.createUser({email:email(role),password,email_confirm:true,user_metadata:{display_name:"QA "+role},app_metadata:{qa_run:run}});
@@ -373,7 +376,7 @@ try {
     const removed=await materials.remove([fileKey()]);
     observe("private lesson removed",!removed.error&&(await materials.exists(fileKey())).data===false);
   }catch{console.log("verify lesson cleanup");process.exitCode=1;}
-  if(!visual&&!parentOnly&&ids.teacher)try{await clearFile();}catch{console.log("check file cleanup");process.exitCode=1;}
+  if(mode!=="teacher-contract"&&!visual&&!parentOnly&&ids.teacher)try{await clearFile();}catch{console.log("check file cleanup");process.exitCode=1;}
   if(ids.parent && ids.student)try{linkSyntheticPair(false);}catch{console.log("verify unlink");process.exitCode=1;}
   for(const [role,id] of Object.entries(ids)){
     if(parentOnly&&role!=="parent")continue;
