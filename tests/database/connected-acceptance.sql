@@ -35,6 +35,8 @@ update public.grades set name=id where name is null;
 \ir ../../supabase/migrations/20261220043000_remedial_skill_reports.sql
 alter table public.course_assignments add column if not exists created_at timestamptz default now();
 \ir ../../supabase/migrations/20261220046000_family_learning_report.sql
+\ir ../../supabase/migrations/20261220047000_student_attendance_totals.sql
+\ir attendance-totals.sql
 \ir connected-operations.sql
 \ir ../../supabase/migrations/20261220042000_exam_objections.sql
 \ir ../../supabase/migrations/20261220045000_student_closure.sql

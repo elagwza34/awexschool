@@ -32,6 +32,20 @@ begin
  assert run_service_deadlines()=1;
  assert run_service_deadlines()=0;
  assert (select count(*)=3 from liveschool_internal.support_log where ticket=k and event in ('warning_response','escalated','level2'));
+ -- Preserve the normal ticket for the subsequent requester confirmation contract.
+ begin
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ assert submit_operation('complaint',k,null,'Private concern',gen_random_uuid());
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert decide_operation((select id from liveschool_internal.operational_requests where kind='complaint' and resource=k),true,'Reviewed privately');
+ update support_requests set status='resolved' where id=k;
+ -- SA-30: even after review, a complaint requires an explicit closure decision.
+ update liveschool_internal.support_clock set close_at=now()-interval '1 hour' where ticket=k;
+ assert run_service_deadlines()=0;
+ assert exists(select from support_requests where id=k and status='resolved');
+ raise exception using errcode='Q3001';
+ exception when sqlstate 'Q3001' then null;
+ end;
 end $$;
 \if :{?connected_qa}
 reset role;

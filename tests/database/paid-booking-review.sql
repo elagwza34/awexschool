@@ -3,13 +3,16 @@ begin;
 do $$
 declare
  x uuid:=current_setting('fixture.first_item')::uuid; y uuid:=current_setting('fixture.second_item')::uuid;
- u uuid:=md5('student')::uuid; a uuid:=md5('admin')::uuid; payment uuid; basket uuid;
+ u uuid:=md5('student')::uuid; a uuid:=md5('admin')::uuid; payment uuid; basket uuid; token uuid:=gen_random_uuid();
  slots jsonb:=jsonb_build_object(x,'{}'::jsonb,y,'{}'::jsonb);
 begin
  select booking into strict basket from finance.booking_items where order_id=x;
  perform set_config('request.jwt.claim.sub',u::text,true);
  begin perform review_paid_booking(basket,slots);assert false;exception when insufficient_privilege then null;end;
- payment:=finance_submit_payment(x,current_setting('fixture.method')::uuid,'TEST-PAID',gen_random_uuid());
+ payment:=finance_submit_payment(x,current_setting('fixture.method')::uuid,'TEST-PAID',token);
+ assert finance_submit_payment(x,current_setting('fixture.method')::uuid,'TEST-PAID',token)=payment;
+ assert not exists(select from finance.postings where order_id in(x,y));
+ assert not exists(select from finance.entitlements where order_id in(x,y));
  perform set_config('request.jwt.claim.sub',a::text,true);
  begin perform review_paid_booking(basket,slots);assert false;exception when raise_exception then assert sqlerrm='payment_reconciliation_required';end;
  assert not exists(select from course_enrollments where student_id=u);
@@ -18,6 +21,9 @@ begin
  assert finance_review_payment(payment,'Checked');
  perform set_config('request.jwt.claim.sub',a::text,true);
  assert finance_settle_payment(payment,true,300,'Matched');
+ assert not finance_settle_payment(payment,true,300,'Replayed callback');
+ assert (select count(*)=2 and sum(amount_minor)=300 from finance.postings where order_id in(x,y) and kind='collection');
+ assert not exists(select from finance.entitlements where order_id in(x,y));
  assert jsonb_array_length(group_allocation_queue()->'orders')=2;
  begin perform review_paid_booking(basket,slots-x::text);assert false;exception when invalid_parameter_value then null;end;
  begin

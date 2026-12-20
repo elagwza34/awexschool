@@ -59,7 +59,7 @@ function owned(user,role){ return user?.email===email(role) && user.app_metadata
 const client = () => createClient(url,key,{auth:{persistSession:false, autoRefreshToken:false}});
 async function cleanup(role,id) {
   const {data:{user}} = await admin.auth.admin.getUserById(id);
-  check(roles.includes(role) && owned(user,role), "ownership");
+  check(roles.includes(role.replace(/-peer$/,"")) && owned(user,role), "ownership");
   const session = sessions[role];
   const logout = session ? await admin.auth.admin.signOut(session.access_token,"global") : null;
   const ban = await admin.auth.admin.updateUserById(id,{ban_duration:"876000h"});
@@ -72,13 +72,36 @@ async function cleanup(role,id) {
     console.log(role,"old JWT",stale.status,"refresh rejected",!!refresh.error);
     check([401,403].includes(stale.status)&&refresh.error&&!logout.error,"revoke");
     if(cookies[role]){
-      const readProtectedPage = () => fetch(origin+"/"+role,{redirect:"manual",headers:{cookie:cookies[role]}});
+      const readProtectedPage = () => fetch(origin+"/"+role.replace(/-peer$/,""),{redirect:"manual",headers:{cookie:cookies[role]}});
       const page = await readProtectedPage().catch(()=>readProtectedPage());
       const blocked = [401,403].includes(page.status) ||
         ([302,303,307,308].includes(page.status)&&new URL(page.headers.get("location"),origin).pathname==="/login");
       console.log(role,"stale web",page.status,blocked);
       check(blocked,"stale access");
+      if(role==="student"&&mode==="connected"){
+        const expired=createClient(url,key,{global:{headers:{Authorization:"Bearer "+session.access_token}},auth:{persistSession:false,autoRefreshToken:false}});
+        const totals=await expired.rpc("student_attendance_totals",{p_from:null,p_until:null,p_session:null});
+        const report=await expired.rpc("family_learning_report",{p_student:id});
+        observe("disabled identity cannot read student totals or report",[totals,report].every(r=>r.data===null&&(!r.error||[401,403].includes(r.status))));
+      }
     }
+  }
+}
+async function studentBoundary(view,actor,db,studentId){
+  const response=await view.goto(origin+"/student/attendance",{waitUntil:"domcontentloaded"});
+  const path=new URL(view.url()).pathname;
+  const totals=await db.rpc("student_attendance_totals",{p_from:null,p_until:null,p_session:null});
+  if(actor==="student"){
+    check(path==="/student/attendance"&&response?.ok(),"student route");
+    check(!totals.error&&totals.data?.eligible===0,"new learner roster");
+    await view.getByText("اكتمال التسجيل غير متاح · 0 من 0",{exact:true}).waitFor({timeout:15000});
+    observe("new student totals",true);
+    observe("no privileged links",await view.locator('a[href^="/admin"],a[href^="/owner"]').count()===0);
+  }else{
+    observe(actor+" no student route",["/login","/account","/teacher","/parent"].includes(path));
+    observe(actor+" no student totals",totals.data===null&&(actor==="guest"?totals.error?.code==="42501":!totals.error));
+    const profile=await db.from("profiles").select("user_id").eq("user_id",studentId);
+    observe(actor+" no synthetic student profile",profile.error?.code==="42501"||(!profile.error&&profile.data?.length===0));
   }
 }
 const observations=[];
@@ -219,7 +242,7 @@ try {
   }
   if(mode==="student-only"||connected||mode==="start"||mode==="teacher-only"||parentOnly){
     if(!parentOnly) writeFileSync(file,"{}",{flag:"wx"});
-    for(const role of mode==="student-only"?["student"]:parentOnly?["parent"]:(mode==="teacher-only"||mode==="teacher-contract")?["teacher"]:roles){
+    for(const role of mode==="connected"?[...roles,...roles.map(r=>r+"-peer")]:mode==="student-only"?["student"]:parentOnly?["parent"]:(mode==="teacher-only"||mode==="teacher-contract")?["teacher"]:roles){
       step = role+" create";
       const password = randomBytes(32).toString("hex")+"-A9a!";
       const created = await admin.auth.admin.createUser({email:email(role),password,email_confirm:true,user_metadata:{display_name:"QA "+role},app_metadata:{qa_run:run}});
@@ -228,9 +251,10 @@ try {
       ids[role]=user.id;
       writeFileSync(file,JSON.stringify(ids));
       step = role+" assign";
-      const assigned = await admin.rpc("assign_created_account_role",{account_id:user.id,assigned_role:role});
+      const assignedRole=role.replace(/-peer$/,"");
+      const assigned = await admin.rpc("assign_created_account_role",{account_id:user.id,assigned_role:assignedRole});
       const result = await admin.from("account_roles").select("role_code").eq("user_id",user.id);
-      check(assigned.data===true && result.data?.length===1 && result.data[0].role_code===role,"role");
+      check(assigned.data===true && result.data?.length===1 && result.data[0].role_code===assignedRole,"role");
       const jar = new Map();
       const ssr = createServerClient(url,key,{cookies:{getAll:()=>[...jar].map(([name,value])=>({name,value})),setAll:items=>items.forEach(({name,value})=>jar.set(name,value))}});
       step = role+" login";
@@ -238,6 +262,15 @@ try {
       check(login.data.user?.id===user.id,"login");
       sessions[role]=login.data.session;
       cookies[role]=[...jar].map(([k,v])=>k+"="+v).join("; ");
+      if(assignedRole!==role){
+        const report=await ssr.rpc("family_learning_report",{p_student:ids.student});
+        check(!report.error&&report.data===null,"unexpected peer report");
+        const periods=await ssr.rpc("learner_periods",{p_student:ids.student});
+        observe(role+" unrelated family isolation",!periods.error&&Array.isArray(periods.data)&&!periods.data.length);
+        const cross=await ssr.from("profiles").select("user_id").eq("user_id",ids.student);
+        check(!cross.error&&!cross.data.length,"peer profile");
+        continue;
+      }
       step = role+" scope";
       const workspace = await ssr.rpc("teacher_workspace");
       console.log(role,"workspace",workspace.error?.code??"ok",!!workspace.data?.summary);
@@ -272,6 +305,17 @@ try {
         try {
           await child.addCookies([...jar].map(([name,value])=>({name,value,url:origin,secure:true})));
           const view=await child.newPage();
+          if(mode==="connected"&&role==="student"){
+            await studentBoundary(view,role,ssr,user.id);
+            const stranger=await browser.newPage({serviceWorkers:"block"});
+            try{await studentBoundary(stranger,"guest",client(),user.id);}finally{await stranger.close();}
+            const instructor=await browser.newPage({serviceWorkers:"block"});
+            try{
+              await instructor.context().addCookies(cookies.teacher.split("; ").map(c=>({name:c.slice(0,c.indexOf("=")),value:c.slice(c.indexOf("=")+1),url:origin,secure:true})));
+              const tutor=createClient(url,key,{global:{headers:{Authorization:"Bearer "+sessions.teacher.access_token}},auth:{persistSession:false,autoRefreshToken:false}});
+              await studentBoundary(instructor,"teacher",tutor,user.id);
+            }finally{await instructor.close();}
+          }
           await view.goto(origin+"/admin/assignments",{waitUntil:"domcontentloaded"});
           observe(role+" blocked from admin review",new URL(view.url()).pathname!=="/admin/assignments");
         } finally { await child.close(); }

@@ -1,5 +1,5 @@
 import {upcomingAssignments} from "@/features/assignments/student-tasks";
-import {attendanceSummary} from "@/features/attendance/student-summary";
+import {officialAttendance} from "@/features/attendance/student-summary";
 import {cairoSessionInput} from "@/features/sessions/session-time";
 import Link from "next/link";
 import { studentContext, studentCourses, studentSchedule } from "@/features/enrollments/student-study";
@@ -11,8 +11,7 @@ export default async function StudentOverview() {
   const now = new Date();
   const [courses,sessions,tasks,orders,attendance] = await Promise.all([
     studentCourses(context),studentSchedule(context,now),upcomingAssignments(),context.db?.rpc("finance_my_orders"),
-    context.db?.from("session_attendance").select("status,class_sessions!inner(status)").eq("student_id",context.id)
-      .eq("class_sessions.status","completed").order("marked_at",{ascending:false}).limit(100)
+    context.db?.rpc("student_attendance_totals",{p_from:null,p_until:null,p_session:null})
   ]);
   const purchases:{id:string;title:string;subscription_state:string;payment_state:string}[]|null=
     !orders?.error&&Array.isArray(orders?.data)?orders.data:null;
@@ -21,11 +20,12 @@ export default async function StudentOverview() {
     scheduled:"يبدأ لاحقًا",active:"نشط",expired:"منتهٍ",suspended:"معلّق",cancelled:"ملغى",refunded:"مسترد"
   };
   const today=cairoSessionInput(now).slice(0,10);
+  const marks=officialAttendance(attendance?.data);
   const stats=[
     ["مقررات نشطة",courses?.length,"/student/courses"],
     ["حصص متبقية اليوم",sessions?.filter(s=>s.status==="scheduled" && cairoSessionInput(new Date(s.starts_at)).startsWith(today)).length,"/student/schedule"],
     ["واجبات مطلوبة",tasks?.length,"/student/assessments"],
-    ["الحضور المؤقت",attendance?.data?attendanceSummary(attendance.data).percent:null,"/student/attendance"]
+    [marks&&marks.eligible>marks.resolved?"الحضور المؤقت":"الحضور",marks?.percent??null,"/student/attendance"]
   ] as const;
   const next = sessions?.filter(s=>s.status==="scheduled").slice(0,2) ?? null;
   return <StudyPage title="لوحة الطالب" href="/student/subscriptions" label="الحجز والاشتراكات">

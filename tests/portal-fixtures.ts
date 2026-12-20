@@ -493,6 +493,7 @@ const fixtures = createServer((request, response) => {
         { id: attemptId, course_title: "Art", status: "pending", amount_minor: "1500", payout_minor: null },
       ],
       student_installments: [], term_catalog: [], student_term_holds: [], session_recordings: [],
+      student_attendance_totals: {present:10,late:2,absent:2,excused:1,eligible:16},
       student_my_groups_v2: calendarStart!==undefined ? [attemptId,examId].map(group_id=>({group_id,group_name:"مجموعة 1",enrolled_at:"2020-01-01T00:00:00Z"})) : [],
       read_lesson_progress: family.map(({ student_id, profiles }, i) => ({
         student_id, student_name: profiles.display_name, course_title: "Progress " + (i + 1),
@@ -2477,6 +2478,10 @@ for (const width of [375,768,1024,1440,1920]) {
       for(const path of sections){
         expect((await page.goto(path))?.status()).toBe(200);
         await expect(page).toHaveURL(path);
+        if(path==="/student/attendance"){
+          await expect(page.getByText("85.7%",{exact:true})).toBeVisible();
+          await expect(page.getByText("اكتمال التسجيل 93.75% · 15 من 16")).toBeVisible();
+        }
         const nav=page.getByRole("navigation",{name:"أقسام لوحة الطالب"});
         await expect(page.locator("header.ts-bar")).toHaveCount(1);
         await expect(page.locator("header.ts-bar")).not.toContainText("تسجيل الخروج");

@@ -19,6 +19,11 @@ export async function verifyStudent(page,run,observe) {
     const alerts=await page.locator('[role="alert"]:visible').count();
     const visible=await page.locator('main [role="alert"]:visible').evaluateAll(nodes=>nodes.filter(node=>node.textContent?.trim()).length);
     console.log(path,"alerts",alerts,"content warnings",visible);
+    if(path==="/student"){
+      const card=page.locator('main a[href="/student/attendance"]').filter({hasText:"الحضور"});
+      observe("home empty official rate",await card.getByText("غير متاح",{exact:true}).first().isVisible());
+      observe("student navigation excludes privileged links",await page.locator('a[href^="/admin"],a[href^="/owner"]').count()===0);
+    }
     if(path==="/account?portal=student"){
       const control=page.getByText("طلب تعديل الاسم والصف",{exact:true});
       const preview=await control.click({timeout:6000}).then(async()=>{
@@ -64,7 +69,7 @@ export async function verifyStudent(page,run,observe) {
     }
     if(path==="/student/attendance"){
       await page.locator('input[name="from"]').fill("2026-01-01");
-      await page.getByRole("button",{name:/تصفية آخر/}).click();
+      await page.getByRole("button",{name:/تصفية السجلات/}).click();
       await page.waitForURL(/attendance\?from=2026-01-01/);
       observe("attendance filter",(await page.locator('input[name="from"]').inputValue())==="2026-01-01");
     }
