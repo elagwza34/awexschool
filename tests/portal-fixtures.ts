@@ -1786,6 +1786,38 @@ test("all twelve teacher screens fit four widths and allow keyboard access",asyn
   }finally{teachingFixture=false;portal=undefined;}
 });
 
+for (const role of ["student","teacher"] as const) {
+  test("scoped support destination for "+role, async ({page,baseURL}) => {
+    portal={role,active:true};
+    teachingFixture=role==="teacher";
+    const path=role==="student"?"/student/support":"/teacher/help";
+    const id="11111111-1111-4111-8111-111111111111";
+    const calls:string[]=[];
+    try{
+      await signInFixture(page,baseURL!);
+      await mockPortalEvents(page);
+      await page.route("**/rest/v1/rpc/*",route=>{
+        const name=new URL(route.request().url()).pathname.split("/").at(-1)!;
+        calls.push(name);
+        if(name==="messaging_tickets")return route.fulfill({json:[{id,title:"Fixture request",unread:0,status:"open"}]});
+        if(["student_open_ticket","open_service_ticket"].includes(name))return route.fulfill({json:id});
+        return route.fulfill({json:[]});
+      });
+      await page.goto(path);
+      await expect(page.getByRole("link",{name:/Fixture request/})).toHaveAttribute("href",path+"?ticket="+id);
+      const form=page.locator("form").filter({has:page.locator('input[name="title"]')});
+      await form.locator("input").fill("Fixture case");
+      await form.locator("textarea").fill("Fixture body");
+      await form.locator("button").click();
+      await expect(page).toHaveURL(path+"?ticket="+id);
+      await expect(page.locator('a[aria-current="page"]').filter({hasText:"Fixture request"})).toBeVisible();
+      expect(calls).toContain(role==="teacher"?"open_service_ticket":"student_open_ticket");
+      expect(calls.includes("student_help_articles")).toBe(role==="student");
+      if(role==="teacher")expect(calls).not.toContain("student_ticket_state");
+    }finally{portal=undefined;teachingFixture=false;}
+  });
+}
+
 test("teacher bell opens scoped destinations and dismisses outside the menu", async ({page,baseURL}) => {
   portal = {role:"teacher",active:true};
   teachingFixture = true;

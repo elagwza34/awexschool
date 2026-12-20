@@ -16,7 +16,7 @@ const admin = createClient(url, secret, {auth:{persistSession:false, autoRefresh
 const paths = ["","/courses","/groups","/remedial-classes","/sessions","/attendance","/assignments","/progress","/finance","/inbox","/help"].map(s=>"/teacher"+s).concat("/account?portal=teacher");
 const roles = ["teacher","student","parent"];
 const [mode, run] = process.argv.slice(2);
-const visual=mode==="teacher-only"&&["before","after"].includes(process.argv[4])?process.argv[4]:null;
+const visual=mode==="teacher-only"&&["before","after","additional"].includes(process.argv[4])?process.argv[4]:null;
 check(/^[0-9a-f-]{36}$/.test(run) && ["teacher-contract","student-only","preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
 const connected=mode==="connected"||mode==="teacher-contract";
 // Only the new synthetic user's own Auth enrollment is passed to this test helper.
@@ -534,7 +534,7 @@ try {
         const errors=await page.getByText(/تعذر تحميل|حدث خطأ|Application error|Internal Server Error/).count();
         let fit=true;
         if(visual)check(res.status()===200&&dest===path.split("?")[0]&&heading>0,"capture scope");
-        for(const width of visual?[375,768,1024,1440,1920]:[375,1440]){
+        for(const width of visual==="additional"?[768,1024,1920]:visual?[375,768,1024,1440,1920]:[375,1440]){
           await page.setViewportSize({width,height:900});
           if(visual){
             await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
@@ -585,7 +585,7 @@ try {
             }
             const metrics=await page.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.dir,Array.from(document.querySelectorAll('[aria-current=page]')).filter(e=>e.getClientRects().length).length]);
             console.log(index,width,...metrics);
-            if([375,1440].includes(width)){
+            if(visual==="additional"||[375,1440].includes(width)){
               await page.screenshot({path:`docs/production-closure/screenshots/teacher/${run}/${index}-${width}.png`,fullPage:true,animations:"disabled",mask:[page.getByText(/@example\.com/i),page.locator('input,textarea')],maskColor:"#b4c3ba"});
             }
           }

@@ -8,5 +8,5 @@ export default async function Support({searchParams}: {searchParams: Promise<{ti
   if (!account?.roles.includes("student")) redirect("/account");
   const {ticket} = conversationSelection({ticket:(await searchParams).ticket});
   return <main id="main-content" className="dashboard-width space-y-4"><h1 className="text-2xl font-bold">المساعدة والدعم</h1>
-    <MessageWorkspace key={ticket ?? "support"} roles={["student"]} supportOnly ticketId={ticket}/></main>;
+    <MessageWorkspace key={ticket ?? "support"} roles={["student"]} supportPortal="student" ticketId={ticket}/></main>;
 }

@@ -276,7 +276,7 @@ export async function TeacherWorkspace({section,query}:{section:Section;query:Qu
   const data:TeacherData|null=result?.data?.summary?result.data:null;
   const {ticket,thread}=conversationSelection(query);
   return <Page area={section} title={section==="overview"?"لوحة المدرس":teacherNavigation.find(item=>item.id===section)?.label}>
-    {messaging?<MessageWorkspace key={ticket??thread??section} roles={account.roles} supportOnly={section==="help"} ticketId={ticket} threadId={thread}/>:
+    {messaging?<MessageWorkspace key={ticket??thread??section} roles={account.roles} supportPortal={section==="help"?"teacher":undefined} ticketId={ticket} threadId={thread}/>:
     section==="finance"?(!entries?unavailable:<>
       <section className={card}><Heading icon={Wallet}>ملخص المستحقات</Heading><Balances entries={entries}/></section>
       <TeacherAgreements result={query.result}/>

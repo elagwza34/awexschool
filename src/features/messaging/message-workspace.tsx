@@ -30,10 +30,15 @@ function unreadLabel(count: number) {
   return count > 99 ? "99+" : count.toLocaleString("ar-EG");
 }
 
-export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false }: {
-  supportOnly?: boolean;
+export function MessageWorkspace({ threadId, ticketId, roles, supportPortal }: {
+  supportPortal?: "teacher" | "student";
   threadId?: string; ticketId?: string; roles: string[];
 }) {
+  const supportOnly = !!supportPortal;
+  const studentSupport = supportPortal === "student";
+  const ticketHref = (id: string) => supportPortal
+    ? (studentSupport ? "/student/support" : "/teacher/help") + "?ticket=" + encodeURIComponent(id)
+    : messagesHref("ticket",id);
   const inbox = useInbox();
   const accountId = inbox?.accountId;
   const revision = inbox?.revision;
@@ -208,13 +213,13 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
     const payload = JSON.stringify(Array.from(values.entries()));
     if (ticketToken.current?.payload !== payload) ticketToken.current = { payload, id: crypto.randomUUID() };
     setPending(true);
-    const { data, error: failure } = await createClient().rpc(roles.includes("student")?"student_open_ticket":"open_service_ticket", {
+    const { data, error: failure } = await createClient().rpc((studentSupport||(!supportOnly&&roles.includes("student")))?"student_open_ticket":"open_service_ticket", {
       p_category:values.get("category"),
       p_request: ticketToken.current.id, p_title: values.get("title"), p_body: values.get("body"),
     });
     setPending(false);
     if (failure || !data) setError("تعذّر فتح طلب الدعم.");
-    else window.location.assign(supportOnly?"/student/support?ticket="+encodeURIComponent(data):messagesHref("ticket", data));
+    else window.location.assign(ticketHref(data));
   }
 
   async function assign(event: FormEvent<HTMLFormElement>, id: string) {
@@ -318,7 +323,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
                 <Link
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-11 items-start justify-between gap-3 rounded-lg px-3 py-2 transition-colors ${active ? "bg-primary/10 text-primary" : "hover:bg-muted/60"}`}
-                  href={supportOnly?"/student/support?ticket="+ticket.id:messagesHref("ticket", ticket.id)}
+                  href={ticketHref(ticket.id)}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{ticket.title}</span>
@@ -352,7 +357,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
           </details>}
           <details open={supportOnly} className="rounded-lg border border-border p-3">
             <summary className="cursor-pointer text-sm font-semibold">طلب دعم جديد</summary>
-            {supportOnly&&<HelpArticles query={topic} category={category}/>}
+            {studentSupport&&<HelpArticles query={topic} category={category}/>}
             <form onSubmit={openTicket} className="mt-3 grid gap-2">
               <label>نوع الطلب<select name="category" className="field" onChange={e=>setCategory(e.target.value)}>
                 <option value="general">استفسار عام</option><option value="technical">دعم فني</option>
@@ -410,7 +415,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
               {options.pin&&<p className="w-full break-words">مثبتة · {options.text}
                 {pinAllowed&&<button className="mx-2 underline" onClick={()=>changeThread("pin")}>إلغاء التثبيت</button>}</p>}
             </div>}
-            {supportOnly&&allowedTicket&&<TicketActions key={allowedTicket} ticket={allowedTicket} refresh={refresh}/>}
+            {studentSupport&&allowedTicket&&<TicketActions key={allowedTicket} ticket={allowedTicket} refresh={refresh}/>}
             {(selectedThread || (selectedTicket && selectedTicket.status !== "resolved")) ? (
               <form onSubmit={send} className="border-t border-border pt-4">
                 {allowedThread&&!allowedTicket&&<label className="grid gap-1 text-sm">صورة أو PDF أو تسجيل صوتي Opus حتى ٥ ميجابايت
