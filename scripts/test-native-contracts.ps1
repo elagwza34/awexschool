@@ -34,8 +34,22 @@ $data = Join-Path $fixture 'pgdata'
 $passwordFile = Join-Path $fixture 'init-password'
 $previousPassword = $env:PGPASSWORD
 $started = $false
+$runId = Split-Path -Leaf $fixture
+$expires = [DateTime]::UtcNow.AddHours(2)
+$manifest = Join-Path $fixture 'ownership.json'
+function Write-IsolationManifest([string]$State) {
+  [ordered]@{run=$runId; engine='disposable-postgres'; ownerScope='entire private cluster'; port=$FixturePort;
+    expiresUtc=$expires.ToString('o'); connected=[bool]$ConnectedOnly; state=$State;
+    datasetHash=(Get-FileHash 'tests/database/connected-acceptance.sql').Hash
+  } | ConvertTo-Json | Set-Content -LiteralPath $manifest -Encoding UTF8
+}
+Write-IsolationManifest 'allocated'
 
+function Assert-FixtureDatabase([string]$Database) {
+  if (!$started -or [DateTime]::UtcNow -ge $expires -or $Database -notmatch '^[a-zA-Z0-9_]+$') { throw 'Invalid or expired disposable fixture scope' }
+}
 function Invoke-FixtureSql([string]$Database, [string[]]$SqlArguments) {
+  Assert-FixtureDatabase $Database
   & "$PgBin/psql.exe" -h 127.0.0.1 -p $FixturePort -U postgres -d $Database -X -q -v ON_ERROR_STOP=1 @SqlArguments
   if ($LASTEXITCODE -ne 0) { throw "Isolated psql failed for $Database" }
 }
@@ -72,6 +86,14 @@ try {
   & "$PgBin/pg_ctl.exe" -D $data -l (Join-Path $fixture 'postgres.log') -o "-F -h 127.0.0.1 -p $FixturePort" -w start
   if ($LASTEXITCODE -ne 0) { throw 'Isolated PostgreSQL startup failed' }
   $started = $true
+  Write-IsolationManifest 'active'
+  $identity = & "$PgBin/psql.exe" -X -At -h 127.0.0.1 -p $FixturePort -U postgres -d postgres -c "select current_setting('data_directory') where inet_server_addr()='127.0.0.1'::inet"
+  if ($LASTEXITCODE -or !$identity -or (Resolve-Path -LiteralPath $identity).Path -ne $data) { throw 'Wrong disposable cluster' }
+  foreach ($invalid in @('postgres://external.invalid/blocked','host=external.invalid')) {
+    try { Assert-FixtureDatabase $invalid; throw 'Target accepted' }
+    catch { if ($_.Exception.Message -ne 'Invalid or expired disposable fixture scope') { throw } }
+  }
+  Write-Output "PASS isolated run $runId, cluster ownership and connection override denials"
   if ($IntakeOnly) {
     Invoke-FixtureSql postgres @('-c','create role anon; create role authenticated; create role service_role bypassrls')
     Invoke-TeacherIntakeContracts
@@ -536,5 +558,6 @@ try {
       Remove-Item -LiteralPath $resolved -Recurse
     }
   }
+  if (!$started -and !(Test-Path -LiteralPath $data)) { Write-IsolationManifest 'removed' }
   if ($started) { throw "Disposable PostgreSQL did not stop. Fixture data remains in $fixture." }
 }

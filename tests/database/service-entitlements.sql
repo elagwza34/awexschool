@@ -81,6 +81,9 @@ begin
  assert jsonb_array_length(public.finance_catalog()->'subscriptions')=0;
  select id into strict original from public.finance_my_orders() where subscription_state='active';
  renewal:=public.finance_place_order(price,s,gen_random_uuid(),null,original);
+ assert renewal<>original;
+ assert exists(select from public.finance_my_orders() where id=original and subscription_state='active');
+ perform set_config('fixture.renewal_id',renewal::text,true);
  begin perform public.finance_place_order(price,s,gen_random_uuid(),null,original); assert false;
  exception when invalid_parameter_value then assert sqlerrm='existing_order_or_subscription'; end;
  assert public.finance_cancel_order(renewal,'cancel pending renewal');
@@ -92,6 +95,7 @@ reset role;
 do $$
 declare s uuid:=md5('student')::uuid; r uuid:=md5('class')::uuid; c uuid:=md5('c')::uuid;
 begin
+ assert not exists(select from finance.postings where order_id=current_setting('fixture.renewal_id')::uuid);
  insert into public.class_sessions(id,teacher_id,title,starts_at,ends_at,status,remedial_class_id)
  values(md5('session')::uuid,md5('teacher')::uuid,'Math support',now()-interval '5 minutes',now()+interval '1 hour','scheduled',r);
  insert into public.session_roster_entries(session_id,student_id) values(md5('session')::uuid,s);

@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 
 import { catalog } from "./portal-catalog-fixture";
 import { calendarWeekStart, shiftCalendarDate } from "../src/dashboards/shared/calendar-data";
+let sixCourses=false;
 let calendarStart:string|undefined;
 import { subjects, teachers } from "../src/features/catalog/mock-data";
 
@@ -446,6 +447,10 @@ const fixtures = createServer((request, response) => {
       searchParams.get("course_id") === "in.(" + homework.course_id + ")" ? [homework] : [];
     if (path.endsWith("/course_assignment_submissions")) responses[path] = [];
   }
+  if(sixCourses&&path==="/rest/v1/class_sessions"){
+    responses[path]=[{id:attemptId,title:"جلسة النطاق التجريبي",group_id:examId,
+      starts_at:new Date(Date.now()+600000).toISOString(),ends_at:new Date(Date.now()+4200000).toISOString(),status:"scheduled"}];
+  }
   if (request.method === "GET" && Object.hasOwn(responses, path)) {
     response.writeHead(200, { "Content-Type": "application/json" });
     response.end(JSON.stringify(responses[path]));
@@ -494,8 +499,8 @@ const fixtures = createServer((request, response) => {
       ],
       student_installments: [], term_catalog: [], student_term_holds: [], session_recordings: [],
       student_attendance_totals: {present:10,late:2,absent:2,excused:1,eligible:16},
-      student_my_groups_v2: calendarStart!==undefined ? [attemptId,examId].map(group_id=>({group_id,group_name:"مجموعة 1",enrolled_at:"2020-01-01T00:00:00Z"})) : [],
-      read_lesson_progress: family.map(({ student_id, profiles }, i) => ({
+      student_my_groups_v2: sixCourses?[{group_id:examId,course_id:attemptId,group_name:"QA",enrolled_at:"2020-01-01T00:00:00Z"}]:calendarStart!==undefined ? [attemptId,examId].map(group_id=>({group_id,group_name:"مجموعة 1",enrolled_at:"2020-01-01T00:00:00Z"})) : [],
+      read_lesson_progress: sixCourses?Array.from({length:6},(_,i)=>({course_id:attemptId.slice(0,-1)+i,student_id:assignmentActors.student,course_title:"QA course "+i,total_lessons:6,completed_lessons:i})):family.map(({ student_id, profiles }, i) => ({
         student_id, student_name: profiles.display_name, course_title: "Progress " + (i + 1),
         course_id: catalog["/rest/v1/courses"][i].id, total_lessons: 4, completed_lessons: i,
       })),
@@ -2545,6 +2550,29 @@ test("admin checks eligibility once and submits separate alternative slots for t
     await review.getByRole("button",{name:"اعتماد وتوزيع"}).click();
     await expect(page).toHaveURL(/message=allocation-saved/);
   } finally {portal=undefined;combinedFixture=false;}
+});
+
+test("SA-03 six student courses, scoped homework and session survive reload",async({page,baseURL})=>{
+  portal={role:"student",active:true};
+  sixCourses=true;
+  homework={id:examId,course_id:attemptId,group_id:examId,title:"واجب تجريبي",instructions:"اكتب الإجابة",
+    due_on:"2099-01-01",allow_late:true,archived_at:null,service:"QA"};
+  try{
+    await signInFixture(page,baseURL!);
+    await changeDashboardActor(page,"student");
+    await page.goto("/student");
+    for(let pass=0;pass<2;pass++){
+      if(pass)await page.reload();
+      await expect(page.locator('main a[href="/student/courses"] strong')).toHaveText("6");
+      await expect(page.locator('main a[href="/student/assessments"] strong')).toHaveText("1");
+      await expect(page.getByText("واجب تجريبي",{exact:true})).toBeVisible();
+      await expect(page.getByText("جلسة النطاق التجريبي",{exact:true})).toBeVisible();
+      for(let i=0;i<6;i++){
+        await expect(page.getByText("QA course "+i,{exact:true})).toBeVisible();
+        await expect(page.locator('a[href="/courses/'+attemptId.slice(0,-1)+i+'/lessons"]')).toBeVisible();
+      }
+    }
+  }finally{sixCourses=false;homework=undefined;portal=undefined;sessionUser=applicant;}
 });
 
 test("student homework autosaves and reopens without submitting",async({page,baseURL})=>{

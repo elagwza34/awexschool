@@ -1,0 +1,22 @@
+begin;
+do $$ declare u uuid:=md5('student')::uuid; k uuid; ids uuid[];
+begin
+ assert current_database()='qa85_connected';
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ select array_agg(s.id order by s.id) into ids from class_sessions s join student_my_groups_v2() g on g.group_id=s.group_id where s.title='Future';
+ assert cardinality(ids)=2;
+ assert student_schedule_conflict(ids[1],ids[1]) is null;
+ assert student_schedule_conflict(ids[1],gen_random_uuid()) is null;
+ k:=student_schedule_conflict(ids[1],ids[2]);
+ assert k is not null;
+ assert student_schedule_conflict(ids[2],ids[1])=k;
+ assert exists(select from liveschool_internal.student_conflicts where ticket=k and first_session=ids[1] and second_session=ids[2]);
+ assert not exists(select from session_attendance where student_id=u and session_id=any(ids));
+ perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
+ assert student_schedule_conflict(ids[1],ids[2]) is null;
+ update class_sessions set starts_at=starts_at+interval '2 hours', ends_at=ends_at+interval '2 hours' where id=ids[2];
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert student_schedule_conflict(ids[1],ids[2]) is null;
+end $$;
+rollback;
+select 'PASS SA-14 scoped schedule conflict, duplicate report, no attendance mutation, reschedule';

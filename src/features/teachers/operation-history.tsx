@@ -1,3 +1,4 @@
+import {IndicatorSettings} from "@/features/reporting/indicator-settings";
 import Link from "next/link";
 import {ClosureForm} from "@/features/enrollments/closure-form";
 import Image from "next/image";
@@ -55,8 +56,9 @@ export async function OperationHistory({view,student,resource,kind,service}:{vie
 }
 
 export async function AdminOperations(){
+  const policy=await (await sessionClient())?.rpc("student_indicator_policy",{p_student:null});
   const rules=await (await sessionClient())?.rpc("followup_rules");
-  return <>{rules?.data&&<section className="soft-card p-4"><OperationForm policy={rules.data}/></section>}
+  return <>{rules?.data&&!policy?.error&&<IndicatorSettings key={policy?.data?.revision??0} policy={policy?.data??null}/>}{rules?.data&&<section className="soft-card p-4"><OperationForm policy={rules.data}/></section>}
     <OperationHistory view="admin" service/></>;
 }
 

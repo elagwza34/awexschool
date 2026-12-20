@@ -387,9 +387,42 @@ try {
           const result=await ssr.rpc(name,name==="remedial_skill_report"?{p_view:"family",p_student:run}:{});
           observe(name+" isolated",!result.error&&Array.isArray(result.data)&&result.data.length===0);
         }
+        const conflict=await ssr.rpc("student_schedule_conflict",{p_first:run,p_second:crypto.randomUUID()});
+        observe("unowned conflict denied",!conflict.error&&conflict.data===null);
+        const reportResult=await ssr.rpc("report_chat_message",{p_message:run,p_reason:"Missing synthetic record"});
+        observe("no complaint without visible evidence",!reportResult.error&&reportResult.data===false);
+        const review=await ssr.rpc("review_chat_report",{p_case:run,p_reason:"Not authorized",p_close:false});
+        observe("complaint review denied",!review.error&&review.data===null);
+        const queue=await ssr.rpc("reported_message_queue");
+        observe("private complaint queue empty",!queue.error&&Array.isArray(queue.data)&&!queue.data.length);
+        const policy=await ssr.rpc("student_indicator_policy",{p_student:run});
+        observe("unrelated indicator blocked",!policy.error&&policy.data===null);
         const report=await ssr.rpc("family_learning_report",{p_student:run});
         observe("unlinked report denied",!report.error&&report.data===null);
         if(process.argv[4]!=="history-only")await verifyStudent(page,run,observe);
+        if(process.argv[4]==="private-flows"){
+          check(owned(user,role)&&role==="student","MFA fixture ownership");
+          await page.goto(origin+"/account/mfa");
+          const enroll=page.getByRole("button",{name:"ربط تطبيق المصادقة"});
+          await enroll.waitFor({timeout:15000});
+          const factors=await ssr.auth.mfa.listFactors();
+          check(!factors.error&&!factors.data.all.length,"fresh synthetic MFA state");
+          const started=await ssr.auth.mfa.enroll({factorType:"totp",friendlyName:"QA-"+run});
+          if(started.error)observe("synthetic enrollment available",false);
+          else{
+            try{
+              const factorList=await ssr.auth.mfa.listFactors();
+              observe("unconfirmed factor never grants assurance",!factorList.error&&!factorList.data.totp.length&&
+                factorList.data.all.some(f=>f.id===started.data.id&&f.status==="unverified")&&
+                (await ssr.auth.mfa.getAuthenticatorAssuranceLevel()).data?.currentLevel==="aal1");
+            }finally{
+              await ssr.auth.mfa.unenroll({factorId:started.data.id});
+              const after=await ssr.auth.mfa.listFactors();
+              check(!after.error&&after.data.all.length===0,"synthetic factor removed");
+              observe("synthetic factor removed",true);
+            }
+          }
+        }
         const exams=await page.goto(origin+"/exams");
         const historyHeading=page.getByRole("heading",{name:"سجل المحاولات",exact:true});
         const rendered=await historyHeading.waitFor({state:"visible",timeout:15000}).then(()=>true).catch(()=>false);

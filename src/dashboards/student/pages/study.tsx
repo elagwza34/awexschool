@@ -1,3 +1,4 @@
+import {StudentConflict} from "@/features/sessions/student-conflict";
 import {AcademicRequest} from "@/features/teachers/academic-request";
 import {OperationHistory} from "@/features/teachers/operation-history";
 import {Recordings} from "@/features/integrations/meetings/recordings";
@@ -108,8 +109,19 @@ export async function Schedule({searchParams}:{searchParams:Promise<{group?:stri
       date:local.slice(0,10),time:local.slice(11,16),duration:Math.max(1,Math.round((Date.parse(s.ends_at)-Date.parse(s.starts_at))/60000)),
       source:"session-preview",status:s.status,joinPath:!past&&s.status==="scheduled"?"/student/schedule?join="+s.id:undefined};
   });
+  const conflicts=past?[]:(data??[]).flatMap((first,i,all)=>first.status!=="scheduled"?[]:
+    all.slice(i+1).filter(second=>second.status==="scheduled"&&first.id!==second.id&&
+      (!group||first.group_id===group||second.group_id===group)&&
+      Date.parse(first.starts_at)<Date.parse(second.ends_at)&&Date.parse(second.starts_at)<Date.parse(first.ends_at))
+      .map(second=>({first,second})));
   const meeting=join && rows?.some(row=>row.id===join)?await studentJoinUrl(join):null;
   return <StudyPage title="الجدول والحصص" href={past||group?"/student/schedule":"/student/schedule?period=past"} label={past||group?"كل الحصص القادمة":"الحصص السابقة"}>
+    {conflicts.map(({first,second})=><section key={first.id+second.id} className="soft-card p-4">
+      <h2 className="font-bold">تعارض في الجدول</h2>
+      <p>{first.title} · {cairo.format(new Date(first.starts_at))}</p>
+      <p>{second.title} · {cairo.format(new Date(second.starts_at))}</p>
+      <StudentConflict first={first.id} second={second.id}/>
+    </section>)}
     {join && (meeting?<a href={meeting} target="_blank" rel="noopener noreferrer" className={action}>دخول الحصة</a>:<p role="alert">الدخول غير متاح حاليًا. راجع موعد الحصة أو تواصل مع الدعم.</p>)}
     {rows ? <RoleWeekCalendar lessons={lessons} role="student" preFiltered studentId={context.id} teacherId="" today={cairoSessionInput(now).slice(0,10)}/> : <p role="alert">تعذّر تحميل الجدول.</p>}
     {!group&&<Recordings/>}

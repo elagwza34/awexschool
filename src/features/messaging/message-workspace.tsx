@@ -1,4 +1,5 @@
 "use client";
+import {MessageReport} from "./message-report";
 import {HelpArticles,TicketActions} from "@/features/support/help-articles";
 
 import Link from "next/link";
@@ -393,6 +394,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
                     {message.asset&&(/\.(ogg|webm)$/.test(message.asset)
                       ? <audio className="max-w-full" aria-label="رسالة صوتية" controls preload="none" src={"/api/portal-file?key="+encodeURIComponent(message.asset)}/>
                       : <a className="underline" href={"/api/portal-file?key="+encodeURIComponent(message.asset)}>فتح المرفق</a>)}
+                    {!own&&selectedThread&&roles.includes("student")&&<MessageReport message={message.id}/>}
                     {pinAllowed&&options&&message.id!==options.pin&&<button className="min-h-11 text-xs underline" onClick={()=>changeThread("pin",message.id)}>تثبيت الرسالة</button>}
                     {own&&selectedThread?.kind==="academic"&&options?.seen&&(options.seen.at>message.created_at||
                      (options.seen.at===message.created_at&&options.seen.id>=message.id))&&<span className="text-xs">تمت القراءة</span>}

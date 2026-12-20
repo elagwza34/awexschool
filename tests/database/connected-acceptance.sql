@@ -28,7 +28,12 @@ update public.grades set name=id where name is null;
 \ir ../../supabase/migrations/20261220031000_student_support.sql
 \ir ../../supabase/migrations/20261220032000_conversation_controls.sql
 \ir student-operations.sql
+\ir ../../supabase/migrations/20261220048000_student_indicator_and_message_cases.sql
+\ir student-private-cases.sql
+\ir ../../supabase/migrations/20261220049000_student_conflict_ticket.sql
+\ir student-conflict.sql
 \ir additional-specializations.sql
+\ir academic-contexts.sql
 \ir v21-grades.sql
 \ir ../../supabase/migrations/20261220021000_student_homework_drafts.sql
 \ir ../../supabase/migrations/20261220041000_homework_revisions.sql
