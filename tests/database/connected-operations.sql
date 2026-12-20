@@ -54,7 +54,11 @@ begin
  select id into strict note from liveschool_internal.operational_requests where body='Practice recommendation';
  assert decide_operation(note,true,'Eligible');
  assert learner_periods(u)='[]'::jsonb;
+ assert family_learning_report(u) is null;
  perform set_config('request.jwt.claim.sub',u::text,true);
+ assert jsonb_array_length(family_learning_report(u)->'notes')>=1;
+ assert recommendation_choice(note,'interested');
+ assert jsonb_typeof(recommended_bookings())='array';
  assert recommendation_choice(note,'saved');
  assert recommendation_choice(note,'declined');
  assert exists(select from jsonb_array_elements(learner_periods(u)) periods where (periods->>'late')::int>=1);

@@ -1,3 +1,4 @@
+import {StatementExport} from "@/shared/components/statement-export";
 import Link from "next/link";
 import {sessionClient} from "@/lib/supabase/server";
 import {OperationForm} from "@/features/teachers/operation-form";
@@ -45,6 +46,13 @@ export async function Evaluations({view,student}:{view:"teacher"|"admin"|"family
  const rows:(Row & {class_state?:string;operational_end?:string|null})[]=res.data;
  if(!rows.length)return null;
  const teacher=view==="teacher",admin=view==="admin";
+ const skills=await db.rpc("remedial_skill_report",{p_view:view,p_student:student??null});
+ type Score={cid:string;learner:string;skill:string;initial:number;final:number;maximum:number;difference:number};
+ const scores:Score[]=Array.isArray(skills.data)?skills.data:[];
+ const plans=new Map(await Promise.all([...new Set(rows.filter(r=>r.versions?.length).map(r=>r.id))].map(async id=>{
+   const result=await db.rpc("remedial_skill_map",{p_class:id});
+   return [id,Array.isArray(result.data)?result.data as string[]:[]] as const;
+ })));
  const bank=teacher?await db.rpc("exam_bank"):null;
  return <section className="soft-card grid min-w-0 gap-4 break-words p-4">
   <h2 className="font-bold">التقييم القبلي والبعدي للتقوية</h2>
@@ -72,6 +80,8 @@ export async function Evaluations({view,student}:{view:"teacher"|"admin"|"family
             {bank.data.map((b:{id:string;title:string})=><option key={b.id} value={b.id}>{b.title}</option>)}</select></label>)}
           <label>اشرح تكافؤ المهارات والكفاءات والصعوبة والأوزان ومعايير التصحيح لكل سؤال
             <textarea className="field" name="rubric" required minLength={10} maxLength={2000}/></label>
+          <label>المهارات بالترتيب نفسه في النموذجين، سطر لكل سؤال. كرر الاسم نفسه للأسئلة التي تقيس مهارة واحدة.
+            <textarea name="skills" className="field" required maxLength={14500}/></label>
           <label>مدة كل محاولة بالدقائق<input className="field" name="minutes" type="number" min={1} max={1440} required/></label>
           <label>نسبة النجاح<input className="field" type="number" name="pass" min={0} max={100} step=".01" required/></label>
           <label>نهاية التقييم القبلي قبل أول حصة بتوقيت القاهرة<input type="datetime-local" className="field" name="before" required/></label>
@@ -79,6 +89,7 @@ export async function Evaluations({view,student}:{view:"teacher"|"admin"|"family
         </EvaluationForm>}
       </details>}
       {r.versions?.[0]?.rubric&&<p>مخطط التكافؤ للمراجعة · {r.versions[0].rubric}</p>}
+      {!!plans.get(r.id)?.length&&<p>مهارات الأسئلة · {plans.get(r.id)?.map((s,i)=>(i+1)+" "+s).join(" · ")}</p>}
       {r.versions?.map(v=><div key={v.version}>{v.phase==="initial"?"القبلي":"البعدي"} · {v.title} · {v.state==="draft"?"بانتظار الاعتماد":"معتمد"}
         {admin&&v.state==="draft"&&<Approval version={v.version}/>}
       </div>)}
@@ -92,6 +103,14 @@ export async function Evaluations({view,student}:{view:"teacher"|"admin"|"family
         </div>;
       })}
       <strong>{changeLabel(r)}</strong>
+      {(()=>{
+        const matched=scores.filter(x=>x.cid===r.id&&x.learner===r.student);
+        if(!matched.length)return <p>لا توجد نتيجتان معلنتان بمخطط مهارات قابل للمقارنة.</p>;
+        const columns=["الفصل","الطالب","المهارة","القبلي","البعدي","النهاية العظمى","الفرق بالنقاط المئوية"];
+        return <div>{matched.map(x=><p key={x.skill}>{x.skill} · قبلي {x.initial} وبعدي {x.final} من {x.maximum} · الفرق {x.difference} نقطة مئوية</p>)}
+          <StatementExport title="تقدم المهارات" columns={columns} rows={matched.map(x=>[r.title,r.name??"",x.skill,x.initial,x.final,x.maximum,x.difference].map(String))}/>
+        </div>;
+      })()}
       {teacher&&<OperationForm student={r.student} resource={r.id}/>}
     </>}
   </article>)}

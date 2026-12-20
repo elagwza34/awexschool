@@ -1,3 +1,4 @@
+import {ReviewQueue} from "@/features/exams/review-queue";
 import {Revisions} from "@/features/assignments/revisions";
 import { action, card, grid, Heading, Empty, empty, Status, Indicator, Page } from "../presentation";
 import { Records } from "@/shared/components/ui/records";
@@ -187,6 +188,7 @@ async function Academic({section,data:workspace,query}:{section:Section;data:Tea
     <div className="ts-actions">
       <a className={action} href="#homework">الواجبات</a><a className={action} href="#exams">الاختبارات</a>
     </div>
+    <ReviewQueue role="teacher"/>
     {query.assess==="1"?<TeacherAssessments query={query}/>:<Link prefetch={false} className={action} href={"/teacher/assignments?assess=1"+scope}>بنك الأسئلة وإعداد الاختبارات وتصحيحها</Link>}
     {query.result==="saved"&&<p role="status">تم نشر الواجب.</p>}
     {query.result==="reviewed"&&<p role="status">تم حفظ تعليق التصحيح.</p>}

@@ -1,5 +1,5 @@
 export const operationLabels={
-  learner_record:"تعديل ملف الطالب",transfer:"طلب نقل المجموعة",attendance_review:"اعتراض على الحضور",
+  student_closure:"طلب إغلاق حساب طالب",learner_record:"تعديل ملف الطالب",transfer:"طلب نقل المجموعة",attendance_review:"اعتراض على الحضور",
   parent_review:"طلب مراجعة تواصل الابن (حدد الفترة والموضوع دون مشاركة أسرار)",
   complaint:"شكوى سرية للإدارة بشأن الموظف المسؤول عن التذكرة",
   internal:"ملاحظة داخلية للمدرس",shared:"ملاحظة للأسرة بعد اعتماد الإدارة",report:"تقرير للأسرة بعد اعتماد الإدارة",

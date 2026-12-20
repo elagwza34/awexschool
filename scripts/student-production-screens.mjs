@@ -24,6 +24,7 @@ export async function verifyStudent(page,run,observe) {
       const preview=await control.click({timeout:6000}).then(async()=>{
         const form=control.locator("..").locator("form");
         await form.locator('input[name="name"]').fill("QA STUDENT",{timeout:3000});
+        await form.locator('input[name="official"]').fill("QA OFFICIAL",{timeout:3000});
         return (await form.locator('select[name="grade"] option').count())>1;
       }).catch(()=>false);
       observe("student profile draft with grades",preview);

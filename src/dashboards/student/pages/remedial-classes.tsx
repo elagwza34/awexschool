@@ -16,7 +16,7 @@ export default async function Remedial({searchParams}:{searchParams:Promise<{cla
     <OperationHistory view="family" student={id} kind="recommend"/>
     {query.state&&<p role="alert">تعذّر إتمام الطلب. تحقق من الحجز والعضوية قبل إعادة المحاولة.</p>}
     <StudyList items={rows} empty="لا توجد عضويات تقوية نشطة.">
-      {row=><article key={row.id} className="soft-card space-y-3 p-5">
+      {row=><article id={"booking-"+row.id} key={row.id} className="soft-card space-y-3 p-5">
         <h2 className="font-bold">{row.name}</h2>
         <p>{row.description}</p>
         <form action={openRemedialConversation}><input type="hidden" name="class" value={row.id}/>

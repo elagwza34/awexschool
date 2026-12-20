@@ -307,7 +307,26 @@ try {
         }
         const history=await ssr.rpc("homework_revisions",{p_task:run,p_student:run});
         observe("private submission history",!history.error&&history.data===null);
+        for (const [name,args] of [
+          ["ask_exam_review",{p_attempt:run,p_ordinal:1,p_body:"QA missing attempt",p_token:run}],
+          ["finalize_exam_review",{p_request:run,p_accept:true,p_points:1,p_reason:"QA missing request"}],
+          ["review_student_closure",{p_id:run,p_accept:true,p_identity:"QA NONE",p_retention:"QA NONE",p_reply:"QA NONE"}],
+          ["finish_student_closure",{p_id:run}],
+          ["progress_cohort",{p_ids:[run],p_grade:"QA",p_year:2027}],
+          ["confirm_learner_contacts",{p_request:run}],
+        ]) {
+          const result=await ssr.rpc(name,args);
+          observe(name+" denied",!result.error&&result.data===false);
+        }
+        for (const name of ["exam_review_list","learner_private_versions","closure_summary","recommended_bookings","remedial_skill_report"]) {
+          const result=await ssr.rpc(name,name==="remedial_skill_report"?{p_view:"family",p_student:run}:{});
+          observe(name+" isolated",!result.error&&Array.isArray(result.data)&&result.data.length===0);
+        }
+        const report=await ssr.rpc("family_learning_report",{p_student:run});
+        observe("unlinked report denied",!report.error&&report.data===null);
         await verifyStudent(page,run,observe);
+        await page.goto("https://liveschool.awexen.com/exams");
+        observe("attempt history",await page.getByText("سجل المحاولات",{exact:true}).first().isVisible());
         await context.close();
         continue;
       }

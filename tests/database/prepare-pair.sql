@@ -10,7 +10,11 @@ begin
  assert not has_function_privilege('authenticated','public.prepare_remedial_pair(uuid,uuid,int,numeric,timestamptz)','execute');
  assert not prepare_remedial_pair(c,b,b,'Same competency and difficulty',20,60,clock_timestamp()+interval '8 seconds',clock_timestamp()+interval '4 seconds');
  select id into strict f from exam_bank('Final','[{"kind":"single","prompt":"Which is correct","options":["C","D"],"answer_key":[1],"points":2},{"kind":"essay","prompt":"Justify","points":2}]') where title='Final';
+ if current_database()='qa85_connected' then
+ assert prepare_mapped_pair(c,b,f,'Same competency and difficulty',20,60,clock_timestamp()+interval '8 seconds',clock_timestamp()+interval '4 seconds',array['Choice','Reasoning']);
+ else
  assert prepare_remedial_pair(c,b,f,'Same competency and difficulty',20,60,clock_timestamp()+interval '8 seconds',clock_timestamp()+interval '4 seconds');
+ end if;
  assert not prepare_remedial_pair(c,b,f,'Same competency and difficulty',20,60,clock_timestamp()+interval '8 seconds',clock_timestamp()+interval '4 seconds');
  assert remedial_evaluations('teacher')->0->>'difference' is null;
  perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);

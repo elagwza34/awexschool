@@ -13,7 +13,7 @@ export async function updateEvaluation(_:string,form:FormData){
  if(user.roles.includes("teacher")&&task==="prepare"){
    const until=parseOperationTime(field("until"));
    if(!until||!field("pass"))return "failed";
-   result=await db.rpc("prepare_remedial_pair",{p_class:field("id"),p_template:field("template"),p_final:field("final"),p_rubric:field("rubric"),
+   result=await db.rpc("prepare_mapped_pair",{p_skills:field("skills").split(/\r?\n/).map(v=>v.trim()),p_class:field("id"),p_template:field("template"),p_final:field("final"),p_rubric:field("rubric"),
      p_duration:Number(field("minutes")),p_pass:Number(field("pass")),p_until:until,p_before:parseOperationTime(field("before"))});
  }else if(user.roles.includes("teacher")&&task==="grade"&&field("points")){
    result=await db.rpc("exam_grade_question",{p_attempt:field("id"),p_ordinal:Number(field("ordinal")),

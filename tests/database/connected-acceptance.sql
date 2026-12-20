@@ -13,6 +13,7 @@ end $$;
 alter table public.grades add column if not exists name text,add column if not exists position smallint;
 update public.grades set name=id where name is null;
 \ir ../../supabase/migrations/20261220040000_academic_operations.sql
+\ir ../../supabase/migrations/20261220044000_learner_private_versions.sql
 \ir learner-record.sql
 \ir stage-payments.sql
 \ir ../../supabase/migrations/20261220030000_term_credit_upgrade.sql
@@ -31,7 +32,13 @@ update public.grades set name=id where name is null;
 \ir v21-grades.sql
 \ir ../../supabase/migrations/20261220021000_student_homework_drafts.sql
 \ir ../../supabase/migrations/20261220041000_homework_revisions.sql
+\ir ../../supabase/migrations/20261220043000_remedial_skill_reports.sql
+alter table public.course_assignments add column if not exists created_at timestamptz default now();
+\ir ../../supabase/migrations/20261220046000_family_learning_report.sql
 \ir connected-operations.sql
+\ir ../../supabase/migrations/20261220042000_exam_objections.sql
+\ir ../../supabase/migrations/20261220045000_student_closure.sql
+\ir student-closure.sql
 \ir assessment-commissions.sql
 \ir connected-review.sql
 \ir teacher-departure.sql

@@ -18,6 +18,22 @@ begin
  perform exam_save_answer(k,1,1,'[1]');
  perform exam_save_answer(k,2,1,'"Reason"');
  perform exam_submit(k);
+ if current_database()='qa85_connected' and v.phase='initial' then
+   declare compensation uuid;
+   begin
+     assert ask_exam_review(k,0,'Interrupted connection',gen_random_uuid());
+     compensation:=(exam_review_list()->0->>'id')::uuid;
+     perform set_config('request.jwt.claim.sub',t::text,true);
+     assert assess_exam_review(compensation,'endorse',null,'Verified interruption');
+     assert not finalize_exam_review(compensation,true,null,'Teacher alone');
+     perform set_config('request.jwt.claim.sub',a::text,true);
+     assert finalize_exam_review(compensation,true,null,'Approved once');
+     assert not finalize_exam_review(compensation,true,null,'Already approved');
+     assert exists(select from academic.accommodations where exam=v.id and student=u and extra_attempts=1);
+     raise exception using errcode='Q1001';
+   exception when sqlstate 'Q1001' then null;
+   end;
+ end if;
  perform set_config('request.jwt.claim.sub',t::text,true);
  perform exam_grade_question(k,2,case when v.phase='initial' then 1 else 2 end,'Reviewed',null);
  begin perform exam_release(k); raise exception 'self release'; exception when insufficient_privilege then null; end;
@@ -44,9 +60,38 @@ begin
  perform remedial_transition(c,'completed');
  perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
  assert (remedial_evaluations('family',u)->0->>'difference')::numeric=25;
+ if current_database()='qa85_connected' then
+   assert exists(select from jsonb_array_elements(remedial_skill_report('family',u)) skills where skills->>'skill'='Reasoning' and (skills->>'difference')::numeric=50);
+   declare case_id uuid;
+   begin
+    perform set_config('request.jwt.claim.sub',u::text,true);
+    assert not ask_exam_review(k,0,'Closed window',gen_random_uuid());
+    assert ask_exam_review(k,2,'Please review the reasoning',gen_random_uuid());
+    assert not ask_exam_review(k,2,'Duplicate',gen_random_uuid());
+    case_id:=(exam_review_list()->0->>'id')::uuid;
+    assert case_id is not null;
+    assert not assess_exam_review(case_id,'endorse',1,'Self');
+    perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
+    assert exam_review_list()='[]';
+    assert remedial_skill_report('family',u)='[]';
+    perform set_config('request.jwt.claim.sub',t::text,true);
+    assert assess_exam_review(case_id,'decline',null,'Check supporting data');
+    perform set_config('request.jwt.claim.sub',u::text,true);
+    assert assess_exam_review(case_id,'escalate',null,null);
+    assert (select count(*)=1 from academic.releases where attempt=k);
+    perform set_config('request.jwt.claim.sub',a::text,true);
+    assert finalize_exam_review(case_id,true,1,'Approved correction');
+    assert not finalize_exam_review(case_id,true,1,'Repeat');
+    assert (select count(*)=2 from academic.releases where attempt=k);
+    perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+    assert (remedial_evaluations('family',u)->0->>'difference')::numeric=0;
+    assert family_learning_report(u) is not null;
+    assert not exists(select from jsonb_array_elements(remedial_skill_report('family',u)) sk where (sk->>'difference')::numeric<>0);
+   end;
+ end if;
  delete from guardian_links where student_id=u;
  assert remedial_evaluations('family',u)='[]';
- assert (select count(*) from academic.releases where attempt=k)=1;
+ assert (select count(*) from academic.releases where attempt=k)=case when current_database()='qa85_connected' then 2 else 1 end;
 end $$;
 \if :{?connected_qa}
 reset role;

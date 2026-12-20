@@ -1,4 +1,6 @@
 "use server";
+import {redirect} from "next/navigation";
+
 
 import { revalidatePath } from "next/cache";
 import { getAccount,sessionClient } from "@/lib/supabase/server";
@@ -10,7 +12,29 @@ export async function saveOperation(_:string,form:FormData) {
   if(form.get("kind")==="parent_review"&&!account.roles.includes("parent")) return "failed";
   if(form.has("academic")){
     const mode=form.get("academic"),id=form.get("id"),change=form.get("change"),body=form.get("body");
-    const result=mode==="profile"?await db.rpc("request_student_record",{p_name:form.get("name"),p_grade:form.get("grade"),p_year:Number(form.get("year")),p_reason:body,p_token:crypto.randomUUID()})
+    if(mode==="finish"){
+      const result=await db.rpc("finish_student_closure",{p_id:id});
+      if(result.error||result.data!==true)return "failed";
+      const logout=await db.auth.signOut({scope:"global"});
+      if(logout.error)return "logout";
+      redirect("/");
+    }
+    let photo:string|null=null;
+    const file=form.get("photo");
+    if(mode==="profile"&&file instanceof File&&file.size){
+      if(file.size>2_000_000)return "failed";
+      try{
+        const sharp=(await import("sharp")).default;
+        const image=sharp(Buffer.from(await file.arrayBuffer()),{limitInputPixels:16000000});
+        const meta=await image.metadata();
+        if(!["png","jpeg","webp"].includes(meta.format??""))return "failed";
+        photo=(await image.rotate().resize(144,144).png({palette:true}).toBuffer()).toString("base64");
+      }catch{return "failed";}
+    }
+    const result=mode==="close"?await db.rpc("request_student_closure",{p_body:body,p_token:crypto.randomUUID()})
+      :mode==="verify"?await db.rpc("review_student_closure",{p_id:id,p_accept:form.get("verdict")==="yes",p_identity:form.get("identity"),p_retention:form.get("retention"),p_reply:body})
+      :mode==="cohort"?await db.rpc("progress_cohort",{p_ids:form.getAll("members"),p_grade:form.get("grade"),p_year:Number(form.get("year"))})
+      :mode==="profile"?await db.rpc("request_student_details",{p_official:form.get("official"),p_birth:form.get("birth"),p_track:form.get("track"),p_photo:photo,p_email:form.get("email"),p_phone:form.get("phone"),p_name:form.get("name"),p_grade:form.get("grade"),p_year:Number(form.get("year")),p_reason:body,p_token:crypto.randomUUID()})
       :mode==="rollover"?await db.rpc("progress_learner",{p_current:id,p_year:Number(form.get("year")),p_grade:form.get("grade")})
       :mode==="transfer"?await db.rpc("request_group_change",{p_item:id,p_target:form.get("target"),p_token:crypto.randomUUID(),p_reason:body})
       :mode==="mark"?await db.rpc("object_to_mark",{p_session:id,p_desired:change,p_token:crypto.randomUUID(),p_body:body})

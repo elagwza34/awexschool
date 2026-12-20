@@ -1,0 +1,20 @@
+begin;
+do $$ declare u uuid:=md5('other')::uuid; a uuid:=md5('admin')::uuid; k uuid;
+begin
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert request_student_closure('I request closure',gen_random_uuid());
+ assert not request_student_closure('Duplicate request',gen_random_uuid());
+ k:=(closure_summary()->0->>'id')::uuid;
+ assert not finish_student_closure(k);
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ begin perform decide_operation(k,true,'No review');assert false;exception when insufficient_privilege then null;end;
+ assert review_student_closure(k,true,'Verified account','Retention reviewed','Approved');
+ perform set_config('request.jwt.claim.sub',md5('student')::uuid::text,true);
+ assert not finish_student_closure(k);
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert finish_student_closure(k);
+ assert not finish_student_closure(k);
+ assert (select status='disabled' from public.profiles where user_id=u);
+end $$;
+rollback;
+select 'PASS student closure, required review, scope and retention';

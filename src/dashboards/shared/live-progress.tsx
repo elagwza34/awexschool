@@ -1,3 +1,4 @@
+import {FamilyReport} from "@/features/reporting/family-report";
 import {LearnerPeriods} from "@/features/reporting/learner-periods";
 import { StatementExport } from "@/shared/components/statement-export";
 import Link from "next/link";
@@ -42,6 +43,7 @@ export async function LiveProgress({ role, requestedLearner }: {
   const linked = guardians?.state === "ready" ? guardians.data : null;
   const learner = selectGuardianLearner(linked ?? [], requestedLearner);
   const target=role==="student"?account.user.id:learner?.student_id;
+  const details=target?await client?.rpc("family_learning_report",{p_student:target}):null;
   const periods=target?await client?.rpc("learner_periods",{p_student:target}):null;
   const rows = ((result?.data ?? []) as ProgressRow[]).filter(
     ({ student_id }) => role === "student" ? student_id === account.user.id : student_id === learner?.student_id,
@@ -50,6 +52,7 @@ export async function LiveProgress({ role, requestedLearner }: {
   return (
     <main id="main-content" className="dashboard-width space-y-4 py-5">
       <h1 className="text-2xl font-bold">التقارير والتقدم الأكاديمي</h1>
+      {Array.isArray(details?.data?.work)&&<FamilyReport data={details?.data} key={target}/>}
       {Array.isArray(periods?.data)&&<LearnerPeriods key={target} data={periods.data}/> }
       {!!result && !result.error && <StatementExport title="تقدم الدروس" columns={["الطالب","المقرر","مكتمل","إجمالي الدروس","آخر إنجاز"]} rows={rows.map(r=>[r.student_name??"",r.course_title,String(r.completed_lessons),String(r.total_lessons),r.last_completed_at?activityDate.format(new Date(r.last_completed_at)):"—"])}/>}
       {role === "parent" && (linked

@@ -1,3 +1,5 @@
+import {ReviewForm} from "./review-form";
+import {ReviewQueue} from "./review-queue";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
@@ -49,11 +51,12 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
         </form>
       </article>)}
     </section>}
+    {student&&<ReviewQueue role="student"/>}
     {student && <section className="soft-card space-y-3 p-4">
       <h2 className="font-bold">سجل المحاولات</h2>
       {!history?.error && !history?.data?.length && <p>لا توجد محاولات بعد.</p>}
       <ul>{history?.data?.map((attempt: { id: string; title: string; submitted_at: string | null; deadline: string }) => <li key={attempt.id} className="py-2">
-        {attempt.submitted_at ? <span>{attempt.title} · تم التسليم</span> :
+        {attempt.submitted_at ? <><span>{attempt.title} · تم التسليم</span>{!published?.data?.some((r:{attempt:string})=>r.attempt===attempt.id)&&<ReviewForm mode="retry" id={attempt.id}/>}</> :
           <Link className="inline-flex min-h-11 items-center text-primary underline" href={`/exams/${attempt.id}`}>{attempt.title} · استئناف</Link>}
       </li>)}</ul>
     </section>}
@@ -65,6 +68,7 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
       {published?.data?.map((result: { attempt: string; title: string; student_name: string; score: number; maximum: number; passed: boolean; effective: boolean; details: { ordinal: number; points: number; maximum: number; feedback?: string; answer?: string }[] }) => <article key={result.attempt} className="space-y-2 border-b py-3">
         <h3 className="font-semibold">{result.title} · {result.student_name}{result.effective && " · النتيجة المحتسبة"}</h3>
         <p>{result.score} / {result.maximum} · {Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(result.score * 100 / result.maximum)}٪ · {result.passed ? "ناجح" : "لم يجتز"}</p>
+        {student&&<ReviewForm mode="grade" id={result.attempt} ordinals={result.details.map(i=>i.ordinal)}/>}
         <ul>{result.details.map((item) => <li key={item.ordinal}>السؤال {item.ordinal} · {item.points}/{item.maximum}{item.feedback && <p className="whitespace-pre-wrap">{item.feedback}</p>}{item.answer && <p>الإجابة الصحيحة: {item.answer}</p>}</li>)}</ul>
       </article>)}
     </section>}
