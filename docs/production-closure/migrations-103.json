@@ -1,0 +1,823 @@
+[
+  {
+    "file": "20261201120000_remedial_classes.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "column, constraint, trigger — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261201120000_remedial_classes.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 18
+  },
+  {
+    "file": "20261201121000_manual_session_meetings.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, body, constraint — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261201121000_manual_session_meetings.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261201122000_remedial_messaging.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, body, execute — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261201122000_remedial_messaging.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 5
+  },
+  {
+    "file": "20261204120000_public_teacher_applications.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261204120000_public_teacher_applications.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 1
+  },
+  {
+    "file": "20261204124500_teacher_applicant_auth.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, body — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261204124500_teacher_applicant_auth.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 5
+  },
+  {
+    "file": "20261205120000_remedial_sessions.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, body, execute, column, constraint, trigger — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261205120000_remedial_sessions.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 5
+  },
+  {
+    "file": "20261205130000_disable_owner_bootstrap_rpc.sql",
+    "classification": "Superseded",
+    "impact": "دالة منح الدور المتقاعد غير موجودة بالإنتاج. لا تُعد إنشاءها لتطبيق سحب الصلاحية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261205130000_disable_owner_bootstrap_rpc.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261206120000_admin_last_admin_protection.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261206120000_admin_last_admin_protection.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261206130000_account_lifecycle.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261206130000_account_lifecycle.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 9
+  },
+  {
+    "file": "20261206140000_account_lifecycle_create_audit.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261206140000_account_lifecycle_create_audit.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 2
+  },
+  {
+    "file": "20261206150000_remedial_join_requests.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "table grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261206150000_remedial_join_requests.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 21
+  },
+  {
+    "file": "20261206160000_structure_write_permissions.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261206160000_structure_write_permissions.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 1
+  },
+  {
+    "file": "20261206170000_stage_images.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261206170000_stage_images.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 6
+  },
+  {
+    "file": "20261206180000_subject_images.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261206180000_subject_images.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 2
+  },
+  {
+    "file": "20261206190000_grade_images.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261206190000_grade_images.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 1
+  },
+  {
+    "file": "20261207110000_add_course_cover.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "trigger — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261207110000_add_course_cover.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 13
+  },
+  {
+    "file": "20261208120000_delete_learning_group.sql",
+    "classification": "Fully equivalent within checked scope",
+    "impact": "مطابق في نطاق الأوامر المحددة، لا إعادة تنفيذ",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261208120000_delete_learning_group.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261208130000_learning_group_seats.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261208130000_learning_group_seats.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 2
+  },
+  {
+    "file": "20261208140000_remedial_class_delete_and_teacher.sql",
+    "classification": "Fully equivalent within checked scope",
+    "impact": "مطابق في نطاق الأوامر المحددة، لا إعادة تنفيذ",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261208140000_remedial_class_delete_and_teacher.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261210160000_archive_course_assignments.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "trigger, column, constraint, index — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261210160000_archive_course_assignments.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261210170000_grant_assignment_delete_update.sql",
+    "classification": "Superseded",
+    "impact": "الترحيل 20261211120000 أبقى صلاحيات الواجب وقيّد تعديل التسليم بالتعليق وسحب حذفه. الإعادة توسع الصلاحيات",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261210170000_grant_assignment_delete_update.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 2
+  },
+  {
+    "file": "20261211120000_guard_archived_assignment_submissions.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261211120000_guard_archived_assignment_submissions.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261211130000_include_remedial_reporting_activity.sql",
+    "classification": "Superseded",
+    "impact": "يتراجع تعريف أحدث عند الإعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261211130000_include_remedial_reporting_activity.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261217010000_guard_admin_role_updates.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261217010000_guard_admin_role_updates.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 8
+  },
+  {
+    "file": "20261217160000_course_editions_and_service_scope.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, body, relation, table grant — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261217160000_course_editions_and_service_scope.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 11
+  },
+  {
+    "file": "20261217161000_selected_exam_results.sql",
+    "classification": "Fully equivalent within checked scope",
+    "impact": "مطابق في نطاق الأوامر المحددة، لا إعادة تنفيذ",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261217161000_selected_exam_results.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261217162000_earning_agreement_priority.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261217162000_earning_agreement_priority.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261217163000_remedial_request_privileges.sql",
+    "classification": "Fully equivalent within checked scope",
+    "impact": "تحققت شروط RLS وصلاحيات authenticated السبع. فروق service_role خارج نطاق هذا الملف",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261217163000_remedial_request_privileges.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261217170000_reconciled_financial_periods.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261217170000_reconciled_financial_periods.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 5
+  },
+  {
+    "file": "20261217171000_remedial_service_entitlements.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, function, body — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261217171000_remedial_service_entitlements.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 7
+  },
+  {
+    "file": "20261218090000_teacher_group_assignments.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, column, constraint, index, table grant, column grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218090000_teacher_group_assignments.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 7
+  },
+  {
+    "file": "20261218091000_teacher_academic_boundaries.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218091000_teacher_academic_boundaries.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261218092000_teacher_profile_review.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, table grant, trigger — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218092000_teacher_profile_review.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 6
+  },
+  {
+    "file": "20261218093000_preserve_reordered_lesson_progress.sql",
+    "classification": "Superseded",
+    "impact": "يتراجع تعريف أحدث عند الإعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218093000_preserve_reordered_lesson_progress.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261218180000_teacher_workspace.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218180000_teacher_workspace.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261218190000_teacher_group_editions.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218190000_teacher_group_editions.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 1
+  },
+  {
+    "file": "20261218200000_teacher_service_workflows.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, function, body — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218200000_teacher_service_workflows.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 1
+  },
+  {
+    "file": "20261218210000_teacher_reviews_and_acceptance.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "relation, column, constraint, index, policy, table grant, trigger — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218210000_teacher_reviews_and_acceptance.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 10
+  },
+  {
+    "file": "20261218220000_teacher_message_audience.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, table grant, relation, column grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218220000_teacher_message_audience.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261218230000_approved_group_allocation.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218230000_approved_group_allocation.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 7
+  },
+  {
+    "file": "20261218231000_private_lesson_material.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "column, constraint, policy, table grant, column grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218231000_private_lesson_material.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 11
+  },
+  {
+    "file": "20261218232000_session_provider_jobs.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "table grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218232000_session_provider_jobs.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 6
+  },
+  {
+    "file": "20261218233000_presence_and_execution.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, column, constraint, index, policy, table grant, trigger — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218233000_presence_and_execution.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 12
+  },
+  {
+    "file": "20261218234000_portal_private_files.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218234000_portal_private_files.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 10
+  },
+  {
+    "file": "20261218235000_session_requests_exports.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218235000_session_requests_exports.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 8
+  },
+  {
+    "file": "20261218235900_google_oauth_onboarding.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, execute, body, relation, column, constraint, index, table grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261218235900_google_oauth_onboarding.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261219000100_teacher_group_context.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219000100_teacher_group_context.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 5
+  },
+  {
+    "file": "20261219010000_session_execution_scope.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, table grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219010000_session_execution_scope.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261219011000_operational_reviews.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "relation, column, constraint, index, policy, table grant, trigger — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219011000_operational_reviews.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 12
+  },
+  {
+    "file": "20261219012000_service_deadlines.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, body, execute, relation, table grant, column grant — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219012000_service_deadlines.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 10
+  },
+  {
+    "file": "20261219013000_assessment_approval.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219013000_assessment_approval.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261219014000_meeting_artifacts.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219014000_meeting_artifacts.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 6
+  },
+  {
+    "file": "20261219015000_settlement_cycles.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219015000_settlement_cycles.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 13
+  },
+  {
+    "file": "20261219016000_group_submission_deadlines.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "column, constraint, index, table grant, column grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219016000_group_submission_deadlines.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 2
+  },
+  {
+    "file": "20261219020000_teacher_assurance.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, body, policy, relation — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219020000_teacher_assurance.sql",
+    "changedAfterReview": [
+      "function:liveschool_internal.assurance_ok()",
+      "body:liveschool_internal.assurance_ok()"
+    ],
+    "uncheckedStatements": 10
+  },
+  {
+    "file": "20261219021000_additional_specializations.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "relation, table grant, column grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219021000_additional_specializations.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 7
+  },
+  {
+    "file": "20261219022000_content_compensation.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, execute, body, constraint, index — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219022000_content_compensation.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 6
+  },
+  {
+    "file": "20261219023000_payout_destinations.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219023000_payout_destinations.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 12
+  },
+  {
+    "file": "20261219024000_remedial_assessment_pair.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, execute, body — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219024000_remedial_assessment_pair.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 2
+  },
+  {
+    "file": "20261219025000_teacher_public_identity.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, table grant, trigger, relation — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219025000_teacher_public_identity.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261219030000_remedial_session_fees.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, constraint — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219030000_remedial_session_fees.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 1
+  },
+  {
+    "file": "20261219031000_term_bookings.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219031000_term_bookings.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 9
+  },
+  {
+    "file": "20261219032000_assessment_and_commissions.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, execute, body — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219032000_assessment_and_commissions.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 6
+  },
+  {
+    "file": "20261219033000_review_and_attendance.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, body — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219033000_review_and_attendance.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261219034000_booking_approval_and_exam_policy.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, function — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219034000_booking_approval_and_exam_policy.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 5
+  },
+  {
+    "file": "20261219035000_booking_refund_lifecycle.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219035000_booking_refund_lifecycle.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 6
+  },
+  {
+    "file": "20261219040000_remedial_operational_closure.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "table grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219040000_remedial_operational_closure.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 6
+  },
+  {
+    "file": "20261219041000_service_calendar.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, body, relation, column grant — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219041000_service_calendar.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261219042000_scoped_message_review.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219042000_scoped_message_review.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 8
+  },
+  {
+    "file": "20261219043000_booking_collection.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219043000_booking_collection.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 5
+  },
+  {
+    "file": "20261219044000_paid_booking_review.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219044000_paid_booking_review.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261219045000_remedial_session_booking.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219045000_remedial_session_booking.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 6
+  },
+  {
+    "file": "20261219050000_meeting_provider_review.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219050000_meeting_provider_review.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 5
+  },
+  {
+    "file": "20261219051000_payout_confirmation.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219051000_payout_confirmation.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261219052000_held_file_review.sql",
+    "classification": "Fully equivalent within checked scope",
+    "impact": "مطابق في نطاق الأوامر المحددة، لا إعادة تنفيذ",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219052000_held_file_review.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261219053000_support_escalation.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, body, execute — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219053000_support_escalation.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 1
+  },
+  {
+    "file": "20261219054000_teacher_departure.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "relation, table grant, column grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219054000_teacher_departure.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261219055000_assign_customer_service_account.sql",
+    "classification": "Fully equivalent within checked scope",
+    "impact": "مطابق في نطاق الأوامر المحددة، لا إعادة تنفيذ",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219055000_assign_customer_service_account.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261219060000_account_status_transitions.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, execute, body, relation, column, constraint, index, table grant — توجد أجسام مطابقة لحزمة 82",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219060000_account_status_transitions.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 11
+  },
+  {
+    "file": "20261219061000_remedial_request_maintenance.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "table grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219061000_remedial_request_maintenance.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 14
+  },
+  {
+    "file": "20261219180000_teacher_intake_records.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, execute, body, relation, column, constraint, index, table grant, column grant, trigger — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261219180000_teacher_intake_records.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 9
+  },
+  {
+    "file": "20261220011000_directory_teacher_grades.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "function, execute, body — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220011000_directory_teacher_grades.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261220020000_student_my_groups_v2.sql",
+    "classification": "Fully equivalent within checked scope",
+    "impact": "مطابق في نطاق الأوامر المحددة، لا إعادة تنفيذ",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220020000_student_my_groups_v2.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261220021000_student_homework_drafts.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "تحقق جزئي، راجع الأوامر غير المغطاة وآثار البيانات قبل أي إعادة",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220021000_student_homework_drafts.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261220022000_term_reservations.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, relation, table grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220022000_term_reservations.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 12
+  },
+  {
+    "file": "20261220023000_subject_installments.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220023000_subject_installments.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261220024000_student_playback.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220024000_student_playback.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261220025000_staged_subject_access.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, index — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220025000_staged_subject_access.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 39
+  },
+  {
+    "file": "20261220030000_term_credit_upgrade.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220030000_term_credit_upgrade.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 15
+  },
+  {
+    "file": "20261220031000_student_support.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220031000_student_support.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261220032000_conversation_controls.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute, table grant — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220032000_conversation_controls.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 6
+  },
+  {
+    "file": "20261220040000_academic_operations.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220040000_academic_operations.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 25
+  },
+  {
+    "file": "20261220041000_homework_revisions.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220041000_homework_revisions.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 4
+  },
+  {
+    "file": "20261220042000_exam_objections.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220042000_exam_objections.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 13
+  },
+  {
+    "file": "20261220043000_remedial_skill_reports.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220043000_remedial_skill_reports.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261220044000_learner_private_versions.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220044000_learner_private_versions.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261220045000_student_closure.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220045000_student_closure.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 5
+  },
+  {
+    "file": "20261220046000_family_learning_report.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220046000_family_learning_report.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261220047000_student_attendance_totals.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220047000_student_attendance_totals.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 0
+  },
+  {
+    "file": "20261220048000_student_indicator_and_message_cases.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220048000_student_indicator_and_message_cases.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 8
+  },
+  {
+    "file": "20261220049000_student_conflict_ticket.sql",
+    "classification": "Partially applied — partial evidence only",
+    "impact": "execute — راجع فروق المرجع قبل تغيير الصلاحيات أو البنية",
+    "definitionEvidence": "../student-dashboard-v2/17_MIGRATION_EVIDENCE.json#20261220049000_student_conflict_ticket.sql",
+    "changedAfterReview": [],
+    "uncheckedStatements": 3
+  },
+  {
+    "file": "20261220050000_student_assurance.sql",
+    "classification": "Applied and verified",
+    "definitionEvidence": "catalog-delta.json"
+  },
+  {
+    "file": "20261220051000_family_requests.sql",
+    "classification": "Applied and verified",
+    "definitionEvidence": "catalog-delta.json"
+  }
+]

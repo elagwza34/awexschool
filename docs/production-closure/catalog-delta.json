@@ -1,0 +1,374 @@
+{
+  "changed": [
+    [
+      "body:liveschool_internal.assurance_ok()",
+      "665f4387fda6e4b2adfcd03d0a4835dc",
+      "bd90d494196511044985231be2dfdc4f"
+    ],
+    [
+      "function:liveschool_internal.assurance_ok()",
+      "3fad98accea227a926269848ac85a49d",
+      "7efda77d06c8a5ebf24361a0d48d35b6"
+    ]
+  ],
+  "added": [
+    [
+      "body:family_requests()",
+      "ffcec6d7fc99713bfdb04079435184e8"
+    ],
+    [
+      "body:request_family_link(text,uuid)",
+      "a9837af2fa1ba9cfc9bd543a779fafdf"
+    ],
+    [
+      "body:review_family_link(uuid,boolean,text,boolean)",
+      "46bbc89788790e62286f07eaa5111b8f"
+    ],
+    [
+      "body:set_student_mfa(boolean)",
+      "a098ddf5370dec996a7649b5a06984ba"
+    ],
+    [
+      "body:student_mfa_policy()",
+      "5db9a435812ff78814c533c92fdaad32"
+    ],
+    [
+      "column:liveschool_internal.family_requests.closed",
+      "c2c486c3deeed3830c74af05cdd3b235"
+    ],
+    [
+      "column:liveschool_internal.family_requests.creator",
+      "7a10a9e8f971f95854392dc971aac988"
+    ],
+    [
+      "column:liveschool_internal.family_requests.decision",
+      "d47b0d7e0de09edd2bfc5bb59885fd25"
+    ],
+    [
+      "column:liveschool_internal.family_requests.evidence",
+      "795b10d5277e85fc6c4908a96af5dac7"
+    ],
+    [
+      "column:liveschool_internal.family_requests.guardian",
+      "34a455f9416c274f0797febb82ab875e"
+    ],
+    [
+      "column:liveschool_internal.family_requests.id",
+      "265a3b3da5301e31747a10696c745945"
+    ],
+    [
+      "column:liveschool_internal.family_requests.link_version",
+      "795b10d5277e85fc6c4908a96af5dac7"
+    ],
+    [
+      "column:liveschool_internal.family_requests.opened",
+      "b8ad8323421637ec757b3bcd62d70d2e"
+    ],
+    [
+      "column:liveschool_internal.family_requests.paired",
+      "c2c486c3deeed3830c74af05cdd3b235"
+    ],
+    [
+      "column:liveschool_internal.family_requests.removing",
+      "e0aee64520426f69c470b8c3d71db93f"
+    ],
+    [
+      "column:liveschool_internal.family_requests.reviewer",
+      "34a455f9416c274f0797febb82ab875e"
+    ],
+    [
+      "column:liveschool_internal.family_requests.student",
+      "34a455f9416c274f0797febb82ab875e"
+    ],
+    [
+      "column:liveschool_internal.student_security.actor",
+      "7a10a9e8f971f95854392dc971aac988"
+    ],
+    [
+      "column:liveschool_internal.student_security.changed",
+      "b8ad8323421637ec757b3bcd62d70d2e"
+    ],
+    [
+      "column:liveschool_internal.student_security.mandatory",
+      "6e7179374f37a93015fa6938fff5bf77"
+    ],
+    [
+      "column:liveschool_internal.student_security.version",
+      "1d54225ca609deadefcdf34ff75da73f"
+    ],
+    [
+      "constraint:liveschool_internal.family_requests.family_requests_check",
+      "9dadc2e440036eb8a26afcaf76f1fd16"
+    ],
+    [
+      "constraint:liveschool_internal.family_requests.family_requests_check1",
+      "577da1271879b9f2a668de24b0626366"
+    ],
+    [
+      "constraint:liveschool_internal.family_requests.family_requests_check2",
+      "c92a669a48c809e8e3ee06a4ee6cb73f"
+    ],
+    [
+      "constraint:liveschool_internal.family_requests.family_requests_pkey",
+      "971c5e4824dfaef24b6b5999b0ef339d"
+    ],
+    [
+      "constraint:liveschool_internal.student_security.student_security_pkey",
+      "26f325d0344602b12ac5113e58f67df2"
+    ],
+    [
+      "execute:family_requests()",
+      "010"
+    ],
+    [
+      "execute:request_family_link(text,uuid)",
+      "010"
+    ],
+    [
+      "execute:review_family_link(uuid,boolean,text,boolean)",
+      "010"
+    ],
+    [
+      "execute:set_student_mfa(boolean)",
+      "010"
+    ],
+    [
+      "execute:student_mfa_policy()",
+      "010"
+    ],
+    [
+      "function:family_requests()",
+      "a7f00d90c864412b3e542986d6d09d58"
+    ],
+    [
+      "function:request_family_link(text,uuid)",
+      "ac388fcc0cf1dd4256c8fe64309b159f"
+    ],
+    [
+      "function:review_family_link(uuid,boolean,text,boolean)",
+      "5a2c61cae71011e12aed7d65d4ba95c8"
+    ],
+    [
+      "function:set_student_mfa(boolean)",
+      "48476086dab881115465a77630e9acb0"
+    ],
+    [
+      "function:student_mfa_policy()",
+      "cb0e9e105e6d6e47ac05a3187b89f3b4"
+    ],
+    [
+      "index:liveschool_internal.family_requests.family_requests_pkey",
+      "af7706f1cfbd0e3c255b5e90e8385ef6"
+    ],
+    [
+      "index:liveschool_internal.family_requests.one_family_invite",
+      "4b0b150197f965cbcafa88f7b196c5bb"
+    ],
+    [
+      "index:liveschool_internal.family_requests.one_family_review",
+      "8146e6c02b58eb166a5b44285c6370cf"
+    ],
+    [
+      "index:liveschool_internal.student_security.student_security_pkey",
+      "dd431b09f09e288a06d6f5be2cd38fae"
+    ],
+    [
+      "relation:liveschool_internal.family_requests",
+      "r:true"
+    ],
+    [
+      "relation:liveschool_internal.student_security",
+      "r:true"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.anon.DELETE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.anon.INSERT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.anon.REFERENCES",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.anon.SELECT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.anon.TRIGGER",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.anon.TRUNCATE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.anon.UPDATE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.authenticated.DELETE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.authenticated.INSERT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.authenticated.REFERENCES",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.authenticated.SELECT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.authenticated.TRIGGER",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.authenticated.TRUNCATE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.authenticated.UPDATE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.service_role.DELETE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.service_role.INSERT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.service_role.REFERENCES",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.service_role.SELECT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.service_role.TRIGGER",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.service_role.TRUNCATE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.family_requests.service_role.UPDATE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.anon.DELETE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.anon.INSERT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.anon.REFERENCES",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.anon.SELECT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.anon.TRIGGER",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.anon.TRUNCATE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.anon.UPDATE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.authenticated.DELETE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.authenticated.INSERT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.authenticated.REFERENCES",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.authenticated.SELECT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.authenticated.TRIGGER",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.authenticated.TRUNCATE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.authenticated.UPDATE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.service_role.DELETE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.service_role.INSERT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.service_role.REFERENCES",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.service_role.SELECT",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.service_role.TRIGGER",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.service_role.TRUNCATE",
+      "false"
+    ],
+    [
+      "table grant:liveschool_internal.student_security.service_role.UPDATE",
+      "false"
+    ],
+    [
+      "trigger:liveschool_internal.student_security.immutable_student_security",
+      "ea70d86a55e0ccfb3d4fd2a6021af245"
+    ]
+  ],
+  "checks": {
+    "bodies": {
+      "assurance_ok": "bd90d494196511044985231be2dfdc4f",
+      "family_requests": "ffcec6d7fc99713bfdb04079435184e8",
+      "request_family_link": "a9837af2fa1ba9cfc9bd543a779fafdf",
+      "review_family_link": "46bbc89788790e62286f07eaa5111b8f",
+      "set_student_mfa": "a098ddf5370dec996a7649b5a06984ba",
+      "student_mfa_policy": "5db9a435812ff78814c533c92fdaad32"
+    },
+    "guards": 6,
+    "hook": 1,
+    "immutable": 1,
+    "link_count": 1,
+    "mandatory": false,
+    "postings": 0,
+    "restricted": 2,
+    "unique_indexes": 2
+  }
+}

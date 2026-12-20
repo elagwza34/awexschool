@@ -1,0 +1,4480 @@
+[
+  {
+    "id": "BR-001",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-002",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-003",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-10",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-004",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-10",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-005",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-006",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-007",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-008",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-009",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-010",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-011",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-012",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-013",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-014",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-015",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-016",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-017",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-018",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-019",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-020",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-021",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-022",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-023",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-024",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-025",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-026",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-027",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-028",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-029",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-030",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-031",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-032",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-03",
+    "contract": "booking-refunds.sql، remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-033",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-034",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-035",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-036",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-037",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-038",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-039",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-040",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-041",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-042",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-043",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-044",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-045",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-046",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-047",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-048",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-049",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-050",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-051",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-052",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-053",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-054",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-055",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-056",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-057",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-058",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-059",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-060",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-061",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-062",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-063",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-064",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-065",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-066",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-067",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-068",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-069",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-070",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-071",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-072",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-073",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-074",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-075",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-076",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-077",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-078",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-079",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-080",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-081",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-082",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-083",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-084",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-085",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-086",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-087",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-088",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-089",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-090",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-091",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-092",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-093",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-094",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-095",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-096",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05",
+    "contract": "راجع سجل القاعدة",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-097",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-098",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-099",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-100",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-101",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-102",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-103",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-104",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-105",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-106",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-107",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-108",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-109",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-110",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-111",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-112",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-113",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-114",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-115",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-116",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-117",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-118",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-119",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-120",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-121",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-06",
+    "contract": "remedial-closure.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-122",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-123",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-124",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-125",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-126",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-127",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-128",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-129",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-130",
+    "coverage": "BLOCKED_CONFIGURATION",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-131",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-132",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-133",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-134",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-135",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-136",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08، OD-09",
+    "contract": "message-hold.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-137",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08، OD-09",
+    "contract": "message-hold.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-138",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08، OD-09",
+    "contract": "message-hold.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-139",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08، OD-09",
+    "contract": "message-hold.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-140",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08، OD-09",
+    "contract": "message-hold.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-141",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08، OD-09",
+    "contract": "message-hold.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-142",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08، OD-09",
+    "contract": "message-hold.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-143",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08، OD-09",
+    "contract": "message-hold.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-144",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08، OD-09",
+    "contract": "message-hold.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-145",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08، OD-09",
+    "contract": "message-hold.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-146",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-147",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-148",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-149",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-150",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-151",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-152",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-153",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-154",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-155",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-156",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-157",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-158",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-159",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-160",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-161",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-162",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-163",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-164",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "BR-165",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-03، OD-05، OD-06، OD-07، OD-09",
+    "contract": "booking-refunds.sql، remedial-closure.sql، service-calendar.sql",
+    "source": "Master V1 §12"
+  },
+  {
+    "id": "TD-G-01",
+    "text": "[A] سبعة أدوار تطبيقية: Admin، Manager، Teacher، Student، Parent، Customer Service، Support. أعلى دور Admin؛ لا Owner في التصميم. عميل service-role المميز على الخادم ليس دورًا تطبيقياً. لا تعيد تمكين bootstrap امتياز بناءً على البريد أو metadata.",
+    "path": "auth · PortalBoundary / messaging_active · AT 01 02 33  · OD-01, OD-08, OD-09, OD-10",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-08، OD-09، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql، service-calendar.sql"
+  },
+  {
+    "id": "TD-G-02",
+    "text": "[A] المدرسون مستقلون؛ يتقدم المتقدم المؤكد البريد بطلب دون اشتراط دور طالب أو ولي، ولا يتلقى صلاحية مدرس حتى تفعيل إداري صريح بعد قبول الطلب. تظل قواعد التسجيل والتحقق الأصلية وسلامة الأدوار قائمة.",
+    "path": "auth · PortalBoundary / messaging_active · AT 01 02 33  · OD-01, OD-08, OD-09, OD-10",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-08، OD-09، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql، service-calendar.sql"
+  },
+  {
+    "id": "TD-G-03",
+    "text": "[A] لا أسعار أو سعات أو صرف مالي يتحكم فيها المدرس. الإدارة تحدد الكتالوج والتخصصات والأسعار والسعة والأجر والسياسات. التفويض الصريح للموظف مقيد بالفعل والمورد والحالة والزمن؛ لا يتولد من اسم دوره وحده.",
+    "path": "auth · PortalBoundary / messaging_active · AT 01 02 33  · OD-01, OD-08, OD-09, OD-10",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-08، OD-09، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql، service-calendar.sql"
+  },
+  {
+    "id": "TD-G-04",
+    "text": "[A] تخصص المدرس تركيبة معتمدة مرحلة + صف + مادة من الكتالوج، لا اختيار حر لمراحل أو سنوات لا ينتمي إليها. الخيار الوحيد يثبت، وتعدد التخصصات يسمح فقط بالتركيبات المعتمدة. لا إنشاء عام دراسي أو فصل دراسي أو مادة من المدرس.",
+    "path": "TeacherReviews وrequest_specialization وqualified مع additional-specializations.sql. لا تعيين تلقائي  · OD-01, OD-08, OD-09, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-09، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql، service-calendar.sql"
+  },
+  {
+    "id": "TD-G-05",
+    "text": "[D] كل قراءة أو كتابة تتحقق على الخادم وDB من الحساب النشط والدور ومن العلاقة الأكاديمية أو الملكية أو التفويض الفعلي. امتلاك المقرر يتيح تأليف المحتوى ولا يمنح تلقائيًا بيانات طلاب مجموعات مدرس آخر. ولي الأمر يرى ابنه المرتبط والمصرح به فقط.",
+    "path": "auth · PortalBoundary / messaging_active · AT 01 02 33  · OD-01, OD-08, OD-09, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-09، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql، service-calendar.sql"
+  },
+  {
+    "id": "TD-G-06",
+    "text": "[A] جرس واحد أعلى اليسار بجوار الحساب لجميع اللوحات؛ لا مركز أو صفحة أو بطاقة إشعارات مكررة. لا سوشيال أو تسجيل خروج في الهيدر؛ تسجيل الخروج من حسابي. تنقل عربي RTL أفقي قابل للتمرير في الموبايل، وفصل المحادثات عن التقارير.",
+    "path": "auth · PortalBoundary / messaging_active · AT 01 02 33  · OD-01, OD-08, OD-09, OD-10",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-08، OD-09، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql، service-calendar.sql"
+  },
+  {
+    "id": "TD-G-07",
+    "text": "[D] واجهات موحدة عبر Next.js وTypeScript وTailwind وخط Cairo؛ المكونات المشتركة تشمل PageHeader وMetricCard وFilterBar وDataTable وStatusBadge وForm وDialog وAuditTimeline وLoading/Empty/Error/Unavailable. تصميم متجاوب 375/768/1024/1440؛ دعم لوحة المفاتيح والتركيز وتباين الألوان؛ لا بيانات أو أزرار وهمية في الإنتاج.",
+    "path": "auth · PortalBoundary / messaging_active · AT 01 02 33  · OD-01, OD-08, OD-09, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-09، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql، service-calendar.sql"
+  },
+  {
+    "id": "TD-G-08",
+    "text": "[D] تواريخ مطلقة في قاعدة البيانات وعرض Africa/Cairo؛ حدود الفترة والعمليات الحساسة تتحقق من وقت الخادم. فصل عدم توفر البيانات عن الصفر وعن فشل الاستعلام؛ تحميل تدريجي وترقيم خادمي عند الحاجة.",
+    "path": "auth · PortalBoundary / messaging_active · AT 01 02 33  · OD-01, OD-08, OD-09, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-09، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql، service-calendar.sql"
+  },
+  {
+    "id": "TD-G-09",
+    "text": "[D] لا حذف متسلسل أو تعديل رجعي يمحو نتيجة أو حضورًا أو مستحقًا أو قرارًا تاريخيًا. سجل نسخ وتعديلات وتعليل؛ فصل حالة الحساب والزمن والعضوية عن حالة المعاملة.",
+    "path": "auth · PortalBoundary / messaging_active · AT 01 02 33  · OD-01, OD-08, OD-09, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-09، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql، service-calendar.sql"
+  },
+  {
+    "id": "TD-G-10",
+    "text": "[D] محركات مشتركة للهوية، المحتوى، الاشتراكات، الجدولة، الحضور، التقييم، المالية، الموافقات، المحادثات، الدعم، الإشعارات والتقارير. يجب حفظ آخر Admin فعال، وفحص جميع قنوات الوصول المباشر، وعدم تسريب مفاتيح مميزة.",
+    "path": "auth · PortalBoundary / messaging_active · AT 01 02 33  · OD-01, OD-08, OD-09, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-08، OD-09، OD-10",
+    "contract": "booking-refunds.sql، message-hold.sql، service-calendar.sql"
+  },
+  {
+    "id": "TD-01-01",
+    "text": "[A] زر الانضمام للحصة المرتبطة بالمدرس، وفق موضع الزمن والصلاحيات في شاشة 05. لا ينشئ الزر حضورًا رسميًا بمجرد النقر.",
+    "path": "teachers · teacher_workspace / teacher_work_summary · AT 03 12 23 33  · OD-04, OD-05, OD-06, OD-07, OD-09, OD-10",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-04، OD-05، OD-06، OD-07، OD-09، OD-10",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-01-02",
+    "text": "[D] الطلاب يُحسبون فريدين ضمن التكليفات التعليمية؛ المجموعة والتقوية النشطة تقيدان بالحالة والتكليف؛ لا عد مزدوج للطالب نفسه ولا مؤشرات من خارج النطاق.",
+    "path": "teachers · teacher_workspace / teacher_work_summary · AT 03 12 23 33  · OD-04, OD-05, OD-06, OD-07, OD-09, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05، OD-06، OD-07، OD-09، OD-10",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-01-03",
+    "text": "[D] مهام الحضور والتصحيح والمراجعة متصلة بحالة فعلية وبمسار تفاصيل حقيقي. لا يظهر «تم التنفيذ» من معلمة URL أو من انتهاء موعد الحصة فقط.",
+    "path": "Overview وsessionPhase وteacher_workspace مع teacher-operations-v5.test.mjs. تنقص قائمة مراجعات موحدة  · OD-04, OD-05, OD-06, OD-07, OD-09, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05، OD-06، OD-07، OD-09، OD-10",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-01-04",
+    "text": "[D] المستحقات تأتي من محرك المالية المعتمد، ويظهر المتاح والمعلق والمصروف بأسماء مختلفة، ونسبة الحضور من المحرك الأكاديمي.",
+    "path": "earningTotals وteacher_earning_entries واختبار U · AT 03 12 23 33  · OD-04, OD-05, OD-06, OD-07, OD-09, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05، OD-06، OD-07، OD-09، OD-10",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-01-05",
+    "text": "[A] لا بطاقة إشعارات مستقلة؛ عداد الجرس الواحد يفتح وجهاته المصرح بها.",
+    "path": "teachers · teacher_workspace / teacher_work_summary · AT 03 12 23 33  · OD-04, OD-05, OD-06, OD-07, OD-09, OD-10",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-04، OD-05، OD-06، OD-07، OD-09، OD-10",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-01-06",
+    "text": "[D] بلا حصص: حالة فارغة مفيدة؛ لا رابط: «جارٍ تجهيز الاجتماع» أو حالة فشل قابلة للمتابعة؛ فشل الحضور/المالية: غير متاح وليس صفرًا.",
+    "path": "teachers · teacher_workspace / teacher_work_summary · AT 03 12 23 33  · OD-04, OD-05, OD-06, OD-07, OD-09, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-05، OD-06، OD-07، OD-09، OD-10",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-02-01",
+    "text": "[A] المقرر كتاب رقمي يؤلفه المدرس: غلاف وعنوان ووصف، تخصص معتمد، وحدات ودروس ومحتويات تعليمية. لا نشر أو تسعير من المدرس.",
+    "path": "lesson_materials، private-lesson.sql · AT 04 05 06  · OD-01, OD-02, OD-10",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-02-02",
+    "text": "[A] أنواع المحتوى تشمل نصًا وفيديو مسجلًا وملفات تعليمية وتمارين، وكذلك محتوى اجتماع مباشر Zoom أو Google Meet أو Microsoft Teams. عنصر الاجتماع في المقرر قالب لنشاط تعليمي؛ مواعيد وروابط الاجتماعات الفعلية ترتبط بحصة لمجموعة مؤهلة.",
+    "path": "lesson_materials، private-lesson.sql · AT 04 05 06  · OD-01, OD-02, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-02-03",
+    "text": "[A] لا بيع مستقل للمقرر. اشتراك المجموعة يشمل الوصول إلى المحتوى والحصص والخدمات المقررة بسعر واحد. فصول التقوية تبقى خدمة مستقلة. اختيار المقرر يمكن أن يكون نقطة البداية لطلب الاشتراك.",
+    "path": "catalog · course_editions  · finance_place_order وfinance_learning_access · AT 04 05 06  · OD-01, OD-02, OD-10",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-02-04",
+    "text": "[A] المدرس يختار لكل مقرر إتاحة جميع الدروس أو الإتاحة المتسلسلة بعد إكمال السابق. جميع الدروس خاصة بالمشتركين؛ لا درس مجاني للمعاينة. وصف وغلاف وفهرس منشور مقترح للتسويق دون تسريب أصل الدرس.",
+    "path": "lesson_materials، private-lesson.sql · AT 04 05 06  · OD-01, OD-02, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-02-05",
+    "text": "[A] مراجعة الإدارة للمقرر بالكامل ولكل نسخة تحديث، لا موافقة مستقلة على كل درس بديلًا عن اعتماد النسخة. القرار وسبب الرفض وإشعار المدرس محفوظة.",
+    "path": "catalog · course_editions  · decide_course_edition وسبب الرفض والإشعار · AT 04 05 06  · OD-01, OD-02, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-02-06",
+    "text": "[A] تحديث المسودة لا يغير النسخة المنشورة؛ ينتقل المشترك إلى النسخة الجديدة بعد اعتمادها مع حفظ تقدمه ونتائجه التاريخية.",
+    "path": "catalog · course_editions  · teacher-group-editions.sql · AT 04 05 06  · OD-01, OD-02, OD-10",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-02-07",
+    "text": "[D] يربط الانتقال الدروس عبر معرفات منطقية ثابتة أو خريطة إصدارات، ولا ينقل إكمال درس إلى مضمون مختلف دون تحقق. لا فقد صامت للتقدم؛ الحالات غير القابلة للمطابقة تدخل مراجعة. نتائج التقييم القديمة تشير للنسخة الأصلية.",
+    "path": "catalog · course_editions  · teacher-group-editions.sql · AT 04 05 06  · OD-01, OD-02, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-02-08",
+    "text": "[D] لمؤلف المقرر صلاحية تعديل مسوداته فقط. لا قراءة أو تصحيح لطلاب مجموعة مدرس آخر لمجرد التأليف؛ التقييم الموجه للمقرر بالكامل مسؤولية المؤلف المخول وفق مراجعة الإدارة، أما نتائج الطلاب ونطاق التصحيح فتبقى مقيدة بالعلاقة التعليمية.",
+    "path": "catalog · course_editions  · save_course_edition · AT 04 05 06  · OD-01, OD-02, OD-10",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-02-09",
+    "text": "[D] مواد المسودة أو الدروس المدفوعة خاصة في Storage؛ تحقق أهلية الاشتراك والنسخة والإتاحة عند القراءة والتنزيل، لا مجرد رابط مباشر أو CSS. انتهاء العضوية يوقف الإتاحة الجديدة وفق حقوق الاشتراك.",
+    "path": "lesson_materials، private-lesson.sql · AT 04 05 06  · OD-01, OD-02, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-02-10",
+    "text": "[D] أرشفة المقرر أو إيقاف عرض جديد لا تحذف النتائج أو الأكواد المالية أو الحقوق التاريخية. تعديل مادة أو صف بعد النشر يحتاج مسار نسخة/مورد جديد وفق أثره ولا يخلط التخصصات.",
+    "path": "catalog · course_editions · AT 04 05 06  · OD-01, OD-02, OD-10",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02، OD-10",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-03-01",
+    "text": "[A] بعد تأكيد الدفع واستيفاء شروط الأهلية واعتماد الإدارة للاشتراك، ينضم الطالب تلقائيًا لمجموعة مطابقة بها مقعد؛ إذا لم توجد مجموعة متاحة، ينشئ النظام مجموعة تلقائيًا. لا إنشاء مجموعة عادية يدويًا من المدرس.",
+    "path": "approve_group_order، auto-group.sql · AT 07 08  · OD-01, OD-02",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-02",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-03-02",
+    "text": "[D] معيار التطابق يشمل المقرر، المدرس أو تعيينه الصحيح، التخصص، الفترة الدراسية والمسار/الفترة الزمنية والجدول الملائم عند الحاجة. تُحسم سياسة الاختيار بين عدة مجموعات ونطاق المدرس المتاح إداريًا؛ عند نقص الإعدادات تذهب المعاملة لطابور معالجة ولا تمنح حقًا وهميًا.",
+    "path": "approve_group_order، auto-group.sql · AT 07 08  · OD-01, OD-02",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-03-03",
+    "text": "[A] السعة الافتراضية 10، ويمكن للإدارة تعديل الافتراضي وتخصيص سعة كل مجموعة. لا يغيرها المدرس. لا تخفيض تحت عدد الأعضاء النشطين [D] دون خطة معالجة معتمدة.",
+    "path": "approve_group_order، auto-group.sql · AT 07 08  · OD-01, OD-02",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-02",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-03-04",
+    "text": "[D] التخصيص والإضافة وإنشاء البديل عمليات ذرية ومتكيفة مع التزامن؛ فحص أهلية الدفع، قيد فريد للاشتراك النشط وعضوية المجموعة، وفحص السعة داخل المعاملة. إعادة نفس الحدث لا تكرر مجموعة أو عضوية أو استحقاق مالي.",
+    "path": "approve_group_order، auto-group.sql، allocation-concurrency.mjs · AT 07 08  · OD-01, OD-02",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-02",
+    "contract": "booking-collection.sql، refund-concurrency.mjs، booking-refunds.sql"
+  },
+  {
+    "id": "TD-03-05",
+    "text": "[A] تبدأ العملية التعليمية من أول طالب بعد تجهيز الجدول، دون انتظار اكتمال السعة. يسمح بانضمام طالب متأخر مع حفظ وقت الانضمام.",
+    "path": "approve_group_order، auto-group.sql · AT 07 08  · OD-01, OD-02",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-03-06",
+    "text": "[A] دعم إنشاء جدول أسبوعي متكرر وإضافة حصص منفردة. محادثة جماعية تنشأ تلقائيًا لكل مجموعة وتحكمها العضويات والرقابة.",
+    "path": "enrollments · learning_groups / group_members  · provision_class_chat · AT 07 08  · OD-01, OD-02",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-03-07",
+    "text": "[A] تسعير الانضمام المتأخر بقرار الإدارة لكل مقرر أو مسار: سعر ثابت، نسبي، أو مركب. الطالب يدفع سعرًا واحدًا يشمل المجموعة والمحتوى. لا تعديل للسعر بواسطة المدرس.",
+    "path": "سعر ثابت في finance_place_order. بانتظار صيغة التقريب وأولوية المسار للمركب والنسبي  · OD-01, OD-02",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-03-08",
+    "text": "[D] نموذج نسبي مقترح يعتمد الحصص المؤهلة المتبقية ÷ الحصص المؤهلة الكلية. المركب = عنصر المحتوى الثابت + العنصر المتغير للحصص بنسبة المتبقي. الصيغ الدقيقة والأولوية بين سياسة المسار والمقرر والتقريب تحتاج اعتمادًا؛ السعر المعتمد محفوظ في الطلب مع تفاصيل السياسة وتاريخها. الحصص الملغاة لا تعامل كمنفذة؛ تغير الجدول قبل التأكيد يستلزم إعادة التحقق، ولا تغيير لاحق بلا إجراء معتمد.",
+    "path": "تجميد شروط الطلب في finance_place_order. يُراجع المنتصف عند نصف الجنيه  · OD-02 معتمد. quote_term يحسب التوزيع والحد الأدنى بلا تقريب وسيط ويوقف حالة نصف الجنيه. term-bookings.sql · OD-01, OD-02",
+    "coverage": "PARTIAL",
+    "decisions": "OD-02، OD-01",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-03-09",
+    "text": "[D] الطالب المتأخر لا يُعتبر غائبًا قبل عضويته ولا يضاف بأثر رجعي للـroster، ولا تُفتح تقييمات منتهية تلقائيًا. يطبق حق المحتوى وفق سياسة المقرر.",
+    "path": "approve_group_order، auto-group.sql · AT 07 08  · OD-01, OD-02",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-01، OD-02",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-03-10",
+    "text": "[D] المدرس يرى مجموعاته الفعلية وبيانات التعليم اللازمة، ولا يعدل السعر أو السعة أو اشتراكات الطلاب أو ينقلهم؛ تدخل الإدارة وفق الصلاحيات. انتقال مدرس أو طالب يحفظ فترات التكليف والعضوية السابقة.",
+    "path": "enrollments · learning_groups / group_members، teacher_group_context، groupContext · AT 07 08  · OD-01, OD-02",
+    "coverage": "PARTIAL",
+    "decisions": "OD-01، OD-02",
+    "contract": "booking-refunds.sql"
+  },
+  {
+    "id": "TD-04-01",
+    "text": "[A] المدرس ينشئ فصل تقوية، لكن لا يتاح الفصل للطلاب قبل مراجعة الإدارة واعتماده. هذا استثناء من منع المدرس إنشاء المجموعات العادية.",
+    "path": "remedial-classes · remedial_memberships  · teacher_propose_remedial · AT 09 10  · OD-03",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-03",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-04-02",
+    "text": "[A] إنشاء الفصل داخل تركيبة تخصص معتمدة فقط. فردي أو جماعي وفق السعة التي تحددها الإدارة؛ لا يغير المدرس السعة أو المرحلة أو الصف خارج نطاقه.",
+    "path": "teacher_propose_remedial وqualified مع additional-specializations.sql  · OD-03",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-03",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-04-03",
+    "text": "[A] طلب اشتراك مباشر من الطالب أو ترشيح مدرس؛ كلاهما يحتاج اعتماد الإدارة. التوصية لا تنشئ تلقائيًا عضوية مدفوعة ولا خصمًا.",
+    "path": "remedial-classes · remedial_memberships · AT 09 10  · OD-03",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-04-04",
+    "text": "[A] التقوية مستقلة عن اشتراك المجموعة والمقرر؛ السعر لكل حصة فقط وتحدده الإدارة. لا اشتراك تقوية يفتح محتوى مقرر/مجموعة، والعكس. لا يشترط حق مقرر آخر كي تكون التقوية خدمة مستقلة.",
+    "path": "remedial-classes · remedial_memberships · AT 09 10  · OD-03",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-04-05",
+    "text": "[A] تقييم قبل التقوية وبعدها إلزاميان لقياس التحسن. التقييمان يقيسان مهارات متقاربة وبمقياس قابل للمقارنة؛ إدارة سياسة النجاح والأوزان والنتائج مشتركة مع محرك التقييم.",
+    "path": "Evaluations وprepare_remedial_pair وacademic.checkpoint وrequire_pair مع remedial-pair.sql وteacher-closure.test.mjs. لا دليل حي على تصدير الملفات  · OD-03",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-04-06",
+    "text": "[A] محادثة فصل التقوية تنشأ تلقائيًا، مع العضويات المصرح بها والرقابة. ولي الأمر لا ينضم لمحادثة الطلاب.",
+    "path": "remedial-classes · remedial_memberships  · provision_class_chat · AT 09 10  · OD-03",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-03",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-04-07",
+    "text": "[D] المدرس يقدم الهدف والخطة والمواد والتقييمات ويطلب التعديلات التشغيلية عند الحاجة. الإدارة تعتمد العرض والتسعير والسعة والأهلية؛ انضمام وإيراد واستحقاق التقوية يحمل نوع خدمة مستقلًا.",
+    "path": "remedial-classes · remedial_memberships  · teacher-proposal.tsx · AT 09 10  · OD-03",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-04-08",
+    "text": "[D] لا تُنشأ تقوية صورية لتجاوز الموافقات أو تخصيص المجموعات. تطبق صلاحيات الحصص والحضور والتصحيح على فصل التقوية مثل المجموعة، مع نطاق مختلف.",
+    "path": "remedial-classes · remedial_memberships · AT 09 10  · OD-03",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-04-09",
+    "text": "[P] هل التحصيل عن كل حصة عند حجزها أم حجز عدة حصص مقدمًا بسعر الوحدة نفسه؟ ما سياسة الاسترداد وعدم الحضور؟ لا تعتمد طريقة تحصيل جديدة قبل حسمها.",
+    "path": "remedial-classes · remedial_memberships · AT 09 10  · OD-03 معتمد. حجز كل حصة وتسوية الاسترداد كحقوق مستقلة يحتاجان استكمالًا · OD-03",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-05-01",
+    "text": "[A] إنشاء رابط الاجتماع تلقائيًا فقط عبر التكاملات Zoom وGoogle Meet وMicrosoft Teams. تحديد الموعد وإنشاء الاجتماع للإدارة أو المدرس المخول صراحة. لا fallback لرابط يدوي كسياسة جديدة.",
+    "path": "session-requests.sql، meeting-jobs.sql، confirm_execution، executor_for وresolve_session_change · AT 11 12 13 14 24  · OD-04, OD-02",
+    "coverage": "BLOCKED_CONFIGURATION",
+    "decisions": "OD-04، OD-02",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-05-02",
+    "text": "[A] زر انضم الآن للمدرس قبل البداية بـ15 دقيقة؛ للطالب المؤهل عند موعد بداية الحصة. التحقق من الوقت والأهلية من الخادم؛ لا كشف رابط المضيف للطالب أو السماح بالدخول من معرف الجلسة وحده.",
+    "path": "integrations/meetings · class_sessions  · class_session_join_url، executor_for وresolve_session_change · AT 11 12 13 14 24  · OD-04, OD-02",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-04، OD-02",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-05-03",
+    "text": "[A] المدرس يقدم طلب تعديل أو إلغاء الحصة لموافقة الإدارة، حتى عند امتلاكه صلاحية الجدولة. لا يتغير الجدول المعتمد بمجرد الطلب. قبول الطلب وتحديث المزود والإشعارات تسير بحالة قابلة للمراجعة.",
+    "path": "session-requests.sql، meeting-jobs.sql، confirm_execution، executor_for وresolve_session_change · AT 11 12 13 14 24  · OD-04, OD-02",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-04، OD-02",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-05-04",
+    "text": "[A] المدرس يؤكد التنفيذ مع التحقق من بيانات الاجتماع عند توفرها. انتهاء الوقت أو الضغط على الرابط ليس إثبات تنفيذ. التسجيل المرخص إن توفر يعرض للطلاب المؤهلين فقط.",
+    "path": "session-requests.sql، meeting-jobs.sql، confirm_execution، executor_for وresolve_session_change · AT 11 12 13 14 24  · OD-04, OD-02",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-02",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-05-05",
+    "text": "[A] الاعتذار في الظروف العادية قبل الحصة بـ24 ساعة، مع السماح باعتذار طارئ بعد ذلك. لا إلغاء آلي، ولا عقوبة تلقائية. تُرسل الحالة للإدارة.",
+    "path": "session-requests.sql، meeting-jobs.sql، confirm_execution، executor_for وresolve_session_change · AT 11 12 13 14 24  · OD-04, OD-02",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-04، OD-02",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-05-06",
+    "text": "[A] الإدارة تختار إعادة الجدولة أو تعيين مدرس بديل أو الإلغاء. الغياب دون اعتذار يعالج بمتابعة إدارية يدوية، لا خصم آلي أو إعلان غياب من مجرد سجل ناقص.",
+    "path": "cover_candidates وqualified مع session-executor.sql. يلزم اختبار بديل من تخصص إضافي تحديدًا  · OD-04, OD-02",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-02",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-05-07",
+    "text": "[A] أجر تنفيذ الحصة للمدرس الذي نفذها فعليًا وفق اتفاقيته، دون تكرار الاستحقاق بين الأصلي والبديل.",
+    "path": "integrations/meetings · class_sessions، executor_for وresolve_session_change · AT 11 12 13 14 24  · OD-04, OD-02",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-02",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-05-08",
+    "text": "[D] كل حصة تنتمي لمجموعة أو فصل تقوية واحد فقط. حفظ هوية المدرس المجدول، التكليف البديل، هوية المنفذ المؤكد، مصدر الاجتماع وسجل تغيير الوقت. لا يتحول البديل لمدرس المجموعة الدائم؛ يمنح الحد الأدنى اللازم للحصة وroster الخاص بها.",
+    "path": "integrations/meetings · class_sessions، executor_for وresolve_session_change · AT 11 12 13 14 24  · OD-04, OD-02",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-04، OD-02",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-05-09",
+    "text": "[D] منع تعارض جلسات المدرس والمجموعة، وإنشاء الجلسة/الاجتماع وتكرار الـwebhook بمرجع idempotent. التكامل له pending/ready/failed/retry ومصالحة؛ لا رابط وهمي. التحقق من إعدادات دخول المزود نفسه بدل إخفاء الرابط فقط، وتقييد معالجة التسجيل والملفات.",
+    "path": "session-requests.sql، meeting-jobs.sql، confirm_execution، executor_for وresolve_session_change · AT 11 12 13 14 24  · OD-04, OD-02",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-02",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-05-10",
+    "text": "[D] لا تعد الحصة الملغاة أو التي لم تعقد حضورًا أو غيابًا للطلاب ولا استحقاق تنفيذ. التعويض/إعادة الحق أو الاسترداد بحسب سياسة معتمدة لاحقًا.",
+    "path": "integrations/meetings · class_sessions، executor_for وresolve_session_change · AT 11 12 13 14 24  · OD-04, OD-02",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-04، OD-02",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-05-11",
+    "text": "[P] نافذة إغلاق الانضمام، حالات الدخول بعد الموعد أو الحصة الممتدة، سياسة السماح والتعويض، وحالات التكامل غير المدعوم في الباقة الفعلية. اختيار مزود متكامل لا يثبت أن API أو تسجيله مهيأ على الإنتاج.",
+    "path": "integrations/meetings · class_sessions، executor_for وresolve_session_change · AT 11 12 13 14 24  · OD-04 معتمد. لم يُثبت تمديد الجلسة وتبديل المزود بموافقة حية · OD-04, OD-02",
+    "coverage": "PARTIAL",
+    "decisions": "OD-04، OD-02",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-06-01",
+    "text": "[A] حضور مختلط: استيراد بيانات اجتماع موثوقة عند توفرها، ومراجعة وتسجيل يدويان بواسطة المدرس المكلف. لا يعد عدم وصول البيانات غيابًا.",
+    "path": "presence-execution.sql، attendance_rules، receive_meeting_data وdecide_operation · AT 15 16 17  · OD-05, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-05، OD-04",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-06-02",
+    "text": "[A] الحد الأدنى لمدة الحضور 75% من مدة الحصة، قابل للتعديل من الإدارة. مدة السماح بالتأخر 15 دقيقة، قابلة للتعديل من الإدارة.",
+    "path": "presence-execution.sql، attendance_rules، receive_meeting_data وdecide_operation · AT 15 16 17  · OD-05, OD-04",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-05، OD-04",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-06-03",
+    "text": "[A] التأخر يحسب ضمن الحضور ويظهر منفصلًا. الغياب بعذر معتمد مستقل ويستبعد من مقام نسبة الحضور.",
+    "path": "attendance · teacher_attendance_history، receive_meeting_data وdecide_operation · AT 15 16 17  · OD-05, OD-04",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-05، OD-04",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-06-04",
+    "text": "[A] المهلة للمدرس 24 ساعة من انتهاء الحصة لمراجعة واعتماد الحضور. بعدها تعرض كمراجعة متأخرة ولا تتحول السجلات غير المعتمدة إلى غياب تلقائي [D].",
+    "path": "presence-execution.sql، attendance_rules، receive_meeting_data وdecide_operation · AT 15 16 17  · OD-05, OD-04",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-05، OD-04",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-06-05",
+    "text": "[A] المدرس المخول يصحح الحضور بعد اعتماده مباشرة مع سبب إلزامي وسجل السابق والجديد والتاريخ والفاعل، دون إعادة موافقة إدارية. حضور المدرس الشخصي تعتمده الإدارة بناء على بيانات التنفيذ والمراجعة؛ لا يعتمد المدرس حضوره الشخصي بنفسه.",
+    "path": "attendance · teacher_attendance_history  · correction_reason، receive_meeting_data وdecide_operation · AT 15 16 17  · OD-05, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-05، OD-04",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-06-06",
+    "text": "[D] roster محفوظ للمؤهلين في الحصة وفق العضوية والزمن؛ لا إدراج طالب قبل الانضمام، ولا مقام لحصة ألغيت. لكل حصة وطالب سجل رسمي فريد. تأكيد تنفيذ الحصة واستحقاقها واعتماد حضور المدرس عمليات مختلفة.",
+    "path": "presence-execution.sql، attendance_rules، receive_meeting_data وdecide_operation · AT 15 16 17  · OD-05, OD-04",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-05، OD-04",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-06-07",
+    "text": "[D] هوية المشارك تثبت عبر معرف مزود/ربط موثوق لا الاسم فقط. تجمع مدة الاتصال كاتحاد الفترات داخل النافذة، وتمنع التكرارات؛ عدم تطابق الهوية أو نقص المدة يحتاج مراجعة. التسجيل المسجل كفيديو لا يعد حضورًا حيًا.",
+    "path": "presence-execution.sql، attendance_rules، receive_meeting_data وdecide_operation · AT 15 16 17  · OD-05, OD-04",
+    "coverage": "BLOCKED_CONFIGURATION",
+    "decisions": "OD-05، OD-04",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-06-08",
+    "text": "[D] الحالات الرسمية: حاضر، متأخر، غائب، غائب بعذر معتمد، وغير مسجل/بانتظار المراجعة. لا يحرر الطالب أو ولي الأمر الحضور مباشرة؛ طلب العذر منفصل. تحديد جهة اعتماد العذر النهائية مفتوح.",
+    "path": "attendance · teacher_attendance_history، receive_meeting_data وdecide_operation · AT 15 16 17  · OD-05 معتمد. recommend_excuse ثم decide_operation مع فحص المنفذ. v21-reviews.sql · OD-05, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-05، OD-04",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-06-09",
+    "text": "[D] نسبة الحضور = (حاضر + متأخر) ÷ (حاضر + متأخر + غائب) × 100. اكتمال التسجيل = عدد الحالات الرسمية المكتملة بما فيها المعذور ÷ عدد سجلات roster المؤهلة × 100. إذا كان المقام صفرًا تعرض «غير متاح». جمع البسط والمقام قبل حساب النسبة عبر مجموعات مختلفة.",
+    "path": "attendanceRate يحسب النسبة دون اكتمال تسجيل العذر، receive_meeting_data وdecide_operation · AT 15 16 17  · OD-05, OD-04",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-05، OD-04",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-06-10",
+    "text": "[D] تخزن نسخة سياسة الحضور المستخدمة ومصدرها، وتحديث الرسمي ينعكس في تقارير الطالب والولي والمدرس. تصحيح الحضور لا يعيد إنشاء أجر الحصة، ولا يحرر فترة مالية مغلقة تلقائيًا.",
+    "path": "presence-execution.sql، attendance_rules، receive_meeting_data وdecide_operation · AT 15 16 17  · OD-05, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-05، OD-04",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-06-11",
+    "text": "[P] حسم صيغة تصنيف من حضر متأخرًا وأقل من 75% (المقترح: مدة غير كافية أولًا، ثم علامة التأخر لمن استوفى المدة)، مقام مدة الحصة عند اختلاف الوقت الفعلي، سياسة الأعذار ومواعيد تقديمها. لا يقرر الاستيراد وحده الحالات الملتبسة.",
+    "path": "attendance · teacher_attendance_history، receive_meeting_data وdecide_operation · AT 15 16 17  · OD-05 معتمد. document_instruction وconnection يوحدان الفترات ويقترحان الغياب عند نقص المدة · OD-05, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-05، OD-04",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-07-01",
+    "text": "[A] نظام مختلط: المدرس ينشئ تقييماته في النطاق الأكاديمي المصرح، والإدارة تنشئ امتحانات مركزية. لا يمتد نطاق المدرس لمجموعة مدرس آخر بسبب مشاركة المقرر.",
+    "path": "TeacherAssessments وEvaluations وexam_transition مع assessment-approval.sql وremedial-pair.sql  · OD-06",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-06",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-07-02",
+    "text": "[A] واجبات المجموعة/التقوية تنشر مباشرة من المدرس المخول؛ الامتحانات تحتاج مراجعة الإدارة قبل الإتاحة. التقييم المضمن في محتوى المقرر يخضع أيضًا لمراجعة النسخة الكاملة، ولا يتحايل النشر المباشر للواجب على ذلك.",
+    "path": "assignments · teacher_assignment_write / academic.versions، TeacherAssessments وpublish_group_homework · AT 18 19 20  · OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-06",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-07-03",
+    "text": "[A] عدد محاولات الامتحان يحدده المدرس لكل تقييم، والافتراضي محاولة واحدة. تحفظ القيود والأسئلة والسلم في النسخة التي بدأها الطالب.",
+    "path": "assignments · teacher_assignment_write / academic.versions، TeacherAssessments وpublish_group_homework · AT 18 19 20  · OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-06",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-07-04",
+    "text": "[A] نتائج الامتحان تظهر بعد انتهاء فترة الامتحان واعتماد الإدارة. الإجابات الصحيحة لا تظهر قبل هذين الشرطين، وبعدهما وفق إعداد المدرس. لا تنشر مفاتيح الإجابة أو نتائج مسودة في API مبكرًا.",
+    "path": "assignments · teacher_assignment_write / academic.versions، TeacherAssessments وpublish_group_homework · AT 18 19 20  · OD-06",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-06",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-07-05",
+    "text": "[A] السماح أو المنع للتسليم المتأخر يحدده المدرس لكل واجب. حالة الموعد والتأخر تحسب من وقت الخادم؛ لا فتح تلقائي بعد الانضمام المتأخر.",
+    "path": "assignments · teacher_assignment_write / academic.versions، TeacherAssessments وpublish_group_homework · AT 18 19 20  · OD-06",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-06",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-07-06",
+    "text": "[A] المدرس المخول يصحح الدرجة بعد إعلان النتيجة مع سبب وسجل تعديل وإشعار الطالب. الإدارة تحدد السياسة العامة للنجاح والأوزان؛ المدرس يطبقها في الحدود المسموحة.",
+    "path": "assignments · teacher_assignment_write / academic.versions، TeacherAssessments وpublish_group_homework · AT 18 19 20  · OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-06",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-07-07",
+    "text": "[D] الملكية لإنشاء المحتوى والأسئلة ليست تفويضًا لعرض محاولات الطلاب. نطاق الاختبار/الواجب يحدد المقرر أو المجموعة أو التقوية والطلاب المؤهلين؛ التصحيح يقتصر على المدرس المخول بهذا النطاق. المركزي بتكليف صريح.",
+    "path": "assignments · teacher_assignment_write / academic.versions، TeacherAssessments وpublish_group_homework · AT 18 19 20  · OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-06",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-07-08",
+    "text": "[D] بنك أسئلة المدرس خاص، والبنك المركزي للإدارة؛ مشاركة بنطاق صريح إن اعتمدت. الأنواع الممكنة اختيار/صح وخطأ/إجابة مقالية/ملف؛ تصحيح تلقائي لما يمكن حسمه ويدوي للبقية. الحد الأقصى والسلم والدرجة يتحقق منها الخادم.",
+    "path": "assignments · teacher_assignment_write / academic.versions، TeacherAssessments وpublish_group_homework · AT 18 19 20  · OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-06",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-07-09",
+    "text": "[D] بدء المحاولة ضمن نافذة وأهلية؛ منع المحاولات المتزامنة والزيادة والتسليم المكرر؛ حفظ تدريجي وإعادة المحاولة دون فقد صامت؛ إقفال تسليم الطالب، وحفظ نسخة الأسئلة. إعلان النتائج مستقل عن حالة التصحيح.",
+    "path": "assignments · teacher_assignment_write / academic.versions، TeacherAssessments وpublish_group_homework · AT 18 19 20  · OD-06",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-06",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-07-10",
+    "text": "[P] اختيار الدرجة من عدة محاولات (أعلى أو أخيرة أو متوسط) والتعامل مع توقف الاتصال والوقت وانتهاء النافذة، توقيت إعلان درجة الواجب (مقترح بعد اعتماد المدرس)، وسياسة العقوبة على التأخر عند السماح به. لا تثبيت قاعدة افتراضية غير معتمدة.",
+    "path": "assignments · teacher_assignment_write / academic.versions، TeacherAssessments وpublish_group_homework · AT 18 19 20  · OD-06 معتمد. grading_options وpublished_exam_scores. v21-grades.sql يختبر المتوسط وحجب الدفعة المبكرة · OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-06",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-08-01",
+    "text": "[A] الإدارة تحدد قواعد التعثر والمؤشرات والحدود. تعرض كل المؤشرات بشكل مستقل، مع مؤشر عام اختياري بأوزان تحددها الإدارة.",
+    "path": "reporting · teacher_service_report، followupReasons وoperation_history · AT 21 22  · OD-03, OD-05, OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-05، OD-06",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-08-02",
+    "text": "[A] التقارير الدورية من النتائج المعتمدة تتاح تلقائيًا في لوحة ولي الأمر للابن المرتبط المصرح به؛ لا حاجة لإرسال يدوي لكل تقرير.",
+    "path": "reporting · teacher_service_report، followupReasons وoperation_history · AT 21 22  · OD-03, OD-05, OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-05، OD-06",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-08-03",
+    "text": "[A] دعم ملاحظات داخلية للمدرس والإدارة المخولة، وملاحظات مشتركة مع الطالب والولي المصرح به. لا تسرب الداخلية في التقرير أو التصدير أو الإشعار.",
+    "path": "reporting · teacher_service_report، followupReasons وoperation_history · AT 21 22  · OD-03, OD-05, OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-05، OD-06",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-08-04",
+    "text": "[A] النظام يقترح الحالات ذات الحاجة للتقوية؛ المدرس يراجع التوصية قبل إرسالها للإدارة للاعتماد. لا شراء أو رسوم أو انضمام تلقائي؛ يظهر السبب للجهات المصرح بها.",
+    "path": "reporting · teacher_service_report، followupReasons وoperation_history · AT 21 22  · OD-03, OD-05, OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-05، OD-06",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-08-05",
+    "text": "[A] المدرس يستطيع تصدير PDF وExcel ضمن صلاحياته. كل ملف يحترم نفس الفلاتر والنطاق ويوثق التصدير.",
+    "path": "teacher_export، report-export.tsx، reportPeriod، teacher-group-production.log، followupReasons وoperation_history · AT 21 22  · OD-03, OD-05, OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-05، OD-06",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-08-06",
+    "text": "[D] محرك تقارير واحد؛ تعريف المؤشر ونسخة السياسة والفترة ومصدر البيانات موحد. التحصيل من النتائج المعتمدة وفق الأوزان، ونسبة المحتوى تميز المتاح حاليًا من كامل النسخة، والواجبات حسب التكليفات المؤهلة. قياس التقوية يقارن قبل/بعد بمقياس مشترك.",
+    "path": "reporting · teacher_service_report، followupReasons وoperation_history · AT 21 22  · OD-03, OD-05, OD-06",
+    "coverage": "PARTIAL",
+    "decisions": "OD-03، OD-05، OD-06",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-08-07",
+    "text": "[D] لا يعتبر نقص النتائج أو عدم اكتمال الحضور تعثرًا أو درجة صفر؛ عرض غير كافٍ للتحليل، وتوضيح سبب الترشيح. مؤشرات المخاطر ليست عقوبة أو تشخيصًا. الأرقام التجريبية لا تصبح حدود إنتاج.",
+    "path": "reporting · teacher_service_report، followupReasons وoperation_history · AT 21 22  · OD-03, OD-05, OD-06",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-03، OD-05، OD-06",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-08-08",
+    "text": "[D] المؤلف لا يطّلع على طلاب مجموعات الآخرين من تقرير مقرر إجمالي؛ تعرض مؤشرات تخص النطاق المكلف به، مع التقييد ذاته للبحث والتنزيل. عند تصحيح درجة أو حضور تتحدث المؤشرات ويحفظ إصدار التقرير التاريخي عند الحاجة.",
+    "path": "reporting · teacher_service_report، followupReasons وoperation_history · AT 21 22  · OD-03, OD-05, OD-06",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-03، OD-05، OD-06",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-01",
+    "text": "[A] الأجر ثابت لكل حصة مؤهلة، بصرف النظر عن مدة الحصة وعدد الطلاب وسعر اشتراكهم. الإدارة تحدد الأجر لكل مدرس ولكل نوع خدمة، وتخصصه عند الحاجة وفق الاتفاقية. لا محاسبة نسبية أو لكل طالب أو دورية ثابتة أو مركبة كطرق تعويض بديلة.",
+    "path": "confirm_execution، presence-execution.sql، finance_prepare_settlement · AT 23 24 25  · OD-07, OD-03, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-02",
+    "text": "[A] استثناء إنتاج المحتوى: مقابل استثنائي فقط بموافقة الإدارة. لا حق تلقائي بسبب عدد المشتركين ولا نسبة إيرادات للمؤلف.",
+    "path": "ReviewForm وrequest_production وreview_production مع production-pay.sql. الدفع في المحرك المشترك  · OD-07 معتمد. مرجع تكليف مستقل في finance.production_reviews. assessment-commissions.sql · OD-07, OD-03, OD-04",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-03",
+    "text": "[A] أجر الحصة يعتمد تلقائيًا عند تأكيد المدرس تنفيذها، مع التحقق من بيانات الاجتماع عند توفرها. اذا غاب جميع الطلاب رغم حضور المدرس تستلزم الحالة مراجعة الإدارة؛ لا اعتماد آلي لهذا الاستثناء.",
+    "path": "confirm_execution، presence-execution.sql، finance_prepare_settlement · AT 23 24 25  · OD-07, OD-03, OD-04",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-04",
+    "text": "[A] المدرس البديل المنفذ يحصل على أجر الحصة طبقًا لاتفاقيته. لا تكرار. تصحيح حضور المدرس الشخصي يتم من الإدارة، وليس اعتماد كل مستحق مالي يدويًا؛ في حال تعارض الأدلة أو اشتباه خطأ ينتقل للمراجعة قبل الصرف [D].",
+    "path": "finance · teacher_earning_entries، finance_prepare_settlement · AT 23 24 25  · OD-07, OD-03, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-05",
+    "text": "[A] إدارة الاتفاقية ومواعيد سريانها بيد الإدارة؛ المدرس يؤكد الاطلاع والموافقة قبل نفاذ الإصدار الجديد. لا تغيير للأجر من المدرس ولا تطبيق رجعي على السجلات السابقة.",
+    "path": "finance · teacher_earning_entries  · teacher_accept_agreement، finance_prepare_settlement · AT 23 24 25  · OD-07, OD-03, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-06",
+    "text": "[D] حفظ نسخة اتفاقية وأجر محدد ومصدر الاستحقاق. كان تثبيت الأجر عند الجدولة اقتراحًا، ويحتاج حسمًا في حالة تبديل المدرس أو إعادة الجدولة بعد تغير الأجر. عند غياب اتفاقية سارية أو موافقة المدرس عليها، ترفع حالة مراجعة ولا ينشأ مبلغ افتراضي. القيد فريد للحصة والالتزام المالي.",
+    "path": "confirm_execution، presence-execution.sql، finance_prepare_settlement · AT 23 24 25  · OD-07, OD-03, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-07",
+    "text": "[A] الإدارة تحدد دورية التسوية لكل مدرس. الإدارة فقط تنشئ وتغلق التسوية وتنفذ الصرف. لا طلبات سحب؛ الصرف الجزئي مؤجل وغير مدعوم حاليًا بحسب قرار سابق.",
+    "path": "finance_prepare_settlement وfinance_set_cycle مع production-pay.sql وsettlement-concurrency.mjs  · OD-07, OD-03, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-08",
+    "text": "[D] التسوية تحتوي قيودًا مؤهلة ومحجوزة بشكل ذري، مع فترة وبنود وإجمالي ثابت. إغلاقها لا يعني الصرف؛ لا تسجل paid إلا بأثر تحويل مؤكد/إثبات راجعه المخول. نتيجة الصرف المجهولة تبقى قيد المصالحة، ولا يعاد دفعها تلقائيًا.",
+    "path": "finance.freeze_instruction وfinance.check_settlement مع settlement-concurrency.mjs  · OD-07, OD-03, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-09",
+    "text": "[D] لا تعديل أو حذف مباشر للفترة أو القيد المغلق؛ خطأ يعالج بقيد تصحيح/عكس في فترة مفتوحة ومراجع أصلية وسبب واعتماد. لا إعادة منح أو خصم عند غياب طالب أو استرداد اشتراك بلا سياسة؛ الأجر الثابت للحصة ليس نسبة تحصيل. لا أجر تنفيذ لحصة ملغاة؛ التعويض عن إلغاء يحتاج سياسة منفصلة.",
+    "path": "finance · teacher_earning_entries، finance_prepare_settlement · AT 23 24 25  · OD-07, OD-03, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-10",
+    "text": "[A] المدرس يقرأ حسابه واتفاقياته فقط، ويقدم استفسارًا ماليًا مرتبطًا بالحصة أو المستحق أو التسوية.",
+    "path": "confirm_execution، presence-execution.sql، finance_prepare_settlement · AT 23 24 25  · OD-07, OD-03, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-11",
+    "text": "[D] المبالغ الدقيقة بوحدات نقدية صغرى أو decimal ثابت؛ عمليات اعتماد وصرف ومعرفات فريدة وتدقيق، ومنع صرف المصدر نفسه مرتين. كشف الحساب من دفتر القيود لا مجموع محسوب في الواجهة. التعديلات لا تصفر أموال المستحق عند إيقاف الحساب.",
+    "path": "finance · teacher_earning_entries، finance_prepare_settlement · AT 23 24 25  · OD-07, OD-03, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-09-12",
+    "text": "[P] توقيت تثبيت الأجر عند إعادة الجدولة والاستبدال، سياسات التعويض المالي، كيفية تسوية رصيد سالب/استرداد، الضوابط الإدارية للصرف الكامل والموافقة الثانية، وسائل الصرف الفعلية والضرائب/الرسوم. لا قرار تلقائي في هذه المسائل.",
+    "path": "finance · teacher_earning_entries، finance_prepare_settlement · AT 23 24 25  · OD-07 معتمد. إثبات الصرف حسب الاتفاقية والرسوم يحتاج مصالحة · OD-07, OD-03, OD-04",
+    "coverage": "PARTIAL",
+    "decisions": "OD-07، OD-03، OD-04",
+    "contract": "remedial-closure.sql"
+  },
+  {
+    "id": "TD-10-01",
+    "text": "[A] المدرس والطالب يمكن لكل منهما بدء محادثة فردية عند علاقة تعليمية نشطة. المدرس وولي الأمر محادثة مباشرة مرتبطة بالطالب المحدد، مشروطة برابط ولي نشط وعلاقة المدرس التعليمية.",
+    "path": "messaging · MessageWorkspace · AT 26 27 28  · OD-08",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql"
+  },
+  {
+    "id": "TD-10-02",
+    "text": "[A] إنشاء محادثة المجموعة تلقائيًا عند إنشاء المجموعة، والتقوية عند اعتماد الفصل. الطلاب والمدرس المخول أعضاء، وكل الأعضاء يرسلون مع إمكانية تقييد الإرسال داخل المجموعة/الفصل من المدرس. ولي الأمر لا ينضم لقناة الطلاب.",
+    "path": "messaging · MessageWorkspace  · provision_class_chat · AT 26 27 28  · OD-08",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql"
+  },
+  {
+    "id": "TD-10-03",
+    "text": "[A] عند انتهاء الاشتراك أو المجموعة يعرض السجل المصرح به للقراءة فقط، ولا إرسال أو مشاهدة رسائل جديدة بعد انتهاء الحق. العضو الجديد يرى الرسائل من تاريخ انضمامه فقط، لا الرسائل السابقة.",
+    "path": "portal-files.sql، thread_files · AT 26 27 28  · OD-08",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql"
+  },
+  {
+    "id": "TD-10-04",
+    "text": "[A] لا حذف ولا تعديل للرسالة بعد الإرسال من المرسل/المستلم. المرفقات صور وملفات تعليمية ورسائل صوتية ضمن قيود الإدارة. لا مشاركة أرقام هواتف أو روابط تواصل غير مصرح بها؛ رصد ومنع ومراجعة الحالات.",
+    "path": "portal-files.sql، thread_files · AT 26 27 28  · OD-08",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql"
+  },
+  {
+    "id": "TD-10-05",
+    "text": "[A] رقابة إدارية بصلاحية مستقلة مخصصة وتسجيل كل مراجعة. لا فتح تلقائي لمحادثات خاصة لكل موظفي الإدارة، ولا عقوبة آلية من البلاغ وحده.",
+    "path": "messaging · MessageWorkspace · AT 26 27 28  · OD-08",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql"
+  },
+  {
+    "id": "TD-10-06",
+    "text": "[D] حفظ فترات العضوية [joined, left) على مستوى الرسائل؛ عند العودة فترة جديدة ولا اطلاع على الرسائل بين الفترتين. تطبيق قواعد الأرشيف أيضًا على انتهاء العلاقة الفردية إذا سمحت السياسة؛ تعليق حساب أو خطر سلامة قد يتطلب إيقاف وصول أشد وفق قرار مخول.",
+    "path": "portal-files.sql، thread_files · AT 26 27 28  · OD-08",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql"
+  },
+  {
+    "id": "TD-10-07",
+    "text": "[D] عضوية مشتقة من اشتراك وتكليف فعلي ولا self-enrollment. عند تغيير المدرس أو انتهاء علاقة ولي أو انتقال الطالب تُزال صلاحية الرسائل الجديدة في المعاملة/المسار الموثوق؛ لا اشتراك Realtime أو ملفات تتجاوز نافذة العضوية. محادثة فردية فريدة حسب الطرفين والسياق المصرح؛ لا دليل مستخدمين شامل.",
+    "path": "messaging · MessageWorkspace · AT 26 27 28  · OD-08",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql"
+  },
+  {
+    "id": "TD-10-08",
+    "text": "[D] منع تكرار الإرسال ضمن العميل/المحادثة بمرجع طلب فريد؛ التحديث اللحظي والقراءة والبحث والترقيم في نفس نطاق التفويض. مؤشر فشل وإعادة محاولة دون تكرار، وقراءة بعد إعادة الاتصال. عداد غير المقروء داخل قائمة المحادثات مسموح؛ الجرس موحد.",
+    "path": "messaging · MessageWorkspace · AT 26 27 28  · OD-08",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql"
+  },
+  {
+    "id": "TD-10-09",
+    "text": "[D] حفظ الملفات الخاصة والتحقق من النوع والحجم والصلاحيات ومعالجة المحتوى المخالف؛ تنزيل محدود ومصرح، مع مراعاة انتهاء العضوية. يقترح إخفاء المخالف عن العرض بإجراء رقابي موثق دون إتلاف الدليل أو تغيير نص الرسالة الأصلي. لا افتراض أن الأتمتة تلتقط كل محتوى أو رابط.",
+    "path": "portal-files.sql، thread_files · AT 26 27 28  · OD-08",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql"
+  },
+  {
+    "id": "TD-10-10",
+    "text": "[P] مدد الاحتفاظ، تعويض الخصوصية عند انتهاء الرابط الفردي/ولي الأمر أو طلب محو قانوني، حدود المرفقات الصوتية/الملفات، وآلية الرقابة الوقائية ومراجعة النتائج الخاطئة والاستثناءات للروابط التعليمية المسموحة. لا إطلاق للرقابة غير المختبرة على قاصرين دون سياسة مناسبة.",
+    "path": "messaging · MessageWorkspace · AT 26 27 28  · OD-08 معتمد. parent_review يطلب مراجعة فقط. عزل التخزين والحجب الكامل غير مثبتين · OD-08",
+    "coverage": "PARTIAL",
+    "decisions": "OD-08",
+    "contract": "message-hold.sql"
+  },
+  {
+    "id": "TD-11-01",
+    "text": "[A] تصنيف تلقائي وتوجيه حسب نوع الطلب للقسم المختص، وإعادة الإسناد من الإدارة المخولة. النظام يقترح الأولوية والموظف المخول يراجعها.",
+    "path": "messaging · messaging_open_ticket، run_service_deadlines وrespond_resolution · AT 29 30  · OD-09",
+    "coverage": "PARTIAL",
+    "decisions": "OD-09",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-11-02",
+    "text": "[A] الإدارة تحدد مهلة الرد والتصعيد لكل نوع، والتصعيد تلقائي عند تجاوز السياسة. إغلاق التذكرة لا يُغَيّر السجل التعليمي أو المالي ولا يعتمد طلبًا.",
+    "path": "messaging · messaging_open_ticket، run_service_deadlines وrespond_resolution · AT 29 30  · OD-09",
+    "coverage": "PARTIAL",
+    "decisions": "OD-09",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-11-03",
+    "text": "[A] الموظف يسجل الحل والمدرس يؤكد الإغلاق، وإلا تغلق بعد مهلة تحددها الإدارة. إعادة الفتح مسموحة خلال مدة تحددها الإدارة؛ نفس الرقم والسجل [D]. تقييم الدعم اختيارى مع تعليق.",
+    "path": "messaging · messaging_open_ticket، run_service_deadlines وrespond_resolution · AT 29 30  · OD-09",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-09",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-11-04",
+    "text": "[A] محرك موافقات موحد؛ الطلبات المنشأة من الشاشات المختلفة تظهر في مركز المتابعة دون تكرار كيان أو إجراء. الموافقة لا تساوي التنفيذ، وتظهر حالة تعذر تنفيذ إذا فشل تحديث المورد.",
+    "path": "messaging · messaging_open_ticket، run_service_deadlines وrespond_resolution · AT 29 30  · OD-09",
+    "coverage": "PARTIAL",
+    "decisions": "OD-09",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-11-05",
+    "text": "[A] الشكاوى خاصة بالرقابة والإدارة المخولة، ولا تسند للمشكو في حقه. تُحفظ الملاحظات الداخلية بعيدًا عن مقدم الطلب ومن لا يملك الصلاحية.",
+    "path": "messaging · messaging_open_ticket، run_service_deadlines وrespond_resolution · AT 29 30  · OD-09",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-09",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-11-06",
+    "text": "[D] Customer Service تستقبل وتصنف وتتابع وتوجه؛ Support يعالج الفني؛ Manager يدير النطاق المفوض؛ مسؤول أكاديمي/جدولة/مالي حسب صلاحية محددة. لا تمنح التذكرة أو الإسناد صلاحية تغيير درجات أو أسعار أو دور أو دفع.",
+    "path": "messaging · messaging_open_ticket، run_service_deadlines وrespond_resolution · AT 29 30  · OD-09",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-09",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-11-07",
+    "text": "[D] تذكرة ترتبط بمقدمها وبمرجع مورد مسموح؛ رقم فريد وردود ومرفقات خاصة وملاحظات داخلية وأحداث تعيين وتصعيد. لا نقل صلاحية المورد من إدخال UUID. كل إشعار يفتح الطلب المصرح من الجرس الواحد، دون تسريب الملاحظات الداخلية.",
+    "path": "messaging · messaging_open_ticket، run_service_deadlines وrespond_resolution · AT 29 30  · OD-09",
+    "coverage": "PARTIAL",
+    "decisions": "OD-09",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-11-08",
+    "text": "[D] سياسة مؤرخة لساعات العمل، المهلة الأولى، زمن المعالجة والإغلاق وإعادة الفتح، وتوقف العداد إن اعتمد عند انتظار استجابة. أولويات مقترحة: حرجة/عاجلة/مرتفعة/عادية/منخفضة. لا قيم SLA مفروضة أو عقوبة آلية.",
+    "path": "messaging · messaging_open_ticket، run_service_deadlines وrespond_resolution · AT 29 30  · OD-09 معتمد. لا مهلة افتراضية من أمثلة النقاش. تقويم العمل يحتاج تنفيذًا · OD-09",
+    "coverage": "PARTIAL",
+    "decisions": "OD-09",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-11-09",
+    "text": "[P] القيم الدقيقة للمهل، تقويم ساعات الدعم، هيكل الطوابير والتفويض escalation chain، ونطاق ظهور نتيجة الشكوى لمقدمها مع حماية معلومات الآخرين.",
+    "path": "messaging · messaging_open_ticket، run_service_deadlines وrespond_resolution · AT 29 30  · OD-09 معتمد. run_service_deadlines يستبعد الشكاوى. التصعيد متعدد المستويات غير مكتمل · OD-09",
+    "coverage": "PARTIAL",
+    "decisions": "OD-09",
+    "contract": "service-calendar.sql"
+  },
+  {
+    "id": "TD-12-01",
+    "text": "[A] الصورة الشخصية تعديل مباشر مع التحقق من الملف وإمكانية الرقابة. الاسم التعليمي والنبذة والخبرات تحتاج مراجعة الإدارة، وتبقى النسخة السابقة ظاهرة حتى الاعتماد.",
+    "path": "ProfileChangeForm وreview_teacher_profile يغطيان السيرة والمؤهل. لا مسار مباشر مثبت للصورة والاسم التعليمي  · OD-10, OD-07",
+    "coverage": "PARTIAL",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-02",
+    "text": "[A] تخصص جديد بطلب من المدرس ومراجعة المؤهلات واعتماد الإدارة. لا يصبح خيارًا في تأليف المقررات أو التقوية قبل الاعتماد. لا تغيير لدور المستخدم من حسابه.",
+    "path": "TeacherReviews وreview_specialization مع additional-specializations.sql. مراجعة ملفات مؤهل خاصة  · OD-10, OD-07",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-03",
+    "text": "[A] الإدارة تصدر الاتفاقية والمدرس يؤكد الاطلاع والموافقة قبل سريانها؛ يظل التاريخ محفوظًا. تظهر اتفاقياته الخاصة فقط، ولا يمكنه تعديل الأجر.",
+    "path": "teachers · teacher_hours / submit_teacher_profile  · teacher_accept_agreement، teacher_obligations · AT 31 32  · OD-10, OD-07",
+    "coverage": "PARTIAL",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-04",
+    "text": "[A] تغيير وسيلة استلام المستحقات يتطلب إعادة التحقق من هوية المدرس وموافقة الإدارة. الوسيلة المعتمدة القديمة لا تستبدل قبل القرار؛ البيانات الجديدة لا تستخدم باعتبارها صالحة للصرف قبل الاعتماد.",
+    "path": "processReview وverify_destination وreview_destination وfreeze_instruction مع settlement-concurrency.mjs وteacher-closure.test.mjs  · OD-10, OD-07",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-05",
+    "text": "[A] المدرس يحدد أوقات توفره والإدارة تراعيها عند الجدولة. تعديل التوفر لا يلغي الحصص المجدولة أو يعدلها بذاته.",
+    "path": "teachers · teacher_hours / submit_teacher_profile، teacher_obligations · AT 31 32  · OD-10, OD-07",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-06",
+    "text": "[A] المصادقة الثنائية اختيارية مع قدرة الإدارة على جعلها إلزامية للمدرسين. تطبيق متسق مع Auth الحقيقي، لا مجرد خيار UI؛ عند الإلزام يحدد مسار إعداد واستعادة آمن.",
+    "path": "Authenticator وproxy وpublic.require_assurance مع teacher-assurance.sql. لا اختبار Auth حي أو استرداد جهاز فعلي  · OD-10, OD-07",
+    "coverage": "BLOCKED_CONFIGURATION",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-07",
+    "text": "[A] إنهاء التعاون بطلب من المدرس إلى الإدارة مع مراجعة التزاماته ومستحقاته. لا تعطيل ذاتي يفقد سجل الطلاب أو يدمر المستحقات.",
+    "path": "teachers · teacher_hours / submit_teacher_profile، teacher_obligations · AT 31 32  · OD-10, OD-07",
+    "coverage": "PARTIAL",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-08",
+    "text": "[D] بيانات الملف العام: الاسم التعليمي المعتمد، الصورة، النبذة والخبرات والتخصصات المعتمدة والمقررات المنشورة. البريد والهاتف والهوية والمستندات ووسائل الصرف خاصة. الاسم الرسمي والهوية وتحديثهما بمراجعة مخولة؛ التواصل وتغيير كلمة المرور والبريد وفق إعادة تحقق وتأكيد القناة.",
+    "path": "teachers · teacher_hours / submit_teacher_profile، teacher_obligations · AT 31 32  · OD-10, OD-07",
+    "coverage": "PARTIAL",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-09",
+    "text": "[D] المستندات ترفع في Storage خاص؛ حالة لم يرفع/مراجعة/معتمد/مرفوض بسبب/يحتاج تحديث أو منتهي عند وجود تاريخ. المؤهل والشهادة والخبرة حسب متطلبات الإدارة؛ لا كشف الوثائق للطلاب ولا حذف تاريخ القرار.",
+    "path": "qualification_files، portal-files.sql، teacher_obligations · AT 31 32  · OD-10, OD-07",
+    "coverage": "PARTIAL",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-10",
+    "text": "[D] وسائل الصرف التي قد تعتمدها الإدارة (تحويل بنكي، محفظة، InstaPay، نقد موثق) لا تفترض تكاملًا. تعرض مقتطفات مقنّعة وتراجع المخاطر والصرف المعلق عند التغيير. البيانات الحساسة لا تظهر في سجل عام أو إشعار.",
+    "path": "TransferInstruction وread_instruction وdestination_history مع settlement-concurrency.mjs. لا تحويل إلكتروني تلقائي  · OD-07 وOD-10 معتمدان. لا نقدي جديد. تبقى السجلات القديمة · OD-10, OD-07",
+    "coverage": "IMPLEMENTED_NOT_FULLY_VERIFIED",
+    "decisions": "OD-07، OD-10",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-11",
+    "text": "[D] حالة الطلب والحساب والتكليف والعضوية مستقلة. حالات الحساب: مقدم بلا دور مدرس/نشط/موقوف/انتهاء تعاون، والرفض حالة طلب. بعد الإيقاف تمنع العمليات الجديدة ويحتفظ بالسجل، وتراجع الحصص والطلاب والتصحيح والمحتوى والمحادثات والتسويات. وصول الحساب الموقوف نفسه لكشفه يخضع لسياسة آمنة لا استثناء صلاحيات مفتوح.",
+    "path": "teachers · teacher_hours / submit_teacher_profile، teacher_obligations · AT 31 32  · OD-10 معتمد. إنهاء التعليم مع كشف مالي محدود يحتاج عزلًا مثبتًا · OD-10, OD-07",
+    "coverage": "PARTIAL",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-12",
+    "text": "[D] تفضيلات الحساب والإشعارات الاختيارية لا تحذف الأحداث الإلزامية. تنزيل الجلسات/إلغاؤها وتغيير البريد والهاتف وفق إمكانات Auth الفعلية. تسجيل الخروج من صفحة حسابي فقط.",
+    "path": "teachers · teacher_hours / submit_teacher_profile، teacher_obligations · AT 31 32  · OD-10, OD-07",
+    "coverage": "PARTIAL",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "TD-12-13",
+    "text": "[P] سياسة مراجعة الصورة بعد نشرها، آلية تأكيد الهاتف، المستندات الإلزامية وفترات الاحتفاظ، وسائل الاستلام الفعلية، اتفاقية غير مقبولة عند موعد النفاذ، استرداد 2FA/أجهزة الجلسات، وسياسة الوصول الآمن بعد انتهاء التعاون.",
+    "path": "teachers · teacher_hours / submit_teacher_profile، teacher_obligations · AT 31 32  · OD-10 معتمد. الاسترداد الاستثنائي يحتاج تكامل الهوية وإلغاء الجلسات · OD-10, OD-07",
+    "coverage": "PARTIAL",
+    "decisions": "OD-10، OD-07",
+    "contract": "راجع سجل القاعدة"
+  },
+  {
+    "id": "SD-G-01",
+    "text": "SD-G-01 [A] واجهة RTL عربية، نظام تصميم موحد مع لوحة المدرس، قائمة جانبية RTL على الكمبيوتر ودرج جانبي على الموبايل بدل شريط تنقل علوي مزدحم. لغة المسار التعليمية ليست لغة الواجهة.",
+    "route": "shared",
+    "file": "src/features/auth/student-sections.ts",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "partial_isolated",
+    "evidence": "tests/unit/student-v2.test.mjs",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-G-02",
+    "text": "SD-G-02 [A] جرس واحد بجوار اسم المستخدم أعلى اليسار؛ العداد من المصدر الموحد. لا صفحة/رابط إشعارات مكرر، لا أيقونات سوشيال ولا تسجيل خروج في الهيدر؛ الخروج من حسابي. عداد المحادثات غير المقروءة مسموح كنشاط محادثات، لا مركز إشعارات ثانٍ.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-G-03",
+    "text": "SD-G-03 [D] استخدام المكونات المشتركة: PortalShell، PageHeader، MetricCard، FilterBar، ResponsiveTable/CardList، Tabs، StatusBadge، Empty/Error/Loading/RestrictedState، Pagination، فرم/حوار تأكيد، تفاصيل Drawer/Page. أسماء المكونات استرشادية. إعادة استخدام المكونات الموجودة قبل الإضافة. حالات تحميل/فشل/لا بيانات/غير مصرح مختلفة، دون أعداد مصطنعة أو نجاح من URL.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/study-list.tsx"
+  },
+  {
+    "id": "SD-G-04",
+    "text": "SD-G-04 [D] الخادم مصدر الأهلية والزمن والسعر والحالة. استخدام RLS وأحكام RBAC/العلاقات في كل قراءة وكتابة وRPC وتصدير وStorage وRealtime وتحقق حالة الحساب الحالية؛ لا تفويض من cookie/query/metadata قابلة للتعديل؛ المنع الافتراضي؛ وصول الطالب إلى بياناته فقط.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-G-05",
+    "text": "SD-G-05 [D] حفظ أزمنة مطلقة وتنسيق Africa/Cairo، حدود الترم واليوم بتوقيت القاهرة. كل حدث له معرف/فاعل/مرجع/زمن/نسخة سياسة عند الحاجة. منع تكرار العمليات وتضارب التزامن ومعالجة الأخطاء؛ لا كشف أسرار أو بيانات شخصية في السجلات.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/sessions/session-time.ts"
+  },
+  {
+    "id": "SD-G-06",
+    "text": "SD-G-06 [D] مقاسات 375 و768 و1024 و1440 (و1920 عند الحاجة)، لا تجاوز أفقي على الصفحة، الأزرار وعناصر التركيز قابلة للوصول، النماذج المرسلة تعطي حالة فعلية، رسائل عربية واضحة، دعم لوحة المفاتيح وتقليل الحركة، قائمة طويلة مقسمة/بحث خادمي. لا نصوص زخرفية أو بيانات وهمية في نسخة الإنتاج.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-G-07",
+    "text": "SD-G-07 [A/D] مصادر موحدة للاشتراكات والمقررات والحضور والتقييم والمالية والمحادثات والتقارير والموافقات؛ لا نسخة أخرى من المنطق خاصة بلوحة الطالب.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/enrollments/student-study.ts"
+  },
+  {
+    "id": "SD-G-08",
+    "text": "SD-G-08 [D] حماية البيانات التاريخية وفق الفترة والحق الفعلي وقت الحدث؛ لا إعادة صلاحيات قديمة لمجرد تجديد اشتراك أو تغيير مجموعة. القراءة التاريخية تختلف عن الأهلية للعمل الجديد.",
+    "route": "shared",
+    "file": "src/shared/components/layout/live-portal-navigation.tsx",
+    "dependency": "account_roles",
+    "acceptance": [
+      "SA-01",
+      "SA-42",
+      "SA-43",
+      "SA-44"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/connected-operations.sql"
+  },
+  {
+    "id": "SD-01-01",
+    "text": "SD-01-01 [A/D] المؤشرات تُحسب من الخدمات المؤهلة الفعلية، مع تمييز النشط من التاريخي؛ لا تضاعف مقررًا بسبب عضوية مكررة أو نقل المجموعة.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-01-02",
+    "text": "SD-01-02 [D] حصص اليوم تشمل الحصص العادية والتقوية المؤهلة؛ تعكس الملغاة بالإلغاء لا بوصفها قادمة. إدراج اختبار أو واجب ضمن المطلوب حسب الموعد والأهلية وعدم الاكتمال؛ لا تكرار من أكثر من مسار.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/pages/overview.tsx"
+  },
+  {
+    "id": "SD-01-03",
+    "text": "SD-01-03 [A/D] الحصة القادمة تعرض الوقت والمدرس والمادة والإجراء الفعلي؛ «انضم الآن» حسب أهلية الشاشة 05، لا رابط مضيف أو تسجيل قبل الإتاحة.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/pages/overview.tsx"
+  },
+  {
+    "id": "SD-01-04",
+    "text": "SD-01-04 [D] الحضور من المحرك الرسمي مع إظهار عدم اكتمال البيانات؛ صفر حقيقي مختلف عن عدم التوافر.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "student_attendance_totals",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "complete",
+    "implementationEvidence": "src/dashboards/student/pages/overview.tsx"
+  },
+  {
+    "id": "SD-01-05",
+    "text": "SD-01-05 [D] حالات طالب جديد بلا اشتراك؛ حجز ينتظر الدفع؛ دفع قيد المراجعة؛ انتظار التخصيص؛ نشاط؛ لا حصص اليوم؛ معاملات انتهت. CTA إلى السجل الصحيح، لا تفعيل من واجهة الرئيسية.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-01-06",
+    "text": "SD-01-06 [A/D] المقررات جميعها ضمن النطاق، مع تمييز الحالة ورابط «استكمل» للدرس المؤهل. الوصول التاريخي وفق شاشة 02.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-01-07",
+    "text": "SD-01-07 [D] لا إجراءات اعتماد إداري أو تحرير بيانات أو تقارير مقارنة زملاء. للطالب فقط معرفات موارده.",
+    "route": "/student",
+    "file": "src/dashboards/student/pages/overview.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-02",
+      "SA-03"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "complete",
+    "implementationEvidence": "src/dashboards/student/pages/overview.tsx"
+  },
+  {
+    "id": "SD-02-01",
+    "text": "SD-02-01 [A] اشتراك المجموعة يشمل المقرر والخدمات المحددة، لا شراء مستقل للمقرر. دعم نص وفيديو وملفات وأنشطة وتقييمات، واجتماعات Zoom/Google Meet/Teams بوصفها نشاطًا مرتبطًا بحصة فعلية.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-02-02",
+    "text": "SD-02-02 [A/D] لا دروس مجانية. المعلم يحدد طريقة الإتاحة لكل مقرر (كل المحتوى أو تدريجي حسب الإعداد المعتمد)؛ الطالب لا يفتح مقفلًا أو مسودة عبر معرف أو رابط.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/pages/study.tsx"
+  },
+  {
+    "id": "SD-02-03",
+    "text": "SD-02-03 [A/D] مراجعة الإدارة للمقرر كاملًا وكل إصدار تحديث. المشترك المؤهل ينتقل للإصدار المعتمد مع حفظ الإنجاز المطابق عبر هوية الدرس المنطقية وخريطة النسخ؛ الدرس الجديد أو المتغير جوهريًا يعالج وفق متطلبات اعتماده، لا إسقاط تاريخ أو منح إكمال عشوائي.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/course-editions.sql"
+  },
+  {
+    "id": "SD-02-04",
+    "text": "SD-02-04 [A/D] قواعد الإكمال المختلط حسب النوع: فيديو وفق حد مشاهدة معتمد، نص/ملف وفق الإقرار أو شرط الدرس المعتمد، نشاط حسب متطلبه المنشور، مباشر وفق سجل التنفيذ/الحضور المنطبق إذا كان إكماله مطلوبًا؛ الضغط فقط ليس إثبات حضور. الحدود ليست رقمًا ثابتًا من مثال واجهة.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/student-playback.sql"
+  },
+  {
+    "id": "SD-02-05",
+    "text": "SD-02-05 [D] progress = عدد الدروس المطلوبة المكتملة في النسخة الحالية ÷ جميع الدروس المطلوبة في تلك النسخة. الدرس المقفل المطلوب ضمن المقام. صفر دروس مطلوبة = غير متاح. فرق التقدم والدرجة والحضور. حفظ لحظة الاستكمال ونسخة المحتوى.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-02-06",
+    "text": "SD-02-06 [A/D] المعاينة داخل المنصة، مسارات خاصة ورخصة وصول قصيرة أو وسيط آمن؛ لا زر تنزيل للدرس. لا وعد بمنع نسخ الشاشة تمامًا؛ لا روابط Storage عامة أو كشف مسودات. حق تصدير تقارير الطالب مستقل.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-02-07",
+    "text": "SD-02-07 [D] صلاحية المؤلف للمحتوى لا تمنحه قراءة طلاب كل المجموعات؛ الطالب يرى فقط المقرر المعتمد المضمن في حقه الفعلي.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/private-lesson.sql"
+  },
+  {
+    "id": "SD-02-08",
+    "text": "SD-02-08 [A/D] السابقة تعرض تاريخ الاشتراك والإنجاز والنتائج المصرح بها. إتاحة المحتوى والتسجيلات بعد الانتهاء تعتمد على حق محفوظ وسياسة الوصول، لا مجرد ظهور البطاقة.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-02-09",
+    "text": "SD-02-09 [D] حالة الدرس: مقفل/متاح/بدأ/مكتمل؛ حالة الإصدار: معتمد ساري/مستبدل تاريخيًا؛ غير المعتمد لا يظهر. حفظ الاستئناف دون مضاعفة سجلات الإنجاز؛ التحقق من الأحداث المرسلة من العميل.",
+    "route": "/student/courses",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "can_read_course_lessons",
+    "acceptance": [
+      "SA-03",
+      "SA-04",
+      "SA-05",
+      "SA-06"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-03-01",
+    "text": "SD-03-01 [A] التوزيع بعد تأكيد الدفع والأهلية والاعتماد، إلى مجموعة مطابقة بها أماكن، أو إنشاء واحدة تلقائيًا بعد توفر الشروط. اختيار الطالب للموعد فقط وتخصيص المدرس بيد الإدارة/التكليف المعتمد؛ شاشة 11.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-03-02",
+    "text": "SD-03-02 [A/D] سعة افتراضية 10 وقابلية تحديد الافتراضية والخاصة لكل مجموعة إداريًا. يتزامن التخصيص مع الحجز المؤقت للمقعد ولا يتجاوز السعة مع الطلبات المتوازية.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-03-03",
+    "text": "SD-03-03 [A] المجموعة تبدأ من أول طالب بعد تجهيز الجدول. دعم الحصص المتكررة والفردية في الجدولة الإدارية/المخولة. إضافة طالب متأخر مسموحة مع حفظ تاريخ الانضمام.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/paid-booking-review.sql"
+  },
+  {
+    "id": "SD-03-04",
+    "text": "SD-03-04 [D] الطالب لا ينشئ أو يحرر أو يلغي مجموعة ولا يغير المدرس ولا يضيف عضوًا. مؤلف المقرر قد يختلف عن مدرس المجموعة. القراءات والكتابات تحدد بالتكليف/العضوية.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "partial_isolated",
+    "evidence": "tests/database/student-groups-v2.sql",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-03-05",
+    "text": "SD-03-05 [A/D] عند النقل تحقق التكافؤ، الصف والمسار والمادة والترم والمواعيد والسعة والحق والسعر. انتقال ذري: بدء عضوية جديدة وإنهاء القديمة، حفظ سجل الحضور والتقييم والتواصل، عدم مضاعفة الاشتراك أو التحصيل. الخدمة المختلفة لها مراجعة عرض/التزام مستقل قبل التنفيذ.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "نقل ثم استرداد مع حفظ المادة الأخرى",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-03-06",
+    "text": "SD-03-06 [A/D] لا يسجل غياب قبل الانضمام؛ لا يعاد فتح اختبار منتهي، ولا تقرأ الرسائل قبل العضوية أو في الانقطاع. السابقة تعرض السجل المصرح فقط.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/attendance-totals.sql"
+  },
+  {
+    "id": "SD-03-07",
+    "text": "SD-03-07 [A] محادثة جماعية تنشأ مرة واحدة تلقائيًا لكل مجموعة. حقوق القراءة والإرسال من فترات العضوية.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/messaging/message-workspace.tsx"
+  },
+  {
+    "id": "SD-03-08",
+    "text": "SD-03-08 [D] طلب نقل: مقدم/قيد المراجعة/يحتاج معلومات/معتمد/مرفوض/مسحوب/منفذ أو فشل التنفيذ. الموافقة وحدها ليست تنفيذ النقل. لا تغير المجموعة تلقائيًا من تعديل URL.",
+    "route": "/student/groups",
+    "file": "src/features/enrollments/student-study.ts",
+    "dependency": "student_my_groups_v2",
+    "acceptance": [
+      "SA-07",
+      "SA-08",
+      "SA-09"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "نقل ثم استرداد مع حفظ المادة الأخرى",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-04-01",
+    "text": "SD-04-01 [A] المدرس المؤهل ينشئ مقترح الفصل داخل المرحلة والصف والمادة المعتمدة له فقط، وتراجعه الإدارة قبل الإتاحة. فردي أو جماعي بسعة تحددها الإدارة. الطالب يطلب مباشرة أو يستجيب لترشيح مدرس، والاعتماد الإداري مطلوب.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-04-02",
+    "text": "SD-04-02 [A] خدمة مستقلة عن المقرر والمجموعة. يحدد السعر إداريًا لكل حصة فقط. حجز ودفع حصة واحدة أو عدة حصص محددة مقدمًا؛ لا منح حق بالحصة الثالثة لمجرد دفع اثنتين. حفظ حق كل حصة وربطه بالطلب.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-04-03",
+    "text": "SD-04-03 [D] السعة والحق والتخصيص لكل نطاق/حصة محجوزة؛ عدم مضاعفة الحجز أو تجاوز المقعد؛ طلب جديد لغير المحجوز مع نفس ضوابط التحصيل. لا اشتراط اشتراك مقرر آخر لمجرد التقوية.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-04-04",
+    "text": "SD-04-04 [A] قبلي وبعدي إلزاميان لقياس التحسن. أسئلة مختلفة متكافئة، نفس المهارات والسلم والأوزان القابلة للمقارنة. غياب القبلي لا يمنع حضورًا مؤهلًا؛ الحالة ناقصة وتذكير للطالب وتنبيه للمخول.",
+    "route": "/student/remedial-classes",
+    "file": "src/features/remedial-classes/evaluations.tsx",
+    "dependency": "remedial_evaluations, remedial_skill_report, prepare_mapped_pair",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-04-05",
+    "text": "SD-04-05 [A/D] فرق التحسن بالنقاط المئوية = البعدي − القبلي للنتائج المعتمدة القابلة للمقارنة إجمالًا ولكل مهارة؛ إن نقص أحدهما «غير مكتمل». لا نتيجة مخمنة أو استبدال الامتحان السابق بتاريخ جديد.",
+    "route": "/student/remedial-classes",
+    "file": "src/features/remedial-classes/evaluations.tsx",
+    "dependency": "remedial_evaluations, remedial_skill_report, prepare_mapped_pair",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "complete",
+    "implementationEvidence": "tests/database/assessment-commissions.sql"
+  },
+  {
+    "id": "SD-04-06",
+    "text": "SD-04-06 [A] الإغلاق التشغيلي للحصص منفصل عن الإغلاق الأكاديمي ونتائج القياس. الإلغاء/الاسترداد حسب سياسة الإدارة للحالة والمهلة؛ لا فقد حقوق مؤكدة دون إجراء.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-04-07",
+    "text": "SD-04-07 [A/D] اقتراح النظام للتقوية يراجعه المدرس قبل إرساله للإدارة. توصية لا تعني شراء أو نفاذ؛ حفظ/رفض/بدء حجز يحفظ القرار والتاريخ. لا تكرار الترشيح كمطالبة مالية أو في الرئيسية.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "ترشيح وحفظ ورفض دون تحصيل",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-04-08",
+    "text": "SD-04-08 [A/D] محادثة تلقائية ضمن عضويات التقوية المؤهلة، تقييد التاريخ والإرسال بعد الانتهاء. لا ولي أمر كعضو تلقائي.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/messaging/message-workspace.tsx"
+  },
+  {
+    "id": "SD-04-09",
+    "text": "SD-04-09 [D] حالات الفصل: مقترح/مراجعة/معتمد/نشط/موقوف/منتهٍ/ملغى؛ حالة العضوية والحجز والدفع والقياس مستقلة. النتائج منشورة فقط.",
+    "route": "/student/remedial-classes",
+    "file": "src/dashboards/student/pages/remedial-classes.tsx",
+    "dependency": "remedial_booking_options",
+    "acceptance": [
+      "SA-10",
+      "SA-11"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/pages/remedial-classes.tsx"
+  },
+  {
+    "id": "SD-05-01",
+    "text": "SD-05-01 [A] الاجتماعات عبر Zoom وMeet وTeams بالتكامل المهيأ؛ إنشاء رابط تلقائي. الإدارة أو المدرس المخول يجهز الموعد ضمن الصلاحيات. لا رابط وهمي إن لم يجهز المزود.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "external"
+  },
+  {
+    "id": "SD-05-02",
+    "text": "SD-05-02 [A/D] المدرس يدخل قبل 15 دقيقة؛ الطالب المؤهل من وقت بداية الحصة وحتى نهاية نافذة الاجتماع الفعلية المعتمدة، شاملاً الدخول المتأخر وإعادة الاتصال. التحقق بالخادم من الحصة والتكليف/الحجز والحساب والزمن؛ لا كشف رابط مضيف أو token.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-05-03",
+    "text": "SD-05-03 [A/D] تمديد ضمن حد إداري ودون تعارض، أكبر بموافقة. تغيير مزود لكل حالة بموافقة الإدارة، مع الحفاظ على هوية الحصة التعليمية. لا تمديد ضمني لمقام حضور الطالب.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/integrations/meetings/provider-reviews.tsx",
+    "gap": "لم يثبت تنفيذ التمديد ومراجعة تعارض المواعيد"
+  },
+  {
+    "id": "SD-05-04",
+    "text": "SD-05-04 [A] المدرس يطلب تعديل/إلغاء؛ اعتذار عادي قبل 24 ساعة وطارئ متاح. الإدارة تختار البديل أو إعادة الجدولة أو الإلغاء/الاسترداد أو الاستكمال والتعويض، ولا يغير الطالب الموعد بنفسه. حضور البديل وفق التكليف، أجر المنفذ مرة واحدة.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "supabase/migrations/20261218235000_session_requests_exports.sql"
+  },
+  {
+    "id": "SD-05-05",
+    "text": "SD-05-05 [D] حالات: مجدولة/متاحة/جارية/انتهت بانتظار التأكيد/منفذة/مؤجلة/ملغاة/تعذر الاجتماع؛ انتهاء الساعة لا يساوي تنفيذ. غياب المدرس دون اعتذار مراجعة يدوية.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-05-06",
+    "text": "SD-05-06 [A/D] تعارض مع جدول الطالب يظهر بوضوح، طلب معالجة من محرك الموافقات. التعارض أثناء الحجز يمنع التأكيد والدفع قبل الحل (شاشة 11). التعارض الطارئ بعد الحجز لا يلغي الحصة أو يخلق عذرًا تلقائيًا.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/finance/term-actions.ts"
+  },
+  {
+    "id": "SD-05-07",
+    "text": "SD-05-07 [A/D] تسجيل واحد مرجعي للحصة، سواء فتح من المقرر أو تفاصيل الحصة؛ مراقبة أهلية الطالب وحقوق التسجيل قبل كل وصول. يجوز إتاحته لعضو متأخر إن كان ضمن الحقوق المصرح بها؛ المعاينة ليست حضورًا.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/integrations/meetings/recordings.tsx"
+  },
+  {
+    "id": "SD-05-08",
+    "text": "SD-05-08 [A/D] التذكيرات محددة ضمن إعدادات الإدارة، المصدر الموحد، منع التكرار عند الإعادة والجدولة. تنبيه تغيير وإلغاء الحصة إلزامي. مشكلة بلا رابط أو مزود متعطل تظهر سببًا وإجراء دعم مرتبطًا بالحصة.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "supabase/migrations/20261128150100_messaging_reminders.sql"
+  },
+  {
+    "id": "SD-05-09",
+    "text": "SD-05-09 [D] لا تعرض تقويمات طلاب أو مدرسين غير مرتبطين. الحجز غير المخصص لا يولّد جلسات وهمية في جدول الطالب.",
+    "route": "/student/schedule",
+    "file": "src/dashboards/student/pages/study.tsx",
+    "dependency": "class_session_join_url",
+    "acceptance": [
+      "SA-12",
+      "SA-13",
+      "SA-14"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-06-01",
+    "text": "SD-06-01 [A] الحضور مختلط: بيانات مزود موثوق ومراجعة المدرس. حد المدة 75% والسماح بالتأخر 15 دقيقة افتراضيًا، قابلان للتعديل إداريًا مع سياسة مؤرخة. دمج اتحاد فترات الاتصال دون تكرار، لا مطابقة اسم شخص وحده.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-06-02",
+    "text": "SD-06-02 [A/D] المقام الزمني للحصة هو المدة التعليمية الفعلية المطلوبة للطالب، تستبعد الأعطال الموثقة وتأخر بدء المدرس ولا يعاقب الطالب بالتمديد. الحضور الكافي قبل حد التأخر = حاضر؛ بعده = متأخر؛ مدة غير كافية بعد مراجعة الأدلة = غائب بسبب موضح؛ بيانات ناقصة = غير محسوم، لا غياب آلي.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-06-03",
+    "text": "SD-06-03 [A] المدرس يراجع ويعتمد خلال 24 ساعة من انتهاء الحصة؛ التأخر حالة متابعة، لا اعتماد تلقائي. تصحيح المعتمد بواسطة المدرس المخول مع سبب وسجل سابق/لاحق وإشعار؛ الإدارة تعتمد حضور المدرس نفسه.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/connected-operations.sql"
+  },
+  {
+    "id": "SD-06-04",
+    "text": "SD-06-04 [A] العذر حالة طلب قبل/بعد ضمن مهل الإدارة؛ الأدلة وفق النوع؛ المدرس يراجع ويوصي، الإدارة تعتمد العذر. الطالب أو الولي المخول يقدمان الطلب ولا يحرران سجل الحضور. العذر المعتمد غياب بعذر مستقل وليس حضورًا ولا استردادًا تلقائيًا.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-06-05",
+    "text": "SD-06-05 [A/D] الاعتراض على سجل رسمي يختلف عن العذر، المدرس المخول يصحح أو يرفض بسبب، وإمكانية التصعيد. التعديلات تظهر في التقارير دون تكرار أجر أو تحرير قيد مالي مغلق.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "رفض اعتراض الحضور ثم التصعيد والتصحيح",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-06-06",
+    "text": "SD-06-06 [A/D] نسبة الحضور المؤقتة = (حاضر + متأخر) ÷ (حاضر + متأخر + غائب غير معذور) × 100. المعذور وغير المسجل والملغى وما قبل الانضمام وغير المؤهل مستبعد. لا مقام = غير متاح. جمع البسط والمقام عبر النطاق قبل النسبة.",
+    "route": "/student/attendance",
+    "file": "src/features/attendance/student-summary.ts",
+    "dependency": "student_attendance_totals",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "partial_isolated",
+    "evidence": "tests/unit/student-v2.test.mjs",
+    "liveAcceptance": false,
+    "implementation": "complete",
+    "implementationEvidence": "src/features/attendance/student-summary.ts"
+  },
+  {
+    "id": "SD-06-07",
+    "text": "SD-06-07 [D] اكتمال التسجيل = السجلات الرسمية المحسومة بما فيها المعذور ÷ سجلات الحصص المؤهلة التي انتهت وتحتاج تسجيلًا. لقطة roster عند الحصة تحفظ بعد النقل. مثال 16 مؤهلة: 10 حاضر + 2 متأخر + 2 غائب + 1 بعذر + 1 غير محسوم؛ النسبة 12/14 = 85.7%، الاكتمال 15/16 = 93.75%. البيانات مثال لا سياسة إضافية.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "student_attendance_totals",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "complete",
+    "implementationEvidence": "tests/database/attendance-totals.sql"
+  },
+  {
+    "id": "SD-06-08",
+    "text": "SD-06-08 [D] مشاهدة درس أو تسجيل لا تسجل حضور مباشر. إشعار الغياب الرسمي فقط بعد اعتماد الحالة، لا من فشل استيراد. التصدير من شاشة 08، نفس الفلاتر والمصدر.",
+    "route": "/student/attendance",
+    "file": "src/dashboards/student/pages/attendance.tsx",
+    "dependency": "session_attendance",
+    "acceptance": [
+      "SA-15",
+      "SA-16",
+      "SA-17"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/connected-operations.sql"
+  },
+  {
+    "id": "SD-07-01",
+    "text": "SD-07-01 [A] المدرس ينشئ واجباته داخل النطاق مباشرة، والامتحانات تحتاج مراجعة الإدارة قبل الإتاحة. المضمن في المقرر تحت مراجعة نسخته؛ المركزي إدارة. مؤلف المقرر لا يحصل على محاولات مجموعات غير مخولة.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-07-02",
+    "text": "SD-07-02 [D] الأهلية من الحساب والاشتراك/العضوية والهدف المنشور والنافذة؛ لا امتحان خارج النطاق ولا إعادة فتح سابق للعضو المتأخر بلا قرار معتمد.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-07-03",
+    "text": "SD-07-03 [A] محاولة واحدة افتراضيًا، المدرس يحدد العدد وسياسة الدرجة ضمن المسموح، الأعلى افتراضيًا (أو آخر/متوسط المحاولات الصالحة وفق الإعداد). الإدارة تحدد النجاح والأوزان. عرض السياسة قبل البدء.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-07-04",
+    "text": "SD-07-04 [A/D] عند بدء المحاولة تثبت نسخة الأسئلة والسلم والإعداد والترتيب العشوائي الخاص بها. التنقل الحر أو المتتابع يطبق على الخادم كذلك؛ لا إعادة عشوائية بعد التحديث أو إعادة الاتصال، ولا الحصول على مفتاح الإجابة.",
+    "route": "/student/assessments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-07-05",
+    "text": "SD-07-05 [A/D] مؤقت الخادم؛ الموعد النهائي هو الأسبق من بدء المحاولة + مدتها أو نهاية نافذة الامتحان. إعادة اتصال لا تصفر الوقت، منع بدء متزامن أو تجاوز الحد؛ حفظ تدريجي مرقّم/مؤكد ومؤشر صادق للحفظ.",
+    "route": "/student/assessments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-07-06",
+    "text": "SD-07-06 [A] انتهاء الوقت يسلم آخر إجابات محفوظة فعليًا على الخادم. محاولة مسلمة مقفلة؛ لا درجة صفر تلقائية لمن لم يبدأ دون أساس معتمد. وضع أو علامة انتهاء بلا محاولة منفصلة.",
+    "route": "/student/assessments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-07-07",
+    "text": "SD-07-07 [D] سؤال اختيار واحد/متعدد، صح وخطأ، قصير/مقالي، رفع جواب، مطابقة وترتيب حيث يدعم المحرك المعتمد؛ لا إتاحة نوع غير جاهز. تصحيح تلقائي للأنواع المناسبة ويدوي للبقية، تثبيت السلم والتحقق من مدى الدرجة.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/exams/attempt.tsx"
+  },
+  {
+    "id": "SD-07-08",
+    "text": "SD-07-08 [A] حفظ مسودة الواجب تلقائيًا وإرسال نهائي صريح؛ مسودة أو رفع ملف غير مكتمل ليس تسليمًا. المدرس يحدد السماح بالتأخر لكل واجب؛ إعادة التسليم فقط إن كانت مؤهلة وتحفظ النسخ. ملفات خاصة وفق الأنواع والحجوم المعتمدة.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/student-answer.tsx",
+    "dependency": "student_homework_draft",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "partial_isolated",
+    "evidence": "tests/database/connected-operations.sql",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "مراجعة ثانية بعد إعادة التسليم بإذن",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-07-09",
+    "text": "SD-07-09 [A] الامتحان: نشر نتائج مكتملة على دفعات بعد النهاية واعتماد الإدارة؛ الواجب: المدرس المخول يعتمد وينشر مباشرة مع الرقابة. لا نتائج غير منشورة أو تصحيح ناقص في الملخصات أو API أو الإشعارات أو تقرير ولي الأمر.",
+    "route": "/student/assessments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-07-10",
+    "text": "SD-07-10 [A/D] الإجابات الصحيحة بعد إعلان النتيجة ونهاية النافذة وفق إعداد المدرس، مع مراعاة المحاولات التعويضية المتاحة وعدم تسريب الأسئلة. لا ترتيب للطالب مقارنة بزملائه.",
+    "route": "/student/assessments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-07-11",
+    "text": "SD-07-11 [A/D] الإبلاغ أثناء الامتحان مرتبط بالمحاولة/السؤال عند الحاجة، لا يوقف الوقت تلقائيًا؛ يدعم مراجعة عطل وطلب محاولة تعويضية، المدرس يراجع والإدارة تعتمد التعويض؛ دون تغيير المحاولة القديمة أو إعادة الوقت بلا قرار.",
+    "route": "/student/assessments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/exams/review-form.tsx"
+  },
+  {
+    "id": "SD-07-12",
+    "text": "SD-07-12 [A] اعتراض الدرجة مسار مراجعة المدرس المخول وإمكان التصعيد؛ التصحيح بعد الإعلان مع سبب وسجل وإشعار، تحديث النتيجة الموحدة دون طمس التاريخ.",
+    "route": "/student/assessments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-07-13",
+    "text": "SD-07-13 [D] الحالات: قادم/متاح/قيد الأداء/مسلمة/بانتظار تصحيح/بانتظار اعتماد/نتيجة منشورة/انتهى بلا أداء/ملغى. للواجب: مطلوب/مسودة/مسلم في موعد أو متأخر/يحتاج تعديل مصرح/بانتظار تصحيح/منشور/انتهى بلا تسليم. فصل حالة محاولة عن حالة التقييم.",
+    "route": "/student/assessments",
+    "file": "src/features/assignments/live-assignments.tsx",
+    "dependency": "course_assignments",
+    "acceptance": [
+      "SA-18",
+      "SA-19",
+      "SA-20",
+      "SA-21",
+      "SA-22"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/exams/learner-exams.tsx"
+  },
+  {
+    "id": "SD-08-01",
+    "text": "SD-08-01 [A] محرك التقارير موحد؛ نفس المقياس والنطاق والفترة ونسخة السياسة تعيد نفس القيم للطالب ووليه والمدرس والإدارة المخولة.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-08-02",
+    "text": "SD-08-02 [D] التقدم من جميع الدروس المطلوبة في النسخة المعتمدة (شاشة 02)؛ العرض التاريخي باستخدام النسخة المناسبة. الأداء من درجات منشورة فقط وسياسة المحاولات وأوزان الإدارة؛ لا يحول غير المنشور إلى صفر.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-08-03",
+    "text": "SD-08-03 [D] نسبة الحضور والاكتمال نفس صيغة شاشة 06. التزام الواجبات: مسلمة في الموعد/متأخرة/انتهت دون تسليم/مطلوبة مستقبلًا. لا يعد الموعد المستقبلي إخفاقًا. تعريف نسبة التسليم والمقام يثبت في سجل المؤشرات المعتمد؛ لا متوسط نسب غير موزون دون تعريف.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-08-04",
+    "text": "SD-08-04 [A] المؤشر العام اختياري إن جهزت الإدارة مكوناته وأوزانه وحدود اكتماله؛ لا وزن افتراضي مخترع أو دمج بيانات غير متاحة. تصنيف التعثر وفق سياسة الإدارة وبصياغة مناسبة للطالب؛ لا مقارنة ترتيب أو بيانات زملاء.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "student_indicator_policy, configure_student_indicator, read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "evidence": "tests/database/student-private-cases.sql"
+  },
+  {
+    "id": "SD-08-05",
+    "text": "SD-08-05 [A/D] المقارنة الزمنية للطالب بنفسه، بفترات وأدوات ونسخ ومهارات قابلة للمقارنة؛ عند عدم المقارنة يوضح السبب. تحليل التقوية بعد نتيجتين صالحتين، إجمالًا وبالمهارة. الأرقام والحدود في تصورات الواجهة ليست قواعد.",
+    "route": "/student/reports",
+    "file": "src/features/reporting/family-report.tsx",
+    "dependency": "family_learning_report",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "تقرير الحضور الشهري",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-08-06",
+    "text": "SD-08-06 [A] ملاحظات المدرس الداخلية محمية. الملاحظة المشتركة الموجهة للطالب تمر باعتماد الإدارة لكل ملاحظة قبل ظهورها للطالب أو وليه؛ تعديل النص المعتمد لا ينشر نسخة جديدة دون مراجعة. اقتراحات عامة آلية لاستكمال التعلم من بيانات مؤهلة وتوصيات مدرس مشتركة مع الضابط نفسه عند كونها ملاحظة؛ لا كشف تصنيف داخلي.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "حجب ملاحظة الأسرة حتى الموافقة",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-08-07",
+    "text": "SD-08-07 [A] توصية التقوية التي تحتاج حجز/حفظ/رفض تبقى في صفحة التقوية وحدها؛ مؤشرات أثر التقوية الأكاديمية مسموح في التقارير، لا حجز أو دفع من التقرير.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "ترشيح وحفظ ورفض دون تحصيل",
+      "test": "tests/database/connected-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-08-08",
+    "text": "SD-08-08 [A/D] تقارير دورية وفق إعداد الإدارة، وإتاحة لأي فترة مناسبة، تلقائيًا للولي المرتبط بالابن المحدد. حفظ مصدر التقرير والفلاتر ووقت الإنشاء ونسخة المقياس وحالة اكتمال البيانات؛ فروق التصحيح التاريخي موثقة.",
+    "route": "/student/reports",
+    "file": "src/features/reporting/family-report.tsx",
+    "dependency": "family_learning_report",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-08-09",
+    "text": "SD-08-09 [A/D] PDF وExcel آمنان لنفس الفلاتر والصلاحيات؛ يتضمنان الهوية المسموحة والفترة ومصدر/تحديث البيانات؛ لا بيانات زملاء أو ملاحظات داخلية أو درجات معلقة. تصدير الحضور من هنا. حماية صيغ Excel المدخلة من المستخدم، ملفات خاصة وصلاحيات عند التوليد والوصول.",
+    "route": "/student/reports",
+    "file": "src/features/reporting/family-report.tsx",
+    "dependency": "family_learning_report",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-08-10",
+    "text": "SD-08-10 [D] عرض لا تعديل للدرجات والحضور من التقرير؛ روابط التفاصيل تذهب لمصدرها ويعاد التحقق من الأهلية. عدم البيانات/عدم كفاية البيانات/فشل القراءة حالات مختلفة.",
+    "route": "/student/reports",
+    "file": "src/dashboards/shared/live-progress.tsx",
+    "dependency": "read_lesson_progress",
+    "acceptance": [
+      "SA-11",
+      "SA-16",
+      "SA-21",
+      "SA-23",
+      "SA-24"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-09-01",
+    "text": "SD-09-01 [A/D] علاقة تعليمية نشطة شرط بدء الفردية من أحد الطرفين. مفتاح محادثة فردية يتضمن الأطراف والسياق المعتمد (مقرر أو مجموعة أو فصل تقوية مؤهل)، لا دمج تلقائي عبر المقررات؛ لا محادثة عامة مدرس-طالب خارج السياق. تحديد سياق واحد غير متعارض لكل علاقة عند المطابقة [C/P]. المؤلف لا يتواصل بلا علاقة. لا فردية بين الطلاب. مدرس-ولي مرتبط بابن محدد.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-09-02",
+    "text": "SD-09-02 [A] غرف المجموعات وفصول التقوية تلقائية مرة واحدة؛ جميع الأعضاء المؤهلين يرسلون إلا عند تقييد المخول. الأسماء التعليمية فقط؛ لا هواتف أو بريد أو درجات زملاء.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/messaging/message-workspace.tsx"
+  },
+  {
+    "id": "SD-09-03",
+    "text": "SD-09-03 [A/D] القراءة من بداية العضوية إلى نهايتها للفترة المؤهلة فقط؛ لا رسائل قبل الانضمام أو أثناء فجوة أو بعد الخروج؛ السابقة قراءة مقيدة بالاحتفاظ، لا إرسال جديد. النقل لا ينقل الرسائل. الاشتراك Realtime والبحث والملفات والعدادات تحترم نفس الحدود؛ سحب الحق يوقف الجديد.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-09-04",
+    "text": "SD-09-04 [A] لا تعديل أو حذف رسائل المستخدم المؤكدة. يسمح بالنص والصور والملفات التعليمية والصوت ضمن أنواع وحجوم الإدارة. فحص MIME/المحتوى والمخاطر، تخزين خاص، فشل رفع واضح، منع تكرار إرسال.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-09-05",
+    "text": "SD-09-05 [A/D] المحتوى المشتبه بمخالفته (هواتف/روابط خارجية غير مصرّح بها أو بلاغ إساءة) يحجب عند الاشتباه وفق المحرك ويعرض على مخول مع سبب وقرار سماح/رفض وسجل. لا تسريب لغير المخول عبر بحث أو إشعار أو Realtime أو download أو معاينة مثبتة. لا افتراض تغطية كاملة لكل OCR أو صوت دون قدرة مثبتة.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-09-06",
+    "text": "SD-09-06 [A] لا ظهور اتصال أو آخر نشاط. قراءة الفردية تؤكد دون كشف أسماء قراء الجماعية. لا endpoint بديل يعرض قائمة قراء مجموعة للطالب.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-09-07",
+    "text": "SD-09-07 [A/D] الطالب يكتم إشعارات محادثة بعينها، ولا يكتم الأحداث الأكاديمية/الإدارية الإلزامية أو التنبيه الأمني. العداد والجرس من المصدر الموحد؛ منع تكرار الحدث، إخفاء التفاصيل الحساسة.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-09-08",
+    "text": "SD-09-08 [A/D] تثبيت وإلغاء تثبيت رسالة تعليمية من المدرس المخول داخل المجموعة مع أثر موثق؛ لا يكشف التثبيت تاريخًا سابقًا لعضو جديد أو رسالة محجوبة. الطالب لا يثبت ولا يدير الأعضاء.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-09-09",
+    "text": "SD-09-09 [A] إبلاغ مرتبط بالرسالة أو المحادثة يفتح شكوى سرية مع مرجع دليل محفوظ؛ لا معاقبة آلية، لا إسناد للمشكو في حقه. مراجعة رقابية بامتياز وسبب وسجل.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "report_chat_message, review_chat_report, reported_message_queue",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "evidence": "tests/database/student-private-cases.sql"
+  },
+  {
+    "id": "SD-09-10",
+    "text": "SD-09-10 [A] الوالد يطلب مراجعة محادثة الابن من الإدارة، لا يدخل غرفة الابن أو يقرأ مباشرة؛ رد مصرح محدود يحمي الآخرين. السياسة الإدارية تحدد مدد الإتاحة والأرشفة والاحتفاظ وتمنع حذف أدلة الشكاوى المحمية.",
+    "route": "/messages",
+    "file": "src/features/messaging/message-workspace.tsx",
+    "dependency": "messaging_thread_list",
+    "acceptance": [
+      "SA-25",
+      "SA-26",
+      "SA-27",
+      "SA-28"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-10-01",
+    "text": "SD-10-01 [A] توجيه تلقائي حسب نوع الطلب إلى القسم المخول، النظام يقترح الأولوية والموظف المخول يراجعها؛ إعادة إسناد الإدارة. أقسام فنية/اشتراكات/مالية/أكاديمية/رقابة/حسابات ضمن الأدوار السبعة، لا أدوار عليا إضافية.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-10-02",
+    "text": "SD-10-02 [D] إنشاء طلب عام أو مرتبط بالمقرر أو الحصة أو المحاولة أو الحجز أو العذر أو الرسالة أو الحساب؛ التحقق من حق المصدر، حفظ المرجع، دليل ومرفقات خاصة. اقتراح مقالات معتمدة ومنشورة بحسب المشكلة، لا بوابة إجبارية قبل التذكرة.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-10-03",
+    "text": "SD-10-03 [A/D] التنبيه عند طلب مفتوح مطابق للنطاق والسبب والإجراء؛ إتاحة الاستكمال. idempotency ومنع تكرار الأثر المالي/الأكاديمي دون دمج شكاوى مختلفة أو منع بلاغ مشروع.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-10-04",
+    "text": "SD-10-04 [A] محرك موافقات واحد، تذكرة مرتبطة بمرجع الطلب الإداري دون نسخ المعاملة. إغلاق الدعم ليس اعتمادًا أو تنفيذًا أو استردادًا؛ دعم/خدمة العملاء لا يكتسبان صلاحية تعديل درجة أو قيد مالي.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-10-05",
+    "text": "SD-10-05 [A] SLA داخلي: الحرجة 24/7 والبقية حسب ساعات العمل الإدارية والعطلات؛ مهلة الرد الفعلي مختلفة عن الحل؛ الرد الآلي ليس الرد الأول. توقف عداد الحل فقط انتظار معلومات ضرورية من المستخدم؛ التصعيد متعدد المستويات دون تصفير التاريخ بإعادة الإسناد.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-10-06",
+    "text": "SD-10-06 [A/D] الطالب يرى الحالة والقسم وإن أمكن زمن آخر تحديث فقط، لا مهلة متوقعة أو عداد SLA أو هوية الموظف. يمكن للطالب معرفة حالة المعالجة دون كشف ملاحظة داخلية. بيانات SLA والموظف تبقى للمخولين.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-10-07",
+    "text": "SD-10-07 [A] حفظ الحل وتأكيد الإغلاق من الطالب أو إغلاق آلي للمؤهل بعد مهلة إدارية. إعادة فتح ضمن مدة إدارية، بعد ذلك طلب مرتبط. الشكاوى الحساسة لا تغلق تلقائيًا ولا تسحب كطلب عادي. تقييم اختياري بعد الحل.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-10-08",
+    "text": "SD-10-08 [A/D] سحب الطلب فقط قبل الأثر النهائي مع شروط نوعه، تحفظ الحالة والسجل ولا تلغى آثار مؤكدة خفية. معالجة السحب والتنفيذ بتزامن، لا تعارض أو سباق.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
+      "test": "tests/database/student-operations.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-10-09",
+    "text": "SD-10-09 [A] سرية الشكاوى؛ فريق الرقابة/الإدارة المخولة فقط بحسب النطاق، عدم إسناد للمشكو في حقه وحماية الهوية والدليل، رد محدود عند اللزوم. لا اطلاع ولي الأمر على شكوى سرية لمجرد الارتباط.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/service-levels.sql"
+  },
+  {
+    "id": "SD-10-10",
+    "text": "SD-10-10 [A/D] مرفقات صور وملفات وأدلة وصوت ضمن سياسة الإدارة؛ وصول كالتذكرة نفسها، سجل مراجعة واحتفاظ خاص بالأدلة. لا خدمات مالية أو أكاديمية مباشرة في الدعم.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-10-11",
+    "text": "SD-10-11 [D] حالات التذكرة جديدة/مسندة/قيد المعالجة/بانتظار معلومات/قدم الحل/مغلقة/أعيد فتحها/مسحوبة؛ التصعيد علامة ومسار مستقل. حالات الطلب المرتبط منفصلة.",
+    "route": "/student/support",
+    "file": "src/app/(portals)/student/support/page.tsx",
+    "dependency": "messaging_tickets",
+    "acceptance": [
+      "SA-29",
+      "SA-30",
+      "SA-31"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/service-deadlines.sql"
+  },
+  {
+    "id": "SD-11-01",
+    "text": "SD-11-01 [A] لا بيع مستقل للمقرر: اشتراك المجموعة يشمل المقرر وخدماتها المحددة ويظل كل بند/مادة مستقلًا من حيث الحقوق والتخصيص والاسترداد. التقوية على أساس حصة مستقلة. لا اختيار مباشر للمدرس أو المجموعة من الطالب حتى لو عرض الاسم بعد التعيين.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-02",
+    "text": "SD-11-02 [A/D] اختيار المرحلة والصف من الأهلية المعتمدة للحساب، المسار قبل عرض الترم والمواد. باقة الترم تضم جميع المواد المحددة إداريًا، عدة مواد مجموع الأسعار مع خصم إداري عند وجوده. عدم اختراع أسعار أو خطط غير منشورة.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-03",
+    "text": "SD-11-03 [A/D] سعر المسار للمادة أولًا، السعر المرجعي للمقرر عند عدم وجود سعر المسار وفق السياسة؛ تحقق خادمي من العملة والسعر والخصم والأهلية. خصم الباقة يوزع على البنود أولًا، ثم الانضمام المتأخر لكل مادة (OD-01/02).",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-04",
+    "text": "SD-11-04 [A/D] ثابت B، نسبي B×R/N، مركب C+(B−C)×R/N، حيث B سعر البند بعد توزيع الخصم، N عدد الحصص الفعلية المؤهلة حسب البرنامج، R المتبقية، C جزء المحتوى الثابت المعتمد. تطبق حدود الإدارة، لا حصة ملغاة نهائيًا في N، المؤجلة المتبقية تعامل وفق الجدول، لا تقسم على صفر عند N=0 بل مراجعة. أقرب جنيه للسعر التعليمي، حساب صحيح بالقرش/decimal دون floating-point، توزيع بواقي التقريب بطريقة حتمية مجموعها يساوي الإجمالي [D؛ طريقة البواقي التفصيلية P]. حفظ نسخة السياسة والعرض وتاريخ الصلاحية.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-05",
+    "text": "SD-11-05 [A/D] عرض سعر مثبّت حتى المهلة؛ بعد انتهائها وقبل الدفع إعادة التحقق من السعر والموعد والتوفر، عرض الفروق وتأكيد الطالب؛ لا تعديل صامت لطلب مدفوع أو تحصيل مكرر. حفظ snapshot عند الالتزام.",
+    "route": "/student/subscriptions",
+    "file": "src/features/finance/term-actions.ts",
+    "dependency": "student_term_quote, accept_term, finance.reserve_basket, student_term_holds, finance.check_term_payment",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "evidence": "tests/database/term-holds.sql — capacity, expiration and cancellation only",
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-06",
+    "text": "SD-11-06 [A/D] حجز مقعد مؤقت ذري له انتهاء زمني خادمي. منع السعة الزائدة عبر active seats + holds الصالحة في النطاق؛ تحرير منتهي بإعادة محاولة آمنة. إعادة التحقق عند الدفع/الاعتماد؛ لا تحرير مقعد مدفوع صالح بسبب job متأخر. لو تأخر إثبات/تأكيد الدفع لما بعد انتهاء الحجز، مسار مصالحة ومراجعة تخصيص/تعويض، لا قبول مزدوج أو إعادة دفع تلقائي.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-07",
+    "text": "SD-11-07 [A/D] الطالب يحدد موعدًا؛ الإدارة تعين المدرس المؤهل بما يطابق مرحلة/صف/مسار/مادة/مقرر/ترم وجدول، ثم يخصص النظام المجموعة المطابقة المتاحة ويمنع عضوية مكررة حتى في التزامن. عند انعدام المقعد يمكن إنشاء مجموعة مستوفية الإعدادات أو طلب انتظار؛ لا تحصيل حتى يتأكد توفر خدمة صالحة. السعة 10 افتراضيًا وتخصيص إداري. بدء أول طالب بعد الجدول. ",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-08",
+    "text": "SD-11-08 [A/D] كشف تعارض بين المواد المختارة والجدول المؤهل الحالي؛ منع تأكيد الحجز والدفع قبل موعد بديل أو قرار حل إداري موثق. تحقق مرة أخرى عند التخصيص/تغير الجدول. لا تسليم اشتراك متعارض بصمت.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/finance/term-actions.ts"
+  },
+  {
+    "id": "SD-11-09",
+    "text": "SD-11-09 [A/D] طلب موحد مع بنود مستقلة لكل مادة أو حصة تقوية؛ دفع موحد ممكن، تخصيص المبلغ والخصم والاسترداد للبند، مصدر محاسبي موحد. منع طلب/دفع/اعتماد مكرر بمعرفات فريدة وسلامة التزامن. إثبات الدفع pending لا confirmed؛ الدفع الحقيقي من مصدر مؤكد أو مراجعة مخولة. لا نجاح من URL، لا مزود وهمي.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-10",
+    "text": "SD-11-10 [A/D] الدفع الكامل أو خطة أقساط منشورة صالحة، snapshot لقيمها ومواعيدها وصلاحيات كل مرحلة؛ مجموع الالتزامات يطابق السعر. لا تعميم تفعيل كامل عند سداد قسط غير كافٍ؛ لا تحصيل أو تمديد تلقائي بلا صلاحية أو موافقة. قرارات التأخر والسماح شاشة 12. تفاصيل تخصيص دفعة ناقصة أو استرداد قسط حسب السياسة [C/P].",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "أقساط كل مادة وانقضاء السماح واستعادة الحق في اختبار معزول",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-11",
+    "text": "SD-11-11 [A/D] ترقية من مواد إلى الترم: تحديد البنود المؤهلة، قيمة مدفوعة مؤكدة بعد خصم المبالغ المعكوسة/المستردة، وفق سياسة الإدارة؛ عرض الفرق قبل تحصيله، منع احتساب نفس المبلغ مرتين، حفظ الحقوق والعضويات القائمة. عدم اختراع رصيد سالب/مكافأة أو رد تلقائي إذا زادت القيمة المؤهلة؛ مراجعة القاعدة.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "ترقية صافية ومنع التكرار وحفظ الحق الأصلي",
+      "test": "tests/database/term-credit.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-12",
+    "text": "SD-11-12 [A/D] إلغاء غير المدفوع أو طلب إلغاء/استرداد مدفوع وفق سياسة إدارية وحالته والمهلة والأهلية؛ الاسترداد الكامل أو الجزئي على مستوى البند يدعم حفظ بقية المواد. لا تجاوز الرصيد القابل للاسترداد تحت تزامن، لا حذف دفع أصلي، تصحيح مالي موثق. لا منح استرداد من عذر أو تذكرة مغلقة.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-13",
+    "text": "SD-11-13 [A] تجديد يدوي؛ تذكير قبل/عند انتهاء وفق الإعداد؛ مراجعة أسعار وجداول وأهلية وخطة جديدة؛ لا debit تلقائي ولا إعادة حق قديم دون اشتراك جديد أو تمديد مصرح.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/finance/finance-workspace.tsx"
+  },
+  {
+    "id": "SD-11-14",
+    "text": "SD-11-14 [A/D] تفعيل الوصول بعد تأكيد الدفع الكافي حسب الخطة، الاعتماد وتوفر خدمة/تخصيص صالح؛ المقرر المشمول ومحتواه السابق المؤهل والتسجيلات المصرح بها والحصص التالية، لا سبق الغياب/تقييمات منتهية. حق التقوية للحصص المدفوعة فقط، لا وصول لمقرر آخر.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-11-15",
+    "text": "SD-11-15 [D] عرض حالات منفصلة: مسودة/انتظار توفر/مقعد محجوز/عرض منتهي/دفع معلق أو مؤكد أو مرفوض/اعتماد معلق أو مرفوض/انتظار التخصيص/نشط حسب الخطة/مقيد/ملغى/منتهٍ؛ الاسترداد طلب مستقل. «مدفوع» ليس «مخصص» وليس «نشط». لكل انتقال مرجع وأثر موثق. لا إنشاء حصة أو عضوية زائفة.",
+    "route": "/student/subscriptions",
+    "file": "src/dashboards/student/pages/subscriptions.tsx",
+    "dependency": "term_catalog",
+    "acceptance": [
+      "SA-04",
+      "SA-07",
+      "SA-08",
+      "SA-32",
+      "SA-33",
+      "SA-34",
+      "SA-35",
+      "SA-36",
+      "SA-37",
+      "SA-43"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/pages/subscriptions.tsx"
+  },
+  {
+    "id": "SD-12-01",
+    "text": "SD-12-01 [A] جميع التعديلات الشخصية والتعليمية للطالب بما فيها الصورة والاسم الرسمي والتعليمي والميلاد والهاتف والبريد والمرحلة والصف والمسار تمر بمراجعة الإدارة؛ لا تعديل مباشر للصورة كما في سياسة المدرس. يحتفظ الملف بالقيم المعتمدة السابقة حتى القرار والتنفيذ الصحيح. التحقق من الملف/الهوية/القناة الجديدة لازم حيث يلزم، والموافقة الإدارية ليست بديلًا عن تحقق Auth. لا يغير الطالب UID أو الدور أو الحالة.",
+    "route": "/account?portal=student",
+    "file": "src/features/enrollments/learner-record.tsx",
+    "dependency": "request_student_details, learner_private_versions, confirm_learner_contacts, progress_cohort",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "مراجعة الاسم والصف وترحيل فردي بتاريخ محفوظ",
+      "test": "tests/database/learner-record.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-12-02",
+    "text": "SD-12-02 [D] طلب تعديل موحد مع السابق والمقترح والحقول والأدلة الخاصة وسبب وقرار وفاعل وزمن؛ لا تسريب لمرفق إثبات أو صورة غير معتمدة. تغيير البريد/الهاتف ينفذ بعملية Auth موثوقة بعد الاعتماد وإثبات التحكم في القناة الجديدة؛ إعادة تحقق عند إجراءات حساسة. تفصل الموافقة عن إتمام التنفيذ. لا وصول أو دور جديد من البريد.",
+    "route": "/account?portal=student",
+    "file": "src/features/enrollments/learner-record.tsx",
+    "dependency": "request_student_details, learner_private_versions, confirm_learner_contacts, progress_cohort",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-12-03",
+    "text": "SD-12-03 [A/D] ترحيل سنوي إداري مؤرخ ويحفظ المرحلة/الصف/المسار/السنة السابقة. لا تعديل عضوية أو حذف درجات أو تاريخ أو ربط ولي تلقائي خاطئ. تحقق أثر الاشتراكات القائمة وحل الانتقال قبل التنفيذ؛ طلب تصحيح منفصل.",
+    "route": "/account?portal=student",
+    "file": "src/features/enrollments/learner-record.tsx",
+    "dependency": "request_student_details, learner_private_versions, confirm_learner_contacts, progress_cohort",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release2d29dcd": {
+      "scope": "مراجعة الاسم والصف وترحيل فردي بتاريخ محفوظ",
+      "test": "tests/database/learner-record.sql",
+      "status": "partial"
+    },
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-12-04",
+    "text": "SD-12-04 [A/D] طلب ربط ولي من الطرفين المسموحين، تحقق هوية وعلاقة واعتماد الإدارة قبل تفعيل الرابط؛ N:M طفل ↔ ولي؛ لا lookup يكشف بيانات أي طفل عبر معرفة بريد/رقم. لكل رابط حالة وبداية/نهاية وقرار وصلاحيات؛ إزالة الرابط طلب مراجعة، السحب الآمن للحقوق والجلسات ذات النطاق. لا مشاركة دخول ولا كلمة مرور. عرض الطالب ووليّه ضمن العلاقة المؤهلة، لا دخول محادثات الابن مباشرة ولا شكاوى سرية.",
+    "route": "/account?portal=student",
+    "file": "src/features/enrollments/family-links.tsx",
+    "dependency": "request_family_link, review_family_link, family_requests",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "evidence": "SA-39"
+  },
+  {
+    "id": "SD-12-05",
+    "text": "SD-12-05 [A/D] المدفوعات من الدفتر الموحد؛ فصل المدفوع والمؤكد والمعلق والمسترد والمستحق والمتبقي؛ عدم جمع بند وطلب مرتين؛ لا تغيير رصيد يدوي، لا عرض مستحقات مدرس أو بيانات مالية لغيره. دفع قسط يبدأ العملية الحقيقية المرتبطة بالخطة، لا يغير السعر أو حالة القيد من الواجهة.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-12-06",
+    "text": "SD-12-06 [A/D] تذكيرات قبل/بعد الاستحقاق وفترة سماح تحددها الإدارة؛ بعد المهلة يطبق إجراء الوصول المحدد للخطة (تقييد ما تسمح به السياسة دون إلغاء تاريخ أو عضوية بغير إجراء). بعد سداد مؤكد ومراجعة الشروط تستعاد الحقوق المؤهلة دون عضوية جديدة أو رسوم مكررة. لا تجميد أو محو التاريخ المالي/الأكاديمي.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "release646ee00": {
+      "scope": "أقساط كل مادة وانقضاء السماح واستعادة الحق في اختبار معزول",
+      "test": "tests/database/stage-payments.sql",
+      "status": "partial"
+    },
+    "implementation": "partial",
+    "implementationEvidence": "src/features/finance/finance-workspace.tsx"
+  },
+  {
+    "id": "SD-12-07",
+    "text": "SD-12-07 [A/D] إيصالات PDF للدفعات المؤكدة وكشف PDF/Excel في النطاق المصرح؛ رقم ومرجع معاملة وإيصال، الطالب، الخدمة، مبلغ/عملة/خصم وتواريخ الدفع والتأكيد وحالته. يحجب معلومات دفع حساسة. المرفقات والتصدير خاصة ويمنع CSV/Excel injection، لا إيصال نجاح بناء على URL أو إثبات معلق.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-12-08",
+    "text": "SD-12-08 [A/D] MFA اختيارية مع إلزام إداري؛ عمليات إدارة عوامل المصادقة، تغيير كلمة المرور واستردادها تظل تدفقات Auth آمنة لا «تعديل ملف» بقرار موظف ولا تتطلب كشف كلمة المرور/OTP للإدارة. تنفيذ سياسات إعادة تحقق مناسبة وعدم تجاوز MFA. Google حيث مهيأ دون منح أدوار تلقائي. لا ينشئ الطالب دورًا آخر.",
+    "route": "/account?portal=student",
+    "file": "supabase/migrations/20261220050000_student_assurance.sql",
+    "dependency": "assurance_ok, set_student_mfa, Supabase Auth",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "partial",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "src/features/auth/account-actions.ts",
+    "additional": "tests/database/student-assurance.sql",
+    "evidence": "SA-40"
+  },
+  {
+    "id": "SD-12-09",
+    "text": "SD-12-09 [D] تمييز القنوات المدعومة لإدارة الجلسات/الأجهزة والأحداث الأمنية؛ إلغاء جلسات عند الحاجة مع فحص حالة الحساب والحقوق على كل طلب وعدم افتراض انتهاء JWT فوريًا بمجرد signout. منع قراءة وكتابة API/Storage/Realtime لحساب موقوف حتى مع token قديم؛ لا كشف مفاتيح الجلسات.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "scripts/teacher-production-acceptance.mjs"
+  },
+  {
+    "id": "SD-12-10",
+    "text": "SD-12-10 [A/D] الإغلاق بطلب، تحقق هوية وأهلية، مراجعة اشتراكات ومدفوعات والتزامات وشكاوى واحتفاظ قبل تنفيذ أثر مصرح. إيقاف الحقوق الجديدة وحفظ التاريخ اللازم، لا زر حذف شامل مباشر وقواعد حذف أو إخفاء هوية حسب السياسة، لا حذف أدلة محمية.",
+    "route": "/account?portal=student",
+    "file": "src/features/enrollments/closure-form.tsx",
+    "dependency": "request_student_closure, closure_summary, review_student_closure, finish_student_closure",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  },
+  {
+    "id": "SD-12-11",
+    "text": "SD-12-11 [A] تفضيلات مستوى الحساب، تذكيرات اختيارية للمواعيد، كتم محدد للمحادثات، اختيار التسويق، مع حماية التنبيهات الإلزامية (الأمن والقرارات الأكاديمية/الإدارية المهمة)؛ لا خلط تفضيل مع صلاحية. خيار تغيير اللغة إن دعمه المنتج لا يغير المسار؛ لا اختلاق دعم لغوي.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/student-operations.sql"
+  },
+  {
+    "id": "SD-12-12",
+    "text": "SD-12-12 [A/D] تسجيل الخروج من حسابي فقط؛ التعامل مع النجاح والفشل الحقيقي. لا تعرض إدارة مستخدمين أو أدوات مدرس/إدارة داخل /account للطالب. طلبات الملف/الربط/الإغلاق تظهر في المساعدة والدعم عبر الموافقات الموحدة.",
+    "route": "/account?portal=student",
+    "file": "src/features/finance/finance-workspace.tsx",
+    "dependency": "finance_my_orders",
+    "acceptance": [
+      "SA-01",
+      "SA-24",
+      "SA-36",
+      "SA-38",
+      "SA-39",
+      "SA-40",
+      "SA-41"
+    ],
+    "status": "unverified",
+    "liveAcceptance": false,
+    "implementation": "partial"
+  }
+]
