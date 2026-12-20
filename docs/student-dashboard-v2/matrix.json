@@ -1247,7 +1247,8 @@
     ],
     "status": "partial_isolated",
     "evidence": "tests/unit/student-v2.test.mjs",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-G-02",
@@ -1262,7 +1263,8 @@
       "SA-44"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-G-03",
@@ -1277,7 +1279,8 @@
       "SA-44"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-G-04",
@@ -1292,7 +1295,8 @@
       "SA-44"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-G-05",
@@ -1307,7 +1311,8 @@
       "SA-44"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-G-06",
@@ -1322,7 +1327,8 @@
       "SA-44"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-G-07",
@@ -1337,7 +1343,8 @@
       "SA-44"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-G-08",
@@ -1352,7 +1359,8 @@
       "SA-44"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-01-01",
@@ -1365,7 +1373,8 @@
       "SA-03"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-01-02",
@@ -1378,7 +1387,8 @@
       "SA-03"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-01-03",
@@ -1391,7 +1401,8 @@
       "SA-03"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-01-04",
@@ -1404,7 +1415,8 @@
       "SA-03"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-01-05",
@@ -1417,7 +1429,8 @@
       "SA-03"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-01-06",
@@ -1430,7 +1443,8 @@
       "SA-03"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-01-07",
@@ -1443,7 +1457,9 @@
       "SA-03"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "complete",
+    "implementationEvidence": "src/dashboards/student/pages/overview.tsx"
   },
   {
     "id": "SD-02-01",
@@ -1458,7 +1474,8 @@
       "SA-06"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-02-02",
@@ -1473,7 +1490,8 @@
       "SA-06"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-02-03",
@@ -1488,7 +1506,8 @@
       "SA-06"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-02-04",
@@ -1503,7 +1522,8 @@
       "SA-06"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-02-05",
@@ -1518,7 +1538,8 @@
       "SA-06"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-02-06",
@@ -1533,7 +1554,8 @@
       "SA-06"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-02-07",
@@ -1548,7 +1570,8 @@
       "SA-06"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-02-08",
@@ -1563,7 +1586,8 @@
       "SA-06"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-02-09",
@@ -1578,7 +1602,8 @@
       "SA-06"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-03-01",
@@ -1592,7 +1617,8 @@
       "SA-09"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-03-02",
@@ -1606,7 +1632,8 @@
       "SA-09"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-03-03",
@@ -1620,7 +1647,8 @@
       "SA-09"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-03-04",
@@ -1635,7 +1663,8 @@
     ],
     "status": "partial_isolated",
     "evidence": "tests/database/student-groups-v2.sql",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-03-05",
@@ -1654,7 +1683,8 @@
       "scope": "نقل ثم استرداد مع حفظ المادة الأخرى",
       "test": "tests/database/stage-payments.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-03-06",
@@ -1668,7 +1698,8 @@
       "SA-09"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-03-07",
@@ -1682,7 +1713,8 @@
       "SA-09"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-03-08",
@@ -1701,7 +1733,8 @@
       "scope": "نقل ثم استرداد مع حفظ المادة الأخرى",
       "test": "tests/database/stage-payments.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-04-01",
@@ -1714,7 +1747,8 @@
       "SA-11"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-04-02",
@@ -1727,7 +1761,8 @@
       "SA-11"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-04-03",
@@ -1740,33 +1775,37 @@
       "SA-11"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-04-04",
     "text": "SD-04-04 [A] قبلي وبعدي إلزاميان لقياس التحسن. أسئلة مختلفة متكافئة، نفس المهارات والسلم والأوزان القابلة للمقارنة. غياب القبلي لا يمنع حضورًا مؤهلًا؛ الحالة ناقصة وتذكير للطالب وتنبيه للمخول.",
     "route": "/student/remedial-classes",
-    "file": "src/dashboards/student/pages/remedial-classes.tsx",
-    "dependency": "remedial_booking_options",
+    "file": "src/features/remedial-classes/evaluations.tsx",
+    "dependency": "remedial_evaluations, remedial_skill_report, prepare_mapped_pair",
     "acceptance": [
       "SA-10",
       "SA-11"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-04-05",
     "text": "SD-04-05 [A/D] فرق التحسن بالنقاط المئوية = البعدي − القبلي للنتائج المعتمدة القابلة للمقارنة إجمالًا ولكل مهارة؛ إن نقص أحدهما «غير مكتمل». لا نتيجة مخمنة أو استبدال الامتحان السابق بتاريخ جديد.",
     "route": "/student/remedial-classes",
-    "file": "src/dashboards/student/pages/remedial-classes.tsx",
-    "dependency": "remedial_booking_options",
+    "file": "src/features/remedial-classes/evaluations.tsx",
+    "dependency": "remedial_evaluations, remedial_skill_report, prepare_mapped_pair",
     "acceptance": [
       "SA-10",
       "SA-11"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "complete",
+    "implementationEvidence": "tests/database/assessment-commissions.sql"
   },
   {
     "id": "SD-04-06",
@@ -1779,7 +1818,8 @@
       "SA-11"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-04-07",
@@ -1797,7 +1837,8 @@
       "scope": "ترشيح وحفظ ورفض دون تحصيل",
       "test": "tests/database/connected-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-04-08",
@@ -1810,7 +1851,8 @@
       "SA-11"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-04-09",
@@ -1823,7 +1865,8 @@
       "SA-11"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-05-01",
@@ -1837,7 +1880,8 @@
       "SA-14"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-05-02",
@@ -1851,7 +1895,8 @@
       "SA-14"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-05-03",
@@ -1865,7 +1910,8 @@
       "SA-14"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-05-04",
@@ -1879,7 +1925,8 @@
       "SA-14"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-05-05",
@@ -1893,7 +1940,8 @@
       "SA-14"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-05-06",
@@ -1907,7 +1955,8 @@
       "SA-14"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-05-07",
@@ -1921,7 +1970,8 @@
       "SA-14"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-05-08",
@@ -1935,7 +1985,8 @@
       "SA-14"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-05-09",
@@ -1949,7 +2000,8 @@
       "SA-14"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-06-01",
@@ -1963,7 +2015,8 @@
       "SA-17"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-06-02",
@@ -1977,7 +2030,8 @@
       "SA-17"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-06-03",
@@ -1991,7 +2045,8 @@
       "SA-17"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-06-04",
@@ -2005,7 +2060,8 @@
       "SA-17"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-06-05",
@@ -2024,7 +2080,8 @@
       "scope": "رفض اعتراض الحضور ثم التصعيد والتصحيح",
       "test": "tests/database/connected-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-06-06",
@@ -2039,7 +2096,9 @@
     ],
     "status": "partial_isolated",
     "evidence": "tests/unit/student-v2.test.mjs",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "complete",
+    "implementationEvidence": "src/features/attendance/student-summary.ts"
   },
   {
     "id": "SD-06-07",
@@ -2053,7 +2112,8 @@
       "SA-17"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-06-08",
@@ -2067,7 +2127,8 @@
       "SA-17"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-07-01",
@@ -2083,7 +2144,8 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-07-02",
@@ -2099,7 +2161,8 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-07-03",
@@ -2115,14 +2178,15 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-07-04",
     "text": "SD-07-04 [A/D] عند بدء المحاولة تثبت نسخة الأسئلة والسلم والإعداد والترتيب العشوائي الخاص بها. التنقل الحر أو المتتابع يطبق على الخادم كذلك؛ لا إعادة عشوائية بعد التحديث أو إعادة الاتصال، ولا الحصول على مفتاح الإجابة.",
     "route": "/student/assessments",
-    "file": "src/features/assignments/live-assignments.tsx",
-    "dependency": "course_assignments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
     "acceptance": [
       "SA-18",
       "SA-19",
@@ -2131,14 +2195,15 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-07-05",
     "text": "SD-07-05 [A/D] مؤقت الخادم؛ الموعد النهائي هو الأسبق من بدء المحاولة + مدتها أو نهاية نافذة الامتحان. إعادة اتصال لا تصفر الوقت، منع بدء متزامن أو تجاوز الحد؛ حفظ تدريجي مرقّم/مؤكد ومؤشر صادق للحفظ.",
     "route": "/student/assessments",
-    "file": "src/features/assignments/live-assignments.tsx",
-    "dependency": "course_assignments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
     "acceptance": [
       "SA-18",
       "SA-19",
@@ -2147,14 +2212,15 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-07-06",
     "text": "SD-07-06 [A] انتهاء الوقت يسلم آخر إجابات محفوظة فعليًا على الخادم. محاولة مسلمة مقفلة؛ لا درجة صفر تلقائية لمن لم يبدأ دون أساس معتمد. وضع أو علامة انتهاء بلا محاولة منفصلة.",
     "route": "/student/assessments",
-    "file": "src/features/assignments/live-assignments.tsx",
-    "dependency": "course_assignments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
     "acceptance": [
       "SA-18",
       "SA-19",
@@ -2163,7 +2229,8 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-07-07",
@@ -2179,7 +2246,8 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-07-08",
@@ -2201,14 +2269,15 @@
       "scope": "مراجعة ثانية بعد إعادة التسليم بإذن",
       "test": "tests/database/connected-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-07-09",
     "text": "SD-07-09 [A] الامتحان: نشر نتائج مكتملة على دفعات بعد النهاية واعتماد الإدارة؛ الواجب: المدرس المخول يعتمد وينشر مباشرة مع الرقابة. لا نتائج غير منشورة أو تصحيح ناقص في الملخصات أو API أو الإشعارات أو تقرير ولي الأمر.",
     "route": "/student/assessments",
-    "file": "src/features/assignments/live-assignments.tsx",
-    "dependency": "course_assignments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
     "acceptance": [
       "SA-18",
       "SA-19",
@@ -2217,14 +2286,15 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-07-10",
     "text": "SD-07-10 [A/D] الإجابات الصحيحة بعد إعلان النتيجة ونهاية النافذة وفق إعداد المدرس، مع مراعاة المحاولات التعويضية المتاحة وعدم تسريب الأسئلة. لا ترتيب للطالب مقارنة بزملائه.",
     "route": "/student/assessments",
-    "file": "src/features/assignments/live-assignments.tsx",
-    "dependency": "course_assignments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
     "acceptance": [
       "SA-18",
       "SA-19",
@@ -2233,14 +2303,15 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-07-11",
     "text": "SD-07-11 [A/D] الإبلاغ أثناء الامتحان مرتبط بالمحاولة/السؤال عند الحاجة، لا يوقف الوقت تلقائيًا؛ يدعم مراجعة عطل وطلب محاولة تعويضية، المدرس يراجع والإدارة تعتمد التعويض؛ دون تغيير المحاولة القديمة أو إعادة الوقت بلا قرار.",
     "route": "/student/assessments",
-    "file": "src/features/assignments/live-assignments.tsx",
-    "dependency": "course_assignments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
     "acceptance": [
       "SA-18",
       "SA-19",
@@ -2249,14 +2320,15 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-07-12",
     "text": "SD-07-12 [A] اعتراض الدرجة مسار مراجعة المدرس المخول وإمكان التصعيد؛ التصحيح بعد الإعلان مع سبب وسجل وإشعار، تحديث النتيجة الموحدة دون طمس التاريخ.",
     "route": "/student/assessments",
-    "file": "src/features/assignments/live-assignments.tsx",
-    "dependency": "course_assignments",
+    "file": "src/features/exams/learner-exams.tsx",
+    "dependency": "exam_attempt_history, exam_results, ask_exam_review, assess_exam_review, finalize_exam_review",
     "acceptance": [
       "SA-18",
       "SA-19",
@@ -2265,7 +2337,8 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-07-13",
@@ -2281,7 +2354,8 @@
       "SA-22"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-08-01",
@@ -2297,7 +2371,8 @@
       "SA-24"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-08-02",
@@ -2313,7 +2388,8 @@
       "SA-24"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-08-03",
@@ -2329,7 +2405,8 @@
       "SA-24"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-08-04",
@@ -2345,14 +2422,15 @@
       "SA-24"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-08-05",
     "text": "SD-08-05 [A/D] المقارنة الزمنية للطالب بنفسه، بفترات وأدوات ونسخ ومهارات قابلة للمقارنة؛ عند عدم المقارنة يوضح السبب. تحليل التقوية بعد نتيجتين صالحتين، إجمالًا وبالمهارة. الأرقام والحدود في تصورات الواجهة ليست قواعد.",
     "route": "/student/reports",
-    "file": "src/dashboards/shared/live-progress.tsx",
-    "dependency": "read_lesson_progress",
+    "file": "src/features/reporting/family-report.tsx",
+    "dependency": "family_learning_report",
     "acceptance": [
       "SA-11",
       "SA-16",
@@ -2366,7 +2444,8 @@
       "scope": "تقرير الحضور الشهري",
       "test": "tests/database/connected-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-08-06",
@@ -2387,7 +2466,8 @@
       "scope": "حجب ملاحظة الأسرة حتى الموافقة",
       "test": "tests/database/connected-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-08-07",
@@ -2408,14 +2488,15 @@
       "scope": "ترشيح وحفظ ورفض دون تحصيل",
       "test": "tests/database/connected-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-08-08",
     "text": "SD-08-08 [A/D] تقارير دورية وفق إعداد الإدارة، وإتاحة لأي فترة مناسبة، تلقائيًا للولي المرتبط بالابن المحدد. حفظ مصدر التقرير والفلاتر ووقت الإنشاء ونسخة المقياس وحالة اكتمال البيانات؛ فروق التصحيح التاريخي موثقة.",
     "route": "/student/reports",
-    "file": "src/dashboards/shared/live-progress.tsx",
-    "dependency": "read_lesson_progress",
+    "file": "src/features/reporting/family-report.tsx",
+    "dependency": "family_learning_report",
     "acceptance": [
       "SA-11",
       "SA-16",
@@ -2424,14 +2505,15 @@
       "SA-24"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-08-09",
     "text": "SD-08-09 [A/D] PDF وExcel آمنان لنفس الفلاتر والصلاحيات؛ يتضمنان الهوية المسموحة والفترة ومصدر/تحديث البيانات؛ لا بيانات زملاء أو ملاحظات داخلية أو درجات معلقة. تصدير الحضور من هنا. حماية صيغ Excel المدخلة من المستخدم، ملفات خاصة وصلاحيات عند التوليد والوصول.",
     "route": "/student/reports",
-    "file": "src/dashboards/shared/live-progress.tsx",
-    "dependency": "read_lesson_progress",
+    "file": "src/features/reporting/family-report.tsx",
+    "dependency": "family_learning_report",
     "acceptance": [
       "SA-11",
       "SA-16",
@@ -2440,7 +2522,8 @@
       "SA-24"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-08-10",
@@ -2456,7 +2539,8 @@
       "SA-24"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-09-01",
@@ -2471,7 +2555,8 @@
       "SA-28"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-09-02",
@@ -2486,7 +2571,8 @@
       "SA-28"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-09-03",
@@ -2501,7 +2587,8 @@
       "SA-28"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-09-04",
@@ -2516,7 +2603,8 @@
       "SA-28"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-09-05",
@@ -2531,7 +2619,8 @@
       "SA-28"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-09-06",
@@ -2551,7 +2640,8 @@
       "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
       "test": "tests/database/student-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-09-07",
@@ -2571,7 +2661,8 @@
       "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
       "test": "tests/database/student-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-09-08",
@@ -2591,7 +2682,8 @@
       "scope": "كتم وتثبيت وأرشفة، ورفض التثبيت لطالب حي",
       "test": "tests/database/student-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-09-09",
@@ -2606,7 +2698,8 @@
       "SA-28"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-09-10",
@@ -2621,7 +2714,8 @@
       "SA-28"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-10-01",
@@ -2635,7 +2729,8 @@
       "SA-31"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-10-02",
@@ -2649,7 +2744,8 @@
       "SA-31"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-10-03",
@@ -2668,7 +2764,8 @@
       "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
       "test": "tests/database/student-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-10-04",
@@ -2682,7 +2779,8 @@
       "SA-31"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-10-05",
@@ -2696,7 +2794,8 @@
       "SA-31"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-10-06",
@@ -2715,7 +2814,8 @@
       "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
       "test": "tests/database/student-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-10-07",
@@ -2729,7 +2829,8 @@
       "SA-31"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-10-08",
@@ -2748,7 +2849,8 @@
       "scope": "مقالات ومنع تكرار وسحب قبل الإجراء، ورفض سحب تذكرة غير مملوكة",
       "test": "tests/database/student-operations.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-10-09",
@@ -2762,7 +2864,8 @@
       "SA-31"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-10-10",
@@ -2776,7 +2879,8 @@
       "SA-31"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-10-11",
@@ -2790,7 +2894,8 @@
       "SA-31"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-11-01",
@@ -2811,7 +2916,8 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-11-02",
@@ -2832,7 +2938,8 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-11-03",
@@ -2853,7 +2960,8 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-11-04",
@@ -2874,7 +2982,8 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-11-05",
@@ -2896,7 +3005,8 @@
     ],
     "status": "partial",
     "liveAcceptance": false,
-    "evidence": "tests/database/term-holds.sql — capacity, expiration and cancellation only"
+    "evidence": "tests/database/term-holds.sql — capacity, expiration and cancellation only",
+    "implementation": "partial"
   },
   {
     "id": "SD-11-06",
@@ -2917,7 +3027,8 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-11-07",
@@ -2938,7 +3049,8 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-11-08",
@@ -2959,7 +3071,8 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-11-09",
@@ -2980,7 +3093,8 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-11-10",
@@ -3006,7 +3120,8 @@
       "scope": "أقساط كل مادة وانقضاء السماح واستعادة الحق في اختبار معزول",
       "test": "tests/database/stage-payments.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-11-11",
@@ -3032,7 +3147,8 @@
       "scope": "ترقية صافية ومنع التكرار وحفظ الحق الأصلي",
       "test": "tests/database/term-credit.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-11-12",
@@ -3053,7 +3169,8 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-11-13",
@@ -3074,7 +3191,8 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-11-14",
@@ -3095,7 +3213,8 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-11-15",
@@ -3116,14 +3235,15 @@
       "SA-43"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-12-01",
     "text": "SD-12-01 [A] جميع التعديلات الشخصية والتعليمية للطالب بما فيها الصورة والاسم الرسمي والتعليمي والميلاد والهاتف والبريد والمرحلة والصف والمسار تمر بمراجعة الإدارة؛ لا تعديل مباشر للصورة كما في سياسة المدرس. يحتفظ الملف بالقيم المعتمدة السابقة حتى القرار والتنفيذ الصحيح. التحقق من الملف/الهوية/القناة الجديدة لازم حيث يلزم، والموافقة الإدارية ليست بديلًا عن تحقق Auth. لا يغير الطالب UID أو الدور أو الحالة.",
     "route": "/account?portal=student",
-    "file": "src/features/finance/finance-workspace.tsx",
-    "dependency": "finance_my_orders",
+    "file": "src/features/enrollments/learner-record.tsx",
+    "dependency": "request_student_details, learner_private_versions, confirm_learner_contacts, progress_cohort",
     "acceptance": [
       "SA-01",
       "SA-24",
@@ -3139,14 +3259,15 @@
       "scope": "مراجعة الاسم والصف وترحيل فردي بتاريخ محفوظ",
       "test": "tests/database/learner-record.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-12-02",
     "text": "SD-12-02 [D] طلب تعديل موحد مع السابق والمقترح والحقول والأدلة الخاصة وسبب وقرار وفاعل وزمن؛ لا تسريب لمرفق إثبات أو صورة غير معتمدة. تغيير البريد/الهاتف ينفذ بعملية Auth موثوقة بعد الاعتماد وإثبات التحكم في القناة الجديدة؛ إعادة تحقق عند إجراءات حساسة. تفصل الموافقة عن إتمام التنفيذ. لا وصول أو دور جديد من البريد.",
     "route": "/account?portal=student",
-    "file": "src/features/finance/finance-workspace.tsx",
-    "dependency": "finance_my_orders",
+    "file": "src/features/enrollments/learner-record.tsx",
+    "dependency": "request_student_details, learner_private_versions, confirm_learner_contacts, progress_cohort",
     "acceptance": [
       "SA-01",
       "SA-24",
@@ -3157,14 +3278,15 @@
       "SA-41"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-12-03",
     "text": "SD-12-03 [A/D] ترحيل سنوي إداري مؤرخ ويحفظ المرحلة/الصف/المسار/السنة السابقة. لا تعديل عضوية أو حذف درجات أو تاريخ أو ربط ولي تلقائي خاطئ. تحقق أثر الاشتراكات القائمة وحل الانتقال قبل التنفيذ؛ طلب تصحيح منفصل.",
     "route": "/account?portal=student",
-    "file": "src/features/finance/finance-workspace.tsx",
-    "dependency": "finance_my_orders",
+    "file": "src/features/enrollments/learner-record.tsx",
+    "dependency": "request_student_details, learner_private_versions, confirm_learner_contacts, progress_cohort",
     "acceptance": [
       "SA-01",
       "SA-24",
@@ -3180,7 +3302,8 @@
       "scope": "مراجعة الاسم والصف وترحيل فردي بتاريخ محفوظ",
       "test": "tests/database/learner-record.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "partial"
   },
   {
     "id": "SD-12-04",
@@ -3198,7 +3321,8 @@
       "SA-41"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-12-05",
@@ -3216,7 +3340,8 @@
       "SA-41"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-12-06",
@@ -3239,7 +3364,8 @@
       "scope": "أقساط كل مادة وانقضاء السماح واستعادة الحق في اختبار معزول",
       "test": "tests/database/stage-payments.sql",
       "status": "partial"
-    }
+    },
+    "implementation": "unresolved"
   },
   {
     "id": "SD-12-07",
@@ -3257,7 +3383,8 @@
       "SA-41"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-12-08",
@@ -3275,7 +3402,8 @@
       "SA-41"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-12-09",
@@ -3293,14 +3421,15 @@
       "SA-41"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-12-10",
     "text": "SD-12-10 [A/D] الإغلاق بطلب، تحقق هوية وأهلية، مراجعة اشتراكات ومدفوعات والتزامات وشكاوى واحتفاظ قبل تنفيذ أثر مصرح. إيقاف الحقوق الجديدة وحفظ التاريخ اللازم، لا زر حذف شامل مباشر وقواعد حذف أو إخفاء هوية حسب السياسة، لا حذف أدلة محمية.",
     "route": "/account?portal=student",
-    "file": "src/features/finance/finance-workspace.tsx",
-    "dependency": "finance_my_orders",
+    "file": "src/features/enrollments/closure-form.tsx",
+    "dependency": "request_student_closure, closure_summary, review_student_closure, finish_student_closure",
     "acceptance": [
       "SA-01",
       "SA-24",
@@ -3311,7 +3440,8 @@
       "SA-41"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   },
   {
     "id": "SD-12-11",
@@ -3329,7 +3459,8 @@
       "SA-41"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "unresolved"
   },
   {
     "id": "SD-12-12",
@@ -3347,6 +3478,7 @@
       "SA-41"
     ],
     "status": "unverified",
-    "liveAcceptance": false
+    "liveAcceptance": false,
+    "implementation": "partial"
   }
 ]

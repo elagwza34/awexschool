@@ -1,4 +1,7 @@
 begin;
+do $$ begin if current_database()<>'qa85_connected' or inet_server_addr() is distinct from '127.0.0.1'::inet then raise exception 'Disposable DB only'; end if; end $$;
+create table if not exists auth.users(id uuid primary key);
+alter table auth.users add column if not exists email text, add column if not exists email_confirmed_at timestamptz;
 do $$ declare u uuid:=md5('student')::uuid; a uuid:=md5('admin')::uuid; yr int:=extract(year from now())::int;
 g text; n text; k uuid;
 begin
@@ -14,6 +17,14 @@ perform set_config('request.jwt.claim.sub',a::text,true);
 assert decide_operation(k,true,'Verified');
 assert (select display_name='Reviewed Learner' from public.profiles where user_id=u);
 assert learner_private_versions()='[]';
+assert not progress_cohort(array[k,k],g,yr+1);
+perform set_config('request.jwt.claim.sub',u::text,true);
+assert not confirm_learner_contacts(k);
+insert into auth.users(id,email) values(u,'test@example.com') on conflict(id) do update set email=excluded.email,email_confirmed_at=null;
+assert not confirm_learner_contacts(k);
+update auth.users set email_confirmed_at=now() where id=u;
+assert confirm_learner_contacts(k);
+perform set_config('request.jwt.claim.sub',a::text,true);
 assert progress_cohort(array[k],g,yr+1);
 assert progress_learner(k,g,yr+1);
 assert (select count(*)=2 from liveschool_internal.learner_changes where student=u);

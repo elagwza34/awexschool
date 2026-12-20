@@ -72,7 +72,8 @@ async function cleanup(role,id) {
     console.log(role,"old JWT",stale.status,"refresh rejected",!!refresh.error);
     check([401,403].includes(stale.status)&&refresh.error&&!logout.error,"revoke");
     if(cookies[role]){
-      const page = await fetch(origin+"/"+role,{redirect:"manual",headers:{cookie:cookies[role]}});
+      const readProtectedPage = () => fetch(origin+"/"+role,{redirect:"manual",headers:{cookie:cookies[role]}});
+      const page = await readProtectedPage().catch(()=>readProtectedPage());
       const blocked = [401,403].includes(page.status) ||
         ([302,303,307,308].includes(page.status)&&new URL(page.headers.get("location"),origin).pathname==="/login");
       console.log(role,"stale web",page.status,blocked);
@@ -258,7 +259,24 @@ try {
         step=role+" operations";
         await liveChecks(role,ssr);
       }
-      if(connected)continue;
+      if(connected){
+        const review=await ssr.rpc("exam_review_list");
+        observe(role+" scoped queue",!review.error&&Array.isArray(review.data)&&!review.data.length);
+        if(role==="parent"||role==="student"){
+          const result=await ssr.rpc("family_learning_report",{p_student:ids.student});
+          observe(role+" own family report",!result.error&&["work","notes","results"].every(key=>Array.isArray(result.data?.[key])&&!result.data[key].length));
+          const skills=await ssr.rpc("remedial_skill_report",{p_view:"family",p_student:ids.student});
+          observe(role+" family skills",!skills.error&&Array.isArray(skills.data)&&!skills.data.length);
+        }
+        const child=await browser.newContext({serviceWorkers:"block"});
+        try {
+          await child.addCookies([...jar].map(([name,value])=>({name,value,url:origin,secure:true})));
+          const view=await child.newPage();
+          await view.goto(origin+"/admin/assignments",{waitUntil:"domcontentloaded"});
+          observe(role+" blocked from admin review",new URL(view.url()).pathname!=="/admin/assignments");
+        } finally { await child.close(); }
+        continue;
+      }
       const context = await browser.newContext({serviceWorkers:"block"});
       await context.addCookies([...jar].map(([name,value])=>({name,value,url:origin,secure:true})));
       const page = await context.newPage();
@@ -324,9 +342,12 @@ try {
         }
         const report=await ssr.rpc("family_learning_report",{p_student:run});
         observe("unlinked report denied",!report.error&&report.data===null);
-        await verifyStudent(page,run,observe);
-        await page.goto("https://liveschool.awexen.com/exams");
-        observe("attempt history",await page.getByText("سجل المحاولات",{exact:true}).first().isVisible());
+        if(process.argv[4]!=="history-only")await verifyStudent(page,run,observe);
+        const exams=await page.goto(origin+"/exams");
+        const historyHeading=page.getByRole("heading",{name:"سجل المحاولات",exact:true});
+        const rendered=await historyHeading.waitFor({state:"visible",timeout:15000}).then(()=>true).catch(()=>false);
+        console.log("exam status",exams?.status(),new URL(page.url()).pathname,"alerts",await page.locator("main [role=alert]").count());
+        observe("attempt history",rendered&&await page.getByText("لا توجد محاولات بعد.",{exact:true}).isVisible());
         await context.close();
         continue;
       }
