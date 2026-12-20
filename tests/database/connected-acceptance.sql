@@ -8,7 +8,11 @@ end $$;
 \ir ../../supabase/migrations/20261220022000_term_reservations.sql
 \ir term-holds.sql
 \ir ../../supabase/migrations/20261220023000_subject_installments.sql
+\ir ../../supabase/migrations/20261220025000_staged_subject_access.sql
 \ir subject-installments.sql
+\ir stage-payments.sql
+\ir ../../supabase/migrations/20261220030000_term_credit_upgrade.sql
+\ir term-credit.sql
 \ir ../../supabase/migrations/20261220024000_student_playback.sql
 \ir student-playback.sql
 \ir ../../supabase/migrations/20261220020000_student_my_groups_v2.sql
@@ -16,6 +20,9 @@ end $$;
 \ir message-hold.sql
 \ir portal-files.sql
 \ir service-levels.sql
+\ir ../../supabase/migrations/20261220031000_student_support.sql
+\ir ../../supabase/migrations/20261220032000_conversation_controls.sql
+\ir student-operations.sql
 \ir additional-specializations.sql
 \ir v21-grades.sql
 \ir ../../supabase/migrations/20261220021000_student_homework_drafts.sql

@@ -1,4 +1,5 @@
 "use client";
+import {HelpArticles,TicketActions} from "@/features/support/help-articles";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
@@ -14,7 +15,7 @@ type Contact = { kind: string; scope: string; counterpart: string | null; title:
 type Message = { id: string; body: string; created_at: string; mine: boolean; sender_name?: string; asset?: string };
 type Case = { id: string; created_at: string; status: string };
 type Staff = { id: string; name: string };
-type ConversationFilter = "all" | "unread" | "tickets";
+type ConversationFilter = "archive" | "all" | "unread" | "tickets";
 
 const pageSize = 40;
 const conversationPageSize = 25;
@@ -48,6 +49,9 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
   const [draft, setDraft] = useState("");
   const [hasAttachment, setHasAttachment] = useState(false);
   const [filter, setFilter] = useState("");
+  const [topic,setTopic]=useState("");
+  const [category,setCategory]=useState("");
+  const [controls,setControls]=useState<Record<string,{archived:boolean;muted:boolean;pin?:string;text?:string;seen?:{id:string;at:string}}>>({});
   const [view, setView] = useState<ConversationFilter>(supportOnly?"tickets":"all");
   const [visibleCount, setVisibleCount] = useState(conversationPageSize);
   const [pending, setPending] = useState(false);
@@ -70,12 +74,14 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
       client.rpc("messaging_thread_list"),
       client.rpc("messaging_contact_list"),
       client.rpc("messaging_tickets"),
+      client.rpc("my_thread_controls"),
       ...(canAssignCases ? [client.rpc("message_administration_queue"), client.rpc("messaging_case_assignees")] : []),
-    ]).then(([threadData, contactData, ticketData, queue, assignees]) => {
+    ]).then(([threadData, contactData, ticketData, options, queue, assignees]) => {
       if (ignore) return;
       if ([threadData, contactData, ticketData, queue, assignees].some((result) => result?.error)) setError("تعذّر تحميل المحادثات.");
-      setThreads((threadData.data ?? []).filter((thread: Thread) => thread.kind !== "academic"));
-      setContacts((contactData.data ?? []).filter((contact: Contact) => contact.kind !== "academic"));
+      setControls(options?.data??{});
+      setThreads(threadData.data??[]);
+      setContacts(contactData.data??[]);
       setTickets(ticketData.data ?? []);
       setCases(queue?.data ?? []);
       setStaff(assignees?.data ?? []);
@@ -116,6 +122,18 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
     return () => { ignore = true; };
   }, [allowedThread, allowedTicket, loadMessages, revision, reload]);
 
+  const options=allowedThread?controls[allowedThread]:undefined;
+  const pinAllowed=roles.includes("teacher")&&["group","remedial"].includes(selectedThread?.kind??"");
+  async function changeThread(action:"mute"|"archive"|"pin",message?:string) {
+    if(!allowedThread)return;
+    const client=createClient();
+    const result=action==="pin"?await client.rpc("pin_class_message",{p_thread:allowedThread,p_message:message??null}):
+      await client.rpc("thread_options",{p_thread:allowedThread,p_muted:action==="mute"?!options?.muted:!!options?.muted,
+      p_archived:action==="archive"?!options?.archived:!!options?.archived});
+    if(result.data!==true){setError("تعذّر تحديث المحادثة");return;}
+    if(action==="archive")setView(options?.archived?"all":"archive");
+    refresh();
+  }
   const refresh = () => setReload((value) => value + 1);
 
   async function open(contact?: Contact) {
@@ -189,13 +207,13 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
     const payload = JSON.stringify(Array.from(values.entries()));
     if (ticketToken.current?.payload !== payload) ticketToken.current = { payload, id: crypto.randomUUID() };
     setPending(true);
-    const { data, error: failure } = await createClient().rpc("open_service_ticket", {
+    const { data, error: failure } = await createClient().rpc(roles.includes("student")?"student_open_ticket":"open_service_ticket", {
       p_category:values.get("category"),
       p_request: ticketToken.current.id, p_title: values.get("title"), p_body: values.get("body"),
     });
     setPending(false);
     if (failure || !data) setError("تعذّر فتح طلب الدعم.");
-    else window.location.assign(messagesHref("ticket", data));
+    else window.location.assign(supportOnly?"/student/support?ticket="+encodeURIComponent(data):messagesHref("ticket", data));
   }
 
   async function assign(event: FormEvent<HTMLFormElement>, id: string) {
@@ -228,7 +246,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
 
   const search = filter.trim().toLocaleLowerCase("ar");
   const matches = (title: string) => title.toLocaleLowerCase("ar").includes(search);
-  const matchingThreads = threads?.filter(({ title, unread }) => matches(title) && (view !== "unread" || unread > 0)) ?? [];
+  const matchingThreads = threads?.filter(({ id,title, unread }) => Boolean(controls[id]?.archived)===(view==="archive") && matches(title) && (view !== "unread" || unread > 0)) ?? [];
   const matchingTickets = tickets.filter(({ title, unread }) => matches(title) && (view !== "all" ? (view === "unread" ? unread > 0 : true) : true));
   const threadPage = view === "tickets" ? [] : matchingThreads.slice(0, visibleCount);
   const ticketPage = view === "all" || view === "tickets" || view === "unread" ? matchingTickets.slice(0, Math.max(0, visibleCount - threadPage.length)) : [];
@@ -239,6 +257,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
   const filters: { key: ConversationFilter; label: string }[] = [
     { key: "all", label: "الكل" },
     { key: "unread", label: "غير المقروء" },
+    { key: "archive", label: "الأرشيف" },
     { key: "tickets", label: "طلبات الدعم" },
   ];
   return <div dir="rtl" className="space-y-5">
@@ -298,7 +317,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
                 <Link
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-11 items-start justify-between gap-3 rounded-lg px-3 py-2 transition-colors ${active ? "bg-primary/10 text-primary" : "hover:bg-muted/60"}`}
-                  href={messagesHref("ticket", ticket.id)}
+                  href={supportOnly?"/student/support?ticket="+ticket.id:messagesHref("ticket", ticket.id)}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{ticket.title}</span>
@@ -332,12 +351,13 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
           </details>}
           <details open={supportOnly} className="rounded-lg border border-border p-3">
             <summary className="cursor-pointer text-sm font-semibold">طلب دعم جديد</summary>
+            {supportOnly&&<HelpArticles query={topic} category={category}/>}
             <form onSubmit={openTicket} className="mt-3 grid gap-2">
-              <label>نوع الطلب<select name="category" className="field">
+              <label>نوع الطلب<select name="category" className="field" onChange={e=>setCategory(e.target.value)}>
                 <option value="general">استفسار عام</option><option value="technical">دعم فني</option>
                 <option value="registration">التسجيل</option><option value="enrollment">الاشتراكات</option>
               </select></label>
-              <label className="grid gap-1 text-sm font-semibold">عنوان الطلب<input name="title" className="field" minLength={3} maxLength={120} required /></label>
+              <label className="grid gap-1 text-sm font-semibold">عنوان الطلب<input name="title" className="field" onChange={e=>setTopic(e.target.value)} minLength={3} maxLength={120} required /></label>
               <label className="grid gap-1 text-sm font-semibold">تفاصيل الطلب<textarea name="body" className="field min-h-20" minLength={3} maxLength={2000} required /></label>
               <button type="submit" className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground" disabled={pending}>إرسال طلب الدعم</button>
             </form>
@@ -373,12 +393,22 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportOnly=false 
                     {message.asset&&(/\.(ogg|webm)$/.test(message.asset)
                       ? <audio className="max-w-full" aria-label="رسالة صوتية" controls preload="none" src={"/api/portal-file?key="+encodeURIComponent(message.asset)}/>
                       : <a className="underline" href={"/api/portal-file?key="+encodeURIComponent(message.asset)}>فتح المرفق</a>)}
+                    {pinAllowed&&options&&message.id!==options.pin&&<button className="min-h-11 text-xs underline" onClick={()=>changeThread("pin",message.id)}>تثبيت الرسالة</button>}
+                    {own&&selectedThread?.kind==="academic"&&options?.seen&&(options.seen.at>message.created_at||
+                     (options.seen.at===message.created_at&&options.seen.id>=message.id))&&<span className="text-xs">تمت القراءة</span>}
                     <time className={`mt-1 block text-[11px] ${own ? "text-primary-foreground/75" : "text-muted-foreground"}`} dateTime={message.created_at}>{fmt(message.created_at)}</time>
                   </li>;
                 })}</ol>}
             </div>
 
             {delivery && delivery.thread===allowedThread && <p role="status">{delivery.note}</p>}
+            {options&&<div className="flex flex-wrap items-center gap-3 px-3 text-sm">
+              <button className="min-h-11 underline" onClick={()=>changeThread("mute")}>{options.muted?"إلغاء الكتم":"كتم الرسائل"}</button>
+              <button className="min-h-11 underline" onClick={()=>changeThread("archive")}>{options.archived?"استعادة المحادثة":"أرشفة"}</button>
+              {options.pin&&<p className="w-full break-words">مثبتة · {options.text}
+                {pinAllowed&&<button className="mx-2 underline" onClick={()=>changeThread("pin")}>إلغاء التثبيت</button>}</p>}
+            </div>}
+            {supportOnly&&allowedTicket&&<TicketActions key={allowedTicket} ticket={allowedTicket} refresh={refresh}/>}
             {(selectedThread || (selectedTicket && selectedTicket.status !== "resolved")) ? (
               <form onSubmit={send} className="border-t border-border pt-4">
                 {allowedThread&&!allowedTicket&&<label className="grid gap-1 text-sm">صورة أو PDF أو تسجيل صوتي Opus حتى ٥ ميجابايت

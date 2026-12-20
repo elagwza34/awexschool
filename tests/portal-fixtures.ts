@@ -48,6 +48,7 @@ async function mockPortalEvents(page: import("@playwright/test").Page) {
     });
 }
 let combinedFixture = false;
+let stagedFixture=false;
 let planFixture = false;
 let sessionBooking = false;
 let settledReceipt: Record<string,unknown> | undefined;
@@ -557,7 +558,7 @@ const fixtures = createServer((request, response) => {
         if(planFixture) responses.student_installments=[{
           booking:family[0].student_id,grace:30,expires:"2099-02-01T00:00:00Z",
           lines:ids.map((id,i)=>({id,title:"مادة "+i,amount:String(100*(i+1)),payment:i?"none":"confirmed"})),
-          schedule:ids.map((id,i)=>({id,amount:String(100*(i+1)),due:"2099-01-0"+(i+1)+"T00:00:00Z"}))
+          schedule:stagedFixture?ids.flatMap((id,i)=>[1,2].map(seq=>({id,seq,amount:String(50*(i+1)),due:"2099-01-0"+seq+"T00:00:00Z",opens:true,payment:seq===1?"confirmed":"none"}))):ids.map((id,i)=>({id,amount:String(100*(i+1)),due:"2099-01-0"+(i+1)+"T00:00:00Z"}))
         }];
         responses.booking_payment_summary = ids.map(order_id => ({
           order_id, booking: family[0].student_id, first_paid_item: examId, total_minor: "300", items: 2
@@ -2383,6 +2384,20 @@ for (const width of [375, 768, 1440]) {
   });
 }
 
+
+test("student payments separate installments within each individual subject",async({page,baseURL})=>{
+  portal={role:"student",active:true};
+  combinedFixture=planFixture=stagedFixture=true;
+  try{
+    await signInFixture(page,baseURL!);
+    await page.goto("/account?portal=student#payments");
+    await expect(page.getByText("أقساط الحجز",{exact:true})).toBeVisible();
+    await expect(page.getByText(/القسط 2 · 0.50 EGP/)).toHaveCount(1);
+    await expect(page.getByText(/القسط 2 · 1.00 EGP/)).toHaveCount(1);
+    await expect(page.getByRole("button",{name:"إرسال للمراجعة"})).toHaveCount(2);
+    await expect(page.getByRole("button",{name:"إلغاء الحجز غير المدفوع بالكامل"})).toHaveCount(0);
+  }finally{combinedFixture=planFixture=stagedFixture=false;portal=undefined;}
+});
 
 test("student payments show the next installment without a duplicate full payment",async({page,baseURL})=>{
   portal={role:"student",active:true};

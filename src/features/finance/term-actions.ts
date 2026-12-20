@@ -14,7 +14,7 @@ export async function termAction(_:Feedback,data:FormData):Promise<Feedback>{
       offer,policy:data.getAll("policy")[i],minimum:data.getAll("minimum")[i],
       path:data.getAll("path")[i]||null,content:data.getAll("content")[i]||null
     }));
-    const result=await db.rpc("publish_reserved_term",{p_minutes:Number(text("minutes")),p_label:text("label"),p_term:text("term"),p_multi:text("multi"),p_full:text("full"),p_items:items});
+    const result=await db.rpc(data.has("upgrade")?"publish_upgradeable_term":"publish_reserved_term",{p_minutes:Number(text("minutes")),p_label:text("label"),p_term:text("term"),p_multi:text("multi"),p_full:text("full"),p_items:items});
     if(!result.data||result.error)return {message:"تعذر النشر. تحقق من التفويض وتوافق المواد والعروض والأسعار."};
     revalidatePath("/account");
     revalidatePath("/student/subscriptions");
@@ -35,6 +35,7 @@ export async function termAction(_:Feedback,data:FormData):Promise<Feedback>{
     return {message:"سُجّل الطلب "+r.data+"، وتنتظر البنود استكمال الدفع والاعتماد."};
   }
   const r=await db.rpc("student_term_quote",args);
+  if(r.error?.message==="credit_review_required")return {message:"راجع الإدارة للتحقق من المدفوعات المؤهلة للترقية والمبالغ المستردة."};
   if(r.error||!r.data)return {message:"السعر غير متاح. راجع المواد المختارة أو اطلب مراجعة الجدول والسعر من الإدارة."};
   return {request:r.data.request,until:r.data.until,minutes:r.data.minutes,quote:JSON.stringify(r.data.quote),message:"راجع الأسعار قبل تأكيد الحجز"};
 }

@@ -1,0 +1,63 @@
+begin;
+do $$ declare
+ a uuid:=md5('admin')::uuid; u uuid:=md5('other')::uuid; r record; g uuid; o uuid; items jsonb:='[]';
+ k uuid; b uuid; q jsonb; x uuid; y uuid; method uuid; request uuid:=gen_random_uuid();
+ payment uuid; line uuid; plan jsonb; slot int:=0; amount bigint; part int;first_end timestamptz;
+begin
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ for r in select distinct on (course_id) * from public.learning_groups where active order by course_id limit 2 loop
+   slot:=slot+1; g:=gen_random_uuid(); o:=gen_random_uuid();
+   insert into public.learning_groups(id,teacher_id,course_id,name,weekday,starts_at_local,timezone,active,capacity)
+   values(g,r.teacher_id,r.course_id,'Installment '||slot,slot,'12:00','Africa/Cairo',true,1);
+   insert into public.class_sessions(id,teacher_id,title,starts_at,ends_at,status,group_id)
+   values(gen_random_uuid(),r.teacher_id,'Future',now()+slot*interval '7 days',now()+slot*interval '7 days'+interval '1 hour','scheduled',g);
+   insert into finance.offers(id,course,group_id,title,kind,price_minor,duration_days,available_from,published_at)
+   values(o,r.course_id,g,'Test installment','single',slot*200,30,now(),now());
+   items:=items||jsonb_build_object('offer',o,'policy','fixed','minimum',0);
+ end loop;
+ k:=publish_reserved_term('Test schedule','T3',items,0,0,240);
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ q:=student_term_quote(k,'term','{}'); b:=(q->>'request')::uuid;
+ assert accept_term(k,'term','{}',b,q->'quote')=b;
+ select first_paid_item,order_id into strict x,y from booking_payment_summary() where booking=b and first_paid_item<>order_id;
+ select id into method from finance.methods where enabled limit 1;
+
+ select jsonb_agg(jsonb_build_object('id',o1.id,'amount',o1.payable_minor/2,'due',now()+part_no*interval '1 hour','opens',true))
+ into plan from finance.orders o1 cross join generate_series(1,2) part_no where o1.id in (x,y);
+ begin perform publish_staged_plan(b,plan,5);assert false;exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ begin perform publish_staged_plan(b,plan-0,5);assert false;exception when raise_exception then assert sqlerrm='invalid_subject_total';end;
+ assert publish_staged_plan(b,plan,5);
+ for part in 1..2 loop
+ foreach line in array array[x,y] loop
+   perform set_config('request.jwt.claim.sub',u::text,true);
+   request:=gen_random_uuid();
+   if part=1 then
+     begin perform pay_stage(line,2,method,'EARLY',request);assert false;exception when raise_exception then assert sqlerrm='previous_payment_required';end;
+   end if;
+   payment:=pay_stage(line,part,method,request::text,request);
+   assert pay_stage(line,part,method,request::text,request)=payment;
+   begin perform pay_stage(line,part,method,'OTHER',gen_random_uuid());assert false;exception when unique_violation then null;end;
+   perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+   assert finance_review_payment(payment,'Reviewed');
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   select payable_minor/2 into amount from finance.orders where id=line;
+   begin perform finance_settle_payment(payment,true,amount+1,'Wrong');assert false;exception when invalid_parameter_value then null;end;
+   assert finance_settle_payment(payment,true,amount,'Verified');
+   assert not finance_settle_payment(payment,true,amount,'Replay');
+ end loop;
+ if part=1 then
+   assert not exists(select from finance.entitlements where order_id in(x,y));
+   assert review_paid_booking(b,jsonb_build_object(x,'{}'::jsonb,y,'{}'::jsonb));
+   select ends_at into strict first_end from finance.entitlements where order_id=x;
+   assert first_end=now()+interval '125 minutes';
+ end if;
+ end loop;
+ assert (select ends_at>first_end from finance.entitlements where order_id=x);
+ assert (select sum(amount_minor)=600 from finance.postings where order_id in(x,y) and kind='collection');
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert jsonb_array_length(student_installments(false)->0->'schedule')=4;
+ assert jsonb_array_length(refund_items())=4;
+end $$;
+rollback;
+select 'PASS staged payment, replay, amount check and entitlement extension';

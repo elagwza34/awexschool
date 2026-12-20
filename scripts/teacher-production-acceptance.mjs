@@ -274,6 +274,21 @@ try {
         observe("unowned installment denied",["P0002","42501"].includes(missing.error?.code));
         const bookmark=await ssr.rpc("lesson_bookmark",{p_course:run,p_lesson:run,p_asset:run+".mp4",p_ms:1000,p_revision:0});
         observe("unentitled playback write denied",bookmark.error?.code==="42501");
+        for(const [operation,args] of [
+          ["publish_staged_plan",{p_booking:run,p_schedule:[],p_grace:0}],
+          ["manage_help_article",{p_id:run,p_title:"QA",p_body:"QA",p_category:"technical",p_publish:false}],
+          ["pin_class_message",{p_thread:run,p_message:null}],
+          ["thread_options",{p_thread:run,p_muted:true,p_archived:false}],
+        ]){
+          const denied=await ssr.rpc(operation,args);
+          observe(operation+" denied",denied.error?.code==="42501");
+        }
+        const stage=await ssr.rpc("pay_stage",{p_order:run,p_seq:1,p_method:run,p_reference:"QA-NO-ORDER",p_request:run});
+        observe("unowned stage denied",["P0002","42501"].includes(stage.error?.code));
+        const withdrawal=await ssr.rpc("withdraw_student_ticket",{p_ticket:run});
+        observe("unowned withdrawal denied",!withdrawal.error&&withdrawal.data===false);
+        const prefs=await ssr.rpc("my_thread_controls");
+        observe("private controls available",!prefs.error&&prefs.data!=null);
         await verifyStudent(page,run,observe);
         await context.close();
         continue;

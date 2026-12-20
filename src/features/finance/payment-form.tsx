@@ -6,7 +6,7 @@ import { paymentReference, sameReceipt } from "./payment-retry";
 import { createClient } from "@/lib/supabase/browser";
 
 type Method = { id: string; kind: string; label: string; instructions: string };
-export function FilePayment({ order,payer,methods,installment=false }: { installment?:boolean; order: string; payer: string; methods: Method[] }) {
+export function FilePayment({ order,payer,methods,installment=false,stage }: { stage?:number; installment?:boolean; order: string; payer: string; methods: Method[] }) {
   const router=useRouter();
   const [method,setMethod]=useState("");
   const [feedback,setFeedback]=useState("");
@@ -38,7 +38,7 @@ export function FilePayment({ order,payer,methods,installment=false }: { install
           setFeedback("أرفق إيصالًا صالحًا بحجم لا يتجاوز 256 كيلوبايت.");
           return;
         }
-        receipt = [payer, order, "receipt"].join("/");
+        receipt = [payer, order, stage?"receipt-"+stage:"receipt"].join("/");
         const bucket = client.storage.from("finance-receipts");
         const upload = await bucket.upload(receipt, file, { upsert: false, contentType: file.type });
         if (upload.error) {
@@ -53,8 +53,8 @@ export function FilePayment({ order,payer,methods,installment=false }: { install
           }
         }
       }
-      const result = await client.rpc(installment?"pay_subject_installment":"finance_submit_payment", {
-        p_order: order, p_method: method, p_reference: reference, p_request: requestId, p_receipt: receipt,
+      const result = await client.rpc(stage?"pay_stage":installment?"pay_subject_installment":"finance_submit_payment", {
+        ...(stage?{p_seq:stage}:{}),p_order: order, p_method: method, p_reference: reference, p_request: requestId, p_receipt: receipt,
       });
       if (result.error || !result.data) {
         setFeedback("تعذّر تسجيل الطلب. راجع المرجع وحالة الطلب.");
