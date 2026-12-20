@@ -2441,7 +2441,7 @@
     "text": "SD-08-04 [A] المؤشر العام اختياري إن جهزت الإدارة مكوناته وأوزانه وحدود اكتماله؛ لا وزن افتراضي مخترع أو دمج بيانات غير متاحة. تصنيف التعثر وفق سياسة الإدارة وبصياغة مناسبة للطالب؛ لا مقارنة ترتيب أو بيانات زملاء.",
     "route": "/student/reports",
     "file": "src/dashboards/shared/live-progress.tsx",
-    "dependency": "read_lesson_progress",
+    "dependency": "student_indicator_policy, configure_student_indicator, read_lesson_progress",
     "acceptance": [
       "SA-11",
       "SA-16",
@@ -2451,7 +2451,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "missing"
+    "implementation": "partial",
+    "evidence": "tests/database/student-private-cases.sql"
   },
   {
     "id": "SD-08-05",
@@ -2719,7 +2720,7 @@
     "text": "SD-09-09 [A] إبلاغ مرتبط بالرسالة أو المحادثة يفتح شكوى سرية مع مرجع دليل محفوظ؛ لا معاقبة آلية، لا إسناد للمشكو في حقه. مراجعة رقابية بامتياز وسبب وسجل.",
     "route": "/messages",
     "file": "src/features/messaging/message-workspace.tsx",
-    "dependency": "messaging_thread_list",
+    "dependency": "report_chat_message, review_chat_report, reported_message_queue",
     "acceptance": [
       "SA-25",
       "SA-26",
@@ -2728,7 +2729,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "missing"
+    "implementation": "partial",
+    "evidence": "tests/database/student-private-cases.sql"
   },
   {
     "id": "SD-09-10",
