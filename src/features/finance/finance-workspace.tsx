@@ -1,3 +1,4 @@
+import {PublishPlan,SubjectPlan,type Plan} from "./subject-plan";
 import { StatementExport } from "@/shared/components/statement-export";
 import { OperationHistory } from "@/features/teachers/operation-history";
 import { TeacherReviews } from "@/features/teachers/teacher-reviews";
@@ -83,6 +84,10 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
     offers: rawCatalog.offers.filter(offer => !termOffers.has(offer.id)),
   };
   const orders: Order[] = ordersResult?.data ?? [];
+  const planning=activeTab==="operations"&&roles.includes("admin");
+  const planResult=planning||(roles.includes("student")&&orders.length>0)
+    ?await client.rpc("student_installments",{p_admin:planning}):null;
+  const plans:Plan[]=Array.isArray(planResult?.data)?planResult.data:[];
   const [summary,holds] = customer && orders.length ? await Promise.all([
     client.rpc("booking_payment_summary"),client.rpc("student_term_holds")
   ]) : [null,null];
@@ -219,7 +224,6 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
                     <span className="text-sm font-semibold">تجديد طلب سابق</span>
                     <select className="field" name="p_renewal">
                       <option value="">اشتراك جديد</option>
-                      {!ordersResult?.error&&<StatementExport title="كشف الطلبات والمدفوعات" columns={["رقم الطلب","الخدمة","السعر","الخصم","المستحق","الدفع","الاشتراك"]} rows={orders.map(o=>[o.id,o.title,egpMinor(o.price_minor),egpMinor(o.discount_minor),egpMinor(o.payable_minor),status(o.payment_state),status(o.subscription_state)])}/>}
             {orders.map((order) => (
                         <option key={order.id} value={order.id}>{order.title} · {order.id}</option>
                       ))}
@@ -236,10 +240,14 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
             <h2 className="font-bold">طلبات اشتراكات</h2>
             {!ordersResult?.error && !orders.length && <p className="text-sm text-muted-foreground">لا توجد طلبات مسجلة.</p>}
             {summary?.error && <p role="alert">تعذر التحقق من إجمالي الحجز. لا ترسل دفعة قبل إعادة التحميل.</p>}
+            {!ordersResult?.error&&<StatementExport title="كشف الطلبات والمدفوعات" columns={["رقم الطلب","الخدمة","السعر","الخصم","المستحق","الدفع","الاشتراك"]} rows={orders.map(o=>[o.id,o.title,egpMinor(o.price_minor),egpMinor(o.discount_minor),egpMinor(o.payable_minor),status(o.payment_state),status(o.subscription_state)])}/>}
+            {planResult?.error&&<p role="alert">تعذر التحقق من خطط السداد.</p>}
+            {plans.map(plan=><SubjectPlan key={plan.booking} plan={plan} payer={account.user.id} methods={catalog?.methods??[]}/>)}
             {orders.map((order) => {
               const group = groups.get(order.id);
               const seat=group && reservations.get(group.booking);
-              const collect = !summary?.error && (!group || group.first_paid_item === order.id);
+              const collecting=plans.some(p=>p.booking===group?.booking&&p.lines.some(l=>l.payment!=="none"));
+              const collect = !collecting && !summary?.error && (!group || group.first_paid_item === order.id);
               return (
               <article id={"order-"+order.id} key={order.id} className="space-y-2 border-b border-border py-3">
                 <h3 className="font-semibold">{order.title}</h3>
@@ -356,7 +364,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       )}
 
       {/* Operations Tab (Staff) */}
-      {activeTab === "operations" && roles.includes("admin") && <><TermForm admin packages={[]}/><SettlementQueue /></>}
+      {activeTab === "operations" && roles.includes("admin") && <><TermForm admin packages={[]}/>{planResult?.error&&<p role="alert">تعذر تحميل الحجوزات المؤهلة للتقسيط.</p>}{plans.map(plan=><PublishPlan key={plan.booking} plan={plan}/>)}<SettlementQueue /></>}
       {activeTab === "operations" && roles.includes("admin") && <PeriodReconciliation />}
       {activeTab === "operations" && roles.includes("admin") && <><TransferStatement admin /><TeacherReviews admin area="destination" /><OperationHistory view="admin" kind="inquiry" /></>}
       {activeTab === "operations" && operations.length > 0 && (

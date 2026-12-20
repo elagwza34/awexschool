@@ -6,7 +6,7 @@ import { paymentReference, sameReceipt } from "./payment-retry";
 import { createClient } from "@/lib/supabase/browser";
 
 type Method = { id: string; kind: string; label: string; instructions: string };
-export function FilePayment({ order,payer,methods }: { order: string; payer: string; methods: Method[] }) {
+export function FilePayment({ order,payer,methods,installment=false }: { installment?:boolean; order: string; payer: string; methods: Method[] }) {
   const router=useRouter();
   const [method,setMethod]=useState("");
   const [feedback,setFeedback]=useState("");
@@ -53,7 +53,7 @@ export function FilePayment({ order,payer,methods }: { order: string; payer: str
           }
         }
       }
-      const result = await client.rpc("finance_submit_payment", {
+      const result = await client.rpc(installment?"pay_subject_installment":"finance_submit_payment", {
         p_order: order, p_method: method, p_reference: reference, p_request: requestId, p_receipt: receipt,
       });
       if (result.error || !result.data) {

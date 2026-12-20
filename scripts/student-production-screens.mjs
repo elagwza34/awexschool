@@ -24,6 +24,7 @@ export async function verifyStudent(page,run,observe) {
       const ok=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&
         getComputedStyle(document.body).direction==="rtl"&&!!document.querySelector("h1"));
       observe(path+" RTL width heading "+width,ok);
+      if(!["/student/courses","/student/subscriptions","/account?portal=student"].includes(path))continue;
       await page.screenshot({path:folder+"/"+String(index+1).padStart(2,"0")+"-"+width+".png",
         fullPage:true,animations:"disabled",mask:[page.getByText(/@example\.com/i),page.locator("input,textarea")]});
     }

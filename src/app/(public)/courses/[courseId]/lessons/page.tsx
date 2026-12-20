@@ -60,7 +60,7 @@ export default async function CourseLessons({ params, searchParams }: { params: 
       {unit.lessons.sort((a, b) => a.position - b.position).map((lesson) => <details key={lesson.id} className="rounded-lg border p-3">
         <summary className="cursor-pointer font-semibold">{lesson.title}</summary>
         <LessonBody body={lesson.body}/>
-        {materials.error?<p role="alert">تعذر تحميل المرفقات.</p>:<LessonMaterial {...materials.data?.[lesson.id]}/>}
+        {materials.error?<p role="alert">تعذر تحميل المرفقات.</p>:<LessonMaterial {...materials.data?.[lesson.id]} resume={progress?{course:course.id,lesson:lesson.id}:undefined}/>}
         {progress && (completed.has(lesson.id)
           ? <p className="mt-2 font-semibold">تم إكمال الدرس</p>
           : <form className="mt-2" action={completeLesson.bind(null, course.id, lesson.id)}>

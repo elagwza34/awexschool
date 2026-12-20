@@ -48,6 +48,7 @@ async function mockPortalEvents(page: import("@playwright/test").Page) {
     });
 }
 let combinedFixture = false;
+let planFixture = false;
 let sessionBooking = false;
 let settledReceipt: Record<string,unknown> | undefined;
 const examId = "20000000-0000-4000-8000-000000000001";
@@ -490,7 +491,7 @@ const fixtures = createServer((request, response) => {
         { id: examId, course_title: "Math", status: "approved", amount_minor: "12000", payout_minor: null },
         { id: attemptId, course_title: "Art", status: "pending", amount_minor: "1500", payout_minor: null },
       ],
-      term_catalog: [], student_term_holds: [], session_recordings: [],
+      student_installments: [], term_catalog: [], student_term_holds: [], session_recordings: [],
       student_my_groups_v2: calendarStart!==undefined ? [attemptId,examId].map(group_id=>({group_id,group_name:"مجموعة 1",enrolled_at:"2020-01-01T00:00:00Z"})) : [],
       read_lesson_progress: family.map(({ student_id, profiles }, i) => ({
         student_id, student_name: profiles.display_name, course_title: "Progress " + (i + 1),
@@ -553,6 +554,11 @@ const fixtures = createServer((request, response) => {
           id, title: ["العلوم التطبيقية", "الجبر التطبيقي"][i], price_minor: 100 * (i+1), discount_minor: 0,
           payable_minor: 100 * (i+1), payment_state: "none", subscription_state: "pending_payment", ends_at: null
         }));
+        if(planFixture) responses.student_installments=[{
+          booking:family[0].student_id,grace:30,expires:"2099-02-01T00:00:00Z",
+          lines:ids.map((id,i)=>({id,title:"مادة "+i,amount:String(100*(i+1)),payment:i?"none":"confirmed"})),
+          schedule:ids.map((id,i)=>({id,amount:String(100*(i+1)),due:"2099-01-0"+(i+1)+"T00:00:00Z"}))
+        }];
         responses.booking_payment_summary = ids.map(order_id => ({
           order_id, booking: family[0].student_id, first_paid_item: examId, total_minor: "300", items: 2
         }));
@@ -2377,6 +2383,19 @@ for (const width of [375, 768, 1440]) {
   });
 }
 
+
+test("student payments show the next installment without a duplicate full payment",async({page,baseURL})=>{
+  portal={role:"student",active:true};
+  combinedFixture=planFixture=true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/account?portal=student#payments");
+    await expect(page.getByText(/الدفعة المقدمة · مادة 0/)).toBeVisible();
+    await expect(page.getByText(/القسط 2 · مادة 1/)).toBeVisible();
+    await expect(page.getByRole("button",{name:"إرسال للمراجعة"})).toHaveCount(1);
+    await expect(page.getByText("إلغاء الحجز غير المدفوع بالكامل")).toHaveCount(0);
+  }finally{combinedFixture=planFixture=false;portal=undefined;}
+});
 
 test("student submits one receipt or cancellation for both subjects",async ({page,baseURL})=>{
   portal={role:"student",active:true};

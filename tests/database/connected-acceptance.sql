@@ -7,6 +7,10 @@ end $$;
 \ir paid-booking-review.sql
 \ir ../../supabase/migrations/20261220022000_term_reservations.sql
 \ir term-holds.sql
+\ir ../../supabase/migrations/20261220023000_subject_installments.sql
+\ir subject-installments.sql
+\ir ../../supabase/migrations/20261220024000_student_playback.sql
+\ir student-playback.sql
 \ir ../../supabase/migrations/20261220020000_student_my_groups_v2.sql
 \ir student-groups-v2.sql
 \ir message-hold.sql

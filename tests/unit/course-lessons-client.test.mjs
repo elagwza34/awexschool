@@ -36,6 +36,8 @@ registerHooks({
   },
   resolve(specifier, context, nextResolve) {
     if (specifier === "@/features/catalog/lesson-material") return nextResolve(new URL("../../src/features/catalog/lesson-material.tsx", import.meta.url).href,context);
+    if (specifier === "./student-video") return nextResolve(new URL("../../src/features/catalog/student-video.tsx", import.meta.url).href,context);
+    if (specifier === "@/lib/supabase/browser") return {url:"data:text/javascript,export function createClient(){throw new Error('browser client during SSR')}",shortCircuit:true};
     if (specifier === "./material-format") return nextResolve(new URL("../../src/features/catalog/material-format.ts", import.meta.url).href,context);
     if (specifier === "next/link") {
       return { url: "data:text/javascript,export default function Link({ children }) { return children; }", shortCircuit: true };

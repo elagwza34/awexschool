@@ -264,6 +264,16 @@ try {
       const page = await context.newPage();
       if(mode==="student-only"){
         step="student checks";
+        const plans=await ssr.rpc("student_installments",{p_admin:false});
+        check(!plans.error&&Array.isArray(plans.data)&&!plans.data.length,"unexpected installment data");
+        const staff=await ssr.rpc("student_installments",{p_admin:true});
+        check(!staff.error&&Array.isArray(staff.data)&&!staff.data.length,"unexpected staff data");
+        const publish=await ssr.rpc("publish_subject_plan",{p_booking:run,p_schedule:[],p_grace:0});
+        observe("student plan publication denied",publish.error?.code==="42501");
+        const missing=await ssr.rpc("pay_subject_installment",{p_order:run,p_method:run,p_reference:"QA-NO-ORDER",p_request:run});
+        observe("unowned installment denied",["P0002","42501"].includes(missing.error?.code));
+        const bookmark=await ssr.rpc("lesson_bookmark",{p_course:run,p_lesson:run,p_asset:run+".mp4",p_ms:1000,p_revision:0});
+        observe("unentitled playback write denied",bookmark.error?.code==="42501");
         await verifyStudent(page,run,observe);
         await context.close();
         continue;
