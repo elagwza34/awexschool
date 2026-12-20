@@ -1280,7 +1280,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/study-list.tsx"
   },
   {
     "id": "SD-G-04",
@@ -1312,7 +1313,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/sessions/session-time.ts"
   },
   {
     "id": "SD-G-06",
@@ -1344,7 +1346,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/enrollments/student-study.ts"
   },
   {
     "id": "SD-G-08",
@@ -1360,7 +1363,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/connected-operations.sql"
   },
   {
     "id": "SD-01-01",
@@ -1388,7 +1392,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/pages/overview.tsx"
   },
   {
     "id": "SD-01-03",
@@ -1402,21 +1407,23 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/pages/overview.tsx"
   },
   {
     "id": "SD-01-04",
     "text": "SD-01-04 [D] الحضور من المحرك الرسمي مع إظهار عدم اكتمال البيانات؛ صفر حقيقي مختلف عن عدم التوافر.",
     "route": "/student",
     "file": "src/dashboards/student/pages/overview.tsx",
-    "dependency": "read_lesson_progress",
+    "dependency": "student_attendance_totals",
     "acceptance": [
       "SA-02",
       "SA-03"
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "complete",
+    "implementationEvidence": "src/dashboards/student/pages/overview.tsx"
   },
   {
     "id": "SD-01-05",
@@ -1491,7 +1498,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/pages/study.tsx"
   },
   {
     "id": "SD-02-03",
@@ -1507,7 +1515,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/course-editions.sql"
   },
   {
     "id": "SD-02-04",
@@ -1523,7 +1532,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/student-playback.sql"
   },
   {
     "id": "SD-02-05",
@@ -1571,7 +1581,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/private-lesson.sql"
   },
   {
     "id": "SD-02-08",
@@ -1648,7 +1659,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/paid-booking-review.sql"
   },
   {
     "id": "SD-03-04",
@@ -1699,7 +1711,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/attendance-totals.sql"
   },
   {
     "id": "SD-03-07",
@@ -1714,7 +1727,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/messaging/message-workspace.tsx"
   },
   {
     "id": "SD-03-08",
@@ -1852,7 +1866,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/messaging/message-workspace.tsx"
   },
   {
     "id": "SD-04-09",
@@ -1866,7 +1881,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/pages/remedial-classes.tsx"
   },
   {
     "id": "SD-05-01",
@@ -1881,7 +1897,7 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "partial"
+    "implementation": "external"
   },
   {
     "id": "SD-05-02",
@@ -1911,7 +1927,9 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/integrations/meetings/provider-reviews.tsx",
+    "gap": "لم يثبت تنفيذ التمديد ومراجعة تعارض المواعيد"
   },
   {
     "id": "SD-05-04",
@@ -1926,7 +1944,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "supabase/migrations/20261218235000_session_requests_exports.sql"
   },
   {
     "id": "SD-05-05",
@@ -1956,7 +1975,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/finance/term-actions.ts"
   },
   {
     "id": "SD-05-07",
@@ -1971,7 +1991,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/integrations/meetings/recordings.tsx"
   },
   {
     "id": "SD-05-08",
@@ -1986,7 +2007,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "supabase/migrations/20261128150100_messaging_reminders.sql"
   },
   {
     "id": "SD-05-09",
@@ -2046,7 +2068,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/connected-operations.sql"
   },
   {
     "id": "SD-06-04",
@@ -2088,7 +2111,7 @@
     "text": "SD-06-06 [A/D] نسبة الحضور المؤقتة = (حاضر + متأخر) ÷ (حاضر + متأخر + غائب غير معذور) × 100. المعذور وغير المسجل والملغى وما قبل الانضمام وغير المؤهل مستبعد. لا مقام = غير متاح. جمع البسط والمقام عبر النطاق قبل النسبة.",
     "route": "/student/attendance",
     "file": "src/features/attendance/student-summary.ts",
-    "dependency": "session_attendance",
+    "dependency": "student_attendance_totals",
     "acceptance": [
       "SA-15",
       "SA-16",
@@ -2105,7 +2128,7 @@
     "text": "SD-06-07 [D] اكتمال التسجيل = السجلات الرسمية المحسومة بما فيها المعذور ÷ سجلات الحصص المؤهلة التي انتهت وتحتاج تسجيلًا. لقطة roster عند الحصة تحفظ بعد النقل. مثال 16 مؤهلة: 10 حاضر + 2 متأخر + 2 غائب + 1 بعذر + 1 غير محسوم؛ النسبة 12/14 = 85.7%، الاكتمال 15/16 = 93.75%. البيانات مثال لا سياسة إضافية.",
     "route": "/student/attendance",
     "file": "src/dashboards/student/pages/attendance.tsx",
-    "dependency": "session_attendance",
+    "dependency": "student_attendance_totals",
     "acceptance": [
       "SA-15",
       "SA-16",
@@ -2113,7 +2136,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "partial"
+    "implementation": "complete",
+    "implementationEvidence": "tests/database/attendance-totals.sql"
   },
   {
     "id": "SD-06-08",
@@ -2128,7 +2152,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/connected-operations.sql"
   },
   {
     "id": "SD-07-01",
@@ -2247,7 +2272,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/exams/attempt.tsx"
   },
   {
     "id": "SD-07-08",
@@ -2321,7 +2347,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/exams/review-form.tsx"
   },
   {
     "id": "SD-07-12",
@@ -2355,7 +2382,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/exams/learner-exams.tsx"
   },
   {
     "id": "SD-08-01",
@@ -2423,7 +2451,7 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "missing"
   },
   {
     "id": "SD-08-05",
@@ -2572,7 +2600,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/messaging/message-workspace.tsx"
   },
   {
     "id": "SD-09-03",
@@ -2699,7 +2728,7 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "missing"
   },
   {
     "id": "SD-09-10",
@@ -2865,7 +2894,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/service-levels.sql"
   },
   {
     "id": "SD-10-10",
@@ -2895,7 +2925,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/service-deadlines.sql"
   },
   {
     "id": "SD-11-01",
@@ -3072,7 +3103,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/finance/term-actions.ts"
   },
   {
     "id": "SD-11-09",
@@ -3192,7 +3224,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/finance/finance-workspace.tsx"
   },
   {
     "id": "SD-11-14",
@@ -3236,7 +3269,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/dashboards/student/pages/subscriptions.tsx"
   },
   {
     "id": "SD-12-01",
@@ -3365,7 +3399,8 @@
       "test": "tests/database/stage-payments.sql",
       "status": "partial"
     },
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/finance/finance-workspace.tsx"
   },
   {
     "id": "SD-12-07",
@@ -3403,7 +3438,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "src/features/auth/account-actions.ts"
   },
   {
     "id": "SD-12-09",
@@ -3422,7 +3458,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "scripts/teacher-production-acceptance.mjs"
   },
   {
     "id": "SD-12-10",
@@ -3460,7 +3497,8 @@
     ],
     "status": "unverified",
     "liveAcceptance": false,
-    "implementation": "unresolved"
+    "implementation": "partial",
+    "implementationEvidence": "tests/database/student-operations.sql"
   },
   {
     "id": "SD-12-12",

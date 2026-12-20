@@ -89,7 +89,9 @@ async function cleanup(role,id) {
 }
 async function studentBoundary(view,actor,db,studentId){
   const response=await view.goto(origin+"/student/attendance",{waitUntil:"domcontentloaded"});
+  if(actor==="teacher")await view.waitForURL(u=>u.origin===origin&&u.pathname==="/account",{timeout:15000}).catch(()=>{});
   const path=new URL(view.url()).pathname;
+  console.log(actor,"student boundary",response?.status(),path);
   const totals=await db.rpc("student_attendance_totals",{p_from:null,p_until:null,p_session:null});
   if(actor==="student"){
     check(path==="/student/attendance"&&response?.ok(),"student route");
@@ -98,7 +100,7 @@ async function studentBoundary(view,actor,db,studentId){
     observe("new student totals",true);
     observe("no privileged links",await view.locator('a[href^="/admin"],a[href^="/owner"]').count()===0);
   }else{
-    observe(actor+" no student route",["/login","/account","/teacher","/parent"].includes(path));
+    observe(actor+" no student route",new URL(view.url()).origin===origin&&path===(actor==="guest"?"/login":"/account")&&await view.getByText(/اكتمال التسجيل/).count()===0);
     observe(actor+" no student totals",totals.data===null&&(actor==="guest"?totals.error?.code==="42501":!totals.error));
     const profile=await db.from("profiles").select("user_id").eq("user_id",studentId);
     observe(actor+" no synthetic student profile",profile.error?.code==="42501"||(!profile.error&&profile.data?.length===0));
@@ -305,6 +307,7 @@ try {
         try {
           await child.addCookies([...jar].map(([name,value])=>({name,value,url:origin,secure:true})));
           const view=await child.newPage();
+          if(mode==="teacher-contract")await studentBoundary(view,"teacher",ssr,run);
           if(mode==="connected"&&role==="student"){
             await studentBoundary(view,role,ssr,user.id);
             const stranger=await browser.newPage({serviceWorkers:"block"});
