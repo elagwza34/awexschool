@@ -95,7 +95,7 @@ export function PortalCourseReader({
       {child && (
         <p className="text-sm text-muted-foreground">مقررات {child.name}</p>
       )}
-      <Panel
+      {role!=="parent" && <Panel
         title={lesson ? "محتوى الدرس" : "محتوى المقرر"}
         subtitle="المحتوى المعتمد نفسه في المقررات والمكتبة. لا توجد اجتماعات أو تنزيلات أو تسجيل تقدّم فعلي هنا."
       >
@@ -104,7 +104,7 @@ export function PortalCourseReader({
           course={reading}
           expandedLessonId={lesson?.id}
         />
-      </Panel>
+      </Panel>}
       <Panel title="دروس المقرر" subtitle="الترتيب حسب آخر نسخة معتمدة.">
         <div className="space-y-3">
           {course.units.map((unit) => (

@@ -519,6 +519,7 @@ const fixtures = createServer((request, response) => {
       teacher_parent_queue: portal?.role==="admin" && portal.parentPending
         ? [{id:attemptId,teacher_name:"QA Teacher",email:"teacher@example.invalid",requested_at:"2026-12-21T10:00:00Z"}] : [],
       teacher_parent_status: portal?.parentPending ? "pending" : "none",
+      family_intake_details: [], pending_family_intakes: [],
       family_requests: {requests:[],links:[]},
       teacher_family_overlaps: [],
       student_mfa_policy: false,
@@ -1021,13 +1022,13 @@ for (const role of ["admin", "manager", "teacher", "student", "parent", "custome
       await page.goto(own);
       await expect(page).toHaveURL(url => url.pathname === own);
       await expect(page.locator("main")).toBeVisible();
-      const navigation = page.getByRole("navigation", { name: role === "student" ? "أقسام لوحة الطالب" : role === "teacher" ? "أقسام لوحة المدرس" : /أقسام الإدارة|أقسام لوحة التحكم/ });
+      const navigation = page.getByRole("navigation", { name: role === "student" ? "أقسام لوحة الطالب" : role === "teacher" ? "أقسام لوحة المدرس" : /أقسام الإدارة|أقسام لوحة التحكم|أقسام لوحة ولي الأمر/ });
       await expect(navigation.first()).toBeVisible();
       if (role === "teacher") await expect(page.getByRole("heading", { name: "لوحة المدرس" })).toBeVisible();
       await expect(page).toHaveURL(url => url.pathname === own);
-      const target = role === "parent" ? "/exams"
+      const target = role === "parent" ? "/parent/assignments"
         : ["admin", "manager"].includes(role) ? "/exam-management" : null;
-      const examLinks = page.locator('nav a[href="/exams"], nav a[href="/exam-management"]');
+      const examLinks = role==="parent" ? navigation.locator('a[href="/parent/assignments"]') : page.locator('nav a[href="/exams"], nav a[href="/exam-management"]');
       if (target) {
         await expect(examLinks.first()).toHaveAttribute("href", target);
       } else {
@@ -1999,6 +2000,7 @@ test("teacher requests parent access, switches dashboards and can select only a 
     teachingFixture=true;
     portal={role:"parent",active:true,teacherParent:true};
     await page.goto("/account?portal=parent");
+    await page.getByRole("link",{name:"إدارة روابط الأسرة"}).click();
     await expect(page.getByRole("button",{name:"إنشاء رمز ربط"})).toBeVisible();
     await page.goto("/courses/physics-secondary-2");
     await expect(page.getByRole("link",{name:"ربط طالب بحسابي"})).toBeVisible();
@@ -2142,8 +2144,8 @@ test("admin overview uses scoped totals, Cairo days, RTL tabs and the review que
   }
 });
 
-for (const width of [375, 768, 1440]) {
-  test(`parent sections use separate pages and horizontal navigation at ${width}px`, async ({page,baseURL}) => {
+for (const width of [375, 768, 1024, 1440, 1920]) {
+  test(`parent sections use separate pages and sidebar navigation at ${width}px`, async ({page,baseURL}) => {
     portal = { role: "parent", active: true };
     await mockPortalEvents(page);
     const errors:string[]=[];
@@ -2159,24 +2161,22 @@ for (const width of [375, 768, 1440]) {
       const id=family[1].student_id;
       await picker.selectOption(id);
       await page.getByRole("button",{name:"عرض",exact:true}).click();
-      await expect(page).toHaveURL("/parent/courses?student="+id);
-      const nav=page.getByRole("navigation",{name:"أقسام لوحة التحكم"});
+      await expect(page).toHaveURL("/parent?student="+id);
+      const nav=page.getByRole("navigation",{name:"أقسام لوحة ولي الأمر"});
+      const open=async()=>{if(width<1024)await page.getByRole("button",{name:"فتح القائمة"}).click();};
+      await open();
       await expect(nav).toHaveCount(1);
       for(const path of ["/parent","/parent/courses","/parent/progress","/parent/schedule","/parent/attendance","/parent/assignments"]){
         const href=path+"?student="+id;
-        const section=page.getByRole("navigation",{name:"التعليم والمتابعة",exact:true});
-        const link=(width>=1024 && path!=="/parent" && path!=="/parent/courses" ? section : nav)
-          .locator('a[href="'+href+'"]');
+        if(!await nav.isVisible()) await open();
+        const link=nav.locator('a[href="'+href+'"]');
         await expect(link).toHaveCount(1);
         await link.click();
         await expect(page).toHaveURL(href);
-        // After a document transition both breakpoint menus may briefly exist before CSS resolves.
-        const topLevel=width>=1024 && path==="/parent";
-        await expect(nav).toHaveCount(1);
-        const active=(width>=1024&&!topLevel?section:nav).locator('a[href="'+href+'"]:visible');
-        await expect(active).toHaveCount(1);
-        await expect(active).toHaveAttribute("aria-current",topLevel?"location":"page");
-        await expect(page.locator("aside")).toHaveCount(0);
+        await open();
+        await expect(link).toHaveAttribute("aria-current","page");
+        if(width<1024)await page.keyboard.press("Escape");
+        await expect(page.locator("aside.ts-rail:visible")).toHaveCount(width>=1024?1:0);
         await expect(page.locator("html")).toHaveAttribute("dir","rtl");
         expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         if(path==="/parent/courses"||path==="/parent/progress"){
@@ -2187,6 +2187,7 @@ for (const width of [375, 768, 1440]) {
         }
         if(path.endsWith("assignments")) await expect(page.getByText("Assignment two")).toBeVisible();
       }
+      await open();
       await nav.locator('a[href="/messages"]').click();
       await expect(page).toHaveURL("/messages");
       await page.goBack();
@@ -2196,6 +2197,23 @@ for (const width of [375, 768, 1440]) {
   });
 }
 
+test("parent children and support use live workspaces",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try {
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    await page.goto("/parent/children");
+    await expect(page.getByRole("heading",{name:"أبنائي",exact:true})).toBeVisible();
+    await expect(page.locator("main article")).toHaveCount(2);
+    await page.locator('select[name="kind"]').selectOption("new");
+    await page.getByRole("button",{name:"إرسال الطلب للإدارة"}).click();
+    await expect(page.locator("input[name=relation]:invalid")).toHaveCount(1);
+    await page.goto("/parent/help");
+    await expect(page.getByRole("heading",{name:"طلبات الدعم"})).toBeVisible();
+    await expect(page.getByText(/بيانات تجريبية/)).toHaveCount(0);
+  }finally{portal=undefined;}
+});
+
 test("parent navigation keeps explicit child context on scoped pages only", async ({page,baseURL}) => {
   portal = {role:"parent", active:true};
   try {
@@ -2203,8 +2221,9 @@ test("parent navigation keeps explicit child context on scoped pages only", asyn
     await page.setViewportSize({width:375,height:900});
     const id = family[1].student_id;
     await page.goto("/parent?student=" + id);
-    await expect(page.getByRole("heading",{name:"مقررات الطالب",exact:true})).toBeVisible();
-    const nav = page.getByRole("navigation",{name:"أقسام لوحة التحكم"});
+    await expect(page.getByRole("heading",{name:"نظرة عامة",exact:true})).toBeVisible();
+    await page.getByRole("button",{name:"فتح القائمة"}).click();
+    const nav = page.getByRole("navigation",{name:"أقسام لوحة ولي الأمر"});
     for (const path of ["","/courses","/progress","/schedule","/attendance","/assignments"]) {
       await expect(nav.locator('a[href="/parent' + path + '?student=' + id + '"]')).toHaveCount(1);
     }
@@ -2218,10 +2237,13 @@ test("parent navigation keeps explicit child context on scoped pages only", asyn
     await page.goto("/parent/progress?student=invalid");
     await expect(page.getByText(/الطالب المحدد غير متاح/)).toBeVisible();
     await expect(page.getByText(/لا توجد مقررات نشطة/)).toHaveCount(0);
-    await nav.locator('a[href="/exams?student="]').click();
+    await page.getByRole("button",{name:"فتح القائمة"}).click();
+    await nav.locator('a[href="/parent/assignments?student="]').click();
+    await expect(page.getByText(/الطالب المحدد غير متاح/)).toBeVisible();
+    await page.goto("/exams?student=");
     await expect(page.getByText(/الطالب المحدد غير متاح/)).toBeVisible();
     await page.goto("/parent?student=" + id);
-    await nav.locator('a[href="/exams?student=' + id + '"]').click();
+    await page.locator('main a[href="/exams?student=' + id + '"]').click();
     await expect(page.getByText(/للطالب المحدد فقط/)).toBeVisible();
     await expect(page.getByText(/النتيجة المحتسبة/)).toBeVisible();
     await expect(page.getByText(/أفضل نتيجة/)).toHaveCount(0);

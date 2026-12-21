@@ -21,23 +21,29 @@ export type FamilyState = { requests: Request[]; links: Link[] };
 type Role = "admin" | "student" | "parent";
 const button = "min-h-11 rounded-lg border border-border px-3 font-semibold disabled:opacity-50";
 
-export function FamilyLinks({ role, data }: { role: Role; data: FamilyState }) {
+type Intake = {request:string; contact:string; relation:string; new_student:boolean};
+export function FamilyLinks({ role, data, intake=[] }: { role: Role; data: FamilyState; intake?:Intake[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const admin = role === "admin";
   const pending = data.requests.some(r => !r.paired && !r.closed);
-  async function send(action: string, id: string | null, evidence?: string) {
+  async function send(action: string, id: string | null, evidence?: string, fields?:FormData) {
     if (busy) return;
     setBusy(true);
     setMessage("");
     try {
       const db = createClient();
-      const result = admin
+      const result = action==="direct" && fields
+        ? await db.rpc("submit_family_intake",{p_email:fields.get("email"),p_relation:fields.get("relation"),p_new:fields.get("kind")==="new"})
+        : admin && intake.some(row=>row.request===id)
+        ? action==="approve" ? await db.rpc("approve_family_intake",{p_request:id,p_verified:true,p_student:fields?.get("student"),p_evidence:evidence})
+          : await db.rpc("reject_family_intake",{p_request:id,p_reason:evidence})
+        : admin
         ? await db.rpc("review_family_link", { p_id: id, p_approve: action === "approve", p_evidence: evidence, p_verified: action === "approve" })
         : await db.rpc("request_family_link", { p_action: action, p_id: id });
       if (result.error || !result.data) {
-        setMessage("تعذر تنفيذ الطلب. تحقق من الرمز وحالة الطلب ثم أعد المحاولة.");
+        setMessage("تعذر تنفيذ الطلب. تحقق من البيانات وحالة الطلب ثم أعد المحاولة.");
         return;
       }
       setMessage("تم حفظ الإجراء.");
@@ -48,11 +54,21 @@ export function FamilyLinks({ role, data }: { role: Role; data: FamilyState }) {
       setBusy(false);
     }
   }
-  return <details open={role==="parent"&&!data.links.length} className="soft-card space-y-3 p-4">
+  return <details open={role==="parent" || (admin && data.requests.length>0)} className="soft-card space-y-3 p-4">
     <summary className="cursor-pointer py-2 font-bold">{admin ? "مراجعة روابط أولياء الأمور" : "روابط الأسرة"}</summary>
     {message && <p role="status">{message}</p>}
     {!admin && <>
-      {role==="parent"&&<p>لكل ابن حساب طالب مستقل. أنشئ رمزًا وأدخله من «حسابي» في حساب الطالب، أو أدخل هنا الرمز الذي أنشأه ابنك.</p>}
+      {role==="parent"&&<>
+        <form className="grid gap-3 md:grid-cols-2" onSubmit={e=>{e.preventDefault();void send("direct",null,undefined,new FormData(e.currentTarget));}}>
+          <h3 className="font-bold md:col-span-2">طلب إضافة ابن</h3>
+          <label>نوع الطلب<select className="field" name="kind"><option value="existing">ربط طالب موجود</option><option value="new">تسجيل ابن جديد</option></select></label>
+          <label>صلة القرابة<input className="field" name="relation" minLength={2} maxLength={60} required/></label>
+          <label>البريد الإلكتروني للطالب<input className="field" type="email" name="email" dir="ltr" maxLength={254} required/></label>
+          <button disabled={busy} className={button}>إرسال الطلب للإدارة</button>
+          <p className="md:col-span-2">لكل ابن حساب مستقل. تراجع الإدارة الهوية وصلة القرابة قبل الربط. لا يلزم رمز من الطالب.</p>
+        </form>
+        <h3 className="font-bold">الربط برمز اختياري</h3>
+      </>}
       <p>شارك رمز الربط مع الطرف الآخر فقط. لن تتاح بيانات الطالب قبل تحقق الإدارة من الهوية وصلة القرابة واعتماد الرابط.</p>
       {!pending && <button type="button" disabled={busy} className={button} onClick={() => send(role, null)}>إنشاء رمز ربط</button>}
       <form className="flex flex-wrap items-end gap-2" onSubmit={event => {
@@ -78,6 +94,7 @@ export function FamilyLinks({ role, data }: { role: Role; data: FamilyState }) {
     {data.requests.map(r => <article key={r.id} className="grid min-w-0 gap-2 border-t border-border pt-3">
       <p>{r.removing ? "فك ربط" : "ربط"} · {new Date(r.opened).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})} · {
         r.closed ? r.decision === null ? "مسحوب" : r.decision ? "مقبول" : "مرفوض" : r.paired ? "بانتظار الإدارة" : "بانتظار الطرف الآخر"}</p>
+      {intake.filter(item=>item.request===r.id).map(item=><p key={item.request} className="break-all">{item.new_student?"تسجيل ابن جديد":"ربط طالب موجود"} · {item.relation} · <bdi>{item.contact}</bdi></p>)}
       {!admin && !r.closed && <>
         {!r.paired && <code dir="ltr" className="select-all break-all">{r.id}</code>}
         <button type="button" disabled={busy} className={button} onClick={() => send("cancel",r.id)}>سحب الطلب</button>
@@ -90,9 +107,10 @@ export function FamilyLinks({ role, data }: { role: Role; data: FamilyState }) {
           setMessage("يجب التحقق من الهوية والعلاقة قبل الاعتماد.");
           return;
         }
-        void send(approve ? "approve" : "reject",r.id,String(form.get("evidence")).trim());
+        void send(approve ? "approve" : "reject",r.id,String(form.get("evidence")).trim(),form);
       }}>
-        <p className="break-all">الطالب {r.student_name} <bdi>{r.student}</bdi></p>
+        {r.student ? <p className="break-all">الطالب {r.student_name} <bdi>{r.student}</bdi></p> :
+          <label>معرّف حساب الطالب المستقل بعد التحقق من البريد وتفعيله (للموافقة فقط)<input className="field" name="student" dir="ltr"/></label>}
         <p className="break-all">ولي الأمر {r.guardian_name} <bdi>{r.guardian}</bdi></p>
         <label>القرار<select name="decision" className="field" required defaultValue="">
           <option value="" disabled>اختر القرار</option><option value="approve">اعتماد</option><option value="reject">رفض</option>

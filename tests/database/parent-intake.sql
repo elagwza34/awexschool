@@ -1,0 +1,35 @@
+begin;
+\ir auto-group-setup.sql
+do $$ declare s uuid:=md5('student')::uuid; p uuid:=md5('new-parent')::uuid;
+ a uuid:=md5('admin')::uuid; u uuid:=md5('other')::uuid; k uuid; l uuid;
+begin
+ assert current_database()='reporting024';
+ insert into auth.users values(p,'new-parent@fixture.test',now());
+ insert into public.profiles values(p,'New parent','active');
+ insert into public.account_roles values(p,'parent');
+ assert not has_function_privilege('anon','public.submit_family_intake(text,text,boolean)','execute');
+ assert not has_table_privilege('authenticated','liveschool_internal.family_intake','select');
+ perform set_config('request.jwt.claim.sub',s::text,true);
+ set local role authenticated;
+ assert public.submit_family_intake('student@fixture.test','relative',false) is null;
+ perform set_config('request.jwt.claim.sub',p::text,true);
+ k:=public.submit_family_intake('student@fixture.test','relative',false);
+ assert k is not null and k=public.submit_family_intake('STUDENT@fixture.test','relative',false);
+ assert not exists(select from public.pending_family_intakes());
+ assert not public.approve_family_intake(k,s,'checked',true);
+ assert not public.reject_family_intake(k,'invalid');
+ assert public.family_requests()->'links'='[]'::jsonb;
+ l:=public.submit_family_intake('new@fixture.test','relative',true);
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert not exists(select from public.family_intake_details());
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert exists(select from public.pending_family_intakes() where id=k);
+ assert not public.approve_family_intake(k,u,'checked',true);
+ assert not public.approve_family_intake(k,s,'checked',false);
+ assert public.reject_family_intake(l,'not verified');
+ assert public.approve_family_intake(k,s,'checked',true);
+ assert not public.approve_family_intake(k,s,'checked',true);
+ perform set_config('request.jwt.claim.sub',p::text,true);
+ assert jsonb_array_length(public.family_requests()->'links')=1;
+end $$;
+rollback;

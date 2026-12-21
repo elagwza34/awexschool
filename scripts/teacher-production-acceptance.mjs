@@ -1,3 +1,4 @@
+import {verifyParent} from "./parent-production-screens.mjs";
 import {verifyStudent} from "./student-production-screens.mjs";
 import { createHmac, randomUUID, randomBytes } from "node:crypto";
 import { writeFileSync, readFileSync } from "node:fs";
@@ -17,7 +18,8 @@ const paths = ["","/courses","/groups","/remedial-classes","/sessions","/attenda
 const roles = ["teacher","student","parent"];
 const [mode, run] = process.argv.slice(2);
 const visual=mode==="teacher-only"&&["before","after","additional"].includes(process.argv[4])?process.argv[4]:null;
-check(/^[0-9a-f-]{36}$/.test(run) && ["teacher-contract","student-only","preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
+check(/^[0-9a-f-]{36}$/.test(run) && ["parent-v2","teacher-contract","student-only","preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
+const parentV2=mode==="parent-v2";
 const connected=mode==="connected"||mode==="teacher-contract";
 // Only the new synthetic user's own Auth enrollment is passed to this test helper.
 function enrollmentCode(secret){
@@ -258,9 +260,9 @@ try {
     browser = await chromium.launch({headless:true});
     console.log("preflight OK");
   }
-  if(mode==="student-only"||connected||mode==="start"||mode==="teacher-only"||parentOnly){
+  if(parentV2||mode==="student-only"||connected||mode==="start"||mode==="teacher-only"||parentOnly){
     if(!parentOnly) writeFileSync(file,"{}",{flag:"wx"});
-    for(const role of mode==="connected"?[...roles,...roles.map(r=>r+"-peer")]:mode==="student-only"?["student"]:parentOnly?["parent"]:(mode==="teacher-only"||mode==="teacher-contract")?["teacher"]:roles){
+    for(const role of parentV2?["student","parent"]:mode==="connected"?[...roles,...roles.map(r=>r+"-peer")]:mode==="student-only"?["student"]:parentOnly?["parent"]:(mode==="teacher-only"||mode==="teacher-contract")?["teacher"]:roles){
       step = role+" create";
       const password = randomBytes(32).toString("hex")+"-A9a!";
       const created = await admin.auth.admin.createUser({email:email(role),password,email_confirm:true,user_metadata:{display_name:"QA "+role},app_metadata:{qa_run:run}});
@@ -301,13 +303,38 @@ try {
         const cross = await ssr.from("profiles").select("user_id").eq("user_id",other);
         check(!cross.error && !cross.data.length,"isolation");
       }
+      if(parentV2 && role==="student") continue;
       if(role==="parent"){
+        if(parentV2){
+          step="unlinked intake";
+          const pending=await ssr.rpc("submit_family_intake",{p_email:email("student"),p_relation:"QA synthetic",p_new:false});
+          check(!pending.error && !!pending.data,"synthetic intake");
+          try {
+            const forbidden=await ssr.rpc("family_learning_report",{p_student:ids.student});
+            check(!forbidden.error && forbidden.data===null,"premature report");
+            const denied=await ssr.rpc("approve_family_intake",{p_request:pending.data,p_student:ids.student,p_verified:true,p_evidence:"QA synthetic"});
+            check(!denied.error && denied.data===false,"self approval");
+          } finally {
+            const withdrawn=await ssr.rpc("request_family_link",{p_action:"cancel",p_id:pending.data});
+            check(!withdrawn.error&&withdrawn.data===pending.data,"withdraw");
+          }
+          console.log("pending report blocked, self approval denied, synthetic withdrawal verified");
+        }
         step="link";
         linkSyntheticPair(true);
         const linked=await ssr.from("guardian_links").select("student_id").eq("guardian_id",user.id);
         check(parentOnly?linked.data?.length===0:linked.data?.length===1 && linked.data[0].student_id===ids.student,"linked");
         console.log(parentOnly?"disabled learner hidden":"active learner visible");
-        if(mode==="connected") linkedParent=ssr;
+        if(mode==="connected"||parentV2) linkedParent=ssr;
+        if(parentV2){
+          step="parent production screens";
+          const tab=await browser.newContext({serviceWorkers:"block"});
+          try{
+            await tab.addCookies([...jar].map(([name,value])=>({name,value,url:origin,secure:true})));
+            await verifyParent(await tab.newPage(),ids.student);
+          }finally{await tab.close();}
+          continue;
+        }
       }
       if(!parentOnly&&!visual&&mode!=="student-only"){
         step=role+" operations";

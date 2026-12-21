@@ -97,6 +97,7 @@ export function isAdminWorkspace(path: string) {
 }
 
 export const liveDashboardPaths = new Set([
+  "/parent/children", "/parent/help",
   ...legacyChatPaths.filter(path => !path.startsWith("/teacher/")),
   messagesPath,
   "/notifications",

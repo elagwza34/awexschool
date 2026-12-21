@@ -31,13 +31,13 @@ function unreadLabel(count: number) {
 }
 
 export function MessageWorkspace({ threadId, ticketId, roles, supportPortal }: {
-  supportPortal?: "teacher" | "student";
+  supportPortal?: "teacher" | "student" | "parent";
   threadId?: string; ticketId?: string; roles: string[];
 }) {
   const supportOnly = !!supportPortal;
   const studentSupport = supportPortal === "student";
   const ticketHref = (id: string) => supportPortal
-    ? (studentSupport ? "/student/support" : "/teacher/help") + "?ticket=" + encodeURIComponent(id)
+    ? (studentSupport ? "/student/support" : supportPortal==="parent" ? "/parent/help" : "/teacher/help") + "?ticket=" + encodeURIComponent(id)
     : messagesHref("ticket",id);
   const inbox = useInbox();
   const accountId = inbox?.accountId;

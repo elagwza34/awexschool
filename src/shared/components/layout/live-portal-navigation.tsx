@@ -162,6 +162,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
     </div>;
   }
 
+  if (current.role === "parent") return <AcademicShell parent teacherAccess={teacherParent} learner={students.length?student:undefined} name={name} notifications={notifications}>{children}</AcademicShell>;
   if (current.role === "student") return <AcademicShell student name={name} notifications={notifications}>{children}</AcademicShell>;
   if (current.role === "teacher") return <TeacherShell parentAccess={teacherParent} name={name} notifications={notifications}>{children}</TeacherShell>;
 
@@ -172,8 +173,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
         <p className="min-w-0 break-words text-base font-bold">{current.label}</p>
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary" aria-hidden="true">{initials}</span>
-          {teacherParent && current.role==="parent" && <Link href="/teacher" className="inline-flex min-h-11 items-center rounded-lg border px-3 text-sm font-bold text-primary">لوحة المدرس</Link>}
-          <Link href={current.role==="parent"?"/account?portal=parent":"/account"} className="break-words text-sm font-semibold">{name}</Link>
+          <Link href="/account" className="break-words text-sm font-semibold">{name}</Link>
           {notifications}
         </div>
       </div>

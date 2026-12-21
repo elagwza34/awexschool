@@ -7,7 +7,15 @@ export async function FamilyPanel({role}:{role:"student"|"parent"|"admin"}) {
   if(!db||result?.error || !Array.isArray(result?.data?.requests) || !Array.isArray(result?.data?.links)){
     return <p role="alert">تعذر تحميل روابط الأسرة. أعد المحاولة لاحقًا.</p>;
   }
-  if(role!=="admin") return <FamilyLinks role={role} data={result.data}/>;
+  if(role==="student") return <FamilyLinks role={role} data={result.data}/>;
+  const details = await db.rpc("family_intake_details");
+  const queue = role==="admin" ? await db.rpc("pending_family_intakes") : null;
+  const family = {...result.data, requests:[...(queue?.data ?? []),...result.data.requests]};
+  const links = <>
+    {(details.error || queue?.error) && <p role="alert">تعذر تحميل تفاصيل طلبات الربط المباشر.</p>}
+    <FamilyLinks role={role} data={family} intake={details.data ?? []}/>
+  </>;
+  if(role==="parent") return links;
   const overlaps = await db.rpc("teacher_family_overlaps");
   return <>
     {overlaps.error ? <p role="alert">تعذّر التحقق من المجموعات التي يدرّس فيها ولي الأمر لابنه.</p> :
@@ -17,6 +25,6 @@ export async function FamilyPanel({role}:{role:"student"|"parent"|"admin"}) {
         <ul>{overlaps.data.map((row:{teacher_name:string;student_name:string;group_name:string},i:number)=>
           <li key={i}>{row.teacher_name} · الطالب {row.student_name} · المجموعة {row.group_name}</li>)}</ul>
       </section>}
-    <FamilyLinks role={role} data={result.data}/>
+    {links}
   </>;
 }

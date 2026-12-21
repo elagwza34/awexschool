@@ -72,7 +72,8 @@ export async function LiveAssignments({ role, searchParams }: {
   const failed = enrollment?.error || scope.error || assignmentResult?.error || courseResult?.error || submissionResult?.error;
 
   return <main id="main-content" className="dashboard-width space-y-5 py-5">
-    <h1 className="text-2xl font-bold">{role==="student"?"الاختبارات والواجبات":"الواجبات والتكليفات"}</h1>
+    <h1 className="text-2xl font-bold">الاختبارات والواجبات</h1>
+    {role==="parent" && chosen && <a className="font-bold text-primary underline" href={"/exams?student="+chosen.student_id}>نتائج الامتحانات</a>}
     {role==="student" && <Link className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 text-white" href="/exams">عرض الاختبارات والنتائج</Link>}
     {selected !== undefined && <Link href={learner ? `${allAssignmentsPath}?student=${encodeURIComponent(learner)}` : allAssignmentsPath}
       className="inline-flex min-h-11 items-center text-primary underline">عرض جميع الواجبات</Link>}

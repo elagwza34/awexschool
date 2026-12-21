@@ -179,7 +179,8 @@ export default async function AccountPage({
             ? <SecurityPolicy audience="student" mandatory={studentPolicy.data}/>
             : <p role="alert">تعذر تحميل سياسة التحقق للطلاب.</p>)}
           {accountRole === "student" && <LearnerRecords/>}
-          {(accountRole==="student"||accountRole==="parent")&&<div id="family" className="scroll-mt-24"><FamilyPanel role={accountRole}/></div>}
+          {accountRole==="parent" && <Link className="block font-bold text-primary underline" href="/parent/children#family">إدارة روابط الأسرة</Link>}
+          {accountRole==="student"&&<div id="family" className="scroll-mt-24"><FamilyPanel role={accountRole}/></div>}
           {accountRole === "student" && <FinanceWorkspace embedded />}
           {accountRole === "teacher" && account.roles.includes("teacher") && <>
             <div className="ts-settings space-y-3">
