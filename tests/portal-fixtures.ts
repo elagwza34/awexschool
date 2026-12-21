@@ -519,7 +519,7 @@ const fixtures = createServer((request, response) => {
       teacher_parent_queue: portal?.role==="admin" && portal.parentPending
         ? [{id:attemptId,teacher_name:"QA Teacher",email:"teacher@example.invalid",requested_at:"2026-12-21T10:00:00Z"}] : [],
       teacher_parent_status: portal?.parentPending ? "pending" : "none",
-      guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
+      family_balances:[],family_month_archive:[],guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
       family_learning_report:{results:[],work:[],notes:[]},
       family_intake_details: [], pending_family_intakes: [],
       family_requests: {requests:[],links:[]},
@@ -2925,4 +2925,47 @@ export const sessionTest = test.extend<{ legacySession: void }>({
       });
     }
   }, { auto: true }],
+});
+
+test("parent evidence across twelve workspaces",async({page,baseURL})=>{
+  test.setTimeout(300000);
+  expect(new URL(baseURL!).hostname).toBe("127.0.0.1");
+  const {default:AxeBuilder}=await import("@axe-core/playwright");
+  portal={role:"parent",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    const rpc="http://127.0.0.1:54321/rest/v1/rpc/";
+    await page.route(rpc+"operation_history",route=>route.fulfill({json:[]}));
+    await page.route(rpc+"family_month_archive",route=>{
+      const args=route.request().postDataJSON();
+      expect(args.p_student).toBe(family[0].student_id);
+      return route.fulfill({json:args.p_issue?[{version:1,id:"fixture",previous:null,issued:"2026-12-01T00:00:00Z",
+        data:{grades:[{title:"Fixture result",score:7,maximum:10,date:"2026-12-01T00:00:00Z"}],attendance:[]}}]:[]});
+    });
+    const paths=["/parent","/parent/children","/parent/courses","/parent/remedial-classes","/parent/schedule",
+      "/parent/attendance","/parent/assignments","/parent/progress","/finance?tab=orders","/messages","/parent/help","/account?portal=parent"];
+    for(const [index,path] of paths.entries()){
+      const response=await page.goto(path);
+      expect.soft(response?.status(),path).toBe(200);
+      expect.soft(new URL(page.url()).pathname,path).toBe(path.split("?")[0]);
+      await page.locator("main").first().waitFor();
+      for(const width of [375,768,1024,1440,1920]){
+        await page.setViewportSize({width,height:980});
+        await page.evaluate(()=>document.fonts.ready);
+        expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+" "+width).toBe(true);
+        if(width===375||width===1440)await page.screenshot({path:"docs/parent-dashboard-v2/screenshots/isolated/"+(index+1)+"-"+width+".png",fullPage:true,animations:"disabled"});
+      }
+      const scan=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
+      expect.soft(scan.violations.map(v=>v.id),path).toEqual([]);
+      if(index===7){
+        await page.getByRole("button",{name:"عرض الأرشيف",exact:true}).click();
+        await expect(page.getByText("لا توجد نسخة محفوظة لهذا الشهر.",{exact:true})).toBeVisible();
+        await page.getByRole("button",{name:"إصدار تقرير محدّث",exact:true}).click();
+        await expect(page.getByText("Fixture result")).toBeVisible();
+        await page.getByRole("checkbox",{name:"النتائج",exact:true}).uncheck();
+        await expect(page.getByText("Fixture result")).toHaveCount(0);
+      }
+    }
+  }finally{portal=undefined;}
 });

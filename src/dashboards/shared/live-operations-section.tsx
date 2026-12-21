@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+﻿import { GuardianExport } from "@/features/reporting/guardian-export";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   getAccount,
@@ -162,6 +163,7 @@ export async function LiveOperationsSection({
   let error = false;
   let unavailableLearner = false;
 
+  let slots:import("@/features/reporting/schedule-ics").CalendarSlot[]=[];
   let calendarLessons: WeekLesson[] = [];
   let scheduleToday = "";
 
@@ -393,6 +395,7 @@ export async function LiveOperationsSection({
 
       error = !!result.error;
 
+      slots=(result.data??[]).map(r=>({id:r.id,start:r.starts_at,end:r.ends_at,cancelled:r.status==="cancelled"}));
       calendarLessons = (result.data ?? []).map((r) => {
         const localStart = cairoSessionInput(new Date(r.starts_at));
         return {
@@ -485,6 +488,10 @@ export async function LiveOperationsSection({
       </Title>
       {reviews}
 
+      {role==="parent"&&section==="schedule"&&!error&&!unavailableLearner&&typeof requestedLearner==="string"&&
+        <GuardianExport events={slots} user={account.user.id} student={requestedLearner} scope="academic" title="جدول الحصص"
+          columns={["الحصة","المجموعة","اليوم","بتوقيت القاهرة","المدة بالدقائق","الحالة"]}
+          rows={calendarLessons.map(l=>[l.title,l.groupName??"",l.date,l.time,String(l.duration),statuses[l.status??""]??"—"])}/>}
       {role === "parent" && section === "schedule" && requestedLearner !== undefined && (
         <Link className="inline-flex min-h-11 items-center text-primary underline" href="/parent/schedule">جدول كل الأبناء</Link>
       )}

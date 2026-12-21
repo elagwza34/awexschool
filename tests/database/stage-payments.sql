@@ -85,6 +85,19 @@ begin
  assert exists(select from public.group_members where group_id=g and student_id=u);
  assert exists(select from finance.entitlements where order_id=y and group_id=g);
  assert (select sum(amount_minor)=600 from finance.postings where order_id in(x,y) and kind='collection');
+ perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+ assert public.family_balances(u,false)='[]';
+ insert into public.guardian_links(guardian_id,student_id,guardian_access) values(md5('parent')::uuid,u,array['finance']);
+ assert public.family_balances(u,true)='[]';
+ declare rows jsonb:=public.family_balances(u,false);
+ begin
+   assert jsonb_array_length(rows)=2;
+   assert (select sum((i->>'paid')::bigint)=600 from jsonb_array_elements(rows) i);
+   assert not exists(select from jsonb_array_elements(rows) i where i->'receipts'<>'[]' or i->>'remaining'<>'0' or i ? 'payer');
+   assert not has_function_privilege('anon','public.family_balances(uuid,boolean)','execute');
+ end;
+ update public.guardian_links set guardian_access=array['finance','exports'] where student_id=u and guardian_id=md5('parent')::uuid;
+ assert jsonb_array_length(public.family_balances(u,true))=2;
  for payment,amount in select id,installment_minor from finance.claims where order_id=y order by installment_no loop
    perform set_config('request.jwt.claim.sub',u::text,true);
    request:=finance_request_refund(payment,amount,gen_random_uuid(),'Refund stage');
@@ -97,6 +110,8 @@ begin
  assert exists(select from finance.entitlements where order_id=x and revoked_at is null);
  assert exists(select from finance.entitlements where order_id=y and revoked_at is not null);
  assert not exists(select from public.group_members where group_id=g and student_id=u);
+ perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+ assert exists(select from jsonb_array_elements(public.family_balances(u,true)) entry where entry->>'refunded'<>'0' and entry->>'remaining'='0');
 end $$;
 rollback;
 select 'PASS staged payment, replay, amount check and entitlement extension';

@@ -125,6 +125,8 @@ export async function LiveAttendance({
       {role === "parent" && params.student !== undefined && (
         <Link className="inline-flex min-h-11 items-center text-primary underline" href="/parent/attendance">حضور كل الأبناء</Link>
       )}
+      {typeof params.student==="string"&&"records" in data&&
+        <Link className="inline-flex min-h-11 items-center text-primary underline" href={"/parent/progress?student="+encodeURIComponent(params.student)}>تقارير الحضور والتصدير</Link>}
       {body}
     </main>
   );

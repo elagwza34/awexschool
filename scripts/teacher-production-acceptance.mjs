@@ -345,6 +345,13 @@ try {
         if(parentV2){
           step="limited guardian";
           linkSyntheticPair(true,"restrict");
+          const month=new Date().toISOString().slice(0,7)+"-01";
+          const deniedReport=await ssr.rpc("family_month_archive",{p_student:ids.student,p_month:month,p_issue:true});
+          const deniedConfig=await ssr.rpc("family_report_settings",{p_months:null});
+          const emptyLedger=await ssr.rpc("family_balances",{p_student:ids.student,p_export:true});
+          check(!deniedReport.error&&deniedReport.data===null&&!deniedConfig.error&&deniedConfig.data===null,"report permissions");
+          check(!emptyLedger.error&&emptyLedger.data?.length===0,"export permission");
+          console.log("restricted archive, admin settings and finance export PASS");
           const restricted=await ssr.rpc("guardian_day_summary",{p_student:ids.student});
           const hidden=await ssr.rpc("family_learning_report",{p_student:ids.student});
           const elevate=await ssr.rpc("review_guardian_access",{p_guardian:ids.parent,p_student:ids.student,p_permissions:["academic"],p_revision:"0",p_reason:"QA denied"});
@@ -353,6 +360,9 @@ try {
           check(!elevate.error&&elevate.data===false&&!directory.error&&directory.data?.length===0,"identity denial");
           console.log("restricted relationship academic denial and admin isolation PASS");
           linkSyntheticPair(true,"restore");
+          const archive=await ssr.rpc("family_month_archive",{p_student:ids.student,p_month:month,p_issue:true});
+          check(!archive.error&&archive.data?.length===0,"no invented academic record");
+          console.log("empty archive with restored access PASS");
           step="parent production screens";
           const summary=await ssr.rpc("guardian_day_summary",{p_student:ids.student});
           observe("linked child summary",!summary.error && summary.data?.today===0 && summary.data?.rate===null);

@@ -8,6 +8,7 @@ import { ChatReviewQueue } from "@/features/messaging/review-queue";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
 import {LearnerRecords, AdminOperations, OperationHistory } from "@/features/teachers/operation-history";
 import { TeacherParentQueue } from "@/features/enrollments/teacher-parent-queue";
+import { FamilySchedule } from "@/features/reporting/family-schedule";
 import { GuardianAccess } from "@/features/enrollments/guardian-access";
 import { FamilyPanel } from "@/features/enrollments/family-panel";
 import { ServiceControls } from "@/features/support/service-controls";
@@ -377,7 +378,7 @@ export default async function AdministrationModule({ module, searchParams }: {
       <OperationHistory view="admin" kind="attendance_review"/>
       <AdminOperations />
     </>}
-    {module==="people"&&query.tab==="student"&&account.roles.includes("admin")&&<><FamilyPanel role="admin"/><GuardianAccess message={query.access}/><LearnerRecords admin/></>}
+    {module==="people"&&query.tab==="student"&&account.roles.includes("admin")&&<><FamilyPanel role="admin"/><GuardianAccess message={query.access}/><FamilySchedule/><LearnerRecords admin/></>}
     {showSearch && <form action={path} className="flex flex-wrap gap-2">
       {query.tab && <input type="hidden" name="tab" value={query.tab} />}
       {query.active === "1" && <input type="hidden" name="active" value="1" />}

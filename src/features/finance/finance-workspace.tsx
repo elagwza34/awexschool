@@ -14,6 +14,7 @@ import { notFound, redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { financialOperations } from "@/features/finance/operations";
 import { FinanceOperationForm } from "@/features/finance/operation-form";
+import { FamilyBalances } from "./family-balances";
 import { FamilyCart } from "./family-cart";
 import { egpMinor } from "@/features/finance/money";
 import { financeReportRange, financeTransactionsCsv, type FinancePosting } from "@/features/finance/export";
@@ -88,6 +89,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   };
   const orders: Order[] = ordersResult?.data ?? [];
   const parent=roles.includes("parent");
+  const balances=parent?await client.rpc("family_balances",{p_student:null,p_export:false}):null;
   const rights=parent&&orders.length?await client.rpc("guardian_order_actions"):null;
   const access:Record<string,{child:string;payments:boolean;booking:boolean;exports:boolean}>=rights?.data??{};
   const orderIds=orders.map(o=>o.id);
@@ -196,6 +198,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       )}
 
       {/* Orders Tab (Customer) */}
+      {parent&&activeTab==="orders"&&(balances?.error||!Array.isArray(balances?.data)?<p role="alert">تعذّر تحميل كشف التزامات الأبناء.</p>:<FamilyBalances data={balances.data}/>)}
       {(embedded || activeTab === "orders") && customer && (
         <section className="space-y-5">
           {embedded && <Link href="/student/subscriptions" className="inline-flex min-h-11 items-center text-primary underline">الحجز والاشتراكات</Link>}

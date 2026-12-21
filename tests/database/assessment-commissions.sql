@@ -60,6 +60,19 @@ begin
  perform remedial_transition(c,'completed');
  perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
  assert (remedial_evaluations('family',u)->0->>'difference')::numeric=25;
+ declare m date:=date_trunc('month',now() at time zone 'Africa/Cairo')::date; snap jsonb;
+ begin
+   snap:=public.family_month_archive(u,m,true);
+   assert jsonb_array_length(snap)=1 and jsonb_array_length(snap->0->'data'->'grades')=(
+     select count(distinct att.id) from academic.attempts att join academic.releases rel on rel.attempt=att.id
+     where att.student=u and date_trunc('month',rel.at at time zone 'Africa/Cairo')::date=m);
+   assert jsonb_array_length(snap->0->'data'->'grades')>=2 and not (snap::text like '%"details"%');
+   assert public.family_month_archive(u,m,true)=snap;
+   assert public.family_month_archive(md5('other')::uuid,m,true) is null;
+   assert public.family_report_settings(1) is null;
+   assert not has_table_privilege('authenticated','liveschool_internal.family_report_versions','select');
+   assert not has_function_privilege('authenticated','liveschool_internal.issue_family_month(uuid,date)','execute');
+ end;
  if current_database()='qa85_connected' then
    assert exists(select from jsonb_array_elements(remedial_skill_report('family',u)) skills where skills->>'skill'='Reasoning' and (skills->>'difference')::numeric=50);
    declare case_id uuid;
@@ -83,6 +96,20 @@ begin
     assert finalize_exam_review(case_id,true,1,'Approved correction');
     assert not finalize_exam_review(case_id,true,1,'Repeat');
     assert (select count(*)=2 from academic.releases where attempt=k);
+    perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+    insert into liveschool_internal.family_report_schedule(reviewer,every_months,starts)
+    values(a,1,date_trunc('month',now() at time zone 'Africa/Cairo')::date);
+    perform liveschool_internal.run_family_reports();
+    perform liveschool_internal.run_family_reports();
+    assert (select count(*)=2 from liveschool_internal.family_report_versions where student=u);
+    declare versions jsonb:=public.family_month_archive(u,date_trunc('month',now() at time zone 'Africa/Cairo')::date,true);
+    begin
+      assert jsonb_array_length(versions)=2 and versions->0->>'previous'=versions->1->>'id';
+      assert versions->0->'data'->'grades'<>versions->1->'data'->'grades';
+      update public.guardian_links set guardian_access=array['finance'] where student_id=u and guardian_id=md5('parent')::uuid;
+      assert public.family_month_archive(u,date_trunc('month',now() at time zone 'Africa/Cairo')::date,false) is null;
+      update public.guardian_links set guardian_access=null where student_id=u and guardian_id=md5('parent')::uuid;
+    end;
     perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
     assert (remedial_evaluations('family',u)->0->>'difference')::numeric=0;
     assert family_learning_report(u) is not null;

@@ -1,4 +1,5 @@
 import {studentIndicator} from "@/features/reporting/student-indicator";
+import {FamilyArchive} from "@/features/reporting/family-archive";
 import {FamilyReport} from "@/features/reporting/family-report";
 import {LearnerPeriods} from "@/features/reporting/learner-periods";
 import { StatementExport } from "@/shared/components/statement-export";
@@ -75,6 +76,8 @@ export async function LiveProgress({ role, requestedLearner }: {
           {indicator.needsSupport&&<p>قد يساعدك طلب متابعة من المدرس لوضع خطة للمراجعة.</p>}</>:
           <p>البيانات المتاحة لا تكفي لحساب المؤشر.</p>}
       </section>}
+      {target&&(role==="student"||learner?.guardian_access==null||["attendance","assessments"].every(k=>learner.guardian_access?.includes(k)))&&
+        <FamilyArchive key={"archive-"+target} student={target} month={new Intl.DateTimeFormat("sv-SE",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit"}).format(new Date())} check={exportCheck("attendance","assessments")}/>}
       {Array.isArray(details?.data?.work)&&<FamilyReport check={exportCheck("assessments")} data={details?.data} key={target}/>}
       {Array.isArray(periods?.data)&&<LearnerPeriods check={exportCheck("attendance")} key={target} data={periods.data}/> }
       {!!result && !result.error && <StatementExport check={exportCheck()} title="تقدم الدروس" columns={["الطالب","المقرر","مكتمل","إجمالي الدروس","آخر إنجاز"]} rows={rows.map(r=>[r.student_name??"",r.course_title,String(r.completed_lessons),String(r.total_lessons),r.last_completed_at?activityDate.format(new Date(r.last_completed_at)):"—"])}/>}

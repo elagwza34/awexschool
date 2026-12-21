@@ -32,6 +32,10 @@ export async function verifyParent(page,student){
       if(await main.locator('input[name="email"]').evaluate(el=>el.validity.valid))throw Error("required field");
       await kind.selectOption("existing");
     }
+    if(index===7){
+      await main.getByRole("button",{name:"عرض الأرشيف",exact:true}).click();
+      await main.getByText("لا توجد نسخة محفوظة لهذا الشهر.",{exact:true}).waitFor();
+    }
     const overflow=[];
     for(const width of [375,768,1024,1440,1920]){
       await page.setViewportSize({width,height:960});
@@ -48,10 +52,10 @@ export async function verifyParent(page,student){
           await page.locator("dialog.ts-rail[open]").waitFor({state:"hidden"});
         }else failures++;
       }
-      // Capture only the verified synthetic child and family pages, masking identity fields.
-      if(index<2 && (width===375||width===1440))await page.screenshot({
+      // Only synthetic sessions. Mask form values and identity fields.
+      if(width===375||width===1440)await page.screenshot({
         path:out+"/"+(index+1)+"-"+width+".png",animations:"disabled",
-        mask:[page.locator("header a,main article,main select,main input,main bdi,main code")]
+        mask:[page.locator("header a,main select,main input,main bdi,main code,main [data-private],main img")]
       });
     }
     const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();

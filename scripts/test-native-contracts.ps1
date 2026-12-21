@@ -409,6 +409,7 @@ try {
   Invoke-FixtureSql reporting024 @('-f','tests/database/v21-reviews.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261219034000_booking_approval_and_exam_policy.sql')
   Invoke-FixtureSql reporting024 @('-f','docs/teacher-dashboard-v2/08_SQL_HANDOFF/v21-postflight.sql')
+  Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221070000_family_report_versions.sql')
   Invoke-FixtureSql reporting024 @('-f','tests/database/assessment-commissions.sql')
   Invoke-FixtureSql reporting024 @('-f','tests/database/v21-grades.sql')
   Invoke-FixtureSql reporting024 @('-f','docs/teacher-dashboard-v2/08_SQL_HANDOFF/closure-preflight.sql')
