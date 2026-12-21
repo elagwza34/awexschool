@@ -1956,12 +1956,23 @@ test("teacher submits a complete edition without setting a price or teacher id",
     await expect(page).toHaveURL(/teacher\/courses$/);
     await page.locator('textarea[name="description"]').fill("مقدمة في الجمع");
     await page.locator('select[name="grade"]').selectOption("primary-4");
-    await page.getByRole("button",{name:"إضافة وحدة"}).click();
+    await expect(page.getByRole("button",{name:"إرسال للمراجعة"})).toHaveCount(0);
+    await page.getByRole("button",{name:"التالي · الوحدات والدروس"}).click();
+    await page.getByRole("button",{name:"التالي · معاينة المقرر"}).click();
+    await expect(page.getByText(/أضف وحدة ودرسًا/)).toBeVisible();
+    await page.getByRole("button",{name:"إضافة أول وحدة"}).click();
     await page.getByLabel("عنوان الوحدة").fill("الأعداد");
     await page.getByLabel("عنوان الدرس 1").fill("الجمع");
     await page.getByLabel("محتوى الدرس").fill("واحد زائد واحد");
+    await page.setViewportSize({width:375,height:820});
+    await page.getByRole("button",{name:"التالي · معاينة المقرر"}).click();
+    await expect(page.getByRole("article").getByText("واحد زائد واحد",{exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.getByRole("button",{name:"السابق",exact:true}).click();
+    await expect(page.getByLabel("محتوى الدرس")).toHaveValue("واحد زائد واحد");
+    await page.getByRole("button",{name:"التالي · معاينة المقرر"}).click();
     await page.getByRole("button",{name:"إرسال للمراجعة"}).click();
-    await expect(page.getByText("تم الحفظ.",{exact:true})).toBeVisible();
+    await expect(page.getByText("تم إرسال المقرر للمراجعة.",{exact:true})).toBeVisible();
   } finally {teachingFixture=false;portal=undefined;}
 });
 

@@ -54,7 +54,7 @@ export async function EditionWorkspace({ admin = false }: { admin?: boolean }) {
         </section>)}
         {admin && (row.state === "review" || row.state === "approved") && <ReviewEdition edition={row} />}
         {!admin && course && latest && ["published","draft","rejected"].includes(row.state) &&
-          <EditionEditor edition={row} grades={[]} course={course} id={row.state === "draft" ? row.id : randomUUID()} />}
+          <EditionEditor edition={row} grades={choices} course={course} id={row.state === "draft" ? row.id : randomUUID()} />}
       </details>;
     });
   return <section className="space-y-3" aria-label="نسخ المقررات">
