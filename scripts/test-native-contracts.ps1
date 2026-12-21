@@ -470,6 +470,10 @@ try {
   if ($ConnectedOnly) {
     Invoke-FixtureSql postgres @('-c','create database qa85_connected template transfer_race')
     Invoke-FixtureSql qa85_connected @('-f','tests/database/connected-acceptance.sql')
+    Invoke-FixtureSql postgres @('-c','create database stage_race template qa85_connected')
+    Invoke-FixtureSql stage_race @('-v','stage_race=1','-f','tests/database/stage-payments.sql')
+    & node tests/database/family-race.mjs $FixturePort
+    if ($LASTEXITCODE) { throw 'Family payment serialization failed' }
     if ($CaptureCatalog) {
       Invoke-FixtureSql qa85_connected @('-A','-t','-o',"$results/acceptance-local.json",'-f','scripts/acceptance-fingerprints.sql')
     }

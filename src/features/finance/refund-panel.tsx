@@ -9,7 +9,7 @@ type Refund = {
 };
 type Line = {
   claim: string; order_id: string; booking: string | null; title: string;
-  payer: boolean; remaining: string; items: Refund[];
+  recipient?:string|null; payer: boolean; remaining: string; items: Refund[];
 };
 const labels = { pending: "قيد المراجعة", approved: "معتمد بانتظار التنفيذ", settled: "تم التنفيذ", rejected: "مرفوض" };
 
@@ -37,6 +37,7 @@ export async function RefundPanel({ staff = false }: { staff?: boolean }) {
     {lines.map(line => <details key={line.claim} className="space-y-3 break-words">
       <summary className="cursor-pointer py-3">{line.title} · المتاح للطلب {egpMinor(line.remaining)}</summary>
       <p>رقم الطلب <bdi className="break-all">{line.order_id}</bdi></p>
+      {staff&&line.recipient&&<p>حساب الدافع المستحق للاسترداد <bdi>{line.recipient}</bdi></p>}
       {line.booking && <p>الحجز <bdi className="break-all">{line.booking}</bdi></p>}
       {line.items.map(item => <article key={item.id} className="space-y-2 border-t py-3">
         <p>{egpMinor(item.amount)} · {labels[item.state]}</p>

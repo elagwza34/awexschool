@@ -18,6 +18,50 @@ begin
  end loop;
  k:=publish_reserved_term('Test schedule','T3',items,0,0,240);
  perform set_config('request.jwt.claim.sub',u::text,true);
+ begin
+  declare p uuid:=md5('parent')::uuid; version uuid; offer_quote jsonb; package_key uuid; booked uuid[]; grade_code text; track_code text;
+  begin
+   insert into public.guardian_links(guardian_id,student_id,guardian_access) values(p,u,array['finance','booking','payments']);
+   select grade,track into strict grade_code,track_code from finance.term_packages where id=k;
+   assert request_student_details(grade_code,extract(year from now())::int,'Test Student','Profile',gen_random_uuid(),'Official Name',date '2010-01-01',track_code,null,'other@fixture.test',null);
+   select id into strict version from liveschool_internal.operational_requests where kind='learner_record' and student=u and decision is null;
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   assert decide_operation(version,true,'Verified');
+   perform set_config('request.jwt.claim.sub',p::text,true);
+   assert exists(select from jsonb_array_elements(family_packages()) z where z->>'id'=k::text);
+   assert jsonb_array_length(family_term_price(u,k,array[(items->0->>'offer')::uuid],false)->'lines')=1;
+   assert family_term_price(u,k,array[(items->0->>'offer')::uuid,(items->1->>'offer')::uuid],false)->>'net'='600';
+   assert not has_function_privilege('authenticated','finance.accept_for(uuid,uuid,text,uuid[],uuid,jsonb)','execute');
+   assert not has_function_privilege('anon','public.family_packages()','execute');
+   offer_quote:=family_term_price(u,k,'{}',true);
+   package_key:=(offer_quote->>'offer')::uuid;
+   assert offer_quote->>'net'='600' and jsonb_array_length(offer_quote->'lines')=2;
+   begin
+    update finance.term_quotes set valid_until=now()-interval '1 second' where id=package_key;
+    perform checkout_family_packages(request,array[package_key],'[]','[]');
+    assert false;
+   exception when raise_exception then assert sqlerrm='stale_cart';end;
+   begin
+    update public.guardian_links set guardian_access=array['finance'] where student_id=u and guardian_id=p;
+    perform checkout_family_packages(request,array[package_key],'[]','[]');
+    assert false;
+   exception when insufficient_privilege then null;end;
+   booked:=checkout_family_packages(request,array[package_key],'[]','[]');
+   assert booked=array[package_key] and checkout_family_packages(request,array[package_key],'[]','[]')=booked;
+   select first_paid_item,order_id into strict x,y from booking_payment_summary() where booking=package_key and first_paid_item<>order_id;
+   select id into method from finance.methods where enabled limit 1;
+   payment:=finance_submit_payment(x,method,'FAMILY-TERM',gen_random_uuid());
+   perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+   assert finance_review_payment(payment,'Checked');
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   assert finance_settle_payment(payment,true,600,'Confirmed');
+   assert review_paid_booking(package_key,jsonb_build_object(x,'{}'::jsonb,y,'{}'::jsonb));
+   assert (select count(*)=2 from finance.entitlements where order_id in(x,y) and student=u);
+   assert (select count(*)=2 from public.group_members gm join finance.entitlements e on e.group_id=gm.group_id and e.student=gm.student_id where gm.student_id=u and e.order_id in (x,y));
+   assert not exists(select from finance.entitlements where student=p);
+   raise sqlstate 'P9992';
+  end;
+ exception when sqlstate 'P9992' then null;end;
  q:=student_term_quote(k,'term','{}'); b:=(q->>'request')::uuid;
  assert accept_term(k,'term','{}',b,q->'quote')=b;
  select first_paid_item,order_id into strict x,y from booking_payment_summary() where booking=b and first_paid_item<>order_id;
@@ -29,6 +73,52 @@ begin
  perform set_config('request.jwt.claim.sub',a::text,true);
  begin perform publish_staged_plan(b,plan-0,5);assert false;exception when raise_exception then assert sqlerrm='invalid_subject_total';end;
  assert publish_staged_plan(b,plan,5);
+ begin
+  declare parent_id uuid:=md5('parent')::uuid; peer uuid:=gen_random_uuid(); claim_a uuid; claim_b uuid;
+  begin
+   insert into auth.users values(peer,'payer2@fixture.test',now());
+   insert into public.profiles values(peer,'Fixture parent','active');
+   insert into public.account_roles values(peer,'parent');
+   insert into public.guardian_links(guardian_id,student_id,guardian_access) values(parent_id,u,array['finance','payments','refunds']),(peer,u,array['finance','payments','refunds']);
+   perform set_config('request.jwt.claim.sub',parent_id::text,true);
+   assert jsonb_array_length(family_stages())=4;
+   if current_database()='stage_race' then
+    assert inet_server_addr()='127.0.0.1'::inet;
+    create table public.race_fixture as select parent_id,peer,x as item,method;
+    return;
+   end if;
+   payment:=pay_stage(x,1,method,'GUARDIAN1',request);
+   assert pay_stage(x,1,method,'GUARDIAN1',request)=payment;
+   claim_a:=payment;
+   for part in 1..2 loop
+    perform set_config('request.jwt.claim.sub',peer::text,true);
+    if part=1 then
+     begin perform pay_stage(x,1,method,'RACE',gen_random_uuid());assert false;exception when unique_violation then null;end;
+    else
+     payment:=pay_stage(x,2,method,'GUARDIAN2',gen_random_uuid());
+     claim_b:=payment;
+    end if;
+    perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+    assert finance_review_payment(payment,'Checked');
+    perform set_config('request.jwt.claim.sub',a::text,true);
+    select payable_minor/2 into amount from finance.orders where id=x;
+    assert finance_settle_payment(payment,true,amount,'Confirmed');
+   end loop;
+   perform set_config('request.jwt.claim.sub',parent_id::text,true);
+   assert family_balances(u,false)::text like '%'||claim_a::text||'%' and family_balances(u,false)::text not like '%'||claim_b::text||'%';
+   assert jsonb_array_length(refund_items())=1;
+   begin perform finance_request_refund(claim_b,1,gen_random_uuid(),'Other');assert false;exception when insufficient_privilege then null;end;
+   request:=finance_request_refund(claim_a,1,gen_random_uuid(),'Partial refund');
+   perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+   assert exists(select from jsonb_array_elements(refund_items()) j where j->>'recipient'=parent_id::text and j->>'claim'=claim_a::text);
+   assert finance_approve_refund(request,'Confirmed');
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   assert finance_settle_refund(request,request::text,'Partial payment');
+   assert not finance_settle_refund(request,request::text,'Repeated');
+   assert not exists(select from finance.entitlements where student in(parent_id,peer));
+   raise sqlstate 'P9994';
+  end;
+ exception when sqlstate 'P9994' then null;end;
  for part in 1..2 loop
  foreach line in array array[x,y] loop
    perform set_config('request.jwt.claim.sub',u::text,true);
@@ -126,5 +216,9 @@ begin
  perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
  assert exists(select from jsonb_array_elements(public.family_balances(u,true)) entry where entry->>'refunded'<>'0' and entry->>'remaining'='0');
 end $$;
+\if :{?stage_race}
+commit;
+\else
 rollback;
+\endif
 select 'PASS staged payment, replay, amount check and entitlement extension';

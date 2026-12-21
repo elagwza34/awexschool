@@ -18,7 +18,19 @@ update public.grades set name=id where name is null;
 \ir guardian-actions.sql
 \ir learner-record.sql
 \ir ../../supabase/migrations/20261221071000_family_balances.sql
-\ir stage-payments.sql
+-- The reporting template installs guardian_permissions before stage payments.
+-- Reapply its scoped receipt substitutions after the stage fixture replaces both definitions.
+do $$ declare r record;begin
+ execute replace(pg_get_functiondef('finance.submit_line(uuid,uuid,text,uuid,text)'::regprocedure),
+   'finance.student_scope(actor,item.student)','liveschool_internal.scoped_buyer(''payments'',actor,item.student)');
+ for r in select proname,pg_get_functiondef(oid) body from pg_proc where pronamespace='public'::regnamespace
+ and proname in ('finance_receipt_read_allowed','finance_receipt_insert_allowed','refund_items','finance_request_refund') loop
+  r.body:=replace(r.body,'finance.student_scope(actor,item.student)','liveschool_internal.scoped_buyer(''refunds'',actor,item.student)');
+  execute replace(r.body,'finance.student_scope(auth.uid(),o.student)',
+    format('liveschool_internal.scoped_buyer(%L,auth.uid(),o.student)',case when r.proname='finance_receipt_read_allowed' then 'finance' when r.proname='refund_items' then 'finance,refunds' else 'payments' end));
+ end loop;
+end $$;
+\ir ../../supabase/migrations/20261221090000_shared_stage_payers.sql
 \ir ../../supabase/migrations/20261220030000_term_credit_upgrade.sql
 \ir term-credit.sql
 \ir ../../supabase/migrations/20261220024000_student_playback.sql
@@ -45,6 +57,10 @@ alter table public.course_assignments add column if not exists created_at timest
 \ir ../../supabase/migrations/20261220046000_family_learning_report.sql
 \ir ../../supabase/migrations/20261220047000_student_attendance_totals.sql
 \ir attendance-totals.sql
+do $$ begin execute replace(pg_get_functiondef('public.finance_submit_payment(uuid,uuid,text,uuid,text)'::regprocedure),'finance.student_scope(auth.uid(),student)','liveschool_internal.scoped_buyer(''payments'',auth.uid(),student)');end $$;
+\ir ../../supabase/migrations/20261221091000_family_session_checkout.sql
+\ir ../../supabase/migrations/20261221092000_family_term_orders.sql
+\ir stage-payments.sql
 \ir connected-operations.sql
 \ir ../../supabase/migrations/20261220042000_exam_objections.sql
 \ir ../../supabase/migrations/20261220045000_student_closure.sql

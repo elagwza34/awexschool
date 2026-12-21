@@ -484,12 +484,18 @@ const fixtures = createServer((request, response) => {
         ? [{course:attemptId, group_id:examId, title:"مجموعة التقييم"}] : [],
       exam_staff_versions: [], exam_reports: [], exam_bank: [],
       service_escalation_targets: [], finance_learning_access: true,
+      family_packages:portal.role==="parent"?[{student:family[0].student_id,id:attemptId,title:"Fixture term",grade:"Grade 1",track:"arabic",term:"T1",items:[{id:examId,title:"Math"}]}]:[],
+      family_session_choices:portal.role==="parent"?[{student:family[0].student_id,class:examId,name:"QA session",offer:attemptId,unit:"2500",sessions:[{id:examId,title:"QA slot",starts:"2026-12-25T09:00:00Z"}]}]:[],
+      family_stages:portal.role==="parent"?[1,2].map(seq=>({
+        order:examId,title:"Fixture math",student:"Learner 1",seq,amount:"5000",grace:15,
+        due:"2026-12-01T00:00:00Z",state:seq===1?"due":"later"
+      })):[],
       finance_catalog: {
         subscriptions: portal.role === "student" ? [{ title: "دعم الرياضيات", kind: "remedial", state: "active", starts_at: "2026-12-01", ends_at: "2026-12-31" }] : [],
         students: portal.role === "parent" ? linked.map(child => ({ id: child.student_id, name: child.profiles.display_name }))
           : [{ id: applicant.id, name: "Student" }],
         offers: [{ id: examId, title: "Monthly plan", kind:"single", course_title: "Math", price_minor: "12000", duration_days: 30 }],
-        methods: [{ id: examId, label: "Bank", instructions: "Test only", kind: "bank" }],
+        methods: [{ id: examId, label: "Bank", instructions: "Test only", kind: "bank" },...(portal.role==="parent"?[{ id:attemptId,label:"Fixture cash",instructions:"Test",kind:"cash"}]:[])],
       },
       finance_my_orders: [{ id: attemptId, title: "Current order", price_minor: 12000, discount_minor: 1000,
         payable_minor: 11000, payment_state: "none", subscription_state: "pending_payment", ends_at: null }],
@@ -2215,6 +2221,73 @@ for (const width of [375, 768, 1024, 1440, 1920]) {
     } finally { portal=undefined; }
   });
 }
+
+test("parent submits the next installment only and cannot set the payer",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    const rpc="http://127.0.0.1:54321/rest/v1/rpc/pay_stage";
+    await page.route(rpc,route=>route.fulfill({json:attemptId}));
+    await page.goto("/finance?tab=orders");
+    const panel=page.getByRole("heading",{name:"سداد أقساط الأبناء"}).locator("..");
+    await expect(panel.locator("form")).toHaveCount(1);
+    await panel.locator("summary").first().click();
+    await panel.locator("select").selectOption(attemptId);
+    await panel.locator("input[name=reference]").fill("TEST-22");
+    const sent=page.waitForRequest(rpc);
+    await panel.getByRole("button",{name:"إرسال للمراجعة"}).click();
+    expect((await sent).postDataJSON()).toEqual({p_seq:1,p_order:examId,p_method:attemptId,p_reference:"TEST-22",p_request:expect.any(String),p_receipt:null});
+    await expect(panel.getByRole("status")).toContainText("تم تسجيل الطلب");
+  }finally{portal=undefined;}
+});
+
+test("parent full term uses a server quote key without client prices",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    const rpc="http://127.0.0.1:54321/rest/v1/rpc/";
+    await page.route(rpc+"family_term_price",route=>route.fulfill({json:{
+      offer:examId,net:"10000",until:"2027-01-02T09:00:00Z",lines:[{offer:examId,amount:"10000"}]
+    }}));
+    await page.route(rpc+"checkout_family_packages",route=>route.fulfill({json:[examId]}));
+    await page.goto("/finance?tab=orders");
+    const cart=page.getByRole("heading",{name:/سلة الأسرة/}).locator("..");
+    await cart.locator("summary").filter({hasText:"Fixture term"}).click();
+    await cart.getByRole("button",{name:"إضافة الترم كاملًا"}).click();
+    await cart.getByRole("button",{name:/مراجعة السعر/}).click();
+    const sent=page.waitForRequest(rpc+"checkout_family_packages");
+    await cart.getByRole("button",{name:/تأكيد الطلبات/}).click();
+    expect((await sent).postDataJSON()).toEqual({p_request:expect.any(String),p_lines:[],p_terms:[examId],p_quote:[]});
+    await expect(cart.getByText(/تم تسجيل الطلبات/)).toBeVisible();
+  }finally{portal=undefined;}
+});
+
+test("parent combines a session and a separate group across children",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    const rpc="http://127.0.0.1:54321/rest/v1/rpc/";
+    const lines=[{student:family[0].student_id,class:examId,session:examId,offer:attemptId,price:"2500"},
+      {student:family[1].student_id,offer:examId,price:"12000"}];
+    const quote=lines.map(item=>({...item,discount:"0",net:item.price,until:null}));
+    await page.route(rpc+"family_service_quote",route=>route.fulfill({json:quote}));
+    await page.route(rpc+"checkout_family_services",route=>route.fulfill({json:["order1","order2"]}));
+    await page.goto("/finance?tab=orders");
+    const cart=page.getByRole("heading",{name:/سلة الأسرة/}).locator("..");
+    await cart.getByText("إضافة حصص تقوية بتوقيت القاهرة").click();
+    await cart.getByRole("button",{name:/QA slot/}).click();
+    await cart.locator("select[name=child]").selectOption(family[1].student_id);
+    await cart.getByRole("button",{name:"إضافة للسلة"}).click();
+    await cart.getByRole("button",{name:/مراجعة السعر/}).click();
+    const sent=page.waitForRequest(rpc+"checkout_family_services");
+    await cart.getByRole("button",{name:/تأكيد الطلبات/}).click();
+    expect((await sent).postDataJSON()).toMatchObject({p_quote:quote,p_lines:lines});
+    await expect(cart.getByText(/تم تسجيل الطلبات/)).toBeVisible();
+  }finally{portal=undefined;}
+});
 
 test("parent quotes two children and confirms the exact quote",async({page,baseURL})=>{
   portal={role:"parent",active:true};

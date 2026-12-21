@@ -160,6 +160,57 @@ begin
  perform set_config('request.jwt.claim.sub',u::text,true);
  assert jsonb_array_length(remedial_booking_options(r)->'sessions')=3;
  begin perform book_remedial_sessions(r,price,array[x,x],req);assert false;exception when invalid_parameter_value then null;end;
+ perform set_config('fixture.basket',array[x,y,z,req,price,method]::text,true);
+end $$;
+savepoint guardian_sessions;
+do $$
+declare r uuid:=md5('class')::uuid; u uuid:=md5('student')::uuid; a uuid:=md5('admin')::uuid;
+ vals uuid[]:=current_setting('fixture.basket')::uuid[];
+ x uuid:=vals[1]; y uuid:=vals[2];req uuid:=vals[4];price uuid:=vals[5];method uuid:=vals[6];head uuid;payment uuid;
+begin
+ begin
+   declare p uuid:=md5('parent')::uuid; basket jsonb; q jsonb; ids uuid[];
+   begin
+    perform set_config('request.jwt.claim.sub',p::text,true);
+    -- Existing classes overlap the first fixture slot. Use separate dates for successful checkout.
+    update public.class_sessions set starts_at=starts_at+interval '21 days',ends_at=ends_at+interval '21 days' where id in(x,y);
+    assert exists(select from jsonb_array_elements(family_session_choices()) j where j->>'offer'=price::text);
+    select jsonb_agg(jsonb_build_object('class',r,'offer',price,'student',u,'session',id,'price','2500')) into basket from unnest(array[x,y]) id;
+    q:=family_service_quote(basket);
+    assert jsonb_array_length(q)=2,concat('Quote ',q,' choices ',family_session_choices());
+    assert family_service_quote(basket||basket) is null;
+    ids:=checkout_family_services(req,basket,q);
+    assert cardinality(ids)=2 and checkout_family_services(req,basket,q)=ids;
+    select distinct first_paid_item into strict head from booking_payment_summary() where total_minor='5000';
+    payment:=finance_submit_payment(head,method,'FAMILYSESSION',gen_random_uuid());
+    perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+    assert finance_review_payment(payment,'Reviewed');
+    perform set_config('request.jwt.claim.sub',a::text,true);
+    assert finance_settle_payment(payment,true,5000,'Confirmed');
+    perform set_config('fixture.purchase',(ids||payment)::text,true);
+   end;
+ end;
+end $$;
+do $$
+declare r uuid:=md5('class')::uuid; u uuid:=md5('student')::uuid; p uuid:=md5('parent')::uuid;
+ vals uuid[]:=current_setting('fixture.basket')::uuid[]; paid uuid[]:=current_setting('fixture.purchase')::uuid[];
+ x uuid:=vals[1]; y uuid:=vals[2]; z uuid:=vals[3];ids uuid[]:=paid[1:2];payment uuid:=paid[3];
+begin
+    assert finance.session_entitled(u,r,x) and finance.session_entitled(u,r,y);
+    assert not finance.session_entitled(p,r,x);
+    assert not finance.session_entitled(u,r,z);
+    assert not finance_settle_payment(payment,true,5000,'Retry');
+    assert (select sum(amount_minor)=5000 from finance.postings where order_id=any(ids) and kind='collection');
+    assert (select count(*)=2 from finance.entitlements where order_id=any(ids) and student=u);
+    assert not has_function_privilege('authenticated','finance.book_sessions_for(uuid,uuid,uuid,uuid[],uuid)','execute');
+    assert not has_function_privilege('anon','public.checkout_family_services(uuid,jsonb,jsonb)','execute');
+end $$;
+rollback to guardian_sessions;
+do $$
+declare r uuid:=md5('class')::uuid; u uuid:=md5('student')::uuid; a uuid:=md5('admin')::uuid;
+ vals uuid[]:=current_setting('fixture.basket')::uuid[];
+ x uuid:=vals[1]; y uuid:=vals[2];z uuid:=vals[3];req uuid:=vals[4];price uuid:=vals[5];method uuid:=vals[6];head uuid;payment uuid;
+begin
  assert book_remedial_sessions(r,price,array[x,y],req)=req;
  assert book_remedial_sessions(r,price,array[y,x],req)=req;
  assert jsonb_array_length(remedial_booking_options(r)->'sessions')=1;

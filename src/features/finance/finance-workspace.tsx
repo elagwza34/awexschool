@@ -16,6 +16,7 @@ import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { financialOperations } from "@/features/finance/operations";
 import { FinanceOperationForm } from "@/features/finance/operation-form";
 import { FamilyBalances } from "./family-balances";
+import { FamilyStages } from "./family-stages";
 import { FamilyCart } from "./family-cart";
 import { egpMinor } from "@/features/finance/money";
 import { financeReportRange, financeTransactionsCsv, type FinancePosting } from "@/features/finance/export";
@@ -90,6 +91,8 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   };
   const orders: Order[] = ordersResult?.data ?? [];
   const parent=roles.includes("parent");
+  const terms=parent&&activeTab==="orders"?await client.rpc("family_packages"):null;
+  const choices=parent&&activeTab==="orders"?await client.rpc("family_session_choices"):null;
   const balances=parent?await client.rpc("family_balances",{p_student:null,p_export:false}):null;
   const rights=parent&&orders.length?await client.rpc("guardian_order_actions"):null;
   const access:Record<string,{child:string;payments:boolean;booking:boolean;exports:boolean}>=rights?.data??{};
@@ -199,6 +202,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       )}
 
       {/* Orders Tab (Customer) */}
+      {parent&&activeTab==="orders"&&<FamilyStages payer={account.user.id} methods={catalog?.methods??[]}/>}
       {parent&&activeTab==="orders"&&(balances?.error||!Array.isArray(balances?.data)?<p role="alert">تعذّر تحميل كشف التزامات الأبناء.</p>:<FamilyBalances data={balances.data}/>)}
       {(embedded || activeTab === "orders") && customer && (
         <section className="space-y-5">
@@ -218,7 +222,9 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
             </section>}
             <h2 className="font-bold">عروض متاحة</h2>
             {!catalogResult?.error && !packages.length && !catalog?.offers.length && <p className="text-sm text-muted-foreground">لا توجد عروض متاحة.</p>}
-            {parent&&catalog&&<FamilyCart students={catalog.students} offers={catalog.offers.filter(o=>o.kind==="single"&&BigInt(o.price_minor)>BigInt(0))}/>}
+            {terms?.error&&<p role="alert">تعذّر تحميل باقات الأسرة.</p>}
+            {choices?.error&&<p role="alert">تعذر تحميل حصص التقوية.</p>}
+            {parent&&catalog&&<FamilyCart packages={Array.isArray(terms?.data)?terms.data:[]} sessions={Array.isArray(choices?.data)?choices.data:[]} students={catalog.students} offers={catalog.offers.filter(o=>o.kind==="single"&&BigInt(o.price_minor)>BigInt(0))}/>}
             {catalog?.offers.map((offer) => (
               <article key={offer.id} className="space-y-2 border-b border-border py-3">
                 <h3 className="font-semibold">{offer.title} · {offer.course_title}</h3>
