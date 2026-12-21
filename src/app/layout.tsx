@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/shared/components/layout/site-header";
-import { getAccount, getVerifiedSession } from "@/lib/supabase/server";
-import { isTeacherApplicant } from "@/features/teachers/teacher-session";
-import { verifiedGoogleIdentity } from "@/features/auth/google-flow";
-import { dashboardFor } from "@/features/auth/dashboard-roles";
+import { publicAccountDestination } from "@/features/auth/public-account-destination";
 import { TeacherApplicationsProvider } from "@/features/teachers/applications-context";
 import { PermissionPreviewProvider } from "@/dashboards/shared/permissions-context";
 import { EnrollmentPreviewProvider } from "@/features/enrollments/context";
@@ -20,24 +17,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-async function headerDestination() {
-  const account = await getAccount();
-  if (account?.roles.length) return dashboardFor(account.roles);
-  // Applicants may be authenticated while profile RLS hides their roleless row.
-  const session = await getVerifiedSession();
-  if (!session) return undefined;
-  if (await isTeacherApplicant(session.client)) return "/account/teacher";
-  if (verifiedGoogleIdentity(session.user)) {
-    const state = await session.client.rpc("google_account_state");
-    if (!state.error && state.data === "incomplete") return "/account/google";
-  }
-  return account ? "/account" : undefined;
-}
-
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const dashboardHref = await headerDestination();
+  const dashboardHref = await publicAccountDestination();
   return (
     <html lang="ar" dir="rtl">
       <body>

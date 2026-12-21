@@ -25,7 +25,7 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
   const isHome = path === "/";
   const router = useRouter();
   useEffect(() => {
-    if (!isHome) return;
+    if (!isHome && !path.startsWith("/courses/")) return;
     const restore = (event: PageTransitionEvent) => { if (event.persisted) router.refresh(); };
     const revisit = () => { if (document.visibilityState === "visible") router.refresh(); };
     window.addEventListener("pageshow", restore);
@@ -34,7 +34,7 @@ export function SiteHeader({ dashboardHref }: { dashboardHref?: string }) {
       window.removeEventListener("pageshow", restore);
       document.removeEventListener("visibilitychange", revisit);
     };
-  }, [isHome, router]);
+  }, [isHome, path, router]);
   const showLogin = path !== "/login" && path !== "/register";
   useEffect(() => {
     maintainAuthDrafts(Boolean(dashboardHref) || path === "/account" || path.startsWith("/account/"));

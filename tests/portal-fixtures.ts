@@ -222,10 +222,11 @@ const fixtures = createServer((request, response) => {
       requester_id: applicant.id, status: "active",
     })),
   };
-  if (!portal && path === "/rest/v1/courses" && searchParams.has("slug")) {
+  if (path === "/rest/v1/courses" && searchParams.has("slug")) {
     const publishedPhysics = searchParams.get("slug") === "eq.physics-secondary-2"
       && searchParams.get("status") === "eq.published";
-    responses[path] = publishedPhysics ? [{
+    const ownCourse = portal?.role==="teacher" && searchParams.get("slug")==="eq.my-physics";
+    responses[path] = ownCourse ? [{...catalog["/rest/v1/courses"][0],id:examId,teacher_profiles:{user_id:sessionUser.id,full_name:"مدرس تجريبي",portrait_path:null}}] : publishedPhysics ? [{
       ...catalog["/rest/v1/courses"][0],
       id: examId, subject_id: "physics", subjects: { name: "الفيزياء" },
       grade_id: "secondary-2", grades: { name: "الثاني الثانوي" },
@@ -1935,6 +1936,47 @@ test("teacher RTL dashboard V2 across four widths with accessible navigation", a
     expect(response.headers()["content-type"] ?? "").not.toContain("text/csv");
     expect(response.status()).toBe(307);
   } finally { teachingFixture=false; portal=undefined; }
+});
+
+for (const role of ["guest","student","parent"] as const) {
+  test("public course keeps the enrollment path for "+role,async({page,baseURL})=>{
+    try {
+      if(role!=="guest") {
+        portal={role,active:true};
+        await signInFixture(page,baseURL!);
+      }
+      await page.goto("/courses/physics-secondary-2");
+      const panel=page.locator("main aside");
+      if(role==="guest"){
+        await expect(panel.locator('a[href^="/login?next="]')).toBeVisible();
+        await expect(page.locator('.public-bottom-actions a[href="/register"]')).toHaveCount(1);
+      }else{
+        await expect(panel.getByRole("button",{name:"إرسال طلب الالتحاق"})).toBeVisible();
+        await expect(panel.locator('select[name="student"]')).toHaveCount(role==="parent"?1:0);
+        await expect(page.locator('.public-bottom-actions a[href="/register"]')).toHaveCount(0);
+      }
+    }finally{portal=undefined;}
+  });
+}
+
+test("public course keeps signed-in teachers out of guest signup and learner enrollment",async({page,baseURL})=>{
+  portal={role:"teacher",active:true};
+  try {
+    await signInFixture(page,baseURL!);
+    await page.setViewportSize({width:375,height:560});
+    await page.goto("/courses/physics-secondary-2");
+    const panel=page.locator("main aside");
+    await expect(panel.getByText(/تقدر تتصفح المقرر/)).toBeVisible();
+    await expect(panel.locator("form")).toHaveCount(0);
+    await expect(panel.getByRole("link",{name:"مقرراتي"})).toHaveAttribute("href","/teacher/courses");
+    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+    const bar=page.locator(".public-bottom-actions");
+    await expect(bar.locator('a[href="/register"]')).toHaveCount(0);
+    await expect(bar.locator('a[href="/teacher"]')).toHaveText("لوحة التحكم");
+    await page.goto("/courses/my-physics");
+    await expect(panel.getByText(/أنت مدرس هذا المقرر/)).toBeVisible();
+    await expect(panel.locator('a[href^="/login"]')).toHaveCount(0);
+  } finally {portal=undefined;}
 });
 
 test("teacher submits a complete edition without setting a price or teacher id", async ({page,baseURL})=>{

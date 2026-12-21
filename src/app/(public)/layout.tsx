@@ -1,9 +1,10 @@
+import { publicAccountDestination } from "@/features/auth/public-account-destination";
 import { SiteFooter } from "@/shared/components/layout/site-footer";
 import { PublicBottomActions } from "@/features/home/public-bottom-actions";
 
 export const dynamic = "force-dynamic";
 
-export default function PublicLayout({
+export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -14,7 +15,7 @@ export default function PublicLayout({
         {children}
       </main>
       <SiteFooter />
-      <PublicBottomActions />
+      <PublicBottomActions dashboardHref={await publicAccountDestination()} />
     </div>
   );
 }

@@ -51,6 +51,9 @@ registerHooks({
     if (specifier === "@/shared/components/live-teacher-photo") {
       return { url: "data:text/javascript,export function LiveTeacherPhoto() { return null; }", shortCircuit: true };
     }
+    if (specifier === "@/features/auth/public-account-destination") {
+      return { url: "data:text/javascript,export async function publicAccountDestination() { return globalThis.__enrollmentAccount ? '/account' : undefined; }", shortCircuit: true };
+    }
     if (specifier === "@/features/auth/form-controls") {
       return { url: "data:text/javascript,export function AuthSubmit() { return null; }", shortCircuit: true };
     }
@@ -180,6 +183,15 @@ function form(values = {}) {
   for (const [key, value] of Object.entries(values)) result.set(key, value);
   return result;
 }
+
+test("teacher-only enrollment stays on the course and never requests a learner seat", async () => {
+  reset(["teacher"]);
+  const client = rpcClient({ data: true, error: null });
+  globalThis.__enrollmentClient = client;
+  await assert.rejects(() => enrollInCourse(courseId, form({ student: childId })),
+    { message: "redirect:/courses/" + courseId + "?enrollment=role" });
+  assert.deepEqual(client.calls, []);
+});
 
 test("course enrollment fails closed when the writable session client is unavailable", async () => {
   reset();
