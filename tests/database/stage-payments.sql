@@ -33,6 +33,48 @@ begin
    assert family_term_price(u,k,array[(items->0->>'offer')::uuid,(items->1->>'offer')::uuid],false)->>'net'='600';
    assert not has_function_privilege('authenticated','finance.accept_for(uuid,uuid,text,uuid[],uuid,jsonb)','execute');
    assert not has_function_privilege('anon','public.family_packages()','execute');
+   begin
+     assert not has_function_privilege('authenticated','finance.guardian_upgrade(uuid,jsonb)','execute');
+     assert not has_function_privilege('anon','public.family_upgrade_price(uuid,uuid,uuid[])','execute');
+     insert into finance.upgrade_policies values(k,a);
+     offer_quote:=family_term_price(u,k,array[(items->0->>'offer')::uuid],false);
+     package_key:=(offer_quote->>'offer')::uuid;
+     booked:=checkout_family_packages(gen_random_uuid(),array[package_key],'[]','[]');
+     select order_id into strict x from booking_payment_summary() where booking=package_key;
+     select id into method from finance.methods where enabled limit 1;
+     payment:=finance_submit_payment(x,method,'CREDIT-SINGLE',gen_random_uuid());
+     perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+     assert finance_review_payment(payment,'Checked');
+     perform set_config('request.jwt.claim.sub',a::text,true);
+     assert finance_settle_payment(payment,true,200,'Confirmed');
+     assert review_paid_booking(package_key,jsonb_build_object(x,'{}'::jsonb));
+     perform set_config('request.jwt.claim.sub',p::text,true);
+     assert family_upgrade_price(u,k,array[(items->0->>'offer')::uuid,(items->1->>'offer')::uuid])->>'net'='400';
+     begin
+       update finance.claims set submitted_by=u where id=payment;
+       perform family_upgrade_price(u,k,'{}');
+       assert false;
+     exception when raise_exception then assert sqlerrm='credit_review_required';end;
+     offer_quote:=family_upgrade_price(u,k,'{}');
+     assert offer_quote->>'credit'='200' and offer_quote->>'net'='400';
+     package_key:=(offer_quote->>'offer')::uuid;
+     booked:=checkout_family_packages(request,array[package_key],'[]','[]');
+     assert checkout_family_packages(request,array[package_key],'[]','[]')=booked;
+     begin
+       perform family_upgrade_price(u,k,'{}');
+       assert false;
+     exception when raise_exception then assert sqlerrm='credit_review_required';end;
+     assert (select count(*)=1 from finance.credit_uses cu where source_order=x and cu.amount=200 and released is null);
+     select order_id into strict y from booking_payment_summary() where booking=package_key;
+     payment:=finance_submit_payment(y,method,'CREDIT-TERM',gen_random_uuid());
+     perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+     assert finance_review_payment(payment,'Checked');
+     perform set_config('request.jwt.claim.sub',a::text,true);
+     assert finance_settle_payment(payment,true,400,'Confirmed');
+     assert review_paid_booking(package_key,jsonb_build_object(y,'{}'::jsonb));
+     assert (select count(*)=2 from finance.entitlements where order_id in(x,y) and student=u and revoked_at is null);
+     raise sqlstate 'P9993';
+   exception when sqlstate 'P9993' then null;end;
    offer_quote:=family_term_price(u,k,'{}',true);
    package_key:=(offer_quote->>'offer')::uuid;
    assert offer_quote->>'net'='600' and jsonb_array_length(offer_quote->'lines')=2;

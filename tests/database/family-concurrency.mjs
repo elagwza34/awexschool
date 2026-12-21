@@ -88,6 +88,20 @@ try{
   await as(b,"parent");
   assert.ok(await run(b,summary));
   console.log("PASS concurrent direct intake, single approval and independent two-parent revocation");
+  const registration=await run(b,"select public.submit_family_intake('race-child@fixture.test','parent',true) result");
+  assert.ok(registration);
+  await as(a,"admin");
+  await as(b,"reviewer");
+  await race("select public.clear_student_registration($1,'reviewed',true) result",registration,true);
+  assert.ok(await run(monitor,"select count(*)=1 result from liveschool_internal.student_clearances where request=$1",[registration]));
+  await monitor.query(`
+    insert into auth.users(id,email,created_at,email_confirmed_at) values(md5('race-child')::uuid,'race-child@fixture.test',clock_timestamp(),clock_timestamp());
+    insert into public.profiles values(md5('race-child')::uuid,'New student','active');
+    insert into public.account_roles values(md5('race-child')::uuid,'student');
+  `);
+  await race("select public.review_verified_intake($1,'reviewed',array['academic']) result",registration);
+  assert.ok(await run(monitor,"select count(*)=1 result from liveschool_internal.guardian_access_history where student=md5('race-child')::uuid"));
+  console.log("PASS concurrent identity clearance and independent student activation yield one scoped link");
 }finally{
   await Promise.allSettled(clients.map(c=>c.end()));
 }

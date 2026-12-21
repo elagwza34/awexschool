@@ -36,19 +36,21 @@ export function FamilyCart({students,offers,sessions=[],packages=[]}:Props){
     setLines(next);
     setMessage("");
   }
-  async function addTerm(pack:Package,form:HTMLFormElement,full:boolean){
+  async function addTerm(pack:Package,form:HTMLFormElement,full:boolean,upgrade=false){
     if(busy||lines.length>=50)return;
     const selected=new FormData(form).getAll("subjects");
     if(!full&&!selected.length)return setMessage("اختر مادة واحدة على الأقل.");
+    if(upgrade&&!full&&selected.length<2)return setMessage("حدد المواد المدفوعة والمواد الجديدة معًا للترقية.");
     setBusy(true);
     try{
-      const {data,error}=await createClient().rpc("family_term_price",{
-        p_student:pack.student,p_package:pack.id,p_offers:full?[]:selected,p_full:full
-      });
+      const args={p_student:pack.student,p_package:pack.id,p_offers:full?[]:selected};
+      const {data,error}=upgrade?await createClient().rpc("family_upgrade_price",args):
+        await createClient().rpc("family_term_price",{...args,p_full:full});
+      if(upgrade&&(error||!data?.credit))return setMessage("الترقية غير متاحة لهذا الاختيار. راجع الإدارة للتحقق من الرصيد والأقساط والاستردادات.");
       if(error||!data?.offer)return setMessage("تعذّر تسعير الباقة. راجع الأهلية والتوافر.");
       const detail=data.lines.map((part:{offer:string;amount:string})=>
         pack.items.find(item=>item.id===part.offer)?.title+" "+egpMinor(part.amount)).join("، ");
-      change([...lines,{student:pack.student,package:pack.id,offer:data.offer,price:data.net,until:data.until,title:pack.title+" · "+detail}]);
+      change([...lines,{student:pack.student,package:pack.id,offer:data.offer,price:data.net,until:data.until,title:pack.title+" · "+(upgrade?"ترقية بقيمة "+egpMinor(data.amount)+" بعد احتساب رصيد "+egpMinor(data.credit)+" · المتبقي ":"")+detail}]);
     }catch{setMessage("تعذر الاتصال. أعد طلب السعر.");}
     finally{setBusy(false);}
   }
@@ -93,7 +95,10 @@ export function FamilyCart({students,offers,sessions=[],packages=[]}:Props){
         <fieldset className="flex flex-wrap gap-4" disabled={busy||lines.length>=50||terms.some(item=>item.student===pack.student&&item.package===pack.id)}>
           <button type="button" className="min-h-11 underline" onClick={e=>void addTerm(pack,e.currentTarget.form!,true)}>إضافة الترم كاملًا</button>
           <button className="min-h-11 underline">إضافة المواد المحددة</button>
+          <button type="button" className="min-h-11 underline" onClick={e=>void addTerm(pack,e.currentTarget.form!,false,true)}>ترقية إلى المواد المحددة</button>
+          <button type="button" className="min-h-11 underline" onClick={e=>void addTerm(pack,e.currentTarget.form!,true,true)}>ترقية إلى الترم الكامل</button>
         </fieldset>
+        <p>للترقية اختر المواد المدفوعة والجديدة معًا، أو الترم الكامل. تُراجع أهلية صافي مدفوعاتك لكل ابن قبل التأكيد.</p>
       </form>
     </details>)}
     {!!choices.length&&<details><summary className="cursor-pointer py-2">إضافة حصص تقوية بتوقيت القاهرة</summary>

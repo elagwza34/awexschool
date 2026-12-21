@@ -382,6 +382,9 @@ try {
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221050000_parent_direct_links.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221051000_guardian_day_summary.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221060000_guardian_permissions.sql')
+  Invoke-FixtureSql reporting024 @('-c','alter table auth.users add column if not exists created_at timestamptz, add column if not exists raw_app_meta_data jsonb')
+  Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221100000_student_registration_clearance.sql')
+  Invoke-FixtureSql reporting024 @('-f','tests/database/student-clearance.sql')
   Write-Output 'Reviewed family intake PASS'
   Write-Output 'Teacher parent activation, family review and finance isolation PASS'
   Invoke-FixtureSql postgres @('-c','create database family_race template reporting024')

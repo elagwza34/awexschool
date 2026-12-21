@@ -7,7 +7,8 @@ import {
   sessionClient,
 } from "@/lib/supabase/server";
 import type { ReactNode } from "react";
-import { activeLinkedStudentIds } from "../../features/attendance/guardian-learner-scope";
+import { loadEnrollmentLearners } from "@/features/catalog/catalog-data";
+import { chooseFamily, familyOverlap } from "@/features/reporting/family-calendar";
 import { RoleWeekCalendar } from "./role-week-calendar";
 import type { WeekLesson } from "./role-week-calendar";
 import { AdminScheduleTabs } from "../admin/components/admin-schedule-tabs";
@@ -100,11 +101,13 @@ export async function LiveOperationsSection({
   role,
   section,
   requestedLearner,
+  selectedChildren,
   reviews,
   children,
 }: {
   role: Role;
   section: Section;
+  selectedChildren?: string | string[];
   requestedLearner?: string | string[];
   reviews?: ReactNode;
   children?: ReactNode;
@@ -163,6 +166,10 @@ export async function LiveOperationsSection({
   let error = false;
   let unavailableLearner = false;
 
+  let options: {id:string; name:string}[]=[];
+  let studentIds: string[] = [];
+  const participants = new Map<string,string[]>();
+  let overlap=false;
   let slots:import("@/features/reporting/schedule-ics").CalendarSlot[]=[];
   let calendarLessons: WeekLesson[] = [];
   let scheduleToday = "";
@@ -350,35 +357,29 @@ export async function LiveOperationsSection({
     let canReadSessions = true;
 
     if (role === "parent") {
-      let studentIds: string[] = [];
-
-      const guardianClient = await sessionClient();
-      if (guardianClient) {
-        const scope = await activeLinkedStudentIds(guardianClient, account.user.id, requestedLearner,"academic");
-        error ||= scope.error;
-        studentIds = scope.ids;
-        unavailableLearner = requestedLearner !== undefined && !studentIds.length;
+      const family = await loadEnrollmentLearners(await sessionClient(), account.user.id);
+      if (family.state === "ready") {
+        options = family.data.filter(row => row.guardian_access == null || row.guardian_access.includes("academic"))
+          .map(row => ({id:row.student_id, name:row.profiles.display_name}));
+        studentIds = chooseFamily(options.map(row => row.id), requestedLearner, selectedChildren);
+        unavailableLearner = (requestedLearner !== undefined || selectedChildren !== undefined) && !studentIds.length;
       } else {
         error = true;
       }
-
       const memberships =
         !error && studentIds.length
           ? await client
               .from("group_members")
-              .select("group_id")
+              .select("group_id,student_id")
               .in("student_id", studentIds)
           : null;
 
       error ||= !!memberships?.error;
 
-      const groupIds = [
-        ...new Set(
-          (memberships?.data ?? []).map(
-            (membership) => membership.group_id
-          )
-        ),
-      ];
+      for (const row of memberships?.data ?? []) {
+        if (studentIds.includes(row.student_id)) participants.set(row.group_id, [...(participants.get(row.group_id) ?? []), row.student_id]);
+      }
+      const groupIds = [...participants.keys()];
 
       if (error || !groupIds.length) {
         canReadSessions = false;
@@ -396,6 +397,7 @@ export async function LiveOperationsSection({
       error = !!result.error;
 
       slots=(result.data??[]).map(r=>({id:r.id,start:r.starts_at,end:r.ends_at,cancelled:r.status==="cancelled"}));
+      overlap = familyOverlap(slots.map((slot,index)=>({...slot,children:participants.get(result.data![index].group_id) ?? []})));
       calendarLessons = (result.data ?? []).map((r) => {
         const localStart = cairoSessionInput(new Date(r.starts_at));
         return {
@@ -415,7 +417,10 @@ export async function LiveOperationsSection({
           ),
           source: "session-preview" as const,
           status: r.status === "completed" || r.status === "cancelled" ? r.status : "scheduled",
-          groupName: r.learning_groups?.name,
+          groupName: role==="parent" ? [
+            options.filter(row => participants.get(r.group_id)?.includes(row.id)).map(row=>row.name).join("، "),
+            r.learning_groups?.name,
+          ].filter(Boolean).join(" · ") : r.learning_groups?.name,
         };
       });
     }
@@ -488,13 +493,23 @@ export async function LiveOperationsSection({
       </Title>
       {reviews}
 
-      {role==="parent"&&section==="schedule"&&!error&&!unavailableLearner&&typeof requestedLearner==="string"&&
-        <GuardianExport events={slots} user={account.user.id} student={requestedLearner} scope="academic" title="جدول الحصص"
+      {role==="parent" && section==="schedule" && !error && !!options.length &&
+        <form action="/parent/schedule" className="soft-card space-y-3 p-4">
+          <fieldset className="flex flex-wrap gap-3">
+            <legend className="font-semibold">تصفية الجدول حسب الأبناء</legend>
+            {options.map(row=><label className="flex min-h-11 items-center gap-2" key={row.id}>
+              <input type="checkbox" name="child" value={row.id} defaultChecked={studentIds.includes(row.id)}/>{row.name}
+            </label>)}
+          </fieldset>
+          <button className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">عرض المحدد</button>
+          <Link className="inline-flex min-h-11 items-center px-4 underline" href="/parent/schedule">جدول كل الأبناء</Link>
+          {overlap && <p role="status">تتزامن حصص لأبناء مختلفين. يمكنك متابعة كل جدول بشكل مستقل.</p>}
+        </form>}
+      {role==="parent"&&section==="schedule"&&!error&&!unavailableLearner&&studentIds.length===1&&
+        <GuardianExport events={slots} user={account.user.id} student={studentIds[0]} scope="academic" title="جدول الحصص"
           columns={["الحصة","المجموعة","اليوم","بتوقيت القاهرة","المدة بالدقائق","الحالة"]}
           rows={calendarLessons.map(l=>[l.title,l.groupName??"",l.date,l.time,String(l.duration),statuses[l.status??""]??"—"])}/>}
-      {role === "parent" && section === "schedule" && requestedLearner !== undefined && (
-        <Link className="inline-flex min-h-11 items-center text-primary underline" href="/parent/schedule">جدول كل الأبناء</Link>
-      )}
+
       {error ? (
         <p
           role="alert"

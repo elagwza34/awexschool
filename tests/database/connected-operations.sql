@@ -55,6 +55,17 @@ begin
    perform set_config('request.jwt.claim.sub',a::text,true);
    assert decide_operation(issue,true,'Confirmed');
    assert exists(select from public.session_attendance_events where session_id=s and student_id=u and new_status='late');
+   perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+   assert exists(select from jsonb_array_elements(guardian_academic_options(u)->'marks') z
+     where z->>'session'=s::text and z->>'status'='late');
+   assert exists(select from jsonb_array_elements(learner_periods(u)) z where (z->>'late')::int>=1);
+   assert exists(select from jsonb_array_elements(guardian_academic_options(u)->'history') z
+     where z->>'id'=issue::text);
+   update public.guardian_links set guardian_access=array['finance'] where guardian_id=md5('parent')::uuid and student_id=u;
+   assert guardian_academic_options(u) is null;
+   assert coalesce(learner_periods(u),'[]')='[]';
+   perform set_config('request.jwt.claim.sub',u::text,true);
+   assert exists(select from jsonb_array_elements(learner_periods(u)) z where (z->>'late')::int>=1);
    raise sqlstate 'P9998';
  exception when sqlstate 'P9998' then null;end;
  assert object_to_mark(s,'late','Check arrival',gen_random_uuid());

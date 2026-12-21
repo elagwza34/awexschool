@@ -60,9 +60,27 @@ alter table public.course_assignments add column if not exists created_at timest
 do $$ begin execute replace(pg_get_functiondef('public.finance_submit_payment(uuid,uuid,text,uuid,text)'::regprocedure),'finance.student_scope(auth.uid(),student)','liveschool_internal.scoped_buyer(''payments'',auth.uid(),student)');end $$;
 \ir ../../supabase/migrations/20261221091000_family_session_checkout.sql
 \ir ../../supabase/migrations/20261221092000_family_term_orders.sql
+\ir ../../supabase/migrations/20261221103000_guardian_term_credit.sql
+\ir ../../supabase/migrations/20261220042000_exam_objections.sql
+-- The template installs the guardian permission migration before these academic functions.
+-- Apply its original substitutions and require exact production body fingerprints.
+do $$ declare r record; body text; proc oid;
+begin
+ for r in select * from (values
+   ('learner_periods','reports,attendance','5a6031dee72acc04305765d77e199f31'),
+   ('operation_history','reports','88617ac81329fb60aa146264f257a6e8'),
+   ('family_learning_report','reports,assessments','835d1e7da9096140ff12a4c3b487970e')
+ ) as signatures(name,required,expected) loop
+   select oid,pg_get_functiondef(oid) into strict proc,body from pg_proc
+     where pronamespace='public'::regnamespace and proname=r.name;
+   execute replace(body,'liveschool_internal.family_scope(',format('liveschool_internal.scoped_family(%L,',r.required));
+   if (select md5(replace(prosrc,chr(13),'')) from pg_proc where oid=proc) is distinct from r.expected then
+      raise exception 'Academic scope drift %',r.name;
+   end if;
+ end loop;
+end $$;
 \ir stage-payments.sql
 \ir connected-operations.sql
-\ir ../../supabase/migrations/20261220042000_exam_objections.sql
 \ir ../../supabase/migrations/20261220045000_student_closure.sql
 \ir student-closure.sql
 \ir ../../supabase/migrations/20261221082000_guardian_exam_petitions.sql

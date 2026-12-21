@@ -286,7 +286,7 @@ const fixtures = createServer((request, response) => {
     }
     if (searchParams.has("student_id")) {
       const selected = searchParams.get("student_id") === "in.(" + family[1].student_id + ")";
-      responses["/rest/v1/group_members"] = selected ? [{ group_id: attemptId }] : [];
+      responses["/rest/v1/group_members"] = selected ? [{ group_id: attemptId,student_id:family[1].student_id }] : [];
       responses["/rest/v1/session_attendance"] = selected ? [{
         student_id: family[1].student_id, profiles: family[1].profiles, session_id: examId, status: "present",
         class_sessions: { title: "Attendance two", starts_at: "2026-12-16T10:00:00Z" },
@@ -299,7 +299,7 @@ const fixtures = createServer((request, response) => {
     }
     const start = Date.now();
     responses["/rest/v1/class_sessions"] = searchParams.getAll("group_id").includes("in.(" + attemptId + ")") ? [{
-      id: examId, title: "Schedule two", status: "scheduled", learning_groups: { name: "Group two" },
+      id: examId, group_id:attemptId, title: "Schedule two", status: "scheduled", learning_groups: { name: "Group two" },
       starts_at: new Date(start).toISOString(), ends_at: new Date(start + 3600000).toISOString(),
     }] : [];
     responses["/rest/v1/course_assignments"] = searchParams.get("course_id") === "in.(" + secondCourse + ")"
@@ -527,7 +527,7 @@ const fixtures = createServer((request, response) => {
       teacher_parent_status: portal?.parentPending ? "pending" : "none",
       family_balances:[],family_month_archive:[],guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
       family_learning_report:{results:[],work:[],notes:[]},
-      family_intake_details: [], pending_family_intakes: [],
+      cleared_family_requests: [], family_intake_details: [], pending_family_intakes: [],
       guardian_exam_petitions:{options:[{title:"Exam",attempt:attemptId,ordinal:1,revision:1,at:"2026-12-10T12:00:00Z"}],history:[]},
       guardian_academic_options:{grades:[{id:"p2",name:"الصف الثاني"}],moves:[],marks:[],history:[]},
       family_requests: {requests:[],links:[]},
@@ -1894,6 +1894,7 @@ for (const role of ["student","teacher"] as const) {
       await page.goto(path);
       await expect(page.getByRole("link",{name:/Fixture request/})).toHaveAttribute("href",path+"?ticket="+id);
       const form=page.locator("form").filter({has:page.locator('input[name="title"]')});
+      await expect(form).toHaveCount(1);
       await form.locator("input").fill("Fixture case");
       await form.locator("textarea").fill("Fixture body");
       await form.locator("button").click();
@@ -2261,6 +2262,30 @@ test("parent full term uses a server quote key without client prices",async({pag
     await cart.getByRole("button",{name:/تأكيد الطلبات/}).click();
     expect((await sent).postDataJSON()).toEqual({p_request:expect.any(String),p_lines:[],p_terms:[examId],p_quote:[]});
     await expect(cart.getByText(/تم تسجيل الطلبات/)).toBeVisible();
+  }finally{portal=undefined;}
+});
+
+test("guardian reviews their credit before checking out an upgrade",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    const rpc="http://127.0.0.1:54321/rest/v1/rpc/";
+    await page.route(rpc+"family_upgrade_price",route=>route.fulfill({json:{
+      offer:examId,amount:"12000",credit:"2000",net:"10000",until:"2027-01-02T09:00:00Z",lines:[{offer:examId,amount:"10000"}]
+    }}));
+    await page.route(rpc+"checkout_family_packages",route=>route.fulfill({json:[examId]}));
+    await page.goto("/finance?tab=orders");
+    const cart=page.getByRole("heading",{name:/سلة الأسرة/}).locator("..");
+    await cart.locator("summary").filter({hasText:"Fixture term"}).click();
+    const quote=page.waitForRequest(rpc+"family_upgrade_price");
+    await cart.getByRole("button",{name:"ترقية إلى الترم الكامل"}).click();
+    expect((await quote).postDataJSON()).toEqual({p_student:family[0].student_id,p_package:attemptId,p_offers:[]});
+    await expect(cart.getByText(/بعد احتساب رصيد/)).toBeVisible();
+    await cart.getByRole("button",{name:/مراجعة السعر/}).click();
+    const sent=page.waitForRequest(rpc+"checkout_family_packages");
+    await cart.getByRole("button",{name:/تأكيد الطلبات/}).click();
+    expect((await sent).postDataJSON()).toEqual({p_request:expect.any(String),p_lines:[],p_terms:[examId],p_quote:[]});
   }finally{portal=undefined;}
 });
 

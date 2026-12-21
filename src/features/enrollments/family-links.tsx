@@ -22,13 +22,14 @@ export type FamilyState = { requests: Request[]; links: Link[] };
 type Role = "admin" | "student" | "parent";
 const button = "min-h-11 rounded-lg border border-border px-3 font-semibold disabled:opacity-50";
 
-type Intake = {request:string; contact:string; relation:string; new_student:boolean};
+type Intake = {request:string; contact:string; relation:string; new_student:boolean;cleared?:boolean};
 export function FamilyLinks({ role, data, intake=[] }: { role: Role; data: FamilyState; intake?:Intake[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const admin = role === "admin";
   const pending = data.requests.some(r => !r.paired && !r.closed);
+  const needsClearance=(id:string)=>intake.some(item=>item.request===id && item.new_student && !item.cleared);
   async function send(action: string, id: string | null, evidence?: string, fields?:FormData) {
     if (busy) return;
     setBusy(true);
@@ -37,11 +38,13 @@ export function FamilyLinks({ role, data, intake=[] }: { role: Role; data: Famil
       const db = createClient();
       const result = action==="direct" && fields
         ? await db.rpc("submit_family_intake",{p_email:fields.get("email"),p_relation:fields.get("relation"),p_new:fields.get("kind")==="new"})
-        : admin && action==="approve" && data.requests.some(row=>row.id===id&&!row.removing)
-        ? await db.rpc("review_scoped_family_link",{p_id:id,p_student:fields?.get("student")||null,p_permissions:fields?.getAll("permissions"),p_evidence:evidence})
+        : admin && action==="clear"
+        ? await db.rpc("clear_student_registration",{p_id:id,p_evidence:evidence,p_verified:fields?.get("verified")==="on"})
         : admin && intake.some(row=>row.request===id)
-        ? action==="approve" ? await db.rpc("approve_family_intake",{p_request:id,p_verified:true,p_student:fields?.get("student"),p_evidence:evidence})
+        ? action==="approve" ? await db.rpc("review_verified_intake",{p_id:id,p_permissions:fields?.getAll("permissions"),p_evidence:evidence})
           : await db.rpc("reject_family_intake",{p_request:id,p_reason:evidence})
+        : admin && action==="approve" && data.requests.some(row=>row.id===id&&!row.removing)
+        ? await db.rpc("review_scoped_family_link",{p_id:id,p_student:null,p_permissions:fields?.getAll("permissions"),p_evidence:evidence})
         : admin
         ? await db.rpc("review_family_link", { p_id: id, p_approve: action === "approve", p_evidence: evidence, p_verified: action === "approve" })
         : await db.rpc("request_family_link", { p_action: action, p_id: id });
@@ -98,6 +101,11 @@ export function FamilyLinks({ role, data, intake=[] }: { role: Role; data: Famil
       <p>{r.removing ? "فك ربط" : "ربط"} · {new Date(r.opened).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})} · {
         r.closed ? r.decision === null ? "مسحوب" : r.decision ? "مقبول" : "مرفوض" : r.paired ? "بانتظار الإدارة" : "بانتظار الطرف الآخر"}</p>
       {intake.filter(item=>item.request===r.id).map(item=><p key={item.request} className="break-all">{item.new_student?"تسجيل ابن جديد":"ربط طالب موجود"} · {item.relation} · <bdi>{item.contact}</bdi></p>)}
+      {!r.closed && intake.some(item=>item.request===r.id && item.new_student) && <p>
+        {needsClearance(r.id) ? "بانتظار التحقق من الهوية وصلة القرابة قبل إنشاء الحساب."
+          : admin ? "تم السماح بالتسجيل. اعتمد الربط بعد تفعيل حساب الطالب بنفس البريد ومراجعة صلاحيات ولي الأمر."
+          : "وافقت الإدارة على التسجيل. يفتح الطالب صفحة التسجيل في متصفح مستقل ويختار طالب بنفس البريد ويفعّله بنفسه. تراجع الإدارة الربط بعد التفعيل."}
+      </p>}
       {!admin && !r.closed && <>
         {!r.paired && <code dir="ltr" className="select-all break-all">{r.id}</code>}
         <button type="button" disabled={busy} className={button} onClick={() => send("cancel",r.id)}>سحب الطلب</button>
@@ -106,21 +114,24 @@ export function FamilyLinks({ role, data, intake=[] }: { role: Role; data: Famil
         event.preventDefault();
         const form = new FormData(event.currentTarget);
         const approve = form.get("decision") === "approve";
+        if (approve && !r.removing && !needsClearance(r.id) && !form.has("permissions")) {
+          setMessage("اختر صلاحية واحدة على الأقل بعد التحقق من التفويض.");
+          return;
+        }
         if (approve && form.get("verified") !== "on") {
           setMessage("يجب التحقق من الهوية والعلاقة قبل الاعتماد.");
           return;
         }
-        void send(approve ? "approve" : "reject",r.id,String(form.get("evidence")).trim(),form);
+        void send(approve ? needsClearance(r.id) ? "clear" : "approve" : "reject",r.id,String(form.get("evidence")).trim(),form);
       }}>
-        {r.student ? <p className="break-all">الطالب {r.student_name} <bdi>{r.student}</bdi></p> :
-          <label>معرّف حساب الطالب المستقل بعد التحقق من البريد وتفعيله (للموافقة فقط)<input className="field" name="student" dir="ltr"/></label>}
+        {r.student ? <p className="break-all">الطالب {r.student_name} <bdi>{r.student}</bdi></p> : null}
         <p className="break-all">ولي الأمر {r.guardian_name} <bdi>{r.guardian}</bdi></p>
         <label>القرار<select name="decision" className="field" required defaultValue="">
-          <option value="" disabled>اختر القرار</option><option value="approve">اعتماد</option><option value="reject">رفض</option>
+          <option value="" disabled>اختر القرار</option><option value="approve">{needsClearance(r.id)?"السماح بتسجيل الطالب دون ربط":"اعتماد"}</option><option value="reject">رفض</option>
         </select></label>
         <label><input type="checkbox" name="verified"/> تحققت من الهوية وصلة القرابة وصحة الإجراء</label>
-        {!r.removing&&<fieldset className="grid gap-2 sm:grid-cols-2"><legend>صلاحيات ولي الأمر عند الاعتماد</legend>
-          {Object.entries(labels).map(([id,label])=><label className="flex items-center gap-2 min-h-11" key={id}><input type="checkbox" name="permissions" value={id} defaultChecked/>{label}</label>)}
+        {!r.removing&&!needsClearance(r.id)&&<fieldset className="grid gap-2 sm:grid-cols-2"><legend>صلاحيات ولي الأمر عند الاعتماد</legend>
+          {Object.entries(labels).map(([id,label])=><label className="flex items-center gap-2 min-h-11" key={id}><input type="checkbox" name="permissions" value={id} />{label}</label>)}
         </fieldset>}
         <label>مرجع التحقق أو سبب الرفض دون بيانات حساسة<input name="evidence" required minLength={3} maxLength={500} className="field"/></label>
         <button className={button} disabled={busy}>تسجيل القرار</button>
