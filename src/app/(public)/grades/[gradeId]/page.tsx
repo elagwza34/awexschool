@@ -1,6 +1,7 @@
+import { SecondaryBookGuide } from "@/features/catalog/secondary-book-guide";
 import { fitsGrade } from "@/features/structure/subject-catalog";
 import { notFound } from "next/navigation";
-import { listEducationHierarchy, listPublishedCourses } from "@/features/catalog/live-catalog";
+import { listEducationHierarchy } from "@/features/catalog/live-catalog";
 import { subjectPresentation } from "@/features/catalog/catalog-presentation";
 import { PreviewGrades, previewEnabled, previewHierarchy } from "@/features/catalog/grade-preview";
 import { parseCatalogQuery, type CatalogSearchParams } from "@/features/catalog/query";
@@ -33,10 +34,7 @@ export default async function GradePage({ params, searchParams }: Props) {
   const query = await searchParams;
   const demo = previewEnabled(query);
   const track = parseCatalogQuery(query).track ?? "arabic";
-  const [hierarchy, catalog] = await Promise.all([
-    demo ? previewHierarchy : listEducationHierarchy(),
-    demo ? null : listPublishedCourses(),
-  ]);
+  const hierarchy = demo ? previewHierarchy : await listEducationHierarchy();
   if (hierarchy.state === "error") return <div className="container-shell py-8">
     <PageIntro title="الصفوف الدراسية" />
     <p role="alert" className="soft-card p-4">تعذّر تحميل الصفوف حاليًا.</p>
@@ -45,7 +43,6 @@ export default async function GradePage({ params, searchParams }: Props) {
   const grade = grades.find((g) => g.id === gradeId);
   if (!grade) notFound();
   const stage = stages.find((s) => s.id === grade.stage_id)!;
-  const available = (catalog?.state === "ready" ? catalog.data : []).filter((c) => c.grade_id === gradeId);
   return (
     <div className="container-shell py-6 md:py-8">
       <Breadcrumbs
@@ -76,19 +73,19 @@ export default async function GradePage({ params, searchParams }: Props) {
           ))}
         </TabsList>
         {tracks.map(({ id, label }) => {
-          const trackCourses = available.filter((course) => (course.track ?? "arabic") === id);
-          const offeredSubjects = demo ? subjects : subjects.filter((subject) =>
-            ("category" in subject && subject.category !== "custom") ? fitsGrade(subject, gradeId, id) : trackCourses.some((course) => course.subject_id === subject.id),
+          const offeredSubjects = demo ? subjects : subjects.filter(subject =>
+            "category" in subject && fitsGrade(subject, gradeId, id)
           );
           return (
             <TabsContent value={id} key={id}>
               {demo && <PreviewGrades current={grade.id} track={id} />}
-              {catalog?.state === "error" ? <p role="alert" className="soft-card p-4">تعذّر تحميل مواد الصف حاليًا.</p> : offeredSubjects.length ? (
+              {offeredSubjects.length ? (
                 <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {offeredSubjects.map(subject => (
                     <SubjectCard
                       key={subject.id}
                       subject={subjectPresentation(subject)}
+                      englishName={id==="languages" && "name_en" in subject ? subject.name_en : undefined}
                       image={stageImageUrl(subject.image_path) ?? undefined}
                       href={`/subjects/${subject.id}?grade=${grade.id}&track=${id}${demo ? "&demo=1" : ""}`}
                     />
@@ -100,6 +97,7 @@ export default async function GradePage({ params, searchParams }: Props) {
                   description="تقدر تستكشف المسار التاني أو تختار صف دراسي تاني."
                 />
               )}
+              {!demo && <SecondaryBookGuide grade={gradeId} subjects={subjects} offered={offeredSubjects} english={id==="languages"}/>}
             </TabsContent>
           );
         })}

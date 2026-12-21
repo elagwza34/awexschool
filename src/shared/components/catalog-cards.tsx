@@ -69,9 +69,11 @@ export function StageCard({ stage, image, gradeCount }: { stage: Omit<Stage, "id
 }
 export function SubjectCard({
   subject,
+  englishName,
   href,
   image,
 }: {
+  englishName?: string | null;
   subject: Omit<Subject, "id"> & { id: string };
   href?: string;
   image?: string;
@@ -102,6 +104,7 @@ export function SubjectCard({
       )}
       <div className="min-w-0">
         <h3 className="font-bold">{subject.name}</h3>
+        {englishName && <bdi lang="en" className="mt-1 block text-sm text-muted-foreground">{englishName}</bdi>}
         <p className="mt-1 text-xs text-muted-foreground">
           {subject.description}
         </p>

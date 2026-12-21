@@ -130,10 +130,14 @@ let catalogFixture=false;
 const fixtures = createServer((request, response) => {
   const { pathname: path, searchParams } = new URL(request.url ?? "/", "http://127.0.0.1");
   if(catalogFixture && ["/rest/v1/subjects","/rest/v1/stages","/rest/v1/grades","/rest/v1/courses"].includes(path)){
+    if(path.endsWith("/courses")) {
+      response.writeHead(503,{"Content-Type":"application/json"});
+      response.end(JSON.stringify({message:"catalog unavailable"}));return;
+    }
     const rows = path.endsWith("/subjects") ? ["math","science","robotics"].map((id,i)=>({
-      id,name:["الرياضيات","العلوم","الروبوتات"][i],name_en:["Mathematics","Science","Robotics"][i],
+      id,subject_code:id,name:["الرياضيات","العلوم","الروبوتات"][i],name_en:["Mathematics","Science","Robotics"][i],
       category:i===2?"extra":"school",active:true,position:i,languages:["ar"],catalog_revision:0,
-      grade_subjects:i===2?[]:[{grade_id:i===0?"primary-1":"primary-4",school_system:"arabic",branch:"common",academic_year:2026}]
+      grade_subjects:i===2?[]:[{grade_id:i===0?"primary-1":"primary-4",school_system:"arabic",branch:"common",academic_year:2026},...(i===1?[{grade_id:"primary-4",school_system:"languages",branch:"common",academic_year:2026}]:[])]
     })) : path.endsWith("/stages")?[{id:"primary",name:"الابتدائية"}]:path.endsWith("/grades")?
       [{id:"primary-1",name:"الأول",stage_id:"primary"},{id:"primary-4",name:"الرابع",stage_id:"primary"}]:[];
     response.writeHead(200,{"Content-Type":"application/json"});
@@ -679,6 +683,8 @@ test("subject catalog filters grades and systems without publishing an extra cou
     await expect(cards.filter({hasText:"الروبوتات"})).toHaveCount(0);
     await page.getByRole("tab",{name:"لغات"}).click();
     await expect(cards.filter({hasText:"الرياضيات"})).toHaveCount(0);
+    await page.goto("/grades/primary-4?track=languages");
+    await expect(cards.filter({hasText:"Science"})).toContainText("العلوم");
   } finally { catalogFixture=false; }
 });
 test("subject catalog admin filters and edits associations",async({page,baseURL})=>{

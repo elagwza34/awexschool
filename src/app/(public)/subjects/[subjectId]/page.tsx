@@ -69,6 +69,7 @@ export default async function SubjectPage({
         />
       )}
       {directory.state === "error" && <p role="alert" className="soft-card mb-5 p-4">تعذّر تحميل مدرسِي المادة حاليًا.</p>}
+      {directory.state === "ready" && !teachers.length && <p className="soft-card mb-5 p-4">لا يوجد مدرسون مرتبطون بهذه المادة حاليًا.</p>}
       {teachers.length > 0 && (
         <section className="mb-7">
           <SectionHeading
