@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { LayoutDashboard, LibraryBig, Users, GraduationCap, CalendarDays, ClipboardCheck,
   NotebookPen, ChartNoAxesCombined, Wallet, MessagesSquare, LifeBuoy, UserRound, Menu, X, CalendarPlus } from "lucide-react";
 import { teacherNavigation } from "@/features/auth/teacher-sections";
@@ -28,6 +28,7 @@ export function AcademicShell({parent=false,teacherAccess,learner,student = fals
     (item.id==="overview"?"/account/teacher":"/account/teacher?section="+item.id):parent && learner!==undefined && ["overview","courses","sessions","attendance","assignments","progress"].includes(item.id)
       ? item.href+"?student="+encodeURIComponent(learner) : item.href;
   const active = applicantSection?teacherNavigation.find(item=>item.id===applicantSection):navigation.findLast(item => path === item.href.split("?")[0] || path.startsWith(item.href+"/"));
+  const interactive = useSyncExternalStore(() => () => {}, () => true, () => false);
   const panel = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const desktop = matchMedia("(min-width:1024px)");
@@ -75,7 +76,7 @@ export function AcademicShell({parent=false,teacherAccess,learner,student = fals
           <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-emerald-50 font-bold text-primary"><UserRound size={22}/></span>
           <span className="max-sm:sr-only max-w-44 truncate text-sm font-bold">{name}</span>
         </Link>
-        <button aria-label="فتح القائمة" aria-haspopup="dialog" className="lg:hidden" onClick={()=>{panel.current?.showModal();panel.current?.querySelector("[aria-current]")?.scrollIntoView({block:"nearest"});}}><Menu/></button>
+        <button aria-label="فتح القائمة" disabled={!interactive} aria-haspopup="dialog" className="lg:hidden" onClick={()=>{panel.current?.showModal();panel.current?.querySelector("[aria-current]")?.scrollIntoView({block:"nearest"});}}><Menu/></button>
       </header>
       {children}
     </div>

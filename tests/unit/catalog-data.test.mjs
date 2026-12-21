@@ -197,7 +197,7 @@ test("catalog readers normalize embedded SDK relation arrays without dropping le
   const learners = await loadEnrollmentLearners(clientWith({
     guardian_links: {
       data: [
-        { student_id: "student-1", profiles: [{ display_name: "Child", status: "active" }] },
+        { student_id: "student-1", guardian_access: null, profiles: [{ display_name: "Child", status: "active" }] },
         { student_id: "student-2", profiles: [] },
       ],
       error: null,
@@ -205,20 +205,20 @@ test("catalog readers normalize embedded SDK relation arrays without dropping le
   }), "guardian-1");
   assert.deepEqual(learners, {
     state: "ready",
-    data: [{ student_id: "student-1", profiles: { display_name: "Child", status: "active" } }],
+    data: [{ student_id: "student-1", guardian_access: null, profiles: { display_name: "Child", status: "active" } }],
   });
 });
 
 test("linked enrollment learners come from guardian links with active profiles", async () => {
   assert.equal(typeof loadEnrollmentLearners, "function");
   const guardianId = "11111111-1111-4111-8111-111111111111";
-  const rows = [{ student_id: "22222222-2222-4222-8222-222222222222", profiles: { display_name: "Child", status: "active" } }];
+  const rows = [{ student_id: "22222222-2222-4222-8222-222222222222", guardian_access: null, profiles: { display_name: "Child", status: "active" } }];
   const client = clientWith({ guardian_links: { data: rows, error: null } });
 
   assert.deepEqual(await loadEnrollmentLearners(client, guardianId), { state: "ready", data: rows });
   assert.deepEqual(client.calls, [
     ["from", "guardian_links"],
-    ["select", "guardian_links", "student_id,profiles!guardian_links_student_id_fkey(display_name,status)"],
+    ["select", "guardian_links", "student_id,guardian_access,profiles!guardian_links_student_id_fkey(display_name,status)"],
     ["eq", "guardian_links", "guardian_id", guardianId],
     ["eq", "guardian_links", "profiles.status", "active"],
   ]);

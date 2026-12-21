@@ -39,7 +39,7 @@ export default async function CoursePage({ params, searchParams }: {
     parent ? getEnrollmentLearners() : null,
   ]);
   const enrollments = enrollmentResult?.state === "ready" ? enrollmentResult.data : [];
-  const learners = learnersResult?.state === "ready" ? learnersResult.data.filter(row=>row.student_id!==account?.user.id) : [];
+  const learners = learnersResult?.state === "ready" ? learnersResult.data.filter(row=>row.student_id!==account?.user.id && (row.guardian_access==null||row.guardian_access.includes("booking"))) : [];
   const learnerStates = parent
     ? learners.map(({ student_id, profiles }) => ({
       student_id,

@@ -1,7 +1,7 @@
 "use client";
 
 import {useState} from "react";
-import {StatementExport} from "@/shared/components/statement-export";
+import {StatementExport, type ExportCheck} from "@/shared/components/statement-export";
 
 type Row={title:string;date:string};
 type Data={results:(Row&{score:number;maximum:number})[];work:(Row&{submitted:string|null;course:string;reviewed:boolean})[];notes:(Row&{note:string})[]};
@@ -11,7 +11,7 @@ function day(value:string){
  return ["year","month","day"].map(k=>fields.find(f=>f.type===k)?.value).join("-");
 }
 
-export function FamilyReport({data}:{data:Data}){
+export function FamilyReport({data,check}:{check?:ExportCheck;data:Data}){
  const [filter,setFilter]=useState("");
  const months=[...new Set([...data.results,...data.work,...data.notes].map(r=>day(r.date).slice(0,7)))].sort().reverse();
  if(!months.length)return null;
@@ -34,6 +34,6 @@ export function FamilyReport({data}:{data:Data}){
   <div className="overflow-auto"><table className="w-full"><thead><tr>{columns.map(c=><th className="p-2" key={c}>{c}</th>)}</tr></thead>
    <tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td className="break-words p-2" key={j}>{v}</td>)}</tr>)}</tbody>
   </table></div>
-  <StatementExport title={"التقرير الأكاديمي "+filter} columns={columns} rows={rows}/>
+  <StatementExport check={check} title={"التقرير الأكاديمي "+filter} columns={columns} rows={rows}/>
  </section>;
 }

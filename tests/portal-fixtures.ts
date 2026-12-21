@@ -519,7 +519,7 @@ const fixtures = createServer((request, response) => {
       teacher_parent_queue: portal?.role==="admin" && portal.parentPending
         ? [{id:attemptId,teacher_name:"QA Teacher",email:"teacher@example.invalid",requested_at:"2026-12-21T10:00:00Z"}] : [],
       teacher_parent_status: portal?.parentPending ? "pending" : "none",
-      guardian_day_summary:{active:1,today:0,next:null,rate:null},
+      guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
       family_learning_report:{results:[],work:[],notes:[]},
       family_intake_details: [], pending_family_intakes: [],
       family_requests: {requests:[],links:[]},
@@ -1558,6 +1558,18 @@ test("parent bookmarks select only linked learners and stop showing data after u
     linked = family;
     portal = undefined;
   }
+});
+
+test("parent financial access alone hides academic feedback",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try {
+    await signInFixture(page,baseURL!);
+    linked=family.map(l=>({...l,guardian_access:["finance"]}));
+    await page.goto("/parent/assignments?student="+family[1].student_id);
+    await expect(page.getByText("Reviewed learner two")).toHaveCount(0);
+    await expect(page.getByText("Assignment two")).toHaveCount(0);
+    await expect(page.getByText("الطالب المحدد غير متاح لهذا الحساب.")).toBeVisible();
+  }finally{linked=family;portal=undefined;}
 });
 
 test("parent assignment feedback stays scoped to the selected active learner", async ({ page, baseURL }) => {

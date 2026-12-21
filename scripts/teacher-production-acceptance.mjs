@@ -49,20 +49,21 @@ if(parentOnly){
 }
 const sessions = {};
 const cookies = {};
-function linkSyntheticPair(create) {
+function linkSyntheticPair(create,scopeChange=false,guardian="parent") {
+  check(["parent","parent-peer"].includes(guardian),"synthetic role");
   const ref = "ttldhvtrhsaiqxddcdwa";
   check(readFileSync("supabase/.temp/project-ref","utf8").trim()===ref,"project");
-  for(const id of [ids.parent,ids.student]) check(/^[0-9a-f-]{36}$/.test(id),"id");
-  const pair = `guardian_id='${ids.parent}' and student_id='${ids.student}'`;
+  for(const id of [ids[guardian],ids.student]) check(/^[0-9a-f-]{36}$/.test(id),"id");
+  const pair = `guardian_id='${ids[guardian]}' and student_id='${ids.student}'`;
   const sql = `begin;
     set local lock_timeout='3s';
     do $$ begin
       if (select count(*) from auth.users u join public.account_roles r on r.user_id=u.id
         where raw_app_meta_data->>'qa_run'='${run}' and
-        ((u.id='${ids.parent}' and role_code='parent' and email='${email("parent")}')
+        ((u.id='${ids[guardian]}' and role_code='parent' and email='${email(guardian)}')
         or (u.id='${ids.student}' and role_code='student' and email='${email("student")}')))<>2
       then raise exception 'wrong fixtures'; end if;
-      ${create?`insert into public.guardian_links(guardian_id,student_id) values ('${ids.parent}','${ids.student}');`:
+      ${scopeChange?`update public.guardian_links set guardian_access=${scopeChange==='restrict'?"array['finance']":"null"} where ${pair};`:create?`insert into public.guardian_links(guardian_id,student_id,guardian_access) values ('${ids[guardian]}','${ids.student}',${guardian==='parent-peer'?"array['finance']":'null'});`:
         `delete from public.guardian_links where ${pair};`}
     end $$;
     commit;
@@ -262,7 +263,7 @@ try {
   }
   if(parentV2||mode==="student-only"||connected||mode==="start"||mode==="teacher-only"||parentOnly){
     if(!parentOnly) writeFileSync(file,"{}",{flag:"wx"});
-    for(const role of parentV2?["student","parent"]:mode==="connected"?[...roles,...roles.map(r=>r+"-peer")]:mode==="student-only"?["student"]:parentOnly?["parent"]:(mode==="teacher-only"||mode==="teacher-contract")?["teacher"]:roles){
+    for(const role of parentV2?["student","parent","parent-peer"]:mode==="connected"?[...roles,...roles.map(r=>r+"-peer")]:mode==="student-only"?["student"]:parentOnly?["parent"]:(mode==="teacher-only"||mode==="teacher-contract")?["teacher"]:roles){
       step = role+" create";
       const password = randomBytes(32).toString("hex")+"-A9a!";
       const created = await admin.auth.admin.createUser({email:email(role),password,email_confirm:true,user_metadata:{display_name:"QA "+role},app_metadata:{qa_run:run}});
@@ -291,6 +292,21 @@ try {
         observe(role+" unrelated family isolation",!periods.error&&Array.isArray(periods.data)&&!periods.data.length);
         const cross=await ssr.from("profiles").select("user_id").eq("user_id",ids.student);
         check(!cross.error&&!cross.data.length,"peer profile");
+        if(parentV2&&role==="parent-peer"){
+          step="second guardian";
+          linkSyntheticPair(true,false,role);
+          const active=await linkedParent.rpc("guardian_day_summary",{p_student:ids.student});
+          const blocked=await ssr.rpc("guardian_day_summary",{p_student:ids.student});
+          check(!active.error&&active.data?.today===0&&!blocked.error&&blocked.data===null,"independent scopes");
+          for(const [guardian,other] of [[ssr,ids.parent],[linkedParent,user.id]]){
+            const state=await guardian.rpc("family_requests");
+            const denied=await guardian.from("profiles").select("user_id").eq("user_id",other);
+            check(!denied.error&&!denied.data.length&&!state.error&&state.data?.links?.length===1&&
+              !JSON.stringify(state.data).includes(other),"other guardian privacy");
+          }
+          linkSyntheticPair(false,false,role);
+          console.log("two guardian scopes and peer privacy PASS");
+        }
         continue;
       }
       step = role+" scope";
@@ -327,6 +343,16 @@ try {
         console.log(parentOnly?"disabled learner hidden":"active learner visible");
         if(mode==="connected"||parentV2) linkedParent=ssr;
         if(parentV2){
+          step="limited guardian";
+          linkSyntheticPair(true,"restrict");
+          const restricted=await ssr.rpc("guardian_day_summary",{p_student:ids.student});
+          const hidden=await ssr.rpc("family_learning_report",{p_student:ids.student});
+          const elevate=await ssr.rpc("review_guardian_access",{p_guardian:ids.parent,p_student:ids.student,p_permissions:["academic"],p_revision:"0",p_reason:"QA denied"});
+          const directory=await ssr.rpc("family_access_directory");
+          check(!restricted.error&&restricted.data===null&&!hidden.error&&hidden.data===null,"academic denial");
+          check(!elevate.error&&elevate.data===false&&!directory.error&&directory.data?.length===0,"identity denial");
+          console.log("restricted relationship academic denial and admin isolation PASS");
+          linkSyntheticPair(true,"restore");
           step="parent production screens";
           const summary=await ssr.rpc("guardian_day_summary",{p_student:ids.student});
           observe("linked child summary",!summary.error && summary.data?.today===0 && summary.data?.rate===null);
@@ -685,6 +711,7 @@ try {
     observe("private lesson removed",!removed.error&&(await materials.exists(fileKey())).data===false);
   }catch{console.log("verify lesson cleanup");process.exitCode=1;}
   if(mode!=="teacher-contract"&&!visual&&!parentOnly&&ids.teacher)try{await clearFile();}catch{console.log("check file cleanup");process.exitCode=1;}
+  if(parentV2&&ids["parent-peer"]&&ids.student)try{linkSyntheticPair(false,false,"parent-peer");}catch{console.log("verify peer unlink");process.exitCode=1;}
   if(ids.parent && ids.student)try{linkSyntheticPair(false);}catch{console.log("verify unlink");process.exitCode=1;}
   for(const [role,id] of Object.entries(ids)){
     if(parentOnly&&role!=="parent")continue;

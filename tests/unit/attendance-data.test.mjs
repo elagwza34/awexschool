@@ -146,7 +146,7 @@ test("parent attendance scopes records to active linked learners with current st
     records,
   });
   assert.deepEqual(client.calls.map(({ table }) => table), ["guardian_links", "session_attendance"]);
-  assert.equal(client.calls[0].selection, "student_id");
+  assert.equal(client.calls[0].selection, "student_id,guardian_access");
   assert.deepEqual(client.calls[0].filters, [["eq", "guardian_id", teacherId]]);
   assert.deepEqual(client.calls[1].filters, [["in", "student_id", [studentId, childId]]]);
 });

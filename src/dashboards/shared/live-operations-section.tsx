@@ -352,7 +352,7 @@ export async function LiveOperationsSection({
 
       const guardianClient = await sessionClient();
       if (guardianClient) {
-        const scope = await activeLinkedStudentIds(guardianClient, account.user.id, requestedLearner);
+        const scope = await activeLinkedStudentIds(guardianClient, account.user.id, requestedLearner,"academic");
         error ||= scope.error;
         studentIds = scope.ids;
         unavailableLearner = requestedLearner !== undefined && !studentIds.length;

@@ -381,6 +381,7 @@ try {
   Invoke-FixtureSql reporting024 @('-f','tests/database/teacher-parent.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221050000_parent_direct_links.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221051000_guardian_day_summary.sql')
+  Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221060000_guardian_permissions.sql')
   Invoke-FixtureSql reporting024 @('-f','tests/database/parent-intake.sql')
   Write-Output 'Reviewed family intake PASS'
   Write-Output 'Teacher parent activation, family review and finance isolation PASS'

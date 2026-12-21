@@ -14,6 +14,7 @@ import { notFound, redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { financialOperations } from "@/features/finance/operations";
 import { FinanceOperationForm } from "@/features/finance/operation-form";
+import { FamilyCart } from "./family-cart";
 import { egpMinor } from "@/features/finance/money";
 import { financeReportRange, financeTransactionsCsv, type FinancePosting } from "@/features/finance/export";
 import { FilePayment, ReceiptDownload } from "@/features/finance/payment-form";
@@ -23,7 +24,7 @@ import Link from "next/link";
 type Catalog = {
   subscriptions?: { title: string; kind: "course" | "group" | "remedial"; state: string; starts_at: string; ends_at: string }[];
   students: { id: string; name: string }[];
-  offers: { id: string; title: string; price_minor: string; course_title: string; duration_days: number }[];
+  offers: { kind?:string; id: string; title: string; price_minor: string; course_title: string; duration_days: number }[];
   methods: { id: string; kind: string; label: string; instructions: string }[];
 };
 type PaymentGroup = {order_id:string;booking:string;first_paid_item:string;total_minor:string;items:number};
@@ -86,6 +87,18 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
     offers: rawCatalog.offers.filter(offer => !termOffers.has(offer.id)),
   };
   const orders: Order[] = ordersResult?.data ?? [];
+  const parent=roles.includes("parent");
+  const rights=parent&&orders.length?await client.rpc("guardian_order_actions"):null;
+  const access:Record<string,{child:string;payments:boolean;booking:boolean;exports:boolean}>=rights?.data??{};
+  const orderIds=orders.map(o=>o.id);
+  const payer=account.user.id;
+  async function verifyStatement(){
+    "use server";
+    const current=await getAccount();
+    if(!current?.roles.includes("parent")||current.user.id!==payer)return false;
+    const latest=await (await sessionClient())?.rpc("guardian_order_actions");
+    return orderIds.every(id=>latest?.data?.[id]?.exports===true);
+  }
   const planning=activeTab==="operations"&&roles.includes("admin");
   const planResult=planning||(roles.includes("student")&&orders.length>0)
     ?await client.rpc("student_installments",{p_admin:planning}):null;
@@ -201,6 +214,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
             </section>}
             <h2 className="font-bold">عروض متاحة</h2>
             {!catalogResult?.error && !packages.length && !catalog?.offers.length && <p className="text-sm text-muted-foreground">لا توجد عروض متاحة.</p>}
+            {parent&&catalog&&<FamilyCart students={catalog.students} offers={catalog.offers.filter(o=>o.kind==="single"&&BigInt(o.price_minor)>BigInt(0))}/>}
             {catalog?.offers.map((offer) => (
               <article key={offer.id} className="space-y-2 border-b border-border py-3">
                 <h3 className="font-semibold">{offer.title} · {offer.course_title}</h3>
@@ -242,7 +256,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
             <h2 className="font-bold">طلبات اشتراكات</h2>
             {!ordersResult?.error && !orders.length && <p className="text-sm text-muted-foreground">لا توجد طلبات مسجلة.</p>}
             {summary?.error && <p role="alert">تعذر التحقق من إجمالي الحجز. لا ترسل دفعة قبل إعادة التحميل.</p>}
-            {!ordersResult?.error&&<StatementExport title="كشف الطلبات والمدفوعات" columns={["رقم الطلب","الخدمة","السعر","الخصم","المستحق","الدفع","الاشتراك"]} rows={orders.map(o=>[o.id,o.title,egpMinor(o.price_minor),egpMinor(o.discount_minor),egpMinor(o.payable_minor),status(o.payment_state),status(o.subscription_state)])}/>}
+            {!ordersResult?.error&&<StatementExport check={parent?orderIds.every(id=>access[id]?.exports)?verifyStatement:false:undefined} title="كشف الطلبات والمدفوعات" columns={["رقم الطلب","الخدمة","السعر","الخصم","المستحق","الدفع","الاشتراك"]} rows={orders.map(o=>[o.id,o.title,egpMinor(o.price_minor),egpMinor(o.discount_minor),egpMinor(o.payable_minor),status(o.payment_state),status(o.subscription_state)])}/>}
             {planResult?.error&&<p role="alert">تعذر التحقق من خطط السداد.</p>}
             {plans.map(plan=><SubjectPlan key={plan.booking} plan={plan} payer={account.user.id} methods={catalog?.methods??[]}/>)}
             {orders.map((order) => {
@@ -253,6 +267,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
               return (
               <article id={"order-"+order.id} key={order.id} className="space-y-2 border-b border-border py-3">
                 <h3 className="font-semibold">{order.title}</h3>
+                {parent&&access[order.id]&&<p>الابن {access[order.id].child}</p>}
                 {group && <p>الحجز <bdi className="break-all">{group.booking}</bdi> · عدد البنود {group.items}
                   {" · "}إجمالي الحجز {egpMinor(group.total_minor)}
                   {group.items>1 && " · إثبات دفع واحد لكل بنود الحجز"}</p>}
@@ -260,7 +275,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
                 <p>سعر {egpMinor(order.price_minor)} · خصم {egpMinor(order.discount_minor)} · مستحق {egpMinor(order.payable_minor)}</p>
                 <bdi className="break-all">{order.id}</bdi>
                 {order.ends_at && <p>تاريخ الانتهاء <time dateTime={order.ends_at}>{order.ends_at}</time></p>}
-                {collect && order.subscription_state === "pending_payment" && ["none","rejected"].includes(order.payment_state) &&
+                {collect && (!parent||access[order.id]?.booking) && order.subscription_state === "pending_payment" && ["none","rejected"].includes(order.payment_state) &&
                   <FinanceOperationForm>
                     <input type="hidden" name="operation" value="finance_cancel_order" />
                     <input type="hidden" name="p_order" value={order.id} />
@@ -271,7 +286,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
                 {collect && group && holds?.error && <p role="alert">تعذر التحقق من مهلة الحجز.</p>}
                 {collect && seat && order.subscription_state==="pending_payment" && ["none","rejected"].includes(order.payment_state) &&
                   <p>{seat.available?"المقعد محجوز حتى "+new Date(seat.expires).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})+" بتوقيت القاهرة":"انتهت المهلة. إذا لم تدفع، ألغِ الحجز واطلب سعرًا جديدًا. إذا دفعت تواصل مع الدعم."}</p>}
-                {collect && (!group||(!holds?.error&&seat?.available!==false)) && order.subscription_state === "pending_payment" &&
+                {collect && (!parent||access[order.id]?.payments) && (!group||(!holds?.error&&seat?.available!==false)) && order.subscription_state === "pending_payment" &&
                   (order.payment_state === "none" || order.payment_state === "rejected") &&
                   !!catalog?.methods.length && (
                     <FilePayment order={order.id} payer={account.user.id} methods={catalog.methods} />

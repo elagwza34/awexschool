@@ -36,7 +36,7 @@ test("guardian learner scope queries only the signed-in guardian's RLS-filtered 
   assert.deepEqual(await activeLinkedStudentIds(client, guardianId), { ids: [activeChild], error: false });
   assert.deepEqual(client.calls, [
     ["from", "guardian_links"],
-    ["select", "student_id"],
+    ["select", "student_id,guardian_access"],
     ["eq", "guardian_id", guardianId],
   ]);
 });

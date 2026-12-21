@@ -1,15 +1,26 @@
 "use client";
 
-type Props = {title:string; columns:string[]; rows:string[][]};
+import { useState } from "react";
+
+export type ExportCheck = false | (()=>Promise<boolean>);
+type Props = {check?:ExportCheck;title:string; columns:string[]; rows:string[][]};
 
 function xml(text:string) {
   return Array.from(text).filter(c=>c>=" "||"\n\r\t".includes(c)).join("")
     .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 }
 
-export function StatementExport({title,columns,rows}:Props) {
-  if(!rows.length)return null;
-  function download() {
+export function StatementExport({title,columns,rows,check}:Props) {
+  const [denied,setDenied]=useState(false);
+  if(!rows.length||check===false)return null;
+  async function allowed(){
+    let ok=false;
+    try {ok=typeof check==="function" && await check();} catch {ok=false;}
+    setDenied(!ok);
+    return ok;
+  }
+  async function download() {
+    if(check && !await allowed())return;
     const sheet=[columns,...rows].map(row=>"<Row>"+row.map(value=>
       '<Cell><Data ss:Type="String">'+xml(value)+'</Data></Cell>').join("")+"</Row>").join("");
     const data='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>'+
@@ -22,10 +33,11 @@ export function StatementExport({title,columns,rows}:Props) {
     link.click();
     setTimeout(()=>URL.revokeObjectURL(href),30000);
   }
-  function print() {
+  async function print() {
     const tab=window.open("","_blank");
     if(!tab)return;
     tab.opener=null;
+    if(check && !await allowed()){tab.close();return;}
     const doc=tab.document;
     doc.documentElement.dir="rtl";
     doc.documentElement.lang="ar";
@@ -46,6 +58,7 @@ export function StatementExport({title,columns,rows}:Props) {
     tab.print();
   }
   return <div className="flex flex-wrap gap-3 print:hidden">
+    {denied&&<p role="alert">تعذّر تأكيد صلاحية التصدير. حدّث الصفحة.</p>}
     <button type="button" className="min-h-11 underline" onClick={print}>طباعة أو حفظ PDF</button>
     <button type="button" className="min-h-11 underline" onClick={download}>تنزيل Excel ‏(XML)</button>
   </div>;

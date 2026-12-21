@@ -69,13 +69,13 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   let parentAuthError = false;
   if (isRemedialParent && selected) {
     const [linksResult, membershipsResult] = await Promise.all([
-      client.from("guardian_links").select("student_id").eq("guardian_id", account.user.id),
+      client.from("guardian_links").select("student_id,guardian_access").eq("guardian_id", account.user.id),
       client.from("remedial_memberships").select("student_id").eq("class_id", selected.id).is("removed_at", null),
     ]);
     if (linksResult?.error || membershipsResult?.error) {
       parentAuthError = true;
     } else {
-      const linkedStudentIds = new Set((linksResult?.data ?? []).map((l) => l.student_id));
+      const linkedStudentIds = new Set((linksResult?.data ?? []).filter(l=>l.guardian_access==null||l.guardian_access.includes("academic")).map((l) => l.student_id));
       const classMemberIds = new Set((membershipsResult?.data ?? []).map((m) => m.student_id));
       parentCanViewClass = [...linkedStudentIds].some((id) => classMemberIds.has(id));
     }

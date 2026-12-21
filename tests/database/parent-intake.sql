@@ -28,12 +28,42 @@ begin
  assert not public.approve_family_intake(k,u,'checked',true);
  assert not public.approve_family_intake(k,s,'checked',false);
  assert public.reject_family_intake(l,'not verified');
- assert public.approve_family_intake(k,s,'checked',true);
+ assert not public.review_scoped_family_link(k,s,'checked',array['invalid']);
+ assert public.review_scoped_family_link(k,s,'checked',array['academic']);
  assert not public.approve_family_intake(k,s,'checked',true);
  perform set_config('request.jwt.claim.sub',p::text,true);
  assert jsonb_array_length(public.family_requests()->'links')=1;
  assert public.guardian_day_summary(s)->>'today'='0';
  assert public.guardian_day_summary(s)->>'rate' is null;
  assert public.guardian_day_summary(u) is null;
+end $$;
+reset role;
+insert into public.guardian_links(guardian_id,student_id) values(md5('parent')::uuid,md5('other')::uuid);
+update public.learning_groups set capacity=2 where id=md5('group')::uuid;
+insert into finance.offers(id,course,group_id,title,kind,price_minor,duration_days,available_from,published_at)
+ values(md5('family')::uuid,md5('c')::uuid,md5('group')::uuid,'Family','single',200,30,now(),now());
+do $$ declare req uuid:=gen_random_uuid(); lines jsonb; ids uuid[];
+begin
+ perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+ set local role authenticated;
+ lines:=jsonb_build_array(jsonb_build_object('student',md5('student')::uuid,'offer',md5('family')::uuid,'price','200'));
+ begin
+  perform public.place_family_cart(req,lines||jsonb_set(lines,'{0,price}','201'));
+  assert false;
+ exception when raise_exception then assert sqlerrm='stale_cart';end;
+ lines:=lines||jsonb_set(lines,'{0,student}',to_jsonb(md5('other')::uuid));
+ ids:=public.place_family_cart(req,lines);
+ assert cardinality(ids)=2 and ids[1]<>ids[2] and public.place_family_cart(req,lines)=ids;
+ assert public.guardian_order_actions() ?& ids::text[];
+ reset role;
+ assert (select count(distinct student)=2 from finance.orders where id=any(ids) and payer=md5('parent')::uuid);
+ set local role authenticated;
+ perform set_config('request.jwt.claim.sub',md5('new-parent')::uuid::text,true);
+ begin
+  assert public.guardian_order_actions()='{}'::jsonb;
+  assert public.family_requests()::text not like '%'||md5('parent')::uuid::text||'%';
+  perform public.place_family_cart(req,lines);
+  assert false;
+ exception when raise_exception then assert sqlerrm='invalid_cart';end;
 end $$;
 rollback;

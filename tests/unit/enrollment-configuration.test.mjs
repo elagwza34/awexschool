@@ -239,7 +239,7 @@ test("a false RPC result keeps a duplicate same-learner request on the course pa
 
 test("parent enrollment submits only an active linked student UUID", async () => {
   reset(["parent"]);
-  const client = parentClient([{ student_id: childId, profiles: { display_name: "Child", status: "active" } }]);
+  const client = parentClient([{ student_id: childId, guardian_access: null, profiles: { display_name: "Child", status: "active" } }]);
   globalThis.__enrollmentClient = client;
 
   await assert.rejects(
@@ -248,7 +248,7 @@ test("parent enrollment submits only an active linked student UUID", async () =>
   );
   assert.deepEqual(client.calls.filter(([name]) => name === "from" || name === "select" || name === "eq"), [
     ["from", "guardian_links"],
-    ["select", "student_id,profiles!guardian_links_student_id_fkey(display_name,status)"],
+    ["select", "student_id,guardian_access,profiles!guardian_links_student_id_fkey(display_name,status)"],
     ["eq", "guardian_id", studentId],
     ["eq", "profiles.status", "active"],
   ]);

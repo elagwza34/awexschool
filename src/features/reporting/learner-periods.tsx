@@ -1,14 +1,14 @@
 "use client";
 
 import {useState} from "react";
-import {StatementExport} from "@/shared/components/statement-export";
+import {StatementExport, type ExportCheck} from "@/shared/components/statement-export";
 
 type Period={service:string;title:string;period:string;present:number;late:number;absent:number;excused:number;pending:number};
 const rate=(r:Period)=>{
  const n=r.present+r.late+r.absent;
  return n?100*(r.present+r.late)/n:null;
 };
-export function LearnerPeriods({data}:{data:Period[]}){
+export function LearnerPeriods({data,check}:{check?:ExportCheck;data:Period[]}){
  const periods=Array.from(new Set(data.map(r=>r.period)));
  const [current,setCurrent]=useState(periods[0]);
  const [previous,setPrevious]=useState(periods[1]??"");
@@ -32,6 +32,6 @@ export function LearnerPeriods({data}:{data:Period[]}){
   <p>النسبة مؤقتة عند وجود حضور غير محسوم. لا تظهر الفروق إلا لفترتين مكتملتين في المجموعة نفسها.</p>
   <div className="overflow-auto"><table className="w-full text-start"><thead><tr>{columns.map(c=><th key={c} className="p-2">{c}</th>)}</tr></thead>
   <tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td className="p-2" key={j}>{v}</td>)}</tr>)}</tbody></table></div>
-  <StatementExport title={"حضور "+current} columns={columns} rows={rows}/>
+  <StatementExport check={check} title={"حضور "+current} columns={columns} rows={rows}/>
  </section>;
 }

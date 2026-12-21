@@ -41,9 +41,22 @@ export async function LiveProgress({ role, requestedLearner }: {
     client ? client.rpc("read_lesson_progress", { p_portal: role }) : null,
     role === "parent" ? loadEnrollmentLearners(client, account.user.id) : null,
   ]);
-  const linked = guardians?.state === "ready" ? guardians.data : null;
+  const linked = guardians?.state === "ready" ? guardians.data.filter(l=>l.guardian_access==null||l.guardian_access.includes("reports")) : null;
   const learner = selectGuardianLearner(linked ?? [], requestedLearner);
   const target=role==="student"?account.user.id:learner?.student_id;
+  const guardian=account.user.id;
+  function exportCheck(...required:string[]) {
+    if(role==="student")return undefined;
+    const scopes=["reports","exports",...required];
+    if(!learner||!scopes.every(scope=>learner.guardian_access==null||learner.guardian_access.includes(scope)))return false;
+    return async function verifyExport(){
+      "use server";
+      const current=await getAccount();
+      if(!current?.roles.includes("parent")||current.user.id!==guardian)return false;
+      const now=await loadEnrollmentLearners(await sessionClient(),guardian);
+      return now.state==="ready"&&now.data.some(l=>l.student_id===target&&scopes.every(scope=>l.guardian_access==null||l.guardian_access.includes(scope)));
+    };
+  }
   const policy=target?await client?.rpc("student_indicator_policy",{p_student:target}):null;
   const details=target?await client?.rpc("family_learning_report",{p_student:target}):null;
   const periods=target?await client?.rpc("learner_periods",{p_student:target}):null;
@@ -62,9 +75,9 @@ export async function LiveProgress({ role, requestedLearner }: {
           {indicator.needsSupport&&<p>قد يساعدك طلب متابعة من المدرس لوضع خطة للمراجعة.</p>}</>:
           <p>البيانات المتاحة لا تكفي لحساب المؤشر.</p>}
       </section>}
-      {Array.isArray(details?.data?.work)&&<FamilyReport data={details?.data} key={target}/>}
-      {Array.isArray(periods?.data)&&<LearnerPeriods key={target} data={periods.data}/> }
-      {!!result && !result.error && <StatementExport title="تقدم الدروس" columns={["الطالب","المقرر","مكتمل","إجمالي الدروس","آخر إنجاز"]} rows={rows.map(r=>[r.student_name??"",r.course_title,String(r.completed_lessons),String(r.total_lessons),r.last_completed_at?activityDate.format(new Date(r.last_completed_at)):"—"])}/>}
+      {Array.isArray(details?.data?.work)&&<FamilyReport check={exportCheck("assessments")} data={details?.data} key={target}/>}
+      {Array.isArray(periods?.data)&&<LearnerPeriods check={exportCheck("attendance")} key={target} data={periods.data}/> }
+      {!!result && !result.error && <StatementExport check={exportCheck()} title="تقدم الدروس" columns={["الطالب","المقرر","مكتمل","إجمالي الدروس","آخر إنجاز"]} rows={rows.map(r=>[r.student_name??"",r.course_title,String(r.completed_lessons),String(r.total_lessons),r.last_completed_at?activityDate.format(new Date(r.last_completed_at)):"—"])}/>}
       {role === "parent" && (linked
         ? <LiveGuardianSelection learners={linked} selected={learner} progress />
         : <p role="alert">تعذّر تحميل الطلاب المرتبطين بحسابك.</p>)}
@@ -94,7 +107,7 @@ export async function LiveProgress({ role, requestedLearner }: {
         </ul>
       )}
       {(role==="student"||learner)&&<Evaluations view="family" student={role==="student"?account.user.id:learner?.student_id}/>}
-      {role==="parent"&&learner&&<OperationForm kind="parent_review" resource={learner.student_id} student={learner.student_id}/>}
+      {role==="parent"&&learner&&(learner.guardian_access==null||learner.guardian_access.includes("requests"))&&<OperationForm kind="parent_review" resource={learner.student_id} student={learner.student_id}/>}
       {(role==="student"||learner)&&<OperationHistory view="family" student={role==="student"?account.user.id:learner?.student_id}/>}
     </main>
   );

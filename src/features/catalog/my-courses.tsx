@@ -78,7 +78,7 @@ export async function MyCourses({
   }
 
   const guardians = guardianResult.status === "fulfilled" && guardianResult.value?.state === "ready"
-    ? guardianResult.value.data : null;
+    ? guardianResult.value.data.filter(l=>l.guardian_access==null||l.guardian_access.includes("academic")) : null;
   const learner = selectGuardianLearner(guardians ?? [], requestedLearner);
   requests = learner ? requests.filter(({ student_id }) => student_id === learner.student_id) : [];
 

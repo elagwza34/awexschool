@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { configurationFailure, dataFailure, dataReady } from "../../shared/utils/data-result.ts";
 
 export interface EnrollmentLearner {
+  guardian_access?: string[] | null;
   student_id: string;
   profiles: { display_name: string; status: string };
 }
@@ -103,12 +104,13 @@ export async function loadPublishedCourse(client: SupabaseClient | null, id: str
 export async function loadEnrollmentLearners(client: SupabaseClient | null, guardianId: string) {
   if (!client) return configurationFailure();
   const { data, error } = await client.from("guardian_links")
-    .select("student_id,profiles!guardian_links_student_id_fkey(display_name,status)")
+    .select("student_id,guardian_access,profiles!guardian_links_student_id_fkey(display_name,status)")
     .eq("guardian_id", guardianId).eq("profiles.status", "active");
-  const learners = (data ?? []).map(({ student_id, profiles }) => ({
+  const learners = (data ?? []).map(({ student_id, profiles, guardian_access }) => ({
+    guardian_access,
     student_id,
     profiles: singleRelation(profiles),
-  })).filter((learner): learner is EnrollmentLearner => learner.profiles !== null);
+  })).filter((learner): learner is Required<EnrollmentLearner> => learner.profiles !== null);
   return error ? dataFailure(error) : dataReady(learners);
 }
 

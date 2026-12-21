@@ -18,7 +18,7 @@ export async function LiveAssignments({ role, searchParams }: {
   if (!["admin", "student", "parent"].includes(role) || !client || !account?.roles.some((item) => item === role)) redirect("/account");
 
   const guardians = role === "parent" ? await loadEnrollmentLearners(await sessionClient(), account.user.id) : null;
-  const linked = guardians?.state === "ready" ? guardians.data : null;
+  const linked = guardians?.state === "ready" ? guardians.data.filter(l=>l.guardian_access==null||l.guardian_access.includes("assessments")) : null;
   const chosen = selectGuardianLearner(linked ?? [], student);
   const scope = await assignmentScope(client, role, account.user.id, role === "parent" ? chosen?.student_id ?? "" : undefined);
   const learner = role === "parent" ? scope.students?.[0] : undefined;

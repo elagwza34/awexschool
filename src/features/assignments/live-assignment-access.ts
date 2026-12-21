@@ -13,10 +13,11 @@ export async function assignmentScope(
   let scopeError = false;
   if (role === "parent") {
     const guardians = await client.from("guardian_links")
-      .select("student_id,profiles!guardian_links_student_id_fkey!inner(status)")
+      .select("student_id,guardian_access,profiles!guardian_links_student_id_fkey!inner(status)")
       .eq("guardian_id", userId).eq("profiles.status", "active");
     scopeError = !!guardians.error;
     students = [...new Set((guardians.data ?? [])
+      .filter(({guardian_access})=>guardian_access==null||guardian_access.includes("assessments"))
       .filter(({ profiles }) => (Array.isArray(profiles) ? profiles[0] : profiles)?.status === "active")
       .map(({ student_id }) => student_id))];
     if (students.length) {

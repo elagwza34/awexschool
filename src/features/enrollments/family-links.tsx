@@ -1,4 +1,5 @@
 "use client";
+import { labels } from "./guardian-labels";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -36,6 +37,8 @@ export function FamilyLinks({ role, data, intake=[] }: { role: Role; data: Famil
       const db = createClient();
       const result = action==="direct" && fields
         ? await db.rpc("submit_family_intake",{p_email:fields.get("email"),p_relation:fields.get("relation"),p_new:fields.get("kind")==="new"})
+        : admin && action==="approve" && data.requests.some(row=>row.id===id&&!row.removing)
+        ? await db.rpc("review_scoped_family_link",{p_id:id,p_student:fields?.get("student")||null,p_permissions:fields?.getAll("permissions"),p_evidence:evidence})
         : admin && intake.some(row=>row.request===id)
         ? action==="approve" ? await db.rpc("approve_family_intake",{p_request:id,p_verified:true,p_student:fields?.get("student"),p_evidence:evidence})
           : await db.rpc("reject_family_intake",{p_request:id,p_reason:evidence})
@@ -116,6 +119,9 @@ export function FamilyLinks({ role, data, intake=[] }: { role: Role; data: Famil
           <option value="" disabled>اختر القرار</option><option value="approve">اعتماد</option><option value="reject">رفض</option>
         </select></label>
         <label><input type="checkbox" name="verified"/> تحققت من الهوية وصلة القرابة وصحة الإجراء</label>
+        {!r.removing&&<fieldset className="grid gap-2 sm:grid-cols-2"><legend>صلاحيات ولي الأمر عند الاعتماد</legend>
+          {Object.entries(labels).map(([id,label])=><label className="flex items-center gap-2 min-h-11" key={id}><input type="checkbox" name="permissions" value={id} defaultChecked/>{label}</label>)}
+        </fieldset>}
         <label>مرجع التحقق أو سبب الرفض دون بيانات حساسة<input name="evidence" required minLength={3} maxLength={500} className="field"/></label>
         <button className={button} disabled={busy}>تسجيل القرار</button>
       </form>}

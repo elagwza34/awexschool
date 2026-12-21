@@ -8,6 +8,7 @@ import { ChatReviewQueue } from "@/features/messaging/review-queue";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
 import {LearnerRecords, AdminOperations, OperationHistory } from "@/features/teachers/operation-history";
 import { TeacherParentQueue } from "@/features/enrollments/teacher-parent-queue";
+import { GuardianAccess } from "@/features/enrollments/guardian-access";
 import { FamilyPanel } from "@/features/enrollments/family-panel";
 import { ServiceControls } from "@/features/support/service-controls";
 import { Qualifications } from "@/features/teachers/qualification-review";
@@ -74,7 +75,7 @@ const structureTabs = [
 
 type Item = { id: string; label: string; detail?: string; href?: string; userId?: string; tab?: string; status?: string; reviewGroup?: boolean };
 
-export type AdminModuleQuery = { tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string; view?: string; application?: string; created?: string; filter?: string; status?: string; saved?: string };
+export type AdminModuleQuery = { access?:string; tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string; view?: string; application?: string; created?: string; filter?: string; status?: string; saved?: string };
 
 export default async function AdministrationModule({ module, searchParams }: {
   module: "approvals" | "people" | "structure" | "groups" | "attendance" | "service" | "system" | "search";
@@ -376,7 +377,7 @@ export default async function AdministrationModule({ module, searchParams }: {
       <OperationHistory view="admin" kind="attendance_review"/>
       <AdminOperations />
     </>}
-    {module==="people"&&query.tab==="student"&&account.roles.includes("admin")&&<><FamilyPanel role="admin"/><LearnerRecords admin/></>}
+    {module==="people"&&query.tab==="student"&&account.roles.includes("admin")&&<><FamilyPanel role="admin"/><GuardianAccess message={query.access}/><LearnerRecords admin/></>}
     {showSearch && <form action={path} className="flex flex-wrap gap-2">
       {query.tab && <input type="hidden" name="tab" value={query.tab} />}
       {query.active === "1" && <input type="hidden" name="active" value="1" />}

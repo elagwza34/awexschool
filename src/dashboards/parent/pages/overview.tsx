@@ -5,20 +5,23 @@ import { selectGuardianLearner } from "@/dashboards/shared/guardian-context";
 
 const when = new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"medium",timeStyle:"short"});
 
-async function Highlights({id}:{id:string}){
+async function Highlights({id,rights}:{id:string;rights?:string[]|null}){
   const db=await sessionClient();
   if(!db) return <p role="alert">تعذّر تحميل المؤشرات.</p>;
+  const academic=rights==null||rights.includes("academic");
+  const marks=rights==null||rights.includes("reports")&&rights.includes("assessments");
+  if(!academic&&!marks)return <p>تتوفر الخدمات حسب صلاحيات هذا الرابط.</p>;
   const [report, summary]=await Promise.all([
-    db.rpc("family_learning_report",{p_student:id}),
-    db.rpc("guardian_day_summary",{p_student:id}),
+    marks?db.rpc("family_learning_report",{p_student:id}):null,
+    academic?db.rpc("guardian_day_summary",{p_student:id}):null,
   ]);
-  const {next,today,active,rate:percent}=summary.data??{};
+  const {next,today,active,rate:percent}=summary?.data??{};
   const rate=percent==null?null:percent+"٪";
-  const pending=report.data?.work?.filter((w:{submitted:string|null})=>!w.submitted).length;
-  const scores=report.data?.results?.filter((r:{effective:boolean;maximum:number;score:number|null})=>r.effective && r.maximum>0 && r.score!=null);
+  const pending=report?.data?.work?.filter((w:{submitted:string|null})=>!w.submitted).length;
+  const scores=report?.data?.results?.filter((r:{effective:boolean;maximum:number;score:number|null})=>r.effective && r.maximum>0 && r.score!=null);
   const average=scores?.length?Math.round(scores.reduce((n:number,r:{score:number;maximum:number})=>n+100*r.score/r.maximum,0)/scores.length)+"٪":null;
   return <>
-    {(report.error||summary.error||!summary.data||!report.data) && <p role="alert">تعذّر تحميل بعض المؤشرات.</p>}
+    {(report?.error||summary?.error||(academic&&!summary?.data)||(marks&&!report?.data)) && <p role="alert">تعذّر تحميل بعض المؤشرات.</p>}
     {pending>0 && <Link className="block text-primary underline" href={"/parent/assignments?student="+id}>تكليفات لم تُسلّم بعد ({pending})</Link>}
     {next && <p className="rounded-xl bg-accent p-3">الحصة الأقرب · {next.title} · {when.format(new Date(next.starts_at))}</p>}
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -43,12 +46,12 @@ export async function ChildrenOverview({requested,compact=false}:{requested?:str
       <button className="min-h-11 rounded-lg border px-5">عرض</button>
     </form>}
     <div className="grid items-start gap-4 xl:grid-cols-2">
-    {(requested!==undefined&&selected?[selected]:learners.data).map(({student_id:id,profiles})=>
+    {(requested!==undefined&&selected?[selected]:learners.data).map(({student_id:id,profiles,guardian_access:rights})=>
       <article key={id} className="soft-card min-w-0 space-y-4 break-words p-5">
         <h2 className="text-xl font-bold">{profiles.display_name}</h2>
-        {!compact && <Highlights id={id}/>}
+        {!compact && <Highlights id={id} rights={rights}/>}
         <div className="flex flex-wrap gap-x-4 border-t pt-2">
-          {Object.entries({"/parent/courses":"المقررات","/parent/schedule":"الجدول","/parent/progress":"التقارير","/exams":"النتائج"}).map(([path,label])=>
+          {Object.entries({"/parent/courses":"المقررات","/parent/schedule":"الجدول","/parent/progress":"التقارير","/exams":"النتائج"}).filter(([path])=>rights==null||rights.includes(path==="/exams"?"assessments":path==="/parent/progress"?"reports":"academic")).map(([path,label])=>
             <Link className="inline-flex min-h-11 items-center font-bold text-primary underline" key={path} href={path+"?student="+id}>{label}</Link>)}
         </div>
       </article>)}

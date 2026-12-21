@@ -34,7 +34,7 @@ export async function enrollInCourse(id: string, form: FormData) {
     if (!uuid.test(selected) || selected.toLowerCase() === account.user.id.toLowerCase()) redirect(`${destination}?enrollment=invalid`);
     const learners = await loadEnrollmentLearners(client, account.user.id);
     if (learners.state === "error") redirect(`${destination}?enrollment=failed`);
-    if (!learners.data.some(({ student_id }) => student_id === selected)) redirect(`${destination}?enrollment=invalid`);
+    if (!learners.data.some(({ student_id,guardian_access }) => student_id === selected && (guardian_access==null||guardian_access.includes("booking")))) redirect(`${destination}?enrollment=invalid`);
     studentId = selected;
   }
 
