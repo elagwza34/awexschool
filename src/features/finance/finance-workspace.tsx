@@ -6,6 +6,7 @@ import { TeacherReviews } from "@/features/teachers/teacher-reviews";
 import { SettlementQueue } from "./settlement-queue";
 import { TransferStatement } from "./transfer-statement";
 import { RefundPanel } from "./refund-panel";
+import { SiblingSettings } from "./sibling-settings";
 import { TermForm } from "./term-form";
 import { PeriodReconciliation } from "./period-reconciliation";
 import { dashboardFor } from "@/features/auth/dashboard-roles";
@@ -384,7 +385,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       )}
 
       {/* Operations Tab (Staff) */}
-      {activeTab === "operations" && roles.includes("admin") && <><TermForm admin packages={[]}/>{planResult?.error&&<p role="alert">تعذر تحميل الحجوزات المؤهلة للتقسيط.</p>}{plans.map(plan=><PublishPlan key={plan.booking} plan={plan}/>)}<SettlementQueue /></>}
+      {activeTab === "operations" && roles.includes("admin") && <><TermForm admin packages={[]}/><SiblingSettings/>{planResult?.error&&<p role="alert">تعذر تحميل الحجوزات المؤهلة للتقسيط.</p>}{plans.map(plan=><PublishPlan key={plan.booking} plan={plan}/>)}<SettlementQueue /></>}
       {activeTab === "operations" && roles.includes("admin") && <PeriodReconciliation />}
       {activeTab === "operations" && roles.includes("admin") && <><TransferStatement admin /><TeacherReviews admin area="destination" /><OperationHistory view="admin" kind="inquiry" /></>}
       {activeTab === "operations" && operations.length > 0 && (

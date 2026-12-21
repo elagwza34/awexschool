@@ -41,6 +41,22 @@ begin
  select id into strict note from liveschool_internal.operational_requests where body='Reviewed note';
  perform set_config('request.jwt.claim.sub',u::text,true);
  assert not (operation_history('family',u)::text like '%Reviewed note%');
+ begin
+   perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+   assert not guardian_academic_request(u,'excuse',jsonb_build_object('sessions',jsonb_build_array(s,gen_random_uuid())),'Invalid pair',gen_random_uuid());
+   assert not exists(select from liveschool_internal.operational_requests where kind='excuse' and resource=s);
+   assert guardian_academic_request(u,'attendance_review',jsonb_build_object('session',s,'desired','late'),'Family dispute',gen_random_uuid());
+   select id into strict issue from liveschool_internal.operational_requests where kind='attendance_review' and resource=s;
+   perform set_config('request.jwt.claim.sub',t::text,true);
+   assert review_mark_dispute(issue,'reject','Verify');
+   perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+   assert guardian_academic_request(u,'escalate',jsonb_build_object('id',issue),null,gen_random_uuid());
+   assert not guardian_academic_request(u,'escalate',jsonb_build_object('id',issue),null,gen_random_uuid());
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   assert decide_operation(issue,true,'Confirmed');
+   assert exists(select from public.session_attendance_events where session_id=s and student_id=u and new_status='late');
+   raise sqlstate 'P9998';
+ exception when sqlstate 'P9998' then null;end;
  assert object_to_mark(s,'late','Check arrival',gen_random_uuid());
  select id into strict issue from liveschool_internal.operational_requests where kind='attendance_review' and resource=s;
  assert not review_mark_dispute(issue,'correct','Self');

@@ -20,6 +20,11 @@ const [mode, run] = process.argv.slice(2);
 const visual=mode==="teacher-only"&&["before","after","additional"].includes(process.argv[4])?process.argv[4]:null;
 check(/^[0-9a-f-]{36}$/.test(run) && ["parent-v2","teacher-contract","student-only","preflight","start","parent-only","teacher-only","connected","close"].includes(mode), "arguments");
 const parentV2=mode==="parent-v2";
+// The shared Auth directory and reporting jobs have no per-run tenant boundary.
+// Preflight and cleanup remain available while connected parent tests use qa85_connected.
+if(parentV2||mode==="parent-only"||mode==="connected"||mode==="start"){
+  throw new Error("Parent Auth provisioning blocked on shared production. Run scripts/test-native-contracts.ps1 -ConnectedOnly.");
+}
 const connected=mode==="connected"||mode==="teacher-contract";
 // Only the new synthetic user's own Auth enrollment is passed to this test helper.
 function enrollmentCode(secret){

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/browser";
 import { egpMinor } from "./money";
 
 type Line = {student:string; offer:string; price:string};
+type Quote = Pick<Line,'student'|'offer'> & {net:string;discount:string;until:string|null};
 type Props = {
   students:{id:string;name:string}[];
   offers:{id:string;title:string;course_title:string;price_minor:string}[];
@@ -14,11 +15,13 @@ type Props = {
 export function FamilyCart({students,offers}:Props){
   const router=useRouter();
   const [lines,setLines]=useState<Line[]>([]);
+  const [quote,setQuote]=useState<Quote[]>([]);
   const [request,setRequest]=useState("");
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
   if(!students.length||!offers.length)return null;
   function change(next:Line[]){
+    setQuote([]);
     setRequest(crypto.randomUUID());
     setLines(next);
     setMessage("");
@@ -27,8 +30,19 @@ export function FamilyCart({students,offers}:Props){
     if(!request||!lines.length||busy)return;
     setBusy(true);
     try{
-      const result=await createClient().rpc("place_family_cart",{p_request:request,p_lines:lines});
+      if(!quote.length){
+        const preview=await createClient().rpc("family_cart_quote",{p_lines:lines});
+        if(preview.error||preview.data?.length!==lines.length){
+          setMessage("تعذر تسعير السلة. راجع الأسعار وصلاحية الحجز.");
+          return;
+        }
+        setQuote(preview.data);
+        setMessage("راجع صافي كل طلب قبل التأكيد. خصم الأشقاء للعروض المؤهلة حسب عدد الأبناء في السلة.");
+        return;
+      }
+      const result=await createClient().rpc("checkout_family_quote",{p_request:request,p_lines:lines,p_quote:quote});
       if(result.error||result.data?.length!==lines.length){
+        if(result.error?.message==='stale_cart')setQuote([]);
         setMessage("تعذر تأكيد السلة. راجع الطلبات السابقة والأسعار والمقاعد قبل إعادة المحاولة.");
         return;
       }
@@ -59,8 +73,12 @@ export function FamilyCart({students,offers}:Props){
       <span>{students.find(s=>s.id===l.student)?.name} · {offers.find(o=>o.id===l.offer)?.title} · {egpMinor(l.price)}</span>
       <button type="button" disabled={busy} onClick={()=>change(lines.filter((_,j)=>j!==i))} className="min-h-11 underline">حذف البند</button>
     </div>)}
+    {quote.map(item=><p key={item.student+item.offer}>
+      {students.find(s=>s.id===item.student)?.name} · {offers.find(o=>o.id===item.offer)?.title} · خصم {egpMinor(item.discount)} · الصافي {egpMinor(item.net)}
+      {item.until&&" · حتى "+new Date(item.until).toLocaleString("ar-EG")}
+    </p>)}
     {!!lines.length&&<button type="button" className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground" disabled={busy} onClick={submit}>
-      تسجيل الطلبات · {egpMinor(lines.reduce((sum,l)=>sum+BigInt(l.price),BigInt(0)))}
+      {quote.length?'تأكيد الطلبات':'مراجعة السعر'} · {egpMinor(quote.length?quote.reduce((sum,item)=>sum+BigInt(item.net),BigInt(0)):lines.reduce((sum,l)=>sum+BigInt(l.price),BigInt(0)))}
     </button>}
     <p role="status">{message}</p>
   </section>;

@@ -9,6 +9,9 @@ export const catalog = {
     description: "Synthetic course", grades: { name: grade.name }, subjects: { name: "الرياضيات" },
     teacher_profiles: null, cover_path: null,
   })))),
-  "/rest/v1/subjects": [{ id: "math", name: "الرياضيات" }],
+  "/rest/v1/subjects": [{ id: "math", name: "الرياضيات",active:true,category:"school",
+    grade_subjects:grades.flatMap(grade=>["arabic","languages"].map(school_system=>({
+      grade_id:grade.id,school_system,branch:"common",academic_year:2026
+    }))) }],
   "/rest/v1/grades": grades.map(({ id, name, stageId }) => ({ id, name, stage_id: stageId, image_path: null })),
 };

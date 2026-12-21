@@ -14,6 +14,8 @@ alter table public.grades add column if not exists name text,add column if not e
 update public.grades set name=id where name is null;
 \ir ../../supabase/migrations/20261220040000_academic_operations.sql
 \ir ../../supabase/migrations/20261220044000_learner_private_versions.sql
+\ir ../../supabase/migrations/20261221080000_guardian_academic_actions.sql
+\ir guardian-actions.sql
 \ir learner-record.sql
 \ir ../../supabase/migrations/20261221071000_family_balances.sql
 \ir stage-payments.sql
@@ -47,6 +49,7 @@ alter table public.course_assignments add column if not exists created_at timest
 \ir ../../supabase/migrations/20261220042000_exam_objections.sql
 \ir ../../supabase/migrations/20261220045000_student_closure.sql
 \ir student-closure.sql
+\ir ../../supabase/migrations/20261221082000_guardian_exam_petitions.sql
 \ir assessment-commissions.sql
 \ir connected-review.sql
 \ir teacher-departure.sql

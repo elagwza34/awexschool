@@ -1,9 +1,22 @@
+import {GuardianExams} from "@/features/enrollments/guardian-exams";
+import {GuardianActions} from "@/features/enrollments/guardian-actions";
 import Link from "next/link";
 import { getEnrollmentLearners } from "@/features/catalog/enrollment-actions";
 import { sessionClient } from "@/lib/supabase/server";
 import { selectGuardianLearner } from "@/dashboards/shared/guardian-context";
 
 const when = new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"medium",timeStyle:"short"});
+
+async function Actions({student}:{student:string}){
+  const db=await sessionClient();
+  const [result,exams]=await Promise.all([db?.rpc("guardian_academic_options",{p_student:student}),
+    db?.rpc("guardian_exam_petitions",{p_student:student})]);
+  if(!result||result.error)return <p role="alert">تعذّر تحميل طلبات الابن.</p>;
+  if(!Array.isArray(result.data?.history))return null;
+  const year=Number(new Intl.DateTimeFormat("en",{timeZone:"Africa/Cairo",year:"numeric"}).format(new Date()));
+  return <><GuardianActions student={student} data={result.data} year={year}/>
+    {exams?.error?<p role="alert">تعذّر تحميل طلبات الامتحانات.</p>:exams?.data?.options&&<GuardianExams student={student} cases={exams.data}/>}</>;
+}
 
 async function Highlights({id,rights}:{id:string;rights?:string[]|null}){
   const db=await sessionClient();
@@ -49,9 +62,10 @@ export async function ChildrenOverview({requested,compact=false}:{requested?:str
     {(requested!==undefined&&selected?[selected]:learners.data).map(({student_id:id,profiles,guardian_access:rights})=>
       <article key={id} className="soft-card min-w-0 space-y-4 break-words p-5">
         <h2 className="text-xl font-bold">{profiles.display_name}</h2>
+        {compact&&(rights==null||rights.includes("requests"))&&<Actions student={id}/>}
         {!compact && <Highlights id={id} rights={rights}/>}
         <div className="flex flex-wrap gap-x-4 border-t pt-2">
-          {Object.entries({"/parent/courses":"المقررات","/parent/schedule":"الجدول","/parent/progress":"التقارير","/exams":"النتائج"}).filter(([path])=>rights==null||rights.includes(path==="/exams"?"assessments":path==="/parent/progress"?"reports":"academic")).map(([path,label])=>
+          {Object.entries({"/parent/courses":"المقررات","/parent/attendance":"الحضور","/parent/schedule":"الجدول","/parent/progress":"التقارير","/exams":"النتائج"}).filter(([path])=>rights==null||rights.includes(path==="/parent/attendance"?"attendance":path==="/exams"?"assessments":path==="/parent/progress"?"reports":"academic")).map(([path,label])=>
             <Link className="inline-flex min-h-11 items-center font-bold text-primary underline" key={path} href={path+"?student="+id}>{label}</Link>)}
         </div>
       </article>)}

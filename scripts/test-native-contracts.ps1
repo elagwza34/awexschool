@@ -382,7 +382,6 @@ try {
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221050000_parent_direct_links.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221051000_guardian_day_summary.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221060000_guardian_permissions.sql')
-  Invoke-FixtureSql reporting024 @('-f','tests/database/parent-intake.sql')
   Write-Output 'Reviewed family intake PASS'
   Write-Output 'Teacher parent activation, family review and finance isolation PASS'
   Invoke-FixtureSql postgres @('-c','create database family_race template reporting024')
@@ -404,6 +403,8 @@ try {
   Invoke-FixtureSql reporting024 @('-f','tests/database/identity-remedial-pay.sql')
   Invoke-FixtureSql reporting024 @('-f','docs/teacher-dashboard-v2/08_SQL_HANDOFF/v21-preflight.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261219031000_term_bookings.sql')
+  Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221081000_family_cart_pricing.sql')
+  Invoke-FixtureSql reporting024 @('-f','tests/database/parent-intake.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261219032000_assessment_and_commissions.sql')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261219033000_review_and_attendance.sql')
   Invoke-FixtureSql reporting024 @('-f','tests/database/v21-reviews.sql')

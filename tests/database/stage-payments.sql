@@ -75,6 +75,19 @@ begin
  select gen_random_uuid(),teacher_id,'Replacement',now()+interval '18 days',now()+interval '18 days 1 hour','scheduled',g from public.learning_groups where id=g;
  perform set_config('request.jwt.claim.sub',u::text,true);
  assert jsonb_array_length(student_group_choices())>0;
+ begin
+   insert into public.guardian_links(guardian_id,student_id,guardian_access) values(md5('parent')::uuid,u,array['academic','requests']);
+   perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+   assert jsonb_array_length(public.guardian_academic_options(u)->'moves')>0;
+   assert public.guardian_academic_request(u,'transfer',jsonb_build_object('item',y,'target',g),'Family move',gen_random_uuid());
+   select id into strict request from liveschool_internal.operational_requests where resource=y and kind='transfer';
+   assert not decide_operation(request,true,'Self');
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   assert decide_operation(request,true,'Equivalent');
+   assert exists(select from finance.entitlements where order_id=y and group_id=g and student=u);
+   assert exists(select from public.group_members where group_id=g and student_id=u);
+   raise sqlstate 'P9998';
+ exception when sqlstate 'P9998' then null;end;
  assert request_group_change(y,g,gen_random_uuid(),'Move');
  assert not request_group_change(y,g,gen_random_uuid(),'Duplicate');
  select id into strict request from liveschool_internal.operational_requests where resource=y and kind='transfer';

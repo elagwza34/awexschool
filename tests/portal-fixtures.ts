@@ -488,7 +488,7 @@ const fixtures = createServer((request, response) => {
         subscriptions: portal.role === "student" ? [{ title: "دعم الرياضيات", kind: "remedial", state: "active", starts_at: "2026-12-01", ends_at: "2026-12-31" }] : [],
         students: portal.role === "parent" ? linked.map(child => ({ id: child.student_id, name: child.profiles.display_name }))
           : [{ id: applicant.id, name: "Student" }],
-        offers: [{ id: examId, title: "Monthly plan", course_title: "Math", price_minor: "12000", duration_days: 30 }],
+        offers: [{ id: examId, title: "Monthly plan", kind:"single", course_title: "Math", price_minor: "12000", duration_days: 30 }],
         methods: [{ id: examId, label: "Bank", instructions: "Test only", kind: "bank" }],
       },
       finance_my_orders: [{ id: attemptId, title: "Current order", price_minor: 12000, discount_minor: 1000,
@@ -522,6 +522,8 @@ const fixtures = createServer((request, response) => {
       family_balances:[],family_month_archive:[],guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
       family_learning_report:{results:[],work:[],notes:[]},
       family_intake_details: [], pending_family_intakes: [],
+      guardian_exam_petitions:{options:[{title:"Exam",attempt:attemptId,ordinal:1,revision:1,at:"2026-12-10T12:00:00Z"}],history:[]},
+      guardian_academic_options:{grades:[{id:"p2",name:"الصف الثاني"}],moves:[],marks:[],history:[]},
       family_requests: {requests:[],links:[]},
       teacher_family_overlaps: [],
       student_mfa_policy: false,
@@ -1095,7 +1097,7 @@ for (const role of ["admin", "manager", "teacher", "parent", "student", "custome
         await expect(page).toHaveURL("/teacher/assignments");
         await expect(page.getByRole("heading",{name:"الاختبارات والواجبات"})).toBeVisible();
         expect(rpcCalls).toContain("teacher_workspace");
-        expect(rpcCalls.filter(name=>name.startsWith("exam_"))).toEqual([]);
+        expect([...new Set(rpcCalls.filter(name=>name.startsWith("exam_")))]).toEqual(["exam_review_list"]);
       } else if (["manager", "admin"].includes(role)) {
         await expect(page).toHaveURL(url => url.pathname === "/exam-management");
         await expect(page.getByRole("heading", { name: "إدارة الاختبارات والتقارير" })).toBeVisible();
@@ -1183,13 +1185,16 @@ test("service pages deny a student before reading the queue, then allow assigned
 test("subject teacher cards scroll horizontally within the mobile row", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/subjects/math");
-  const row = page.getByRole("region", { name: "بطاقات مدرسو المادة" });
+  const row = page.getByRole("region", { name: "بطاقات مدرسو المادة" }).locator(".overflow-x-auto");
   const cards = row.getByRole("link");
   await expect(cards).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  // Two 144px cards fit side by side at 375px. Exercise scrolling on a narrower phone.
+  await page.setViewportSize({width:320,height:812});
   expect(await row.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
   await cards.last().scrollIntoViewIfNeeded();
   await expect.poll(() => row.evaluate((element) => Math.abs(element.scrollLeft))).toBeGreaterThan(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await cards.last().click();
   await expect(page).toHaveURL("/teachers/"+publicTeacherId("mahmoud-samir"));
 });
@@ -2210,6 +2215,70 @@ for (const width of [375, 768, 1024, 1440, 1920]) {
     } finally { portal=undefined; }
   });
 }
+
+test("parent quotes two children and confirms the exact quote",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    const rpc="http://127.0.0.1:54321/rest/v1/rpc/";
+    const quote=family.slice(0,2).map(child=>({student:child.student_id,offer:examId,discount:"100",net:"11900",until:null}));
+    await page.route(rpc+"family_cart_quote",route=>route.fulfill({json:quote}));
+    await page.route(rpc+"checkout_family_quote",route=>route.fulfill({json:["order1","order2"]}));
+    await page.goto("/finance?tab=orders");
+    const cart=page.locator("section.soft-card").filter({has:page.getByRole("heading",{name:"سلة الأسرة للمجموعات"})}).last();
+    for(const child of quote){
+      await cart.locator("select[name=child]").selectOption(child.student);
+      await cart.getByRole("button",{name:"إضافة للسلة"}).click();
+    }
+    await cart.getByRole("button",{name:/مراجعة السعر/}).click();
+    await expect(cart.getByText(/الصافي/)).toHaveCount(2);
+    const sent=page.waitForRequest(rpc+"checkout_family_quote");
+    await cart.getByRole("button",{name:/تأكيد الطلبات/}).click();
+    expect((await sent).postDataJSON()).toMatchObject({p_quote:quote,p_lines:quote.map(({student,offer})=>({student,offer,price:"12000"}))});
+    await expect(cart.getByText(/تم تسجيل الطلبات/)).toBeVisible();
+  }finally{portal=undefined;}
+});
+
+test("parent submits a released question without answer keys",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    const rpc="http://127.0.0.1:54321/rest/v1/rpc/submit_guardian_exam_petition";
+    await page.route(rpc,route=>route.fulfill({json:true}));
+    await page.goto("/parent/children");
+    const child=page.locator("main article").first();
+    await child.getByText("مراجعة درجات الامتحان وطلبات التعويض",{exact:true}).click();
+    await child.locator("select[name=question]").selectOption("0");
+    await child.getByLabel("سبب مراجعة الامتحان").fill("إعادة مراجعة الدرجة");
+    const sent=page.waitForRequest(rpc);
+    await child.getByRole("button",{name:"إرسال للمدرس",exact:true}).click();
+    expect((await sent).postDataJSON()).toMatchObject({p_student:family[0].student_id,p_attempt:attemptId,p_ordinal:1,p_revision:1});
+    await expect(child.getByText("تم إرسال الطلب للمراجعة.",{exact:true})).toBeVisible();
+  }finally{portal=undefined;}
+});
+
+test("parent submits a scoped correction for one learner",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    const rpc="http://127.0.0.1:54321/rest/v1/rpc/guardian_academic_request";
+    await page.route(rpc,route=>route.fulfill({json:true}));
+    await page.goto("/parent/children");
+    await page.getByText("طلبات الابن وسجل المراجعة",{exact:true}).first().click();
+    await page.getByText("تصحيح بيانات الابن",{exact:true}).first().click();
+    await page.getByLabel("الاسم الصحيح").first().fill("طالب تجريبي");
+    await page.getByLabel("الصف الصحيح").first().selectOption("p2");
+    await page.getByLabel("سنة بداية الدراسة").first().selectOption({index:1});
+    await page.getByLabel("سبب الطلب").first().fill("تصحيح تجريبي");
+    const sent=page.waitForRequest(rpc);
+    await page.locator("main article").first().getByRole("button",{name:"إرسال للمراجعة",exact:true}).click();
+    expect((await sent).postDataJSON()).toMatchObject({p_student:family[0].student_id,p_kind:"learner_record",p_details:{grade:"p2"}});
+    await expect(page.getByText(/تم إرسال الطلب للمراجعة/)).toBeVisible();
+  }finally{portal=undefined;}
+});
 
 test("parent children and support use live workspaces",async({page,baseURL})=>{
   portal={role:"parent",active:true};

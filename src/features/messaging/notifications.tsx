@@ -29,6 +29,7 @@ const labels: Record<string, string> = {
   remedial_teacher: "إسناد فصل تقوية", remedial_membership: "إضافة إلى فصل تقوية",
   group_allocated: "تم اعتماد انضمام الطالب للمجموعة",
   operation_complaint:"رد الإدارة على الشكوى السرية",
+  operation_transfer:"قرار نقل المجموعة",operation_learner_record:"قرار تصحيح بيانات الطالب",
   operation_parent_review:"رد الإدارة على طلب مراجعة التواصل",
   operation_pending:"طلب جديد للمراجعة", operation_excuse:"قرار طلب العذر",
   exam_review_requested:"مسودة اختبار تنتظر مراجعة الإدارة",
@@ -56,6 +57,7 @@ function destination(notice: Notice, roles: string[]) {
     const {ticket}=conversationSelection({ticket:notice.source_id});
     return ticket?"/student/support?ticket="+ticket:"/student/support";
   }
+  if(roles.includes("parent")&&["operation_transfer","operation_learner_record"].includes(notice.event_type))return "/parent/children";
   if(notice.event_type==="operation_parent_review"&&roles.includes("parent"))return "/parent/progress?student="+encodeURIComponent(notice.source_id??"");
   if(notice.event_type==="exam_review_requested") return "/exam-management?tab=exams&version="+encodeURIComponent(notice.source_id??"");
   if(["teacher_specialization","destination_review","production_review"].includes(notice.event_type))return "/account?portal=teacher";

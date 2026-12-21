@@ -106,6 +106,11 @@ export default async function AccountPage({
   const admin = account?.roles.includes("admin") ? ownerClient() : null;
   const pageNumber = Math.max(1, Math.min(1000, Number.parseInt(page ?? "1", 10) || 1));
   const directory = admin ? await admin.auth.admin.listUsers({ page: pageNumber, perPage: 25 }) : null;
+  const testAccounts=directory?.data.users?.filter(user=>{
+    const run=user.app_metadata?.qa_run;
+    return typeof run==="string"&&/^[0-9a-f-]{36}$/.test(run)
+      &&user.email?.startsWith("lsqa-"+run+"-")&&user.email.endsWith("@example.com");
+  })??[];
   const content = (
     <main id="main-content" tabIndex={-1} className={`dashboard-width space-y-5 pb-8 ${accountRole ? "pt-5" : "pt-28"}`}>
       <h1 className="text-2xl font-bold sm:text-3xl">{account ? `حساب ${account.name}` : "حساب LiveSchool"}</h1>
@@ -148,10 +153,14 @@ export default async function AccountPage({
           {directory && (
             <section className="soft-card space-y-3 p-5">
               <h2 className="text-lg font-bold">حسابات المستخدمين</h2>
+              {testAccounts.length>0&&<details>
+                <summary>حسابات اختبار معزولة عن قائمة الإدارة في هذه الصفحة ({testAccounts.length})</summary>
+                {testAccounts.map(user=><p key={user.id}><bdi>{user.app_metadata.qa_run}</bdi> · {user.banned_until?"تاريخ نهاية الحظر "+user.banned_until:"لا يوجد تاريخ حظر"}</p>)}
+              </details>}
               {directory.error ? <p role="alert">تعذّر تحميل الحسابات.</p> : (
                 <>
                   <ul className="divide-y">
-                    {directory.data.users.map((user) => (
+                    {directory.data.users.filter(user=>!testAccounts.includes(user)).map((user) => (
                       <li key={user.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                         <bdi className="break-all text-sm">{user.email ?? user.id}</bdi>
                         {user.id !== account.user.id && user.email?.toLowerCase() !== process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase() && (

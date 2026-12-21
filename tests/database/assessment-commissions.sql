@@ -21,6 +21,25 @@ begin
  if current_database()='qa85_connected' and v.phase='initial' then
    declare compensation uuid;
    begin
+     begin
+       perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+       assert public.submit_guardian_exam_petition(u,k,0,0,'Connection interrupted',gen_random_uuid());
+       compensation:=(public.guardian_exam_petitions(u)->'history'->0->>'id')::uuid;
+       assert not exists(select from academic.accommodations where exam=v.id and student=u and extra_attempts>0);
+       perform set_config('request.jwt.claim.sub',t::text,true);
+       assert assess_exam_review(compensation,'endorse',null,'Confirmed');
+       perform set_config('request.jwt.claim.sub',a::text,true);
+       begin
+         update public.guardian_links set guardian_access='{}' where guardian_id=md5('parent')::uuid and student_id=u;
+         update public.guardian_links set guardian_access=null where guardian_id=md5('parent')::uuid and student_id=u;
+         perform finalize_exam_review(compensation,true,null,'Stale');
+         assert false;
+       exception when insufficient_privilege then null;end;
+       assert finalize_exam_review(compensation,true,null,'Confirmed outage');
+       assert exists(select from academic.accommodations where exam=v.id and student=u and extra_attempts=1);
+       assert not finalize_exam_review(compensation,true,null,'Repeated');
+       raise sqlstate 'P9996';
+     exception when sqlstate 'P9996' then null;end;
      assert ask_exam_review(k,0,'Interrupted connection',gen_random_uuid());
      compensation:=(exam_review_list()->0->>'id')::uuid;
      perform set_config('request.jwt.claim.sub',t::text,true);
@@ -79,6 +98,29 @@ begin
    begin
     perform set_config('request.jwt.claim.sub',u::text,true);
     assert not ask_exam_review(k,0,'Closed window',gen_random_uuid());
+    begin
+     perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
+     assert public.guardian_exam_petitions(u) is null;
+     assert not public.submit_guardian_exam_petition(u,k,1,2,'Not mine',gen_random_uuid());
+     perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+     assert public.guardian_exam_petitions(u)->'options' is not null;
+     assert not public.submit_guardian_exam_petition(u,k,100,2,'Stale',gen_random_uuid());
+     assert public.submit_guardian_exam_petition(u,k,1,2,'Check points',gen_random_uuid());
+     case_id:=(public.guardian_exam_petitions(u)->'history'->0->>'id')::uuid;
+     assert not public.escalate_guardian_exam_petition(u,case_id);
+     perform set_config('request.jwt.claim.sub',u::text,true);
+     assert not ask_exam_review(k,2,'Already requested',gen_random_uuid());
+     perform set_config('request.jwt.claim.sub',t::text,true);
+     assert assess_exam_review(case_id,'decline',null,'Check evidence');
+     perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+     assert public.escalate_guardian_exam_petition(u,case_id);
+     assert not public.escalate_guardian_exam_petition(u,case_id);
+     perform set_config('request.jwt.claim.sub',a::text,true);
+     assert finalize_exam_review(case_id,true,1,'Reviewed');
+     assert (select count(*)=2 from academic.releases where attempt=k);
+     assert exists(select from public.in_app_notifications where recipient_id=md5('parent')::uuid and event_key=case_id::text);
+     raise sqlstate 'P9997';
+    exception when sqlstate 'P9997' then null;end;
     assert ask_exam_review(k,2,'Please review the reasoning',gen_random_uuid());
     assert not ask_exam_review(k,2,'Duplicate',gen_random_uuid());
     case_id:=(exam_review_list()->0->>'id')::uuid;

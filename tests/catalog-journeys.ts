@@ -35,7 +35,7 @@ export function catalogJourneys() {
       await expect(page.locator("#home-title")).toHaveCount(0);
     }
     await expect(page.locator("footer")).toBeVisible();
-    await expect(page.locator("header").getByRole("link", { name: "واتساب" })).toBeVisible();
+    await expect(page.locator("header").getByRole("link", { name: "واتساب" })).toHaveCount(0);
     await expect(page.locator("footer").getByRole("link", { name: "واتساب" })).toHaveAttribute("href", "https://wa.me/201033150405");
     await page.goto("/home-2");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("فاهمها");
@@ -43,7 +43,7 @@ export function catalogJourneys() {
     await expect(page.locator("#find-grade select")).toHaveCount(2);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.getByRole("button", { name: "فتح القائمة" }).click();
-    await expect(page.locator("#mobile-navigation").getByRole("link", { name: "واتساب" })).toBeVisible();
+    await expect(page.locator("#mobile-navigation").getByRole("link", { name: "واتساب" })).toHaveCount(0);
   });
   test("every grade provides Arabic and Languages tracks", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
