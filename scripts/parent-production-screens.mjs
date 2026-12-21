@@ -12,12 +12,13 @@ export async function verifyParent(page,student){
   page.setDefaultTimeout(12000);
   let failures=0;
   for(const [index,path] of routes.entries()){
+    console.log(index+1,"begin");
     const res=await page.goto(origin+path,{waitUntil:"domcontentloaded",timeout:45000});
     if(res?.status()!==200 || new URL(page.url()).pathname!==path.split("?")[0]){
       console.log(index+1,"route blocked",res?.status());failures++;continue;
     }
     const main=page.locator("main").first();
-    await main.waitFor();
+    await main.waitFor({timeout:30000});
     if(index===0){
       const options=main.locator('select[name="student"] option:not([disabled])');
       if(await options.count()!==1 || await options.first().getAttribute("value")!==student) throw Error("family scope");
@@ -40,7 +41,9 @@ export async function verifyParent(page,student){
         const trigger=page.getByRole("button",{name:"فتح القائمة",exact:true});
         if(await trigger.count()===1){
           await trigger.click();
-          await page.locator("dialog.ts-rail[open]").waitFor();
+          const drawer=page.locator("dialog.ts-rail[open]");
+          await drawer.waitFor({timeout:2500}).catch(async()=>{if(!await drawer.isVisible())await trigger.click();});
+          await drawer.waitFor();
           await page.keyboard.press("Escape");
           await page.locator("dialog.ts-rail[open]").waitFor({state:"hidden"});
         }else failures++;

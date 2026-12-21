@@ -1,36 +1,24 @@
 import Link from "next/link";
-import { getCourseEnrollments, getEnrollmentLearners } from "@/features/catalog/enrollment-actions";
+import { getEnrollmentLearners } from "@/features/catalog/enrollment-actions";
 import { sessionClient } from "@/lib/supabase/server";
 import { selectGuardianLearner } from "@/dashboards/shared/guardian-context";
 
-const cairo = new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"});
 const when = new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"medium",timeStyle:"short"});
 
-async function Highlights({id,active}:{id:string;active:number|null}){
+async function Highlights({id}:{id:string}){
   const db=await sessionClient();
   if(!db) return <p role="alert">تعذّر تحميل المؤشرات.</p>;
-  const [report, attendance, groups]=await Promise.all([
+  const [report, summary]=await Promise.all([
     db.rpc("family_learning_report",{p_student:id}),
-    db.from("session_attendance").select("status,teacher_reviewed_at,class_sessions!inner(status)")
-      .eq("student_id",id).eq("class_sessions.status","completed").not("teacher_reviewed_at","is",null),
-    db.from("group_members").select("group_id,enrolled_at,learning_groups!inner(active)")
-      .eq("student_id",id).eq("learning_groups.active",true)
+    db.rpc("guardian_day_summary",{p_student:id}),
   ]);
-  const now=new Date();
-  const starts=new Map(groups.data?.map(g=>[g.group_id,new Date(g.enrolled_at).getTime()]));
-  const sessions=groups.error?null:!starts.size?[]:(await db.from("class_sessions")
-    .select("group_id,title,starts_at,ends_at,status").in("group_id",Array.from(starts.keys()))
-    .gte("starts_at",new Date(now.getTime()-86400000).toISOString()).in("status",["scheduled","completed"])
-    .order("starts_at")).data?.filter(s=>Date.parse(s.starts_at)>=(starts.get(s.group_id)??Infinity));
-  const next=sessions?.find(s=>s.status==="scheduled" && Date.parse(s.ends_at)>now.getTime());
-  const today=sessions?.filter(s=>cairo.format(new Date(s.starts_at))===cairo.format(now)).length;
+  const {next,today,active,rate:percent}=summary.data??{};
+  const rate=percent==null?null:percent+"٪";
   const pending=report.data?.work?.filter((w:{submitted:string|null})=>!w.submitted).length;
   const scores=report.data?.results?.filter((r:{effective:boolean;maximum:number;score:number|null})=>r.effective && r.maximum>0 && r.score!=null);
   const average=scores?.length?Math.round(scores.reduce((n:number,r:{score:number;maximum:number})=>n+100*r.score/r.maximum,0)/scores.length)+"٪":null;
-  const resolved=attendance.data?.filter(a=>["present","late","absent"].includes(a.status));
-  const rate=resolved?.length?Math.round(100*resolved.filter(a=>a.status!=="absent").length/resolved.length)+"٪":null;
   return <>
-    {(report.error||attendance.error||!sessions||active===null) && <p role="alert">تعذّر تحميل بعض المؤشرات.</p>}
+    {(report.error||summary.error||!summary.data||!report.data) && <p role="alert">تعذّر تحميل بعض المؤشرات.</p>}
     {pending>0 && <Link className="block text-primary underline" href={"/parent/assignments?student="+id}>تكليفات لم تُسلّم بعد ({pending})</Link>}
     {next && <p className="rounded-xl bg-accent p-3">الحصة الأقرب · {next.title} · {when.format(new Date(next.starts_at))}</p>}
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -46,7 +34,6 @@ export async function ChildrenOverview({requested,compact=false}:{requested?:str
   const selected=selectGuardianLearner(learners.data,requested);
   if(requested!==undefined&&!selected)return <p role="alert">الطالب المحدد غير متاح لهذا الحساب.</p>;
   if(!learners.data.length)return <p className="soft-card p-5">أهلًا بك. لا يوجد أبناء مرتبطون بحسابك حاليًا.</p>;
-  const courses=compact?null:await getCourseEnrollments();
   return <>
     {!compact && <form action="/parent" className="flex flex-wrap items-end gap-3">
       <label className="grid min-w-0 gap-1">الطالب<select className="field" name="student" required defaultValue={requested===undefined?"":selected?.student_id}>
@@ -59,7 +46,7 @@ export async function ChildrenOverview({requested,compact=false}:{requested?:str
     {(requested!==undefined&&selected?[selected]:learners.data).map(({student_id:id,profiles})=>
       <article key={id} className="soft-card min-w-0 space-y-4 break-words p-5">
         <h2 className="text-xl font-bold">{profiles.display_name}</h2>
-        {!compact && <Highlights id={id} active={courses?.state==="ready"?courses.data.filter(e=>e.student_id===id&&e.status==="active").length:null}/>}
+        {!compact && <Highlights id={id}/>}
         <div className="flex flex-wrap gap-x-4 border-t pt-2">
           {Object.entries({"/parent/courses":"المقررات","/parent/schedule":"الجدول","/parent/progress":"التقارير","/exams":"النتائج"}).map(([path,label])=>
             <Link className="inline-flex min-h-11 items-center font-bold text-primary underline" key={path} href={path+"?student="+id}>{label}</Link>)}

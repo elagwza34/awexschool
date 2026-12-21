@@ -172,8 +172,8 @@ export default async function AccountPage({
               )}
             </section>
           )}
-          {(accountRole==="teacher"||accountRole==="student")&&<h2 className="ts-heading">أمان الحساب</h2>}
-          {(account.roles.includes("teacher")||accountRole==="student"||isOwner)&&<Link className="inline-flex min-h-11 items-center underline" href="/account/mfa">إدارة تطبيق المصادقة</Link>}
+          {(accountRole==="teacher"||accountRole==="student"||accountRole==="parent")&&<h2 className="ts-heading">أمان الحساب</h2>}
+          {(account.roles.includes("teacher")||accountRole==="student"||accountRole==="parent"||isOwner)&&<Link className="inline-flex min-h-11 items-center underline" href="/account/mfa">إدارة تطبيق المصادقة</Link>}
           {isOwner&&typeof policy?.data==="boolean"&&<SecurityPolicy mandatory={policy.data}/>}
           {isOwner&&(typeof studentPolicy?.data==="boolean"
             ? <SecurityPolicy audience="student" mandatory={studentPolicy.data}/>
@@ -209,7 +209,7 @@ export default async function AccountPage({
               </details>
             </div>
           </>}
-          {account.roles.includes("teacher") && <div className="flex flex-wrap items-center gap-3"><span>الحساب نشط</span><Link className="inline-flex min-h-11 items-center text-primary underline" href="/reset-password">إعادة تعيين كلمة المرور</Link></div>}
+          {(account.roles.includes("teacher")||accountRole==="parent") && <div className="flex flex-wrap items-center gap-3"><span>الحساب نشط</span><Link className="inline-flex min-h-11 items-center text-primary underline" href="/reset-password">إعادة تعيين كلمة المرور</Link></div>}
           <form action={signOut}><Button variant="outline">تسجيل الخروج</Button></form>
     </main>
   );

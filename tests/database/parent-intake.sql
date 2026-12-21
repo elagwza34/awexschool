@@ -19,6 +19,7 @@ begin
  assert not public.approve_family_intake(k,s,'checked',true);
  assert not public.reject_family_intake(k,'invalid');
  assert public.family_requests()->'links'='[]'::jsonb;
+ assert public.guardian_day_summary(s) is null;
  l:=public.submit_family_intake('new@fixture.test','relative',true);
  perform set_config('request.jwt.claim.sub',u::text,true);
  assert not exists(select from public.family_intake_details());
@@ -31,5 +32,8 @@ begin
  assert not public.approve_family_intake(k,s,'checked',true);
  perform set_config('request.jwt.claim.sub',p::text,true);
  assert jsonb_array_length(public.family_requests()->'links')=1;
+ assert public.guardian_day_summary(s)->>'today'='0';
+ assert public.guardian_day_summary(s)->>'rate' is null;
+ assert public.guardian_day_summary(u) is null;
 end $$;
 rollback;

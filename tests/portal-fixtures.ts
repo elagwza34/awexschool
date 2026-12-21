@@ -519,6 +519,8 @@ const fixtures = createServer((request, response) => {
       teacher_parent_queue: portal?.role==="admin" && portal.parentPending
         ? [{id:attemptId,teacher_name:"QA Teacher",email:"teacher@example.invalid",requested_at:"2026-12-21T10:00:00Z"}] : [],
       teacher_parent_status: portal?.parentPending ? "pending" : "none",
+      guardian_day_summary:{active:1,today:0,next:null,rate:null},
+      family_learning_report:{results:[],work:[],notes:[]},
       family_intake_details: [], pending_family_intakes: [],
       family_requests: {requests:[],links:[]},
       teacher_family_overlaps: [],
@@ -2211,6 +2213,11 @@ test("parent children and support use live workspaces",async({page,baseURL})=>{
     await page.goto("/parent/help");
     await expect(page.getByRole("heading",{name:"طلبات الدعم"})).toBeVisible();
     await expect(page.getByText(/بيانات تجريبية/)).toHaveCount(0);
+    await page.goto("/account?portal=parent");
+    await expect(page.getByRole("link",{name:"إدارة تطبيق المصادقة"})).toHaveAttribute("href","/account/mfa");
+    await page.goto("/parent");
+    await expect(page.locator("main article")).toHaveCount(2);
+    await expect(page.getByText(/تعذّر تحميل بعض المؤشرات/)).toHaveCount(0);
   }finally{portal=undefined;}
 });
 

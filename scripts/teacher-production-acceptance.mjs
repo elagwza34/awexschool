@@ -328,6 +328,34 @@ try {
         if(mode==="connected"||parentV2) linkedParent=ssr;
         if(parentV2){
           step="parent production screens";
+          const summary=await ssr.rpc("guardian_day_summary",{p_student:ids.student});
+          observe("linked child summary",!summary.error && summary.data?.today===0 && summary.data?.rate===null);
+          const path=ids.student+"/"+run+".png";
+          const bucket=admin.storage.from("portal-private");
+          const pixel=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=","base64");
+          const stored=await bucket.upload(path,pixel,{contentType:"image/png",upsert:false});
+          if(stored.error)observe("private test upload",false);
+          else try{
+            check((await bucket.download(path)).data?.size===pixel.length,"test object");
+            const fileRead=await ssr.storage.from("portal-private").download(path);
+            check(!fileRead.data && fileRead.error,"private file exposure");
+            console.log("parent denied private unshared child file");
+          }finally{
+            const removed=await bucket.remove([path]);
+            check(!removed.error && (await bucket.exists(path)).data===false,"object removal");
+            console.log("private object removed");
+          }
+          await ssr.realtime.setAuth(sessions.parent.access_token);
+          try{
+            for(const actor of ["parent","student"]){
+              const channel=ssr.channel("liveschool:inbox:"+ids[actor],{config:{private:true}})
+                .on("broadcast",{event:"refresh"},()=>{});
+              const status=await new Promise(resolve=>channel.subscribe(resolve,10000));
+              await ssr.removeChannel(channel);
+              if(actor==="student")check(status!=="SUBSCRIBED","child inbox exposure");
+              observe("parent realtime "+actor,status===(actor==="parent"?"SUBSCRIBED":"CHANNEL_ERROR"));
+            }
+          }finally{ssr.realtime.disconnect();}
           const tab=await browser.newContext({serviceWorkers:"block"});
           try{
             await tab.addCookies([...jar].map(([name,value])=>({name,value,url:origin,secure:true})));
@@ -633,6 +661,11 @@ try {
       const before=await linkedParent.rpc("family_learning_report",{p_student:ids.student});
       check(!before.error&&Array.isArray(before.data?.work),"linked access prerequisite");
       linkSyntheticPair(false);
+      if(parentV2){
+        const summary=await linkedParent.rpc("guardian_day_summary",{p_student:ids.student});
+        check(!summary.error && summary.data===null,"stale summary");
+        console.log("existing parent session lost summary access");
+      }
       const after=await linkedParent.rpc("family_learning_report",{p_student:ids.student});
       check(!after.error&&after.data===null,"stale family report");
       observe("existing parent session lost report access",true);
