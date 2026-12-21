@@ -7,8 +7,11 @@ import NextImage from "next/image";
 import { stageImageUrl } from "@/features/catalog/stage-image";
 import { filterPublishedCatalog } from "@/features/catalog/catalog-data";
 import { LiveCatalogCourseCard } from "@/features/catalog/live-catalog-card";
-import { Breadcrumbs, PageIntro, SectionHeading } from "@/shared/components/shared";
-import { TeacherCard } from "@/shared/components/catalog-cards";
+import { Breadcrumbs, PageIntro } from "@/shared/components/shared";
+import Link from "next/link";
+import { routes } from "@/lib/routes";
+import { TeacherAvatar } from "@/shared/components/teacher-avatar";
+import { SubjectTeacherCarousel } from "@/features/catalog/subject-teacher-carousel";
 import { CatalogBrowser } from "@/features/catalog/catalog-browser";
 import {
   parseCatalogQuery,
@@ -71,17 +74,15 @@ export default async function SubjectPage({
       {directory.state === "error" && <p role="alert" className="soft-card mb-5 p-4">تعذّر تحميل مدرسِي المادة حاليًا.</p>}
       {directory.state === "ready" && !teachers.length && <p className="soft-card mb-5 p-4">لا يوجد مدرسون مرتبطون بهذه المادة حاليًا.</p>}
       {teachers.length > 0 && (
-        <section className="mb-7">
-          <SectionHeading
-            title="مدرسو المادة"
-            description="المادة ممكن يدرّسها أكثر من مدرس، وكل مدرس مرتبط بمادة واحدة."
-          />
-          <div role="region" aria-label="بطاقات مدرسو المادة" className="flex gap-3 overflow-x-auto p-1 max-sm:[&>a]:w-4/5 max-sm:[&>a]:shrink-0 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3">
-            {teachers.map((teacher) => (
-              <TeacherCard key={teacher.id} teacher={teacher} />
-            ))}
-          </div>
-        </section>
+        <SubjectTeacherCarousel>
+          {teachers.map(teacher => (
+            <Link key={teacher.id} href={routes.teacher(teacher.id)}
+              className="flex w-36 shrink-0 snap-start flex-col items-center gap-2 rounded-xl p-2 text-center text-sm font-semibold hover:bg-secondary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
+              <TeacherAvatar portraitPath={teacher.portraitPath} fallback={teacher.initials} className="size-16 ring-1 ring-border" />
+              <span className="line-clamp-2 break-words">أ. {teacher.name}</span>
+            </Link>
+          ))}
+        </SubjectTeacherCarousel>
       )}
       <CatalogBrowser
         key={`${grade}-${q}-${track}`}
