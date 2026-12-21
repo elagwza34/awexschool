@@ -1,3 +1,4 @@
+import { canTeachGrade, type SubjectScope } from "@/features/structure/subject-catalog";
 import {ownerClient,sessionClient} from "@/lib/supabase/server";
 import {readTeacherSessionAccount} from "./teacher-session";
 import {IntakeForm} from "./intake-form";
@@ -42,10 +43,12 @@ export function Evidence({kind,id,item,label}:{kind:string;id:string;item:string
 }
 
 type RecordRow={reference:string;kind:string;details:Record<string,string>;created_at:string};
-export function IntakeSummary({records,id,accepted,labels}:{records:RecordRow[];id:string;accepted:boolean;labels:Map<string,string>}){
+export function IntakeSummary({records,id,accepted,labels,subject,requested,applicant}:{subject?:SubjectScope;requested:string[];applicant:boolean;records:RecordRow[];id:string;accepted:boolean;labels:Map<string,string>}){
   const details=records.find(r=>r.kind==="application")?.details;
   if(!details)return null;
   const review=records.find(r=>r.kind==="review"),identity=records.find(r=>r.kind==="identity"),verified=records.find(r=>r.kind==="verified");
+  const eligible = requested.filter(grade=>subject && canTeachGrade(subject,grade));
+  const excluded = requested.filter(grade=>!eligible.includes(grade));
   const additional=details.additional as unknown as {subject:string;grades:string[]}[];
   return <section className="grid gap-2 rounded-xl border p-3 text-sm">
     {Object.entries(extraFields).map(([key,label])=>details[key]&&<p key={key}>{label} · {details[key]}</p>)}
@@ -62,9 +65,20 @@ export function IntakeSummary({records,id,accepted,labels}:{records:RecordRow[];
       {!identity.details.formVersion&&<Evidence kind="identity" id={id} item="national" label="الرقم القومي"/>}
       {Object.entries(documents).map(([key,label])=>identity.details[key]&&<Evidence key={key} kind="identity" id={id} item={key} label={label}/>)}
     </div>}
-    {verified?<p>تم توثيق الهوية · بدء التعاون {verified.details.start}</p>:identity&&accepted&&<IntakeForm id={id} kind="verified" label="اعتماد التوثيق">
-      <label>تاريخ بدء التعاون<input type="date" name="start" required className="field"/></label>
-      <label><input type="checkbox" name="checked" required value="yes"/> تحققت من الهوية والمستندات والاتفاقية</label>
-    </IntakeForm>}
+    {verified&&<p>تم توثيق الهوية · بدء التعاون {verified.details.start}</p>}
+    {identity&&accepted&&(!applicant
+      ? <p>هذا الطلب مرتبط بحساب آخر. يلزم مراجعة نوع الحساب قبل التفعيل.</p>
+      : !eligible.length ? <p>لا توجد صفوف مطابقة للطلب حاليًا. راجع ربط المادة بالصفوف قبل التفعيل.</p>
+      : <IntakeForm id={id} kind="verified" label={verified?"تفعيل حساب المدرس":"اعتماد التوثيق وتفعيل الحساب"}>
+        {eligible.map(grade=><input key={grade} type="hidden" name="grade" value={grade}/>)}
+        {excluded.length>0&&<>
+          <input type="hidden" name="restricted" value="yes"/>
+          <p>صفوف غير متاحة للمادة حاليًا · {excluded.map(g=>labels.get(g)??g).join("، ")}</p>
+          <label><input type="checkbox" name="confirmScope" required value="yes"/> أوافق على التفعيل للصفوف التالية فقط · {eligible.map(g=>labels.get(g)??g).join("، ")}</label>
+        </>}
+        {verified?<input type="hidden" name="start" value={verified.details.start}/>:
+          <label>تاريخ بدء التعاون<input type="date" name="start" required className="field"/></label>}
+        <label><input type="checkbox" name="checked" required value="yes"/> تحققت من الهوية والمستندات والاتفاقية</label>
+      </IntakeForm>)}
   </section>;
 }

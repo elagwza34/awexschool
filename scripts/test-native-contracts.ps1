@@ -74,6 +74,10 @@ function Invoke-TeacherIntakeContracts {
   Invoke-FixtureSql public_teacher_intake @('-f','tests/database/google-auth.sql')
   Invoke-FixtureSql public_teacher_intake @('-f','supabase/migrations/20261219180000_teacher_intake_records.sql')
   Invoke-FixtureSql public_teacher_intake @('-f','tests/database/teacher-applicant-auth.sql')
+  Invoke-FixtureSql public_teacher_intake @('-c', "alter table auth.users add column if not exists banned_until timestamptz; alter table public.subjects add column active boolean default true, add column category text default 'school'; create table public.grade_subjects(subject_id text,grade_id text,academic_year integer,branch text); insert into public.grade_subjects values('math','primary-1',2026,'common'),('math','secondary-2',2026,'review')")
+  Invoke-FixtureSql public_teacher_intake @('-f','supabase/migrations/20261221020000_approve_teacher_documents.sql')
+  Invoke-FixtureSql public_teacher_intake @('-f','tests/database/teacher-applicant-auth.sql')
+  Write-Output 'Atomic teacher verification and activation PASS'
   Write-Output 'Google onboarding, staff hook and legacy teacher signup PASS'
 }
 

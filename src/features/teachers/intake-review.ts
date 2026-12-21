@@ -21,7 +21,7 @@ export async function recordIntake(_:string,form:FormData){
   const source=records.data?.find(r=>r.kind==="application");
   if(records.error||!source)return invalid;
   const existing=records.data?.find(r=>r.kind===kind);
-  if(existing){
+  if(existing&&kind!=="verified"){
     if(kind!=="identity"||existing.actor!==actor||actor!==source.actor)return invalid;
     revalidatePath("/account/teacher");
     return "تم الحفظ.";
@@ -44,7 +44,19 @@ export async function recordIntake(_:string,form:FormData){
   }else{
     if(!records.data?.some(r=>r.kind==="identity"&&r.actor===source.actor)||read("checked")!=="yes"||
         !/^\d{4}-\d\d-\d\d$/.test(read("start")))return invalid;
-    details={start:read("start")};
+    const grades = form.getAll("grade").map(String);
+    if (!grades.length || grades.length > 20 || (read("restricted") && read("confirmScope") !== "yes")) return invalid;
+    const { data, error } = await db.rpc("approve_teacher_documents", {
+      p_application: reference, p_start: read("start"), p_grades: grades,
+    });
+    if (error || data !== source.actor) {
+      if (error?.message === "grade_scope_changed") return "تغيرت الصفوف المتاحة. حدّث الصفحة وراجع الصفوف.";
+      if (error?.message === "missing_evidence") return "راجع مستندات الهوية والمؤهل ونسخة الاتفاقية.";
+      return "تعذّر تأكيد التفعيل. حدّث الصفحة وراجع حالة الطلب والحساب قبل المحاولة مرة أخرى.";
+    }
+    for (const path of ["/admin/people","/admin","/admin/approvals","/account","/account/teacher","/teacher","/teachers"]) revalidatePath(path);
+    return "تم تفعيل حساب المدرس.";
+
   }
   const result=await owner.from("teacher_intake_records").insert({kind,actor,reference,details,files});
   if(kind==="identity"){

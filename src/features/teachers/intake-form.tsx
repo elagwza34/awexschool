@@ -12,6 +12,7 @@ export function IntakeForm({kind,id,children,label}:{kind:string;id:string;child
     try{return await recordIntake(previous,form);}
     catch{return "تعذّر تأكيد الحفظ. راجع اتصالك وحدّث الصفحة قبل إعادة المحاولة.";}
   },"");
+  if(kind==="verified"&&message==="تم تفعيل حساب المدرس.")return <p role="status">{message}</p>;
   const success=message==="تم الحفظ.";
   if(kind==="identity"&&success)return <p role="status">تم استلام مستنداتك. في انتظار القبول النهائي من الإدارة.</p>;
   return <form action={submit} className="grid min-w-0 gap-3" onReset={e=>e.preventDefault()}>

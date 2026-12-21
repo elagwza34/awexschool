@@ -353,12 +353,13 @@ const fixtures = createServer((request, response) => {
         full_name:"مدرس تجريبي",subjects:{name:"الرياضيات"},qualification:"بكالوريوس",experience_years:4,onboarding_details:{phone:"01000000000"}
       }}];
     }
+    if(path==="/rest/v1/subjects") responses[path]=[{id:"math",name:"الرياضيات",active:true,category:"school",grade_subjects:[{grade_id:"primary-1",academic_year:2026,branch:"common"}]}];
     if(path==="/rest/v1/teacher_applications"){
       const record={details:{grades:[]},email:"fixture@example.test",created_at:"2026-12-19T15:00:00Z"};
       responses[path]=[
         {...record,id:attemptId,full_name:"طلب تجريبي",status:"pending"},
         {...record,id:examId,full_name:"طلب مقبول",status:"accepted"},
-        {...record,id:secondCourse,full_name:"طلب بمستندات",status:"accepted"}
+        {...record,id:secondCourse,subject_id:"math",details:{verified_applicant:attemptId,grades:["primary-1"]},full_name:"طلب بمستندات",status:"accepted"}
       ].filter(row=>(!searchParams.has("status")||searchParams.get("status")?.includes(row.status))&&
         (!searchParams.has("id")||searchParams.get("id")?.includes(row.id)));
     }
@@ -2318,7 +2319,7 @@ test("admin retains teacher accounts and reviews applications inside user manage
     await page.getByRole("link",{name:"قيد المراجعة",exact:true}).click();
     await expect(page.getByRole("heading",{name:"طلب مقبول",exact:true})).toHaveCount(0);
     await expect(page.getByText("المستندات قيد المراجعة",{exact:true})).toBeVisible();
-    await expect(page.getByRole("button",{name:"اعتماد التوثيق"})).toBeVisible();
+    await expect(page.getByRole("button",{name:"اعتماد التوثيق وتفعيل الحساب",exact:true})).toBeVisible();
     await expect(page.getByRole("button",{name:"قبول مبدئي"})).toHaveCount(1);
     await page.getByRole("link",{name:"تعديلات الملف والتخصصات"}).click();
     await expect(page.getByText("طلبات التخصص",{exact:true})).toBeVisible();

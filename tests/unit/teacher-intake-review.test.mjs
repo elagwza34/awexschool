@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {registerHooks} from "node:module";
 registerHooks({resolve(name,ctx,next){
   const modules={
-    "@/lib/supabase/server":"export const sessionClient=()=>({}),ownerClient=()=>globalThis.intakeMock,getAccount=()=>globalThis.intakeUser;",
+    "@/lib/supabase/server":"export const sessionClient=()=>({rpc:globalThis.intakeRpc}),ownerClient=()=>globalThis.intakeMock,getAccount=()=>globalThis.intakeUser;",
     "next/cache":"export function revalidatePath(){}",
     "./teacher-session":"export const readTeacherSessionAccount=()=>globalThis.intakeUser;",
     "server-only":""
@@ -58,5 +58,19 @@ test("identity is gated by acceptance, linked account and agreement version; adm
   assert.equal(await readIntakeEvidence("identity",id,"card"),null);
   login("admin");auditFails=true;assert.equal(await readIntakeEvidence("identity",id,"card"),null);
   auditFails=false;assert.equal((await readIntakeEvidence("identity",id,"card")).ext,"pdf");assert.equal(audit.length,1);
-  form.set("kind","verified");await recordIntake("",form);assert.equal(rows.at(-1).kind,"verified");
+  form.set("kind","verified");form.set("grade","primary-1");
+  let calls=0;
+  globalThis.intakeRpc=(name,args)=>{
+    calls++;
+    assert.equal(name,"approve_teacher_documents");
+    assert.deepEqual(args,{p_application:id,p_start:"2026-12-19",p_grades:["primary-1"]});
+    return writeFails?{error:{message:"activation_failed"}}:{data:"teacher"};
+  };
+  login("teacher");await recordIntake("",form);assert.equal(calls,0);
+  login("admin");writeFails=true;
+  assert.match(await recordIntake("",form),/تعذّر تأكيد التفعيل/);
+  writeFails=false;
+  assert.equal(await recordIntake("",form),"تم تفعيل حساب المدرس.");
+  assert.equal(calls,2);
+  assert.equal(rows.length,3,"no separate verification write");
 });

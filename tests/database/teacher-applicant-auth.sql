@@ -17,6 +17,7 @@ select pg_temp.assert_applicant(
 
 do $$
 declare
+  atomic_activation boolean := to_regprocedure('public.approve_teacher_documents(uuid,date,text[])') is not null;
   applicant_id uuid := gen_random_uuid();
   admin_id uuid := gen_random_uuid();
   student_id uuid := gen_random_uuid();
@@ -80,7 +81,9 @@ begin
       raise exception 'Activation should be blocked';
     exception when insufficient_privilege then null;
     end;
-    insert into public.teacher_intake_records(kind,reference,actor,details) values('verified',application_id,admin_id,'{}');
+    if not atomic_activation then
+      insert into public.teacher_intake_records(kind,reference,actor,details) values('verified',application_id,admin_id,'{}');
+    end if;
   else
     application_id := public.submit_verified_teacher_application(applicant_id,'math',details);
   end if;
@@ -128,7 +131,68 @@ begin
   update public.teacher_applications set status = 'accepted' where id = application_id;
   set local role authenticated;
   perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,null,details) is null, 'activation requires the verified email');
-  perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details) = applicant_id, 'administrator onboards accepted applicant');
+  if atomic_activation then
+    perform set_config('request.jwt.claim.sub', applicant_id::text, true);
+    begin
+      perform public.approve_teacher_documents(application_id,current_date,array['primary-1']);
+      raise exception 'self approval allowed';
+    exception when insufficient_privilege then null;
+    end;
+    perform set_config('request.jwt.claim.sub', admin_id::text, true);
+    begin
+      perform public.approve_teacher_documents(application_id,current_date,array['primary-1']);
+      raise exception 'missing proof allowed';
+    exception when raise_exception then if sqlerrm <> 'missing_evidence' then raise; end if;
+    end;
+    reset role;
+    insert into public.teacher_intake_records(kind,reference,actor,details,files) values
+      ('review',application_id,admin_id,'{"agreement":"fixture"}','{}'),
+      ('identity',application_id,applicant_id,jsonb_build_object('acceptedVersion',now()),'{"card":{"body":"fixture"},"degree":{"body":"fixture"}}');
+    update auth.users set email_confirmed_at=null where id=applicant_id;
+    set local role authenticated;
+    begin
+      perform public.approve_teacher_documents(application_id,current_date,array['primary-1']);
+      raise exception 'invalid account activated';
+    exception when raise_exception then if sqlerrm <> 'activation_failed' then raise; end if;
+    end;
+    reset role;
+    perform pg_temp.assert_applicant(not exists(select from public.teacher_intake_records where reference=application_id and kind='verified'),'failed activation rolls verification back');
+    update auth.users set email_confirmed_at=now() where id=applicant_id;
+    update public.teacher_applications set details=jsonb_set(teacher_applications.details,'{grades}','["primary-1","secondary-2"]') where id=application_id;
+    set local role authenticated;
+    begin
+      perform public.approve_teacher_documents(application_id,current_date,array['primary-1','secondary-2']);
+      raise exception 'review grade allowed';
+    exception when raise_exception then if sqlerrm <> 'grade_scope_changed' then raise; end if;
+    end;
+    -- Rehearse recovery of an earlier approval, then undo just this branch.
+    begin
+      reset role;
+      insert into public.teacher_intake_records(kind,reference,actor,details)
+        values('verified',application_id,admin_id,jsonb_build_object('start',current_date-1));
+      set local role authenticated;
+      begin
+        perform public.approve_teacher_documents(application_id,current_date,array['primary-1']);
+        raise exception 'previous approval date changed';
+      exception when raise_exception then if sqlerrm <> 'verification_date_changed' then raise; end if;
+      end;
+      perform pg_temp.assert_applicant(public.approve_teacher_documents(application_id,current_date-1,array['primary-1'])=applicant_id,'reuse prior verification');
+      raise exception 'revert branch' using errcode='P9998';
+    exception when sqlstate 'P9998' then null;
+    end;
+    perform pg_temp.assert_applicant(public.approve_teacher_documents(application_id,current_date,array['primary-1'])=applicant_id,'activate existing account');
+    reset role;
+    perform pg_temp.assert_applicant(exists(select from public.teacher_profiles where user_id=applicant_id and onboarding_details->'grades'='["primary-1"]'::jsonb),'only eligible grades activated');
+    perform pg_temp.assert_applicant(exists(select from public.teacher_intake_records where kind='verified' and reference=application_id and actor=admin_id),'verification recorded');
+    set local role authenticated;
+    begin
+      perform public.approve_teacher_documents(application_id,current_date,array['primary-1']);
+      raise exception 'duplicate activation';
+    exception when raise_exception then if sqlerrm <> 'invalid_applicant' then raise; end if;
+    end;
+  else
+    perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details) = applicant_id, 'administrator onboards accepted applicant');
+  end if;
   perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details) is null, 'onboarding cannot replay');
   reset role;
   perform pg_temp.assert_applicant((select count(*) = 4 from auth.users), 'no duplicate Auth account created');
