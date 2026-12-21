@@ -14,7 +14,8 @@ const icons = { booking: CalendarPlus, overview: LayoutDashboard, courses: Libra
   sessions: CalendarDays, attendance: ClipboardCheck, assignments: NotebookPen, progress: ChartNoAxesCombined,
   finance: Wallet, chat: MessagesSquare, help: LifeBuoy, account: UserRound };
 
-export function AcademicShell({student = false, name, notifications, children, applicantSection}: {
+export function AcademicShell({student = false, name, notifications, children, applicantSection, parentAccess}: {
+  parentAccess?: boolean;
   student?: boolean; applicantSection?:typeof teacherNavigation[number]["id"]; name: string; notifications: ReactNode; children: ReactNode;
 }) {
   const navigation = student ? studentNavigation : teacherNavigation;
@@ -48,6 +49,9 @@ export function AcademicShell({student = false, name, notifications, children, a
             onClick={()=>panel.current?.close()}><Icon size={20} aria-hidden/>{item.label}</Link>;
         })}
       </section>)}
+      {parentAccess && <section><h2>تبديل اللوحة</h2>
+        <Link href="/parent" onClick={()=>panel.current?.close()}><UserRound size={20} aria-hidden/>لوحة ولي الأمر</Link>
+      </section>}
     </nav>
   </>;
   return <div className="teacher-shell" dir="rtl">

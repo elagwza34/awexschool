@@ -7,6 +7,7 @@ import { Qualifications } from "@/features/teachers/qualification-review";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
 import { SecurityPolicy } from "@/features/auth/authenticator";
 import { FamilyPanel } from "@/features/enrollments/family-panel";
+import { enableTeacherParent } from "@/features/enrollments/enable-teacher-parent";
 import { redirect } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
@@ -44,6 +45,8 @@ const messages: Record<string, string> = {
   deleted: "تم حذف الحساب.",
   "delete-failed": "تعذّر حذف الحساب. حساب المالك محمي، والحسابات المرتبط بها سجلات ممكن تحتاج معالجة الروابط أولًا.",
   "signout-failed": "تعذّر تسجيل الخروج. الجلسة ما زالت ممكنة؛ جرّب مرة تانية أو أغلق المتصفح.",
+  "parent-enabled": "تمت إضافة دور ولي الأمر. استخدم روابط الأسرة لربط أبنائك.",
+  "parent-failed": "تعذّر تفعيل دور ولي الأمر. راجع حالة الحساب وحاول مرة أخرى.",
 };
 
 export const metadata = { title: "حساب LiveSchool" };
@@ -112,6 +115,13 @@ export default async function AccountPage({
             <div className="min-w-0"><dt className="text-sm text-muted-foreground">البريد الإلكتروني</dt><dd className="mt-1 break-all font-semibold"><bdi>{account.user.email ?? "—"}</bdi></dd></div>
             <div className="min-w-0"><dt className="text-sm text-muted-foreground">الأدوار</dt><dd className="mt-1 font-semibold">{account.roles.map((role) => labels[role] ?? role).join("، ") || "لم يُحدد دور"}</dd></div>
           </dl>
+          {accountRole==="teacher" && account.roles.length===1 &&
+            <form action={enableTeacherParent} className="soft-card grid gap-3 p-5">
+              <h2 className="text-lg font-bold">متابعة أبنائي</h2>
+              <p>استخدم نفس الحساب لمتابعة أبنائك والحجز لهم بعد اعتماد الربط. تظل مستحقات التدريس منفصلة عن مدفوعات الأسرة.</p>
+              <label><input type="checkbox" name="confirm" value="yes" required/> أريد إضافة دور ولي الأمر إلى حسابي الحالي</label>
+              <Button type="submit" className="w-fit">إضافة دور ولي أمر</Button>
+            </form>}
           {!isOwner && (accountRole!=="teacher"||account.roles.length>1) && <div className="flex flex-wrap gap-2">
             {dashboardRoles.filter(({ role }) => account.roles.includes(role)).map(({ role, label }) => (
               <Button asChild key={role} variant="outline"><Link href={dashboardFor([role])}>{label}</Link></Button>
@@ -165,7 +175,7 @@ export default async function AccountPage({
             ? <SecurityPolicy audience="student" mandatory={studentPolicy.data}/>
             : <p role="alert">تعذر تحميل سياسة التحقق للطلاب.</p>)}
           {accountRole === "student" && <LearnerRecords/>}
-          {(accountRole==="student"||accountRole==="parent")&&<FamilyPanel role={accountRole}/>}
+          {(accountRole==="student"||accountRole==="parent")&&<div id="family" className="scroll-mt-24"><FamilyPanel role={accountRole}/></div>}
           {accountRole === "student" && <FinanceWorkspace embedded />}
           {accountRole === "teacher" && account.roles.includes("teacher") && <>
             <div className="ts-settings space-y-3">

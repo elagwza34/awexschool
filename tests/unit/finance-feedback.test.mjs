@@ -17,7 +17,9 @@ test("Finance feedback is tied to the authorized server action result instead of
 test("embedded payments keep student and financial-role boundaries", () => {
   const page = load("src/features/finance/finance-workspace.tsx");
   assert.match(page, /if \(embedded && !account\.roles\.includes\("student"\)\) return null/);
-  assert.match(page, /const roles\s*=\s*embedded \? \["student"\] : account\.roles/);
+  assert.match(page, /const roles\s*=\s*embedded \? \["student"\] : familyView \? \["parent"\] : account\.roles/);
+  assert.match(page, /familyView = account\.roles\.includes\("teacher"\) && account\.roles\.includes\("parent"\) && account\.roles\.length===2/);
+  assert.match(page, /rawCatalog\.students\.filter\(student=>student\.id!==account\.user\.id\)/);
   assert.match(page, /client\.rpc\("finance_my_orders"\)/);
   assert.match(page, /\(embedded \|\| activeTab === "orders"\) && customer/);
   assert.match(page, /const showReports = report && activeTab === "reports"/);

@@ -48,10 +48,11 @@ export function FamilyLinks({ role, data }: { role: Role; data: FamilyState }) {
       setBusy(false);
     }
   }
-  return <details className="soft-card space-y-3 p-4">
+  return <details open={role==="parent"&&!data.links.length} className="soft-card space-y-3 p-4">
     <summary className="cursor-pointer py-2 font-bold">{admin ? "مراجعة روابط أولياء الأمور" : "روابط الأسرة"}</summary>
     {message && <p role="status">{message}</p>}
     {!admin && <>
+      {role==="parent"&&<p>لكل ابن حساب طالب مستقل. أنشئ رمزًا وأدخله من «حسابي» في حساب الطالب، أو أدخل هنا الرمز الذي أنشأه ابنك.</p>}
       <p>شارك رمز الربط مع الطرف الآخر فقط. لن تتاح بيانات الطالب قبل تحقق الإدارة من الهوية وصلة القرابة واعتماد الرابط.</p>
       {!pending && <button type="button" disabled={busy} className={button} onClick={() => send(role, null)}>إنشاء رمز ربط</button>}
       <form className="flex flex-wrap items-end gap-2" onSubmit={event => {

@@ -54,7 +54,8 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   if (!embedded && account.roles.length===1 && account.roles[0]==="teacher") redirect("/teacher/finance");
   if (embedded && !account.roles.includes("student")) return null;
   if (!embedded && dashboardFor(account.roles) === "/student") redirect("/account#payments");
-  const roles = embedded ? ["student"] : account.roles;
+  const familyView = account.roles.includes("teacher") && account.roles.includes("parent") && account.roles.length===2;
+  const roles = embedded ? ["student"] : familyView ? ["parent"] : account.roles;
   const customer = roles.some(role => role === "student" || role === "parent");
   const catalogTerms=!embedded&&roles.includes("student")?await client.rpc("term_catalog"):null;
   const staff = roles.some(role => ["admin", "manager", "customer_service"].includes(role));
@@ -81,6 +82,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
     pkg.items?.map((item: {offer: string}) => item.offer) ?? []));
   const catalog = rawCatalog && {
     ...rawCatalog,
+    students: familyView ? rawCatalog.students.filter(student=>student.id!==account.user.id) : rawCatalog.students,
     offers: rawCatalog.offers.filter(offer => !termOffers.has(offer.id)),
   };
   const orders: Order[] = ordersResult?.data ?? [];

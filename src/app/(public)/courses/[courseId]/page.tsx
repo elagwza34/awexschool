@@ -39,7 +39,7 @@ export default async function CoursePage({ params, searchParams }: {
     parent ? getEnrollmentLearners() : null,
   ]);
   const enrollments = enrollmentResult?.state === "ready" ? enrollmentResult.data : [];
-  const learners = learnersResult?.state === "ready" ? learnersResult.data : [];
+  const learners = learnersResult?.state === "ready" ? learnersResult.data.filter(row=>row.student_id!==account?.user.id) : [];
   const learnerStates = parent
     ? learners.map(({ student_id, profiles }) => ({
       student_id,
@@ -87,7 +87,9 @@ export default async function CoursePage({ params, searchParams }: {
           </p>
           <Button asChild className="w-full"><Link href="/teacher/courses">مقرراتي</Link></Button>
         </> : <>
-        <h2 className="text-lg font-bold">الالتحاق بالمقرر</h2>
+        <h2 className="text-lg font-bold">{parent?"حجز المقرر لأبنائي":"الالتحاق بالمقرر"}</h2>
+        {parent && account?.roles.includes("teacher") && <p className="text-sm">الحجز هنا بصفتك ولي أمر، للأبناء المعتمد ربطهم فقط.</p>}
+        {parent && !learners.length && <Link className="block font-bold text-primary underline" href="/account?portal=parent#family">ربط طالب بحسابي</Link>}
         {enrollment === "failed" && <p role="alert" className="text-sm text-destructive">تعذّر حفظ الطلب. جرّب مرة تانية.</p>}
         {enrollment === "invalid" && <p role="alert" className="text-sm text-destructive">اختر طالبًا نشطًا مرتبطًا بحسابك وأعد الإرسال.</p>}
         {enrollment === "conflict" && <p role="alert" className="text-sm text-destructive">طلب الالتحاق ده مرتبط بطالب آخر، ومينفعش تغيير الطالب لنفس المقرر.</p>}

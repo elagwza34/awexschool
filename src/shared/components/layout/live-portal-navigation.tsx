@@ -63,8 +63,10 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   );
   const adminWorkspace = roles.includes("admin") &&
     (isAdminWorkspace(pathname) || (shared && primaryRole === "admin"));
+  const teacherParent = roles.includes("teacher") && roles.includes("parent");
+  const sharedRole = teacherParent && ["/finance","/reports","/exams","/messages"].includes(pathname) ? "parent" : primaryRole;
   const activeRole = adminWorkspace ? "admin" : accountRole ??
-    (shared ? primaryRole : segment === "customer-service" ? "customer_service" : segment);
+    (shared ? sharedRole : segment === "customer-service" ? "customer_service" : segment);
   const current = dashboardRoles.find(({ role }) => role === activeRole && (adminWorkspace || roles.includes(role)));
   if (!current || pathname === "/owner") return children;
 
@@ -161,7 +163,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   }
 
   if (current.role === "student") return <AcademicShell student name={name} notifications={notifications}>{children}</AcademicShell>;
-  if (current.role === "teacher") return <TeacherShell name={name} notifications={notifications}>{children}</TeacherShell>;
+  if (current.role === "teacher") return <TeacherShell parentAccess={teacherParent} name={name} notifications={notifications}>{children}</TeacherShell>;
 
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
   return <div className="min-w-0">
@@ -170,7 +172,8 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
         <p className="min-w-0 break-words text-base font-bold">{current.label}</p>
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary" aria-hidden="true">{initials}</span>
-          <Link href="/account" className="break-words text-sm font-semibold">{name}</Link>
+          {teacherParent && current.role==="parent" && <Link href="/teacher" className="inline-flex min-h-11 items-center rounded-lg border px-3 text-sm font-bold text-primary">لوحة المدرس</Link>}
+          <Link href={current.role==="parent"?"/account?portal=parent":"/account"} className="break-words text-sm font-semibold">{name}</Link>
           {notifications}
         </div>
       </div>

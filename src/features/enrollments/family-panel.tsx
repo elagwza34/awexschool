@@ -4,8 +4,19 @@ import { FamilyLinks } from "./family-links";
 export async function FamilyPanel({role}:{role:"student"|"parent"|"admin"}) {
   const db=await sessionClient();
   const result=await db?.rpc("family_requests");
-  if(result?.error || !Array.isArray(result?.data?.requests) || !Array.isArray(result?.data?.links)){
+  if(!db||result?.error || !Array.isArray(result?.data?.requests) || !Array.isArray(result?.data?.links)){
     return <p role="alert">تعذر تحميل روابط الأسرة. أعد المحاولة لاحقًا.</p>;
   }
-  return <FamilyLinks role={role} data={result.data}/>;
+  if(role!=="admin") return <FamilyLinks role={role} data={result.data}/>;
+  const overlaps = await db.rpc("teacher_family_overlaps");
+  return <>
+    {overlaps.error ? <p role="alert">تعذّر التحقق من المجموعات التي يدرّس فيها ولي الأمر لابنه.</p> :
+      !!overlaps.data?.length && <section className="soft-card space-y-2 p-4">
+        <h2 className="font-bold">مراجعة حضور ودرجات أبناء المدرسين</h2>
+        <p>ولي الأمر هو مدرس المجموعة أيضًا. راجع سجلات الحضور والدرجات لهذه الحالات.</p>
+        <ul>{overlaps.data.map((row:{teacher_name:string;student_name:string;group_name:string},i:number)=>
+          <li key={i}>{row.teacher_name} · الطالب {row.student_name} · المجموعة {row.group_name}</li>)}</ul>
+      </section>}
+    <FamilyLinks role={role} data={result.data}/>
+  </>;
 }

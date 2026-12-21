@@ -184,6 +184,18 @@ function form(values = {}) {
   return result;
 }
 
+test("teacher parent can request a seat only for an approved child", async () => {
+  reset(["teacher", "parent"]);
+  const client = parentClient([{student_id:childId,profiles:{display_name:"Linked child",status:"active"}}]);
+  globalThis.__enrollmentClient = client;
+  for (const student of [studentId, "", "44444444-4444-4444-8444-444444444444"]) {
+    await assert.rejects(() => enrollInCourse(courseId,form({student})), /enrollment=invalid/);
+  }
+  assert.deepEqual(client.rpcCalls, []);
+  await assert.rejects(() => enrollInCourse(courseId,form({student:childId})), {message:"redirect:/courses/"+courseId});
+  assert.deepEqual(client.rpcCalls, [["request_course_enrollment",{p_course:courseId,p_student:childId}]]);
+});
+
 test("teacher-only enrollment stays on the course and never requests a learner seat", async () => {
   reset(["teacher"]);
   const client = rpcClient({ data: true, error: null });

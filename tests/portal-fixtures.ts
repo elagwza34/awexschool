@@ -28,7 +28,7 @@ const applicant = {
   email_confirmed_at: "2026-11-30T12:00:00Z", aud: "authenticated", role: "authenticated",
   app_metadata: {}, user_metadata: {},
 };
-let portal: { role: string; active: boolean } | undefined;
+let portal: { role: string; active: boolean; teacherParent?: boolean } | undefined;
 async function mockPortalEvents(page: import("@playwright/test").Page) {
     const api="http://127.0.0.1:54321/rest/v1/";
     for (const path of ["in_app_notifications**","rpc/messaging_thread_list","rpc/messaging_tickets","rpc/messaging_contact_list"]) {
@@ -201,7 +201,7 @@ const fixtures = createServer((request, response) => {
   const secondCourse = catalog["/rest/v1/courses"][1].id;
   const responses: Record<string, unknown> = {
     "/auth/v1/user": googleFixture?googleUser:sessionUser,
-    "/rest/v1/account_roles": portal ? [{ role_code: portal.role }] : [],
+    "/rest/v1/account_roles": portal?.teacherParent ? [{role_code:"teacher"},{role_code:"parent"}] : portal ? [{ role_code: portal.role }] : [],
     "/rest/v1/profiles": googleFixture&&googleSubmissions.includes("apply")?[{user_id:applicant.id,status:"active",display_name:"Test Applicant"}]:portal ? [{ user_id: sessionUser.id, created_at: "2026-12-01T08:00:00Z", display_name: "Fixture", status: portal.active ? "active" : "disabled" }] : [],
     "/rest/v1/support_requests": [{
       id: examId, created_at: "2026-12-01T08:00:00Z", title: "طلب مسند للتجربة", details: "متابعة", status: "new", contact_name: "QA",
@@ -517,6 +517,7 @@ const fixtures = createServer((request, response) => {
       student_installments: [], term_catalog: [], student_term_holds: [], session_recordings: [],
       student_attendance_totals: {present:10,late:2,absent:2,excused:1,eligible:16},
       family_requests: {requests:[],links:[]},
+      teacher_family_overlaps: [],
       student_mfa_policy: false,
       student_my_groups_v2: sixCourses?[{group_id:examId,course_id:attemptId,group_name:"QA",enrolled_at:"2020-01-01T00:00:00Z"}]:calendarStart!==undefined ? [attemptId,examId].map(group_id=>({group_id,group_name:"مجموعة 1",enrolled_at:"2020-01-01T00:00:00Z"})) : [],
       read_lesson_progress: sixCourses?Array.from({length:6},(_,i)=>({course_id:attemptId.slice(0,-1)+i,student_id:assignmentActors.student,course_title:"QA course "+i,total_lessons:6,completed_lessons:i})):family.map(({ student_id, profiles }, i) => ({
@@ -644,6 +645,10 @@ const fixtures = createServer((request, response) => {
           linked.some(child => child.student_id === args.p_student)) {
         financeOrder = args;
         responses.finance_place_order = attemptId;
+      }
+      if(action==="enable_teacher_parent" && portal?.role==="teacher") {
+        portal={role:"parent",active:true,teacherParent:true};
+        responses.enable_teacher_parent=true;
       }
       if (action === "exam_begin" && args.p_exam === examId) responses.exam_begin = attemptId;
       if (action === "exam_attempt_view") responses.exam_attempt_view = args.p_attempt === attemptId ? fixtureAttempt : null;
@@ -1958,6 +1963,33 @@ for (const role of ["guest","student","parent"] as const) {
     }finally{portal=undefined;}
   });
 }
+
+test("teacher adds parent access, switches dashboards and can select only a linked child",async({page,baseURL})=>{
+  portal={role:"teacher",active:true};
+  const previous=linked;
+  teachingFixture=true;
+  linked=[];
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/account?portal=teacher");
+    await page.getByLabel("أريد إضافة دور ولي الأمر إلى حسابي الحالي").check();
+    await page.getByRole("button",{name:"إضافة دور ولي أمر"}).click();
+    await expect(page).toHaveURL(/portal=parent.*parent-enabled/);
+    await expect(page.getByRole("button",{name:"إنشاء رمز ربط"})).toBeVisible();
+    await page.goto("/courses/physics-secondary-2");
+    await expect(page.getByRole("link",{name:"ربط طالب بحسابي"})).toBeVisible();
+    await expect(page.locator("main aside form")).toHaveCount(0);
+    linked=family.slice(0,1);
+    await page.goto("/teacher");
+    await page.getByRole("link",{name:"لوحة ولي الأمر",exact:true}).click();
+    await expect(page).toHaveURL(/\/parent$/);
+    await page.getByRole("link",{name:"لوحة المدرس",exact:true}).click();
+    await expect(page).toHaveURL(/\/teacher$/);
+    await page.goto("/courses/physics-secondary-2");
+    await expect(page.locator('select[name="student"] option:not([disabled])')).toHaveCount(1);
+    await expect(page.getByRole("button",{name:"إرسال طلب الالتحاق"})).toBeVisible();
+  } finally {portal=undefined;linked=previous;teachingFixture=false;}
+});
 
 test("public course keeps signed-in teachers out of guest signup and learner enrollment",async({page,baseURL})=>{
   portal={role:"teacher",active:true};
