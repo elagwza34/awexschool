@@ -16,7 +16,7 @@ export async function TeacherAccounts({ searchParams }: {
       .select(teacherAccountSelect)
       .eq("account_roles.role_code", "teacher").order("display_name")
       .overrideTypes<TeacherAccount[], { merge: false }>(),
-    client.from("subjects").select("id,name").order("name"),
+    client.from("subjects").select("id,name,category,active,grade_subjects(grade_id,school_system,branch,academic_year)").eq("active",true).order("position").order("name"),
     client.from("grades").select("id,name").order("stage_id").order("position"),
     application && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(application)
       ? client.from("teacher_applications").select("id,full_name,email,subject_id,details,created_at")

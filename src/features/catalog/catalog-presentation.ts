@@ -5,10 +5,10 @@ export function stagePresentation(stage: { id: string; name: string }) {
   return { ...stage, tone: artwork?.tone ?? "mint", description: artwork?.description ?? "" } as const;
 }
 
-export function subjectPresentation(subject: { id: string; name: string }) {
+export function subjectPresentation(subject: { id: string; name: string; description?: string|null }) {
   const artwork = getSubject(subject.id);
   return {
     ...subject, tone: artwork?.tone ?? "mint",
-    symbol: artwork?.symbol ?? subject.name.charAt(0), description: artwork?.description ?? "",
+    symbol: artwork?.symbol ?? subject.name.charAt(0), description: subject.description || artwork?.description || "",
   } as const;
 }

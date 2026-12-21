@@ -212,6 +212,15 @@ export default async function AdministrationModule({ module, searchParams }: {
     const tab = structureTabs.find(({ key }) => key === query.tab) ?? structureTabs[0];
     links = structureTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/structure?tab=" + key }));
     activeLink = "tab-" + tab.key;
+    if (tab.key === "subjects") {
+      const [subjects, levels, grades] = await Promise.all([
+        privileged?.from("subjects").select("id,name,image_path,subject_code,name_en,description,category,languages,position,active,catalog_revision,grade_subjects(grade_id,school_system,branch,academic_year)").order("position").order("name"),
+        session?.from("stages").select("id,name").order("position"),
+        session?.from("grades").select("id,name,stage_id").order("position"),
+      ]);
+      failed = !subjects || !grades || !levels || !!(subjects.error || grades.error || levels.error);
+      if (!failed) custom = <StructureManager kind="subjects" items={subjects?.data??[]} stages={levels?.data??[]} grades={grades?.data??[]}/>;
+    } else {
     const [result, stages] = await Promise.all([
         tab.key === "grades"
           ? session?.from("grades").select("id,name,stage_id,image_path").order("name").order("id").range(start, start + pageSize)
@@ -229,6 +238,7 @@ export default async function AdministrationModule({ module, searchParams }: {
         stages={stages?.data ?? []}
       />
     );
+    }
   } else if (module === "groups") {
     title = "المجموعات التعليمية";
     const tab = query.tab === "allocation" ? "allocation" : query.tab === "requests" ? "requests" : "groups";

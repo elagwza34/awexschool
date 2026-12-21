@@ -1,3 +1,4 @@
+import { fitsGrade } from "@/features/structure/subject-catalog";
 import { notFound } from "next/navigation";
 import { listEducationHierarchy, listPublishedCourses } from "@/features/catalog/live-catalog";
 import { subjectPresentation } from "@/features/catalog/catalog-presentation";
@@ -77,7 +78,7 @@ export default async function GradePage({ params, searchParams }: Props) {
         {tracks.map(({ id, label }) => {
           const trackCourses = available.filter((course) => (course.track ?? "arabic") === id);
           const offeredSubjects = demo ? subjects : subjects.filter((subject) =>
-            trackCourses.some((course) => course.subject_id === subject.id),
+            ("category" in subject && subject.category !== "custom") ? fitsGrade(subject, gradeId, id) : trackCourses.some((course) => course.subject_id === subject.id),
           );
           return (
             <TabsContent value={id} key={id}>

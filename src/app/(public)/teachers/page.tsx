@@ -1,3 +1,4 @@
+import {canTeachGrade} from "@/features/structure/subject-catalog";
 import { sessionClient } from "@/lib/supabase/server";
 import { PageIntro } from "@/shared/components/shared";
 import { PublicDirectory } from "@/features/teachers/public-directory";
@@ -7,7 +8,7 @@ export const metadata = { title: "المدرسين" };
 export default async function TeachersPage() {
   const client = await sessionClient();
   const [response, stages, grades, assignments] = await Promise.all([
-    client?.from("teacher_profiles").select("user_id,full_name,subjects(name),bio,portrait_path").order("full_name").order("user_id"),
+    client?.from("teacher_profiles").select("user_id,full_name,subjects!inner(name,active,category,grade_subjects(grade_id,school_system,branch,academic_year)),bio,portrait_path").eq("subjects.active",true).order("full_name").order("user_id"),
     client?.from("stages").select("id,name").order("position"),
     client?.from("grades").select("id,name,stage_id").order("position"),
     client?.rpc("directory_teacher_grades", {}, { get: true }),
@@ -20,7 +21,10 @@ export default async function TeachersPage() {
       <p role="alert">تعذّر تحميل فلاتر المراحل والصفوف حاليًا.</p>}
     {response?.data ? <PublicDirectory stages={stages?.data ?? []} grades={grades?.data ?? []} teachers={response.data.map(teacher => ({
       id: teacher.user_id,
-      gradeIds: byTeacher.get(teacher.user_id) ?? [],
+      gradeIds: (byTeacher.get(teacher.user_id) ?? []).filter(g=>{
+        const subject=Array.isArray(teacher.subjects)?teacher.subjects[0]:teacher.subjects;
+        return !!subject && canTeachGrade(subject,g);
+      }),
       name: teacher.full_name,
       subject: (Array.isArray(teacher.subjects) ? teacher.subjects[0] : teacher.subjects)?.name?.trim() ?? "",
       bio: teacher.bio,

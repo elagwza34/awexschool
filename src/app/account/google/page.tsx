@@ -18,7 +18,7 @@ export default async function GooglePage({searchParams}:{searchParams:Promise<{l
   const identity=user.identities?.find(i=>i.provider==="google")?.identity_data;
   const name=typeof identity?.full_name==="string"?identity.full_name.slice(0,100):"";
   const [subjects, stages, grades]=await Promise.all([
-    db.from("subjects").select("id,name").order("name"),
+    db.from("subjects").select("id,name,category,active,grade_subjects(grade_id,school_system,branch,academic_year)").eq("active",true).order("position").order("name"),
     db.from("stages").select("id,name").order("position"),
     db.from("grades").select("id,name,stage_id").order("stage_id").order("position"),
   ]);

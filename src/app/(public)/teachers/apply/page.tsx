@@ -27,7 +27,7 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
     if(current.state==="submitted"&&current.status!=="rejected")redirect("/account/teacher");
   }
   const [subjects, stages, grades] = client && (linkedAccount || applicant) ? await Promise.all([
-    client.from("subjects").select("id,name").order("name"),
+    client.from("subjects").select("id,name,category,active,grade_subjects(grade_id,school_system,branch,academic_year)").eq("active",true).order("position").order("name"),
     client.from("stages").select("id,name").order("position"),
     client.from("grades").select("id,name,stage_id,position").order("stage_id").order("position"),
   ]) : [];

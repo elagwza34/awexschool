@@ -16,8 +16,11 @@ import NextImage from "next/image";
 import { stageImageUrl } from "@/features/catalog/stage-image";
 import { saveStructureItem, deleteStructureItem, uploadStageImage } from "@/features/structure/structure-actions";
 
+import { SubjectFields, type GradeChoice } from "./subject-fields";
+import { schoolYear, systems, type SubjectDetails } from "@/features/structure/subject-catalog";
+
 type Kind = "stages" | "grades" | "subjects";
-type Item = { id: string; name: string; stage_id?: string | null; image_path?: string | null };
+type Item = SubjectDetails & { id: string; name: string; stage_id?: string | null; image_path?: string | null };
 type Stage = { id: string; name: string };
 
 async function compressImage(file: File): Promise<File> {
@@ -97,7 +100,7 @@ function ImageField({
         </p>
       )}
       {url && (
-        <NextImage unoptimized width={64} height={64} src={url} alt="معاينة صورة المرحلة" className="size-16 rounded-md border object-cover" />
+        <NextImage unoptimized width={64} height={64} src={url} alt="معاينة الصورة" className="size-16 rounded-md border object-cover" />
       )}
     </div>
   );
@@ -105,8 +108,9 @@ function ImageField({
 
 function EditItemDialog({
   kind,
-  item,
+  item, grades,
 }: {
+  grades: GradeChoice[];
   kind: Kind;
   item: Item;
 }) {
@@ -120,7 +124,7 @@ function EditItemDialog({
           تعديل
         </Button>
       </DialogTrigger>
-      <DialogContent dir="rtl">
+      <DialogContent dir="rtl" className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>تعديل العنصر</DialogTitle>
           <DialogDescription>عدّل الاسم ثم احفظ.</DialogDescription>
@@ -135,10 +139,11 @@ function EditItemDialog({
           </label>
         {(kind === "stages" || kind === "grades" || kind === "subjects") && (
             <label className="grid gap-1 text-sm font-semibold">
-              صورة المرحلة
+              الصورة
               <ImageField value={imagePath} onChange={setImagePath} />
             </label>
           )}
+          {kind==="subjects" && <SubjectFields item={item} grades={grades}/>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               إلغاء
@@ -196,13 +201,23 @@ function DeleteItemDialog({ kind, item }: { kind: Kind; item: Item }) {
 export function StructureManager({
   kind,
   items,
-  stages,
+  stages, grades=[],
 }: {
+  grades?: GradeChoice[];
   kind: Kind;
   items: Item[];
   stages: Stage[];
 }) {
   const [imagePath, setImagePath] = useState("");
+  const [term,setTerm]=useState("");
+  const [level,setLevel]=useState("");
+  const [grade,setGrade]=useState("");
+  const [system,setSystem]=useState("");
+  const visible=kind!=="subjects"?items:items.filter(item=>
+    [item.name,item.name_en,item.subject_code].some(v=>v?.toLowerCase().includes(term.trim().toLowerCase())) &&
+    ((!grade&&!level&&!system)||item.grade_subjects?.some(l=>l.academic_year===schoolYear &&
+      (!system||l.school_system===system)&&(!grade||l.grade_id===grade)&&
+      (!level||grades.some(g=>g.id===l.grade_id&&g.stage_id===level)))));
   const stageName = (id?: string | null) =>
     stages.find((stage) => stage.id === id)?.name ?? "";
 
@@ -230,16 +245,26 @@ export function StructureManager({
         )}
         {(kind === "stages" || kind === "subjects") && (
           <label className="grid gap-1 text-sm font-semibold">
-            صورة المرحلة
+            الصورة
             <ImageField value={imagePath} onChange={setImagePath} />
           </label>
         )}
+        {kind==="subjects" && <SubjectFields grades={grades}/>}
         <Button type="submit">إضافة</Button>
       </form>
 
-      {items.length ? (
+      {kind==="subjects" && <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <input type="search" className="field" placeholder="اسم المادة أو الكود" aria-label="بحث المواد" value={term} onChange={e=>setTerm(e.target.value)}/>
+        <select className="field" aria-label="فلتر المرحلة" value={level} onChange={e=>{setLevel(e.target.value);setGrade("")}}>
+          <option value="">كل المراحل</option>{stages.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select>
+        <select className="field" aria-label="فلتر الصف" value={grade} onChange={e=>setGrade(e.target.value)}>
+          <option value="">كل الصفوف</option>{grades.filter(g=>!level||g.stage_id===level).map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select>
+        <select className="field" aria-label="فلتر النظام" value={system} onChange={e=>setSystem(e.target.value)}>
+          <option value="">كل الأنظمة</option>{Object.entries(systems).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select>
+      </div>}
+      {visible.length ? (
         <ul className="divide-y rounded-lg border bg-white">
-          {items.map((item) => {
+          {visible.map((item) => {
             const url = stageImageUrl(item.image_path);
             return (
               <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 p-4">
@@ -249,14 +274,15 @@ export function StructureManager({
                   )}
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{item.name}</p>
+                    {kind==="subjects" && <small>{item.active?"مفعلة":"متوقفة"} · {item.category==="extra"?"دورة إضافية":item.category==="custom"?"مخصصة":"مدرسية"} · {item.position} · {item.languages?.join(" / ")}</small>}
                     {kind === "grades" && item.stage_id && (
                       <p className="text-xs text-muted-foreground">{stageName(item.stage_id)}</p>
                     )}
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  <EditItemDialog kind={kind} item={item} />
-                  <DeleteItemDialog kind={kind} item={item} />
+                  <EditItemDialog key={item.catalog_revision} kind={kind} item={item} grades={grades} />
+                  {kind!=="subjects" && <DeleteItemDialog kind={kind} item={item} />}
                 </div>
               </li>
             );

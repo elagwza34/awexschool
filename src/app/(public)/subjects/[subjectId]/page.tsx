@@ -1,3 +1,4 @@
+import { fitsGrade } from "@/features/structure/subject-catalog";
 import { previewEnabled, previewHierarchy, PreviewSubject } from "@/features/catalog/grade-preview";
 import { notFound } from "next/navigation";
 import { listEducationHierarchy, listPublicTeacherCards, listPublishedCourses, teacherPresentation } from "@/features/catalog/live-catalog";
@@ -44,9 +45,11 @@ export default async function SubjectPage({
     <PageIntro title="المواد التعليمية" />
     <p role="alert" className="soft-card p-4">تعذّر تحميل المواد حاليًا.</p>
   </div>;
-  const { grades, subjects } = hierarchy.data;
+  const { grades: allGrades, subjects } = hierarchy.data;
   const subject = subjects.find((s) => s.id === subjectId);
   if (!subject) notFound();
+  const grades=allGrades.filter(g=>subject.category==="custom"||fitsGrade(subject,g.id,track));
+  if (grade && !grades.some(g=>g.id===grade)) notFound();
   const teachers = directory.state === "ready" ? directory.data.filter(({ subject_id }) => subject_id === subject.id).map(teacherPresentation) : [];
   const results = catalog.state === "ready" ? filterPublishedCatalog(catalog.data, { q, grade, track, subject: subject.id }) : [];
   return (

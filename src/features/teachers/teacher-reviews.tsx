@@ -22,7 +22,7 @@ export async function TeacherReviews({admin=false,area}:{admin?:boolean;area?:"s
  const [spec,pay,work,docs,grades,subjects]=await Promise.all([
    include("specialization") ? db.rpc("specialization_history",{p_admin:admin}) : null, include("destination") ? db.rpc("destination_history",{p_admin:admin}) : null,
    include("content") ? db.rpc("production_history",{p_admin:admin}) : null,admin?null:db.rpc("qualification_files",{p_admin:false}),
-   admin?null:db.from("grades").select("id,name,stage_id"),admin?null:db.from("subjects").select("id,name")
+   admin?null:db.from("grades").select("id,name,stage_id"),admin?null:db.from("subjects").select("id,name").eq("active",true).order("position")
  ]);
  const ids=admin&&Array.isArray(pay?.data)?pay.data.map(row=>row.id):[];
  const proofs=ids.length?await ownerClient()?.from("teacher_intake_records").select("reference,details").eq("kind","destination").in("reference",ids):null;

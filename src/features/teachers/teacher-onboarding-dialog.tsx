@@ -1,6 +1,7 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import {canTeachGrade,type SubjectScope} from "@/features/structure/subject-catalog";
+import { startTransition, useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
@@ -22,11 +23,13 @@ export type TeacherApplicationDraft = {
 
 export function TeacherOnboardingDialog({ application, subjects, grades }: {
   application?: TeacherApplicationDraft;
-  subjects: { id: string; name: string }[];
+  subjects: ({ id: string; name: string } & SubjectScope)[];
   grades: { id: string; name: string }[];
 }) {
   const [error, submit, pending] = useActionState(onboardTeacher.bind(null, application?.id ?? null), "");
   const router = useRouter();
+  const [subjectId,setSubjectId]=useState(application?.subject_id??"");
+  const chosen=subjects.find(x=>x.id===subjectId);
   const details = application?.details;
   const usesApplicantAccount = !!details?.verified_applicant;
   const label = application ? "استكمال قبول المدرس" : "إنشاء حساب مدرس";
@@ -70,7 +73,7 @@ export function TeacherOnboardingDialog({ application, subjects, grades }: {
           </div>
           <div className="grid gap-2">
             <label htmlFor="onboarding-subject" className="text-sm font-semibold">المادة</label>
-            <select id="onboarding-subject" name="subject" className="field" defaultValue={application?.subject_id ?? ""} required>
+            <select id="onboarding-subject" name="subject" onChange={e=>setSubjectId(e.target.value)} className="field" defaultValue={application?.subject_id ?? ""} required>
               <option value="" disabled>اختار المادة</option>
               {subjects.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
             </select>
@@ -78,7 +81,7 @@ export function TeacherOnboardingDialog({ application, subjects, grades }: {
           <fieldset className="rounded-lg border p-3">
             <legend className="px-1 text-sm font-semibold">الصفوف اللي بيدرّسها</legend>
             <div className="grid max-h-40 gap-1 overflow-y-auto sm:grid-cols-2">
-              {grades.map(({ id, name }) => <label key={id} className="flex min-h-11 items-center gap-2 text-sm">
+              {grades.filter(g=>!chosen||canTeachGrade(chosen,g.id)).map(({ id, name }) => <label key={id} className="flex min-h-11 items-center gap-2 text-sm">
                 <input type="checkbox" name="grades" value={id} defaultChecked={details?.grades?.includes(id)} />{name}
               </label>)}
             </div>

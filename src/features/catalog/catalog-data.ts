@@ -78,7 +78,7 @@ export async function loadCatalogOptions(client: SupabaseClient | null) {
   if (!client) return configurationFailure();
   const [grades, subjects] = await Promise.all([
     client.from("grades").select("id,name").order("stage_id").order("position"),
-    client.from("subjects").select("id,name").order("name"),
+    client.from("subjects").select("id,name,category,active,grade_subjects(grade_id,school_system,branch,academic_year)").eq("active",true).order("position").order("name"),
   ]);
   if (grades.error || subjects.error) return dataFailure(grades.error ?? subjects.error);
   return dataReady({ grades: grades.data ?? [], subjects: subjects.data ?? [] });

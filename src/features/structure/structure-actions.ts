@@ -31,9 +31,26 @@ export async function saveStructureItem(form: FormData) {
     redirect(destination(kind, "invalid"));
   if (kind === "grades" && !stageId) redirect(destination(kind, "invalid"));
 
+  if (kind === "subjects") {
+    const revision = Number(text(form,"revision"));
+    const position = Number(text(form,"position"));
+    const languages = form.getAll("languages").map(String);
+    let links: unknown;
+    try { links = JSON.parse(text(form,"links")); } catch { redirect(destination(kind,"invalid")); }
+    if (!Array.isArray(links) || !languages.length || !Number.isInteger(position) || position < 0 ||
+        !Number.isInteger(revision) || (id ? revision < 0 : revision !== -1)) redirect(destination(kind,"invalid"));
+    const {error} = await admin.rpc("save_subject_catalog",{
+      p_id:id || randomUUID(), p_revision:revision, p_links:links,
+      p_item:{name, name_en:text(form,"name_en"), description:text(form,"description"),
+        image_path:imagePath, category:text(form,"category"), languages, active:form.has("active"), position},
+    });
+    if (error) redirect(destination(kind,error.code==="23505"?"duplicate":"failed"));
+    revalidatePath("/","layout");
+    redirect(destination(kind,"saved"));
+  }
   if (id) {
     const patch: Record<string, unknown> = { name };
-    if ((kind === "stages" || kind === "grades" || kind === "subjects") && imagePath)
+    if (imagePath)
       patch.image_path = imagePath;
     const { error } = await admin.from(kind).update(patch).eq("id", id);
     if (error) {
@@ -42,30 +59,18 @@ export async function saveStructureItem(form: FormData) {
     }
   } else {
     const newId = randomUUID();
-    if (kind === "subjects") {
-      const { error } = await admin
-        .from("subjects")
-        .insert({ id: newId, name, image_path: imagePath || null });
-      if (error) {
-        console.error("[Structure] insert subject failed", error.message);
-        redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
-      }
-    } else {
-      let query = admin.from(kind).select("position").order("position", { ascending: false }).limit(1);
-      if (kind === "grades") query = query.eq("stage_id", stageId);
-      const { data } = await query;
-      const position = Number((data?.[0] as { position: number } | undefined)?.position ?? 0) + 1;
-      const payload: Record<string, unknown> =
-        kind === "stages"
-          ? { id: newId, name, position, image_path: imagePath || null }
-          : kind === "grades"
-            ? { id: newId, name, position, stage_id: stageId, image_path: imagePath || null }
-            : { id: newId, name, position, stage_id: stageId };
-      const { error } = await admin.from(kind).insert(payload);
-      if (error) {
-        console.error("[Structure] insert failed", kind, error.message);
-        redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
-      }
+    let query = admin.from(kind).select("position").order("position", { ascending: false }).limit(1);
+    if (kind === "grades") query = query.eq("stage_id", stageId);
+    const { data } = await query;
+    const position = Number((data?.[0] as { position: number } | undefined)?.position ?? 0) + 1;
+    const payload: Record<string, unknown> =
+      kind === "stages"
+        ? { id: newId, name, position, image_path: imagePath || null }
+        : { id: newId, name, position, stage_id: stageId, image_path: imagePath || null };
+    const { error } = await admin.from(kind).insert(payload);
+    if (error) {
+      console.error("[Structure] insert failed", kind, error.message);
+      redirect(destination(kind, error.code === "23505" ? "duplicate" : "failed"));
     }
   }
 
@@ -115,6 +120,7 @@ export async function deleteStructureItem(form: FormData) {
   const id = text(form, "id");
   if (!kinds.includes(kind as Kind) || !id) redirect("/admin/structure?message=invalid");
 
+  if (kind === "subjects") redirect(destination(kind,"invalid"));
   const { error } = await admin.from(kind).delete().eq("id", id);
   if (error) {
     console.error("[Structure] delete failed", kind, error.message);

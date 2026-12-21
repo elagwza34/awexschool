@@ -18,7 +18,7 @@ export const listEducationHierarchy = cache(async () => {
   const [stages, grades, subjects] = await Promise.all([
     client.from("stages").select("id,name,image_path").order("position"),
     client.from("grades").select("id,name,stage_id,image_path").order("stage_id").order("position"),
-    client.from("subjects").select("id,name,image_path").order("name"),
+    client.from("subjects").select("id,name,image_path,description,active,category,grade_subjects(grade_id,school_system,branch,academic_year)").eq("active",true).order("position").order("name"),
   ]);
   return stages.error || grades.error || subjects.error
     ? dataFailure(stages.error ?? grades.error ?? subjects.error)

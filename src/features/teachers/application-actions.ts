@@ -1,4 +1,5 @@
 ﻿"use server";
+import { canTeachGrade, subjectFields } from "@/features/structure/subject-catalog";
 
 import {intakeDetails,teacherInputError} from "./intake-values";
 import {intakeFiles} from "./intake-files";
@@ -56,6 +57,9 @@ export async function submitTeacherApplication(_previous: string, form: FormData
 
   const owner = ownerClient();
   if (!owner) return applicationUnavailable;
+  const selection=await client.from("subjects").select(subjectFields).eq("id",subject_id);
+  const selected=selection.data?.[0];
+  if (selection.error || !selected || gradeIds.some(id=>!canTeachGrade(selected,id))) return "المادة غير متاحة للصفوف المختارة.";
   const profile = {
     fullName: full_name, phone, qualification, governorate, experience: Number(experience),
     bio, approach, grades: gradeIds, video,

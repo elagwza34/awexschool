@@ -19,6 +19,7 @@ globalThis.__teacherChallenges = [];
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "@/features/structure/subject-catalog") return nextResolve("../../src/features/structure/subject-catalog.ts",{...context,parentURL:import.meta.url});
     if (specifier === "next/navigation") {
       return {
         url: "data:text/javascript,export function redirect(url) { throw new Error(`redirect:${url}`); }",
@@ -194,9 +195,21 @@ test.after(() => {
   Object.assign(process.env, savedEnvironment);
 });
 
+function teachingSession(grades = ["primary-1","primary-2"]) {
+  return fakeClient({results:{subjects:{data:[{id:"math",active:true,category:"school",
+    grade_subjects:grades.map(grade_id=>({grade_id,school_system:"arabic",academic_year:2026,branch:"common"}))}],error:null}}});
+}
+
+test("teacher applications reject a grade outside the selected subject before submission", async () => {
+  const owner = fakeClient();
+  reset({owner, session:teachingSession(["primary-1"])});
+  assert.match(await actions.submitTeacherApplication("",applicationForm()), /غير متاحة/);
+  assert.equal(owner.calls.length,0);
+});
+
 test("verified applicants, students, and parents submit without CAPTCHA or request IP", async () => {
   for (const roles of [[], ["student"], ["parent"]]) {
-    const session = fakeClient();
+    const session = teachingSession();
     const owner = fakeClient({ rpcResult: { data: applicationId, error: null } });
     reset({ session, owner, currentAccount: account(roles), captcha: false });
     globalThis.__teacherApplicant = roles.length === 0;
@@ -231,7 +244,7 @@ test("application submission rejects guests, unconfirmed accounts, and unauthori
 test("submission fails closed when the database denies admission or returns an invalid reference", async () => {
   for (const data of [null, "invalid-reference"]) {
     const owner = fakeClient({ rpcResult: { data, error: null } });
-    reset({ owner });
+    reset({ owner, session:teachingSession() });
     assert.match(await actions.submitTeacherApplication("", applicationForm()), /تعذّر إرسال الطلب/);
     assert.equal(owner.calls.length, 1);
   }

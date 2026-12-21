@@ -126,8 +126,19 @@ export async function openAttachmentThread(page: import("@playwright/test").Page
   await page.goto(origin + "/messages?thread=" + examId);
 }
 let sessionUser = applicant;
+let catalogFixture=false;
 const fixtures = createServer((request, response) => {
   const { pathname: path, searchParams } = new URL(request.url ?? "/", "http://127.0.0.1");
+  if(catalogFixture && ["/rest/v1/subjects","/rest/v1/stages","/rest/v1/grades","/rest/v1/courses"].includes(path)){
+    const rows = path.endsWith("/subjects") ? ["math","science","robotics"].map((id,i)=>({
+      id,name:["الرياضيات","العلوم","الروبوتات"][i],name_en:["Mathematics","Science","Robotics"][i],
+      category:i===2?"extra":"school",active:true,position:i,languages:["ar"],catalog_revision:0,
+      grade_subjects:i===2?[]:[{grade_id:i===0?"primary-1":"primary-4",school_system:"arabic",branch:"common",academic_year:2026}]
+    })) : path.endsWith("/stages")?[{id:"primary",name:"الابتدائية"}]:path.endsWith("/grades")?
+      [{id:"primary-1",name:"الأول",stage_id:"primary"},{id:"primary-4",name:"الرابع",stage_id:"primary"}]:[];
+    response.writeHead(200,{"Content-Type":"application/json"});
+    response.end(JSON.stringify(rows));return;
+  }
   if (attachmentSession && portal?.role === "student" && portal.active && path.startsWith("/storage/v1/object/")) {
     const key = path.split("/portal-private/")[1];
     if (!key?.startsWith(sessionUser.id + "/")) return void response.writeHead(403).end();
@@ -658,6 +669,36 @@ async function signInFixture(page: import("@playwright/test").Page, baseURL: str
 }
 
 export function registerGuestTests() {
+test("subject catalog filters grades and systems without publishing an extra course",async({page})=>{
+  catalogFixture=true;
+  try {
+    await page.goto("/grades/primary-1");
+    const cards=page.locator('a[href*="/subjects/"]:visible');
+    await expect(cards.filter({hasText:"الرياضيات"})).toHaveCount(1);
+    await expect(cards.filter({hasText:"العلوم"})).toHaveCount(0);
+    await expect(cards.filter({hasText:"الروبوتات"})).toHaveCount(0);
+    await page.getByRole("tab",{name:"لغات"}).click();
+    await expect(cards.filter({hasText:"الرياضيات"})).toHaveCount(0);
+  } finally { catalogFixture=false; }
+});
+test("subject catalog admin filters and edits associations",async({page,baseURL})=>{
+  catalogFixture=true;
+  portal={role:"admin",active:true};
+  try {
+    await signInFixture(page,baseURL!);
+    await page.goto("/admin/structure?tab=subjects");
+    await page.getByLabel("بحث المواد").fill("Math");
+    await page.getByLabel("فلتر الصف").selectOption("primary-1");
+    await page.getByLabel("فلتر النظام").selectOption("arabic");
+    await page.getByRole("button",{name:"تعديل",exact:true}).click();
+    const modal=page.getByRole("dialog");
+    await expect(modal.locator('input[name="name_en"]')).toHaveValue("Mathematics");
+    await modal.getByText("إضافة صف",{exact:true}).click();
+    await expect(modal.getByLabel("الصف الدراسي",{exact:true})).toHaveCount(2);
+    await modal.getByText("فك الربط",{exact:true}).last().click();
+    await expect(modal.getByLabel("الصف الدراسي",{exact:true})).toHaveCount(1);
+  } finally { portal=undefined; catalogFixture=false; }
+});
 test.skip(({ baseURL }) => baseURL !== "http://127.0.0.1:3101", "Requires the dedicated loopback guest preview");
 
 for (const [path,name,width] of [["/login","login",1440],["/register","register",390],["/teachers/apply","teacher",390],["/login?lang=en","login-en",390]] as const){

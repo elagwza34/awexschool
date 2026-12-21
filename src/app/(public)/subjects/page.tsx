@@ -19,10 +19,16 @@ export default async function SubjectsPage() {
       />
       {hierarchy.state === "error" && <p role="alert" className="soft-card mb-5 p-4">تعذّر تحميل البيانات حاليًا.</p>}
       <div className="mb-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {subjects.map((subject) => (
+        {subjects.filter(s=>s.category!=="extra").map((subject) => (
           <SubjectCard subject={subjectPresentation(subject)} image={stageImageUrl(subject.image_path)} key={subject.id} />
         ))}
       </div>
+      {subjects.some(s=>s.category==="extra") && <section>
+        <h2 className="mb-4 text-xl font-bold">دورات إضافية</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {subjects.filter(s=>s.category==="extra").map(s=><SubjectCard key={s.id} subject={subjectPresentation(s)} image={stageImageUrl(s.image_path)}/>)}
+        </div>
+      </section>}
     </div>
   );
 }

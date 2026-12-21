@@ -1,5 +1,6 @@
 "use server";
 
+import {canTeachGrade,subjectFields} from "@/features/structure/subject-catalog";
 import { redirect } from "next/navigation";
 import { ownerClient, sessionClient } from "@/lib/supabase/server";
 import { readTeacherSessionAccount } from "./teacher-session";
@@ -37,11 +38,12 @@ export async function onboardTeacher(applicationId: string | null, _previous: st
   }
   if (applicationId && !uuid.test(applicationId)) return "طلب التقديم غير متاح.";
   const [subject, validGrades] = await Promise.all([
-    client.from("subjects").select("id").eq("id", profile.subject).maybeSingle(),
+    client.from("subjects").select(subjectFields).eq("id", profile.subject).maybeSingle(),
     client.from("grades").select("id").in("id", grades),
   ]);
   if (!subject.data || validGrades.data?.length !== grades.length) return "اختار مادة وصفوف موجودة في القائمة.";
 
+  if (grades.some(id=>!canTeachGrade(subject.data!,id))) return "المادة غير متاحة لأحد الصفوف المختارة.";
   if (reuseApplicantAccount) {
     const { data, error } = await client.rpc("complete_verified_teacher_applicant", {
       p_application: applicationId, p_email: email, p_profile: profile,

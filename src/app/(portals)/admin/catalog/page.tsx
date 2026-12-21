@@ -27,7 +27,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
   const publishedCourses = client.from("courses").select("id,title,description,cover_path,grade_id,track,status", { count: "exact" }).eq("track", activeTrack);
   const [grades, subjects, requests, courses, archived, editCourseData] = await Promise.all([
     showCourses ? client.from("grades").select("id,name").order("stage_id").order("position") : null,
-    showCourses && editId ? client.from("subjects").select("id,name").order("name") : null,
+    showCourses && editId ? client.from("subjects").select("id,name,category,active,grade_subjects(grade_id,school_system,branch,academic_year)").eq("active",true).order("position").order("name") : null,
     showEnrollments ? client.from("course_enrollments")
       .select("course_id, requester_id, student_id, learner_name, student:profiles!course_enrollments_student_id_fkey(display_name)", { count: "exact" })
       .eq("status", "pending").order("created_at").order("course_id").order("requester_id").order("student_id").range(start, start + 11) : null,

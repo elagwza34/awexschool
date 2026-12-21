@@ -94,7 +94,7 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
 
   const [grades, subjects, members, audit, students] = await Promise.all([
     showForm ? client.from("grades").select("id,name,stages(name)").order("stage_id").order("position").limit(100) : null,
-    showForm ? client.from("subjects").select("id,name").order("name").limit(100) : null,
+    showForm ? client.from("subjects").select("id,name,category,active,grade_subjects(grade_id,school_system,branch,academic_year)").eq("active",true).order("position").order("name").limit(100) : null,
     selected && allowed("view") ? client.from("remedial_memberships").select("id,student_id,joined_at,removed_at").eq("class_id", selected.id).order("joined_at", { ascending: false }).limit(100) : null,
     selected && allowed("view") ? client.from("remedial_activity").select("id,event,created_at").eq("class_id", selected.id).order("id", { ascending: false }).limit(30) : null,
     working && allowed("members") ? client.rpc("remedial_candidates", { p_class: selected.id, p_role: "student", p_query: term }) : null,

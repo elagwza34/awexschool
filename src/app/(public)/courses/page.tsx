@@ -1,3 +1,4 @@
+import { fitsGrade } from "@/features/structure/subject-catalog";
 import { Suspense } from "react";
 import { Breadcrumbs, PageIntro } from "@/shared/components/shared";
 import LoadingState from "@/shared/components/loading-state";
@@ -57,7 +58,7 @@ async function CoursesContent({ searchParams }: CoursesPageProps) {
       <label className="grid min-w-0 gap-2 text-sm font-semibold">المادة
         <select className="field" name="subject" defaultValue={subject ?? ""}>
           <option value="">كل المواد</option>
-          {options.subjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          {options.subjects.filter(s=>!grade||s.category==="custom"||fitsGrade(s,grade,track)).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
       </label>
       <label className="grid min-w-0 gap-2 text-sm font-semibold">المسار

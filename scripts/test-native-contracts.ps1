@@ -1,4 +1,5 @@
 param(
+  [switch]$CatalogOnly,
   [switch]$ConnectedOnly,
   [switch]$SchemaOnly,
   [switch]$IntakeOnly,
@@ -94,6 +95,10 @@ try {
     catch { if ($_.Exception.Message -ne 'Invalid or expired disposable fixture scope') { throw } }
   }
   Write-Output "PASS isolated run $runId, cluster ownership and connection override denials"
+  if ($CatalogOnly) {
+    Invoke-FixtureSql postgres @('-f','tests/database/subject-catalog.sql')
+    return
+  }
   if ($IntakeOnly) {
     Invoke-FixtureSql postgres @('-c','create role anon; create role authenticated; create role service_role bypassrls')
     Invoke-TeacherIntakeContracts

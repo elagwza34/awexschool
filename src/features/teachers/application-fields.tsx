@@ -1,13 +1,16 @@
 "use client";
+import {canTeachGrade,type SubjectScope} from "@/features/structure/subject-catalog";
 import {useState} from "react";
 import {locations,citiesFor} from "./teaching-locations";
 import {week,extraFields,teacherDates} from "./intake-values";
 import {teacherDraft} from "./intake-draft";
 
 type Option = {id:string;name:string};
-export type TeachingOptions = {subjects: Option[]; stages: Option[]; grades: (Option & {stage_id:string})[]};
+export type TeachingOptions = {subjects: (Option & SubjectScope)[]; stages: Option[]; grades: (Option & {stage_id:string})[]};
 
 export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:TeachingOptions & {en?:boolean;wide?:boolean}) {
+  const [subjectId,setSubjectId]=useState("");
+  const chosen=subjects.find(x=>x.id===subjectId);
   const stageNames = new Map(stages.map(stage => [stage.id, stage.name]));
   for (const grade of grades) {
     if (!stageNames.has(grade.stage_id)) stageNames.set(grade.stage_id, grade.stage_id);
@@ -31,6 +34,7 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
       const savedCountry=values.country?.[0]??"";
       const savedRegion=values.governorate?.[0]??"";
       const savedCity=values.city?.[0]??"";
+      setSubjectId(values.subject?.[0]??"");
       setCountry(savedCountry);
       setRegion(savedRegion);
       setCity(savedCity==="other"||citiesFor(savedCountry,savedRegion).includes(savedCity)?savedCity:"");
@@ -52,7 +56,7 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
   const gradeChoices=<fieldset className="col-span-full min-w-0 space-y-2">
             <legend className="mb-2 text-sm font-semibold">{en?"Grades you teach (choose at least one)":"الصفوف اللي بتدرّسها (اختر صف واحد على الأقل)"}</legend>
             {Array.from(stageNames, ([id, name]) => {
-              const options = grades.filter(grade => grade.stage_id === id);
+              const options = grades.filter(grade => grade.stage_id === id && (!chosen || canTeachGrade(chosen,grade.id)));
               if (!options.length) return null;
               return (
                 <div key={id} role="group" aria-labelledby={"stage-"+id}
@@ -122,7 +126,7 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
             {(key==="language"?["عربي","لغات","كلاهما"]:["فردي","جماعي","كلاهما"]).map((v,i)=><option value={v} key={v}>{en?(key==="language"?["Arabic","Languages","Both"]:["Individual","Group","Both"])[i]:v}</option>)}</select>
           </label>)}
           <label className="grid gap-2 text-sm font-semibold">{en?"Subject":"المادة"}
-            <select name="subject" className="field" defaultValue="" required>
+            <select name="subject" onChange={e=>setSubjectId(e.target.value)} className="field" defaultValue="" required>
               <option value="" disabled>{en?"Choose a subject":"اختر المادة"}</option>
               {subjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
