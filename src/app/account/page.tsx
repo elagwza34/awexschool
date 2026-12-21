@@ -7,7 +7,7 @@ import { Qualifications } from "@/features/teachers/qualification-review";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
 import { SecurityPolicy } from "@/features/auth/authenticator";
 import { FamilyPanel } from "@/features/enrollments/family-panel";
-import { enableTeacherParent } from "@/features/enrollments/enable-teacher-parent";
+import { requestTeacherParent } from "@/features/enrollments/enable-teacher-parent";
 import { redirect } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
@@ -45,8 +45,7 @@ const messages: Record<string, string> = {
   deleted: "تم حذف الحساب.",
   "delete-failed": "تعذّر حذف الحساب. حساب المالك محمي، والحسابات المرتبط بها سجلات ممكن تحتاج معالجة الروابط أولًا.",
   "signout-failed": "تعذّر تسجيل الخروج. الجلسة ما زالت ممكنة؛ جرّب مرة تانية أو أغلق المتصفح.",
-  "parent-enabled": "تمت إضافة دور ولي الأمر. استخدم روابط الأسرة لربط أبنائك.",
-  "parent-failed": "تعذّر تفعيل دور ولي الأمر. راجع حالة الحساب وحاول مرة أخرى.",
+  "parent-failed": "تعذّر إرسال طلب دور ولي الأمر. راجع حالة الحساب وحاول مرة أخرى.",
 };
 
 export const metadata = { title: "حساب LiveSchool" };
@@ -100,6 +99,8 @@ export default async function AccountPage({
   const accountRole = (isOwner ? "admin" : dashboardRoles.find(({ role }) => role === portal &&
     account.roles.includes(role))?.role) ??
     dashboardRoles.find(({ role }) => account.roles.includes(role) && dashboardFor([role]) === dashboard)?.role;
+  const parentStatus=accountRole==="teacher" && account?.roles.length===1
+    ? (await (await sessionClient())?.rpc("teacher_parent_status"))?.data : null;
   const policy=isOwner?await (await sessionClient())?.rpc("teacher_mfa_policy"):null;
   const studentPolicy=isOwner?await (await sessionClient())?.rpc("student_mfa_policy"):null;
   const admin = account?.roles.includes("admin") ? ownerClient() : null;
@@ -116,12 +117,15 @@ export default async function AccountPage({
             <div className="min-w-0"><dt className="text-sm text-muted-foreground">الأدوار</dt><dd className="mt-1 font-semibold">{account.roles.map((role) => labels[role] ?? role).join("، ") || "لم يُحدد دور"}</dd></div>
           </dl>
           {accountRole==="teacher" && account.roles.length===1 &&
-            <form action={enableTeacherParent} className="soft-card grid gap-3 p-5">
+            (parentStatus==="pending" ? <p className="soft-card p-5" role="status">طلب إضافة دور ولي الأمر قيد مراجعة الإدارة.</p>
+            : parentStatus!=="none" && parentStatus!=="rejected" ? <p role="alert">تعذر تحميل حالة طلب ولي الأمر. حدّث الصفحة.</p>
+            : <form action={requestTeacherParent} className="soft-card grid gap-3 p-5">
               <h2 className="text-lg font-bold">متابعة أبنائي</h2>
-              <p>استخدم نفس الحساب لمتابعة أبنائك والحجز لهم بعد اعتماد الربط. تظل مستحقات التدريس منفصلة عن مدفوعات الأسرة.</p>
+              <p>بعد موافقة الإدارة، استخدم نفس الحساب لمتابعة أبنائك والحجز لهم بعد اعتماد الربط. تظل مستحقات التدريس منفصلة عن مدفوعات الأسرة.</p>
+              {parentStatus==="rejected" && <p>رفضت الإدارة الطلب السابق. يمكنك تقديم طلب جديد.</p>}
               <label><input type="checkbox" name="confirm" value="yes" required/> أريد إضافة دور ولي الأمر إلى حسابي الحالي</label>
-              <Button type="submit" className="w-fit">إضافة دور ولي أمر</Button>
-            </form>}
+              <Button type="submit" className="w-fit">طلب إضافة دور ولي أمر</Button>
+            </form>)}
           {!isOwner && (accountRole!=="teacher"||account.roles.length>1) && <div className="flex flex-wrap gap-2">
             {dashboardRoles.filter(({ role }) => account.roles.includes(role)).map(({ role, label }) => (
               <Button asChild key={role} variant="outline"><Link href={dashboardFor([role])}>{label}</Link></Button>

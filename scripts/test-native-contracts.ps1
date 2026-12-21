@@ -377,6 +377,7 @@ try {
   Invoke-FixtureSql reporting024 @('-f','tests/database/family-requests.sql')
   Invoke-FixtureSql reporting024 @('-c','alter table auth.users add column if not exists banned_until timestamptz, add column if not exists deleted_at timestamptz')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221030000_teacher_parent_role.sql')
+  Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221040000_teacher_parent_review.sql')
   Invoke-FixtureSql reporting024 @('-f','tests/database/teacher-parent.sql')
   Write-Output 'Teacher parent activation, family review and finance isolation PASS'
   Invoke-FixtureSql postgres @('-c','create database family_race template reporting024')

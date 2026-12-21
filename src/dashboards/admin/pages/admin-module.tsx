@@ -7,6 +7,7 @@ import { GroupAllocation } from "@/features/enrollments/group-allocation";
 import { ChatReviewQueue } from "@/features/messaging/review-queue";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
 import {LearnerRecords, AdminOperations, OperationHistory } from "@/features/teachers/operation-history";
+import { TeacherParentQueue } from "@/features/enrollments/teacher-parent-queue";
 import { FamilyPanel } from "@/features/enrollments/family-panel";
 import { ServiceControls } from "@/features/support/service-controls";
 import { Qualifications } from "@/features/teachers/qualification-review";
@@ -170,6 +171,7 @@ export default async function AdministrationModule({ module, searchParams }: {
             view === "reviews" ? <>
               {query.message === "invalid-review" && <p role="alert">تعذر حفظ القرار. تحقق من سبب الرفض وحالة الطلب.</p>}
               {query.message === "reviewed" && <p role="status">تم تسجيل قرار المراجعة.</p>}
+              {account.roles.includes("admin") && <TeacherParentQueue message={query.message}/>}
               <ProfileReviewQueue />
               <Qualifications admin message={query.message} />
               <TeacherReviews admin area="specialization" />

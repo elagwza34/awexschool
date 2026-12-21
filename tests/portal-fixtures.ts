@@ -28,7 +28,7 @@ const applicant = {
   email_confirmed_at: "2026-11-30T12:00:00Z", aud: "authenticated", role: "authenticated",
   app_metadata: {}, user_metadata: {},
 };
-let portal: { role: string; active: boolean; teacherParent?: boolean } | undefined;
+let portal: { role: string; active: boolean; teacherParent?: boolean; parentPending?: boolean } | undefined;
 async function mockPortalEvents(page: import("@playwright/test").Page) {
     const api="http://127.0.0.1:54321/rest/v1/";
     for (const path of ["in_app_notifications**","rpc/messaging_thread_list","rpc/messaging_tickets","rpc/messaging_contact_list"]) {
@@ -516,6 +516,9 @@ const fixtures = createServer((request, response) => {
       ],
       student_installments: [], term_catalog: [], student_term_holds: [], session_recordings: [],
       student_attendance_totals: {present:10,late:2,absent:2,excused:1,eligible:16},
+      teacher_parent_queue: portal?.role==="admin" && portal.parentPending
+        ? [{id:attemptId,teacher_name:"QA Teacher",email:"teacher@example.invalid",requested_at:"2026-12-21T10:00:00Z"}] : [],
+      teacher_parent_status: portal?.parentPending ? "pending" : "none",
       family_requests: {requests:[],links:[]},
       teacher_family_overlaps: [],
       student_mfa_policy: false,
@@ -646,9 +649,14 @@ const fixtures = createServer((request, response) => {
         financeOrder = args;
         responses.finance_place_order = attemptId;
       }
-      if(action==="enable_teacher_parent" && portal?.role==="teacher") {
-        portal={role:"parent",active:true,teacherParent:true};
-        responses.enable_teacher_parent=true;
+      if(action==="review_teacher_parent" && portal?.role==="admin" && portal.parentPending &&
+          args.p_id===attemptId && args.p_approve===true) {
+        portal.parentPending=false;
+        responses.review_teacher_parent=true;
+      }
+      if(action==="request_teacher_parent" && portal?.role==="teacher") {
+        portal.parentPending=true;
+        responses.request_teacher_parent=true;
       }
       if (action === "exam_begin" && args.p_exam === examId) responses.exam_begin = attemptId;
       if (action === "exam_attempt_view") responses.exam_attempt_view = args.p_attempt === attemptId ? fixtureAttempt : null;
@@ -1964,7 +1972,7 @@ for (const role of ["guest","student","parent"] as const) {
   });
 }
 
-test("teacher adds parent access, switches dashboards and can select only a linked child",async({page,baseURL})=>{
+test("teacher requests parent access, switches dashboards and can select only a linked child",async({page,baseURL})=>{
   portal={role:"teacher",active:true};
   const previous=linked;
   teachingFixture=true;
@@ -1973,8 +1981,24 @@ test("teacher adds parent access, switches dashboards and can select only a link
     await signInFixture(page,baseURL!);
     await page.goto("/account?portal=teacher");
     await page.getByLabel("أريد إضافة دور ولي الأمر إلى حسابي الحالي").check();
-    await page.getByRole("button",{name:"إضافة دور ولي أمر"}).click();
-    await expect(page).toHaveURL(/portal=parent.*parent-enabled/);
+    await page.getByRole("button",{name:"طلب إضافة دور ولي أمر"}).click();
+    await expect(page.getByText("طلب إضافة دور ولي الأمر قيد مراجعة الإدارة.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("طلب إضافة دور ولي الأمر قيد مراجعة الإدارة.")).toBeVisible();
+    await expect(page.getByRole("button",{name:"طلب إضافة دور ولي أمر"})).toHaveCount(0);
+    await expect(page.getByRole("link",{name:"لوحة ولي الأمر",exact:true})).toHaveCount(0);
+    // Switch the fixture role. The database contract uses distinct authenticated identities.
+    portal={role:"admin",active:true,parentPending:true};
+    teachingFixture=false;
+    await page.goto("/admin/people?tab=teacher&view=reviews");
+    const request=page.locator("form").filter({hasText:"teacher@example.invalid"});
+    await expect(request.getByRole("button",{name:"رفض",exact:true})).toBeVisible();
+    await request.getByRole("button",{name:"موافقة",exact:true}).click();
+    await expect(page.getByText("تم تسجيل قرار الإدارة.",{exact:true})).toBeVisible();
+    await expect(request).toHaveCount(0);
+    teachingFixture=true;
+    portal={role:"parent",active:true,teacherParent:true};
+    await page.goto("/account?portal=parent");
     await expect(page.getByRole("button",{name:"إنشاء رمز ربط"})).toBeVisible();
     await page.goto("/courses/physics-secondary-2");
     await expect(page.getByRole("link",{name:"ربط طالب بحسابي"})).toBeVisible();
