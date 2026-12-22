@@ -63,6 +63,7 @@ const fixtureAttempt = {
 const family = ["30000000-0000-4000-8000-000000000001", "30000000-0000-4000-8000-000000000002"]
   .map((student_id, i) => ({ student_id, profiles: { display_name: "Learner " + (i + 1), status: "active" } }));
 let linked = family;
+let indicatorFixture: "off" | "lessons" | "incomplete" = "off";
 let financeOrder: Record<string, unknown> | undefined;
 let statementUnavailable = false;
 let overviewFixture = false;
@@ -531,6 +532,8 @@ const fixtures = createServer((request, response) => {
       teacher_parent_queue: portal?.role==="admin" && portal.parentPending
         ? [{id:attemptId,teacher_name:"QA Teacher",email:"teacher@example.invalid",requested_at:"2026-12-21T10:00:00Z"}] : [],
       teacher_parent_status: portal?.parentPending ? "pending" : "none",
+      student_indicator_policy: indicatorFixture==="off"?null:{revision:1,attendance:indicatorFixture==="lessons"?0:60,
+        lessons:indicatorFixture==="lessons"?100:40,enabled:true,risk_below:30,minimum_coverage:90},
       family_balances:[],family_month_archive:[],guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
       family_learning_report:{results:[],work:[],notes:[]},
       finance_report_scopes:{people:[{id:examId,name:'Scoped admin',eligible:true}],courses:[{id:attemptId,title:'Math'}],grants:[]},
@@ -1607,6 +1610,121 @@ test("parent bookmarks select only linked learners and stop showing data after u
     portal = undefined;
   }
 });
+
+test("PA-08-02 parent indicator follows approved weights and hides incomplete totals",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    const path="/parent/progress?student="+family[1].student_id;
+    const heading=page.getByRole("heading",{name:"المؤشر الأكاديمي"});
+    await page.goto(path);
+    await expect(page.getByText("Progress 2",{exact:true})).toBeVisible();
+    await expect(page.getByText("Progress 1",{exact:true})).toHaveCount(0);
+    await expect(heading).toHaveCount(0);
+    indicatorFixture="lessons";
+    await page.reload();
+    await expect(heading.locator("..").locator("strong")).toHaveText("25%");
+    indicatorFixture="incomplete";
+    await page.reload();
+    await expect(heading.locator("..")).toContainText("البيانات المتاحة لا تكفي");
+    await expect(heading.locator("..").locator("strong")).toHaveCount(0);
+    await expect(page.getByText("Progress 2",{exact:true})).toBeVisible();
+  }finally{indicatorFixture="off";portal=undefined;}
+});
+
+test("PA-10-01 parent chooses the correct sibling for the same teacher and course",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    await page.route("**/rpc/messaging_contact_list",route=>route.fulfill({json:family.map(child=>({
+      kind:"guardian:"+child.student_id,scope:examId,counterpart:attemptId,title:"Math · Teacher · "+child.profiles.display_name
+    }))}));
+    await page.route("**/rpc/my_thread_controls",route=>route.fulfill({json:[]}));
+    await page.route("**/rpc/open_message_thread",route=>route.fulfill({json:examId}));
+    for(const child of family){
+      await page.goto("/messages");
+      await page.getByText("محادثة جديدة",{exact:true}).click();
+      const request=page.waitForRequest("**/rpc/open_message_thread");
+      await page.getByRole("button",{name:"Math · Teacher · "+child.profiles.display_name}).click();
+      expect((await request).postDataJSON()).toEqual({p_scope:examId,p_counterpart:attemptId,p_kind:"guardian:"+child.student_id});
+      await page.waitForURL(url=>url.searchParams.get("thread")===examId);
+    }
+  }finally{portal=undefined;}
+});
+
+test("tagged parent is rejected before dashboard data loads",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  sessionUser={...applicant,app_metadata:{qa_run:"fixture"}};
+  try{
+    await signInFixture(page,baseURL!);
+    await page.goto("/parent/progress");
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading",{name:"التقارير والتقدم الأكاديمي"})).toHaveCount(0);
+    await expect(page.getByText("Learner 1")).toHaveCount(0);
+  }finally{portal=undefined;sessionUser=applicant;}
+});
+
+test("PA-08-04 PA-08-05 corrected archive filters both exports and rechecks a revoked link",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    await page.addInitScript(()=>{
+      const create=URL.createObjectURL.bind(URL);
+      URL.createObjectURL=blob=>{
+        const url=create(blob);
+        document.documentElement.dataset.exportUrl=url;
+        return url;
+      };
+    });
+    await page.route("**/rpc/family_month_archive",route=>{
+      expect(route.request().postDataJSON().p_student).toBe(family[0].student_id);
+      return route.fulfill({json:[2,1].map(version=>({
+        id:String(version),previous:version===2?"1":null,version,issued:"2026-12-10T00:00:00Z",
+        data:{grades:[{title:"QA grade",score:version+5,maximum:10,date:"2026-12-01T00:00:00Z"}],
+          attendance:[{title:"QA attendance",present:0,late:version-1,absent:2-version,pending:0,excused:0}]}
+      }))});
+    });
+    await page.goto("/parent/progress?student="+family[0].student_id);
+    await page.getByRole("button",{name:"إصدار تقرير محدّث"}).click();
+    const section=page.locator("section").filter({has:page.getByRole("heading",{name:"أرشيف النتائج والحضور"})}).last();
+    const versions=section.getByLabel("النسخة");
+    await expect(section).toContainText("7 / 10");
+    await versions.selectOption("1");
+    await expect(section).toContainText("6 / 10");
+    await expect(section).toContainText("غائب 1");
+    await versions.selectOption("0");
+    await expect(section).toContainText("متأخر 1");
+    await section.getByRole("checkbox",{name:"الحضور",exact:true}).uncheck();
+    const excel=section.getByRole("button",{name:/Excel/});
+    const pdf=section.getByRole("button",{name:/PDF/});
+    const downloaded=page.waitForEvent("download");
+    await excel.click();
+    const xml=await (await import("node:fs/promises")).readFile(await (await downloaded).path(),"utf8");
+    expect(xml).toContain("7 / 10");
+    expect(xml).not.toContain("QA attendance");
+    expect(xml).not.toContain("6 / 10");
+    expect(await page.evaluate(async()=>fetch(document.documentElement.dataset.exportUrl!).then(()=>true,()=>false))).toBe(false);
+    const opened=page.waitForEvent("popup");
+    await pdf.click();
+    const tab=await opened;
+    await expect(tab.locator("table")).toContainText("7 / 10");
+    await expect(tab.locator("table")).not.toContainText("QA attendance");
+    expect((await tab.pdf()).length).toBeGreaterThan(1000);
+    await tab.close();
+    linked=family.slice(1);
+    let downloads=0;
+    page.on("download",()=>downloads++);
+    await excel.click();
+    await expect(section.getByRole("alert")).toContainText("صلاحية التصدير");
+    const denied=page.waitForEvent("popup");
+    await pdf.click();
+    await expect.poll(()=>denied.then(p=>p.isClosed())).toBe(true);
+    expect(downloads).toBe(0);
+  }finally{linked=family;portal=undefined;}
+});
+
 
 test("parent financial access alone hides academic feedback",async({page,baseURL})=>{
   portal={role:"parent",active:true};

@@ -350,7 +350,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportPortal }: {
           {!!contacts.length && <details className="rounded-lg border border-border p-3">
             <summary className="cursor-pointer text-sm font-semibold">محادثة جديدة</summary>
             <ul className="mt-2 space-y-1">
-              {contacts.filter(({ title }) => matches(title)).map((contact) => <li key={`${contact.scope}:${contact.counterpart}`}>
+              {contacts.filter(({ title }) => matches(title)).map((contact) => <li key={`${contact.kind}:${contact.scope}:${contact.counterpart}`}>
                 <button type="button" className="min-h-10 w-full text-start text-sm text-primary underline" disabled={pending} onClick={() => void open(contact)}>{contact.title}</button>
               </li>)}
             </ul>

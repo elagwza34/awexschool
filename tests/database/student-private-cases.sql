@@ -7,6 +7,7 @@ begin
  assert not has_function_privilege('anon','public.report_chat_message(uuid,text)','execute');
  perform set_config('request.jwt.claim.sub',a::text,true);
  assert authorize_chat_review(b,true,'Authorized independent reviewer');
+ assert student_indicator_policy(u) is null;
  assert configure_student_indicator(0,60,40,90,55,true);
  assert not configure_student_indicator(0,60,40,90,55,true);
  v:=(student_indicator_policy(null)->>'revision')::bigint;
@@ -27,6 +28,15 @@ begin
  assert reported_message_queue()='[]';
  perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
  assert reported_message_queue()='[]';
+ assert student_indicator_policy(u)->>'attendance'='60';
+ update public.guardian_links set guardian_access=array['finance'] where guardian_id=md5('parent')::uuid and student_id=u;
+ assert found and student_indicator_policy(u) is null;
+ update public.guardian_links set guardian_access=array['reports'] where guardian_id=md5('parent')::uuid and student_id=u;
+ assert student_indicator_policy(u)->>'minimum_coverage'='90';
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert configure_student_indicator(v,60,40,90,55,false);
+ perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+ assert student_indicator_policy(u) is null;
  perform set_config('request.jwt.claim.sub',b::text,true);
  assert reported_message_queue()::text not like '%Private concern%';
  k:=(reported_message_queue()->0->>'id')::uuid;

@@ -41,7 +41,7 @@ export const getVerifiedSession = cache(async function () {
   const client = await sessionClient();
   if (!client) return null;
   const { data: { user }, error } = await client.auth.getUser();
-  if (error || !user?.email_confirmed_at) return null;
+  if (error || !user?.email_confirmed_at || Object.hasOwn(user.app_metadata ?? {}, "qa_run")) return null;
   return { client, user };
 });
 

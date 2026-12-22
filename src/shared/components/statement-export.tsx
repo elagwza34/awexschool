@@ -31,7 +31,7 @@ export function StatementExport({title,columns,rows,check}:Props) {
     link.href=href;
     link.download=title+".xml";
     link.click();
-    setTimeout(()=>URL.revokeObjectURL(href),30000);
+    setTimeout(()=>URL.revokeObjectURL(href),0);
   }
   async function print() {
     const tab=window.open("","_blank");

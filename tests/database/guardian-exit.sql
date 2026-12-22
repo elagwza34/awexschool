@@ -221,3 +221,24 @@ begin
 end $$;
 rollback;
 select 'PASS guardian closure retains payer records, invalidates access and requires fresh authorization';
+\ir ../../supabase/migrations/20261222031000_quarantine_qa_profiles.sql
+begin;
+do $qa$
+declare tagged uuid:=gen_random_uuid();
+begin
+ assert not has_function_privilege('authenticated','liveschool_internal.quarantine_qa_profile()','execute');
+ insert into auth.users(id,email,raw_app_meta_data) values(tagged,'isolated@example.invalid','{"qa_run":"isolated"}');
+ begin insert into public.profiles(user_id,display_name,status) values(tagged,'QA','active');assert false;
+ exception when insufficient_privilege then null;end;
+ insert into public.profiles(user_id,display_name,status) values(tagged,'QA','disabled');
+ begin update public.profiles set status='active' where user_id=tagged;assert false;
+ exception when insufficient_privilege then null;end;
+ begin insert into public.account_roles(user_id,role_code) values(tagged,'parent');assert false;
+ exception when insufficient_privilege then null;end;
+ assert not liveschool_internal.messaging_active(tagged);
+ assert not exists(select from public.account_roles where user_id=tagged);
+ assert exists(select from public.profiles where user_id=tagged and status='disabled');
+ update public.profiles set status='active' where user_id=md5('student')::uuid;
+ assert found;
+end $qa$;
+rollback;

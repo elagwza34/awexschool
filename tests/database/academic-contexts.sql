@@ -40,6 +40,27 @@ begin
  assert not can_submit_file(h1);
  begin perform send_message(h1,gen_random_uuid(),'Forbidden');assert false;
  exception when insufficient_privilege then null;end;
+ -- PA-03-05 / PA-10-04. Only the guardian thread can be opened in both directions.
+ h1:=open_message_thread('guardian:'||u,c,t);
+ assert h1<>h2;
+ assert thread_options(h1,true,true);
+ perform set_config('request.jwt.claim.sub',t::text,true);
+ assert open_message_thread('guardian:'||u,c,md5('parent')::uuid)=h1;
+ m1:=send_message(h1,gen_random_uuid(),'Practice at home');
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ assert not exists(select from messaging_thread_history(h1,null,null));
+ perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+ assert exists(select from messaging_thread_history(h1,null,null) where id=m1);
+ perform mark_message_thread_read(h1,m1);
+ reset role;
+ assert exists(select from liveschool_internal.thread_options where actor=md5('parent')::uuid and thread=h1 and muted and archived);
+ update public.guardian_links set guardian_access=array['finance'] where guardian_id=md5('parent')::uuid and student_id=u;
+ assert found;
+ set local role authenticated;
+ assert not exists(select from messaging_thread_history(h1,null,null));
+ assert not can_submit_file(h1);
+ begin perform send_message(h1,gen_random_uuid(),'Permission revoked');assert false;
+ exception when insufficient_privilege then null;end;
  reset role;
 end $$;
 rollback;

@@ -46,10 +46,10 @@ end $$;
 \ir ../../supabase/migrations/20261220032000_conversation_controls.sql
 \ir student-operations.sql
 \ir ../../supabase/migrations/20261220048000_student_indicator_and_message_cases.sql
-\ir student-private-cases.sql
 \ir ../../supabase/migrations/20261220049000_student_conflict_ticket.sql
 \ir student-conflict.sql
 \ir additional-specializations.sql
+\ir guardian-child-threads.sql
 \ir academic-contexts.sql
 \ir v21-grades.sql
 \ir ../../supabase/migrations/20261220021000_student_homework_drafts.sql
@@ -70,6 +70,7 @@ do $$ begin execute replace(pg_get_functiondef('public.finance_submit_payment(uu
 do $$ declare r record; body text; proc oid;
 begin
  for r in select * from (values
+   ('student_indicator_policy','reports','1fdb3ac7587dace962f017de8d7122bd'),
    ('learner_periods','reports,attendance','5a6031dee72acc04305765d77e199f31'),
    ('operation_history','reports','88617ac81329fb60aa146264f257a6e8'),
    ('family_learning_report','reports,assessments','835d1e7da9096140ff12a4c3b487970e')
@@ -84,6 +85,7 @@ begin
 end $$;
 \ir ../../supabase/migrations/20261222013000_review_homework_exceptions.sql
 \ir stage-payments.sql
+\ir student-private-cases.sql
 \ir connected-operations.sql
 \ir ../../supabase/migrations/20261220045000_student_closure.sql
 \ir student-closure.sql

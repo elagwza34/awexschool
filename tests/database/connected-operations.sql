@@ -34,7 +34,7 @@ begin
  else
  assert teacher_review_mark(s,u,'absent',null,null);
  assert confirm_execution(s)='review';
- declare issue uuid; note uuid;
+ declare issue uuid; note uuid; original jsonb; corrected jsonb; period_start date:=date_trunc('month',b at time zone 'Africa/Cairo')::date;
  begin
  assert submit_operation('recommend',g,u,'Practice recommendation',gen_random_uuid());
  assert submit_operation('shared',g,u,'Reviewed note',gen_random_uuid());
@@ -43,6 +43,10 @@ begin
  assert not (operation_history('family',u)::text like '%Reviewed note%');
  begin
    perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+   original:=family_month_archive(u,period_start,true);
+   assert jsonb_array_length(original)=1;
+   assert exists(select from jsonb_array_elements(original->0->'data'->'attendance') z
+      where z->>'service'=g::text and (z->>'absent')::int>0);
    assert not guardian_academic_request(u,'excuse',jsonb_build_object('sessions',jsonb_build_array(s,gen_random_uuid())),'Invalid pair',gen_random_uuid());
    assert not exists(select from liveschool_internal.operational_requests where kind='excuse' and resource=s);
    assert guardian_academic_request(u,'attendance_review',jsonb_build_object('session',s,'desired','late'),'Family dispute',gen_random_uuid());
@@ -69,7 +73,15 @@ begin
    assert exists(select from jsonb_array_elements(guardian_academic_options(u)->'history') z
      where z->>'id'=issue::text and z->>'reply'='Confirmed' and z->'correction'->>'previous'='absent'
       and z->'correction'->>'current'='late' and (z->'correction'->>'at')::timestamptz is not null);
+   corrected:=family_month_archive(u,period_start,true);
+   assert corrected->1=original->0 and corrected->0->>'previous'=original->0->>'id';
+   assert corrected->0->'data'->'attendance'<>original->0->'data'->'attendance';
+   assert corrected=family_month_archive(u,period_start,true);
+   assert (select count(*)=1 from public.in_app_notifications where recipient_id=md5('parent')::uuid
+       and learner_id=u and source_id=u and event_type='academic_update'
+       and event_key='family-report:'||(corrected->0->>'id')||':'||u::text);
    update public.guardian_links set guardian_access=array['finance'] where guardian_id=md5('parent')::uuid and student_id=u;
+   assert family_month_archive(u,period_start,false) is null;
    assert guardian_academic_options(u) is null;
    assert coalesce(learner_periods(u),'[]')='[]';
    perform set_config('request.jwt.claim.sub',u::text,true);
