@@ -108,6 +108,7 @@ registerHooks({
 
           export async function sessionClient() {
             return {
+              async rpc(name) { if(name!=="family_attendance_page")throw Error(name);return {error:null,data:{records:[{student_id:"44444444-4444-4444-8444-444444444444",status:"present",session_id:"11111111-1111-4111-8111-111111111111"}],summary:[]}}; },
               from(table) {
                 const builder = {
                   select() { return builder; },
@@ -310,20 +311,20 @@ function textOf(value) {
   return "";
 }
 
-function containsForm(value) {
+function containsWriteForm(value) {
   if (!value || typeof value !== "object") {
     return false;
   }
 
   if (Array.isArray(value)) {
-    return value.some(containsForm);
+    return value.some(containsWriteForm);
   }
 
-  if (value.type === "form") {
+  if (value.type === "form" && (value.props.method !== "get" || value.props.action || value.props.onSubmit)) {
     return true;
   }
 
-  return containsForm(value.props?.children);
+  return containsWriteForm(value.props?.children);
 }
 
 async function withPreviewEnvironment(value, run) {
@@ -441,7 +442,7 @@ test("parent attendance never exposes a roster or write form on read failure", a
     }));
     assert.match(textOf(result), /تعذّر تحميل الحضور/);
     assert.doesNotMatch(textOf(result), /حصة رياضيات - الجبر/);
-    assert.equal(containsForm(result), false);
+    assert.equal(containsWriteForm(result), false);
   }
 });
 
@@ -450,7 +451,7 @@ test("parent attendance remains read-only for a present learner", async (t) => {
   globalThis.__previewAttendanceMode = "ready";
   const result = await LiveAttendance({ role: "parent", searchParams: Promise.resolve({}) });
   assert.match(textOf(result), /حاضر/);
-  assert.equal(containsForm(result), false);
+  assert.equal(containsWriteForm(result), false);
 });
 
 test("teacher attendance is unavailable through the learner page even with a roster", async () => {

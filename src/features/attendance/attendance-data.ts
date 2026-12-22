@@ -5,7 +5,11 @@ import { activeLinkedStudentIds } from "./guardian-learner-scope.ts";
 export type AttendanceRole = "student" | "parent";
 export type AttendanceStatus = "present" | "absent" | "late";
 
+type FamilyTotal = {student_id:string;display_name:string;eligible:number;present:number;late:number;absent:number;excused:number};
 type StudentAttendanceRecord = {
+  required_seconds?:number|null;
+  attended_seconds?:number|null;
+  remedial?:boolean;
   session_id: string;
   student_id: string;
   status: string;
@@ -17,7 +21,7 @@ export type AttendanceData =
   | { state: "unavailable" }
   | { state: "empty" }
   | { state: "error" }
-  | { state: "ready"; records: StudentAttendanceRecord[] };
+  | { state: "ready"; records: StudentAttendanceRecord[]; summary?:FamilyTotal[] };
 
 export function isAttendanceStatus(value: string): value is AttendanceStatus {
   return value === "present" || value === "absent" || value === "late";
@@ -46,8 +50,9 @@ export async function loadAttendanceData(client: SupabaseClient, {
   role,
   userId,
   sessionId,
-  requestedLearner,
+  requestedLearner,from,until,page="1",
 }: {
+  from?:string;until?:string;page?:string;
   role: AttendanceRole;
   userId: string;
   sessionId?: string;
@@ -55,12 +60,22 @@ export async function loadAttendanceData(client: SupabaseClient, {
 }): Promise<AttendanceData> {
   if (sessionId !== undefined && (typeof sessionId !== "string" || !isUuid(sessionId))) return { state: "error" };
   if (role !== "student" && role !== "parent") return { state: "error" };
-  let studentIds = role === "student" ? [userId] : [];
+  const studentIds = role === "student" ? [userId] : [];
   if (role === "parent") {
     const scope = await activeLinkedStudentIds(client, userId, requestedLearner);
     if (scope.error) return { state: "error" };
     if (requestedLearner !== undefined && !scope.ids.length) return { state: "unavailable" };
-    studentIds = scope.ids;
+    if(!scope.ids.length)return {state:"empty"};
+    if(typeof page!=="string"||!/^\d{1,7}$/.test(page)||Number(page)<1||
+      [from,until].some(d=>d!==undefined&&d!==""&&(typeof d!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(d)))||
+      (from&&until&&from>until))return {state:"error"};
+    const {data,error}=await client.rpc("family_attendance_page",{
+      p_student:requestedLearner??null,p_session:sessionId??null,p_from:from||null,p_until:until||null,p_page:Number(page)
+    });
+    if(error||!Array.isArray(data?.records)||!Array.isArray(data?.summary)||
+      [...data.records,...data.summary].some(row=>!scope.ids.includes(row.student_id)))return {state:"error"};
+    if(!data.summary.length&&!data.records.length)return {state:"empty"};
+    return {state:"ready",records:data.records,summary:data.summary};
   }
   if (!studentIds.length) return { state: "empty" };
   let attendance = client.from("session_attendance")

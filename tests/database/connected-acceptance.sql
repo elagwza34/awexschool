@@ -58,6 +58,7 @@ end $$;
 alter table public.course_assignments add column if not exists created_at timestamptz default now();
 \ir ../../supabase/migrations/20261220046000_family_learning_report.sql
 \ir ../../supabase/migrations/20261220047000_student_attendance_totals.sql
+\ir ../../supabase/migrations/20261222024000_family_attendance_page.sql
 \ir attendance-totals.sql
 do $$ begin execute replace(pg_get_functiondef('public.finance_submit_payment(uuid,uuid,text,uuid,text)'::regprocedure),'finance.student_scope(auth.uid(),student)','liveschool_internal.scoped_buyer(''payments'',auth.uid(),student)');end $$;
 \ir ../../supabase/migrations/20261221091000_family_session_checkout.sql
@@ -87,6 +88,7 @@ end $$;
 \ir ../../supabase/migrations/20261220045000_student_closure.sql
 \ir student-closure.sql
 \ir ../../supabase/migrations/20261221082000_guardian_exam_petitions.sql
+\ir ../../supabase/migrations/20261222025000_guardian_exam_in_progress.sql
 \ir assessment-commissions.sql
 \ir connected-review.sql
 \ir teacher-departure.sql

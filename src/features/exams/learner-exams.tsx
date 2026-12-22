@@ -24,18 +24,20 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
     ? await activeLinkedStudentIds(client, account.user.id, selected) : null;
   const invalid = selection !== null && !selection.ids.length;
   const scores=results&&!invalid?await client.rpc("published_exam_scores",{p_student:selection?.ids[0]??null}):null;
-  const [available, history, published] = await Promise.all([
+  const [available, history, published, ongoing] = await Promise.all([
     student ? client.rpc("exam_available") : null,
     student ? client.rpc("exam_attempt_history") : null,
     selection ? invalid ? null : client.rpc("selected_exam_results", { p_student: selection.ids[0] })
       : results ? client.rpc("exam_results") : null,
+    selection && !invalid ? client.rpc("guardian_exam_in_progress",{p_student:selection.ids[0]}) : null,
   ]);
   return <main id="main-content" className="dashboard-width space-y-5 py-5" dir="rtl">
     <h1 className="text-2xl font-bold">الاختبارات والنتائج</h1>
+    {ongoing?.data===true && <p role="status">الطالب يؤدي اختبارًا الآن.</p>}
     {invalid && <p role="alert">{selection?.error ? "تعذّر التحقق من ارتباط الطالب." : "الطالب المحدد غير متاح."}</p>}
     {selection && !invalid && <p>النتائج المنشورة للطالب المحدد فقط.</p>}
     {!student && results && !selection && <p>النتائج المنشورة لجميع الطلاب المرتبطين بحسابك.</p>}
-    {(error || available?.error || history?.error || published?.error) && <p role="alert">تعذّر الوصول إلى بيانات الاختبار. تحقق من الأهلية والموعد ثم حاول مجددًا.</p>}
+    {(error || ongoing?.error || available?.error || history?.error || published?.error) && <p role="alert">تعذّر الوصول إلى بيانات الاختبار. تحقق من الأهلية والموعد ثم حاول مجددًا.</p>}
     {canManageExams(account.roles) &&
       <Link className="inline-flex min-h-11 items-center text-primary underline" href="/exam-management">إدارة الاختبارات والتقارير</Link>}
     {student && <section className="soft-card space-y-3 p-4">

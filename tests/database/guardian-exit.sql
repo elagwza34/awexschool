@@ -19,6 +19,7 @@ end $$;
 alter table public.profiles add column if not exists created_at timestamptz default now();
 \ir ../../supabase/migrations/20261222012000_isolate_qa_archive.sql
 \ir ../../supabase/migrations/20261222022000_guardian_manual_handoff.sql
+\ir ../../supabase/migrations/20261222023000_scoped_finance_reporting.sql
 begin;
 do $$
 declare f public.race_fixture; g uuid; a uuid:=md5('admin')::uuid; u uuid; k uuid; sid uuid:=gen_random_uuid(); token uuid:=gen_random_uuid(); old_count int; charge uuid; refund uuid; paid bigint; peer_charge uuid;
@@ -93,7 +94,7 @@ begin
  token:=gen_random_uuid();
  assert process_guardian_exit(a,k,g,token,'deactivate','begin','review','identity','settlement')='pending';
  assert process_guardian_exit(a,k,g,token,'deactivate','verify','','','')='complete';
- declare doc jsonb; issued uuid;
+ declare doc jsonb; issued uuid; scope_id uuid; operator_id uuid:=gen_random_uuid();
  begin
    assert guardian_handoff(k,'issue','VERIFY01',null) is null;
    assert not has_table_privilege('authenticated','liveschool_internal.guardian_handoffs','select');
@@ -103,7 +104,59 @@ begin
    insert into auth.sessions(user_id,id) values(a,sid);
    delete from finance.delegations where actor=a and permission='report';
    assert guardian_handoff(k,'issue','VERIFY01',null) is null;
-   insert into finance.delegations select a,course,'report' from finance.orders where id=f.item;
+   select course into strict scope_id from finance.orders where id=f.item;
+   insert into auth.users(id,email) values(operator_id,'permissions@example.invalid');
+   insert into public.profiles values(operator_id,'Scoped operator','active');
+   insert into public.account_roles values(operator_id,'admin');
+   insert into auth.sessions(user_id,id) values(operator_id,gen_random_uuid());
+   begin perform finance_delegate(a,scope_id,'report',true,'Self grant'); assert false;
+   exception when insufficient_privilege then null;end;
+   perform set_config('request.jwt.claim.sub',operator_id::text,true);
+   assert finance_report_scopes() is null;
+   perform set_config('request.jwt.claims',json_build_object('session_id',(select id from auth.sessions where user_id=operator_id))::text,true);
+   assert finance_report_scopes() is null;
+   update auth.users set email_confirmed_at=now() where id=operator_id;
+   -- Each exception block restores the original synthetic identity and role.
+   begin
+     update auth.users set raw_app_meta_data='{"qa_run":"operator"}' where id=operator_id;
+     set local role authenticated;
+     assert finance_report_scopes() is null;
+     begin perform finance_delegate(a,scope_id,'report',true,'QA staff');assert false;
+     exception when insufficient_privilege then null;end;
+     raise sqlstate 'P5561';
+   exception when sqlstate 'P5561' then null;end;
+   begin
+     update auth.users set raw_app_meta_data='{"qa_run":"receiver"}' where id=a;
+     set local role authenticated;
+     assert not exists(select from jsonb_array_elements(finance_report_scopes()->'people') z where z->>'id'=a::text);
+     begin perform finance_delegate(a,scope_id,'report',true,'QA target');assert false;
+     exception when insufficient_privilege then null;end;
+     raise sqlstate 'P5562';
+   exception when sqlstate 'P5562' then null;end;
+   declare tagged_course uuid;
+   begin
+     -- Explicit synthetic instructor and course in a rolled-back subtransaction.
+     tagged_course:=gen_random_uuid();
+     insert into auth.users(id,email,raw_app_meta_data) values(tagged_course,'course-scope@example.invalid','{"qa_run":"course"}');
+     insert into public.courses(id,title,status,teacher_id,grade_id,subject_id)
+       values(tagged_course,'Controlled draft','draft',tagged_course,'p2','math');
+     assert exists(select from public.courses where id=tagged_course and teacher_id=tagged_course);
+     set local role authenticated;
+     assert not exists(select from jsonb_array_elements(finance_report_scopes()->'courses') z where z->>'id'=tagged_course::text);
+     begin perform finance_delegate(a,tagged_course,'report',true,'QA course');assert false;
+     exception when insufficient_privilege then null;end;
+     raise sqlstate 'P5563';
+   exception when sqlstate 'P5563' then null;end;
+   set local role authenticated;
+   assert finance_report_scopes()->'people' is not null;
+   begin perform finance_delegate(f.peer,scope_id,'report',true,'Not staff'); assert false;
+   exception when insufficient_privilege then null;end;
+   assert finance_delegate(a,scope_id,'report',true,'Document responsibility');
+   assert not finance_delegate(a,scope_id,'report',true,'Repeated');
+   assert exists(select from jsonb_array_elements(finance_report_scopes()->'grants') r where r->>'actor'=a::text and r->>'course'=scope_id::text);
+   reset role;
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   perform set_config('request.jwt.claims',json_build_object('session_id',sid)::text,true);
    set local role authenticated;
    assert guardian_handoff(k,'issue','identity',null) is null;
    doc:=guardian_handoff(k,'issue','VERIFY01',null);
@@ -114,10 +167,27 @@ begin
    assert doc::text not like '%'||peer_charge::text||'%' and doc::text not like '%'||u::text||'%';
    assert guardian_handoff(k,'issue','VERIFY01',null) is null;
    assert guardian_handoff(k,'deliver','VERIFY01',issued) is null;
+   reset role;
+   perform set_config('request.jwt.claim.sub',operator_id::text,true);
+   perform set_config('request.jwt.claims',json_build_object('session_id',(select id from auth.sessions where user_id=operator_id))::text,true);
+   assert finance_delegate(a,scope_id,'report',false,'Scope revoked');
+   assert not finance_delegate(a,scope_id,'report',false,'Repeat');
+   assert (select count(*)=2 from finance.audit where action='finance_scope' and actor=operator_id and target=a);
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   perform set_config('request.jwt.claims',json_build_object('session_id',sid)::text,true);
+   assert guardian_handoff(k,'deliver','BLOCKED',issued) is null;
+   assert guardian_handoff(k,'issue','DENIED02',null) is null;
+   assert not exists(select from public.guardian_links where guardian_id=g);
+   perform set_config('request.jwt.claim.sub',operator_id::text,true);
+   perform set_config('request.jwt.claims',json_build_object('session_id',(select id from auth.sessions where user_id=operator_id))::text,true);
+   assert finance_delegate(a,scope_id,'report',true,'Verified assignment');
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   perform set_config('request.jwt.claims',json_build_object('session_id',sid)::text,true);
+   set local role authenticated;
    assert guardian_handoff(k,'deliver','DELIVER01',issued)->>'delivered'=issued::text;
    assert guardian_handoff(k,'deliver','DELIVER02',issued) is null;
    reset role;
-   assert exists(select from liveschool_internal.guardian_handoffs where operator_id=a and delivery_ref='DELIVER01' and delivered is not null);
+   assert exists(select from liveschool_internal.guardian_handoffs h where h.operator_id=a and delivery_ref='DELIVER01' and delivered is not null);
    assert not exists(select from public.guardian_links where guardian_id=g);
    begin
      perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);

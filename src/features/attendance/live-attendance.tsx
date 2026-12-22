@@ -9,6 +9,7 @@ import {
 import { loadAttendanceData, type AttendanceRole } from "./attendance-data.ts";
 
 const statuses: Record<string, string> = {
+  pending: "قيد المراجعة",
   present: "حاضر",
   absent: "غائب",
   late: "متأخر",
@@ -38,6 +39,7 @@ export async function LiveAttendance({
 }: {
   role: Extract<AttendanceRole, "parent">;
   searchParams: Promise<{
+    from?: string; until?: string; page?: string;
     session?: string;
     student?: string | string[];
     message?: string;
@@ -57,7 +59,7 @@ export async function LiveAttendance({
     ? await loadAttendanceData(client, {
         role,
         userId: account.user.id,
-        sessionId: params.session,
+        sessionId: params.session,from:params.from,until:params.until,page:params.page,
         requestedLearner: params.student,
       }).catch(() => ({ state: "error" as const }))
     : { state: "error" as const };
@@ -97,6 +99,7 @@ export async function LiveAttendance({
               <p className="text-sm font-semibold">
                 {labelFor(item.status)}
               </p>
+              {item.remedial!==undefined&&<p>{item.remedial?"تقوية":"مجموعة"} · المدة المطلوبة {item.required_seconds==null?"غير متاحة":item.required_seconds+" ثانية"} · الحضور الموثق {item.attended_seconds==null?"غير متاح":item.attended_seconds+" ثانية"}</p>}
               {item.status==="absent"&&<OperationForm kind="excuse" student={item.student_id} resource={item.session_id}/>}
 
               {session && (
@@ -113,6 +116,15 @@ export async function LiveAttendance({
     );
   }
 
+  const page=Number(params.page??1);
+  const summary=data.state==="ready"?data.summary??[]:[];
+  const total=summary.reduce((count,row)=>count+row.eligible,0);
+  function href(n:number,student=params.student){
+    const query=new URLSearchParams({page:String(n)});
+    if(typeof student==="string")query.set("student",student);
+    for(const name of ["from","until","session"] as const)if(params[name])query.set(name,params[name]);
+    return "/parent/attendance?"+query;
+  }
   return (
     <main
       id="main-content"
@@ -127,7 +139,31 @@ export async function LiveAttendance({
       )}
       {typeof params.student==="string"&&"records" in data&&
         <Link className="inline-flex min-h-11 items-center text-primary underline" href={"/parent/progress?student="+encodeURIComponent(params.student)}>تقارير الحضور والتصدير</Link>}
+      <form method="get" className="soft-card flex flex-wrap items-end gap-3 p-4">
+        {typeof params.student==="string"&&<input type="hidden" name="student" value={params.student}/>}
+        {params.session&&<input type="hidden" name="session" value={params.session}/>}
+        <label>من تاريخ<input type="date" className="field" name="from" defaultValue={params.from}/></label>
+        <label>حتى تاريخ<input type="date" className="field" name="until" defaultValue={params.until}/></label>
+        <button className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">عرض الفترة</button>
+      </form>
+      {summary.map(row=>{
+        const attended=row.present+row.late;
+        const denominator=attended+row.absent;
+        const decided=denominator+row.excused;
+        return <section key={row.student_id} className="soft-card space-y-2 p-4">
+          <Link className="font-bold underline" href={href(1,row.student_id)}>{row.display_name}</Link>
+          <p>نسبة الحضور {decided<row.eligible?"المؤقتة":""} · {denominator?Math.round(100*attended/denominator)+"٪":"غير متاحة"}</p>
+          <p>اكتمال السجل · {row.eligible?Math.round(100*decided/row.eligible)+"٪":"غير متاح"} · قيد المراجعة {row.eligible-decided}</p>
+          <p>حاضر {row.present} · متأخر {row.late} · غائب {row.absent} · بعذر {row.excused}</p>
+        </section>;
+      })}
+      {data.state==="ready"&&!data.records.length&&<p>لا توجد حصص في الصفحة المحددة.</p>}
       {body}
+      {data.state==="ready"&&(total>50||page>1)&&<nav aria-label="صفحات الحضور" className="flex gap-4">
+        {page>1&&<Link className="underline" href={href(page-1)}>السابق</Link>}
+        <span>صفحة {page}</span>
+        {page*50<total&&<Link className="underline" href={href(page+1)}>التالي</Link>}
+      </nav>}
     </main>
   );
 }

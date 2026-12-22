@@ -31,6 +31,16 @@ begin
  perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
  assert not exists(select from messaging_thread_history(h1,null,null));
  assert not exists(select from messaging_thread_history(h2,null,null));
+ perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+ set local role authenticated;
+ assert not exists(select from messaging_thread_history(h1,null,null));
+ assert not exists(select from messaging_thread_history(h2,null,null));
+ assert not exists(select from student_my_groups_v2());
+ assert teacher_service_report(md5('group')::uuid,null,current_date-5,current_date+1) is null;
+ assert not can_submit_file(h1);
+ begin perform send_message(h1,gen_random_uuid(),'Forbidden');assert false;
+ exception when insufficient_privilege then null;end;
+ reset role;
 end $$;
 rollback;
 select 'PASS SA-25 two enrolled subjects, scoped teacher and private conversations';

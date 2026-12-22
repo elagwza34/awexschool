@@ -41,6 +41,13 @@ begin
  assert (select count(*) from thread_files(h,null,null) where asset=b)=1;
  assert exists(select from storage.objects where name=b);
  assert not exists(select from storage.objects where name=a);
+ perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+ assert not exists(select from storage.objects where name=b);
+ assert not exists(select from thread_files(h,null,null));
+ assert not exists(select from messaging_thread_history(h,null,null));
+ assert not can_submit_file(h);
+ begin perform send_message(h,gen_random_uuid(),'No membership');assert false;
+ exception when insufficient_privilege then null;end;
  perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
  assert not exists(select from storage.objects where bucket_id='portal-private');
  assert not exists(select from thread_files(h,null,null));

@@ -29,7 +29,7 @@ begin
  perform set_config('request.jwt.claim.sub',md5('admin')::uuid::text,true);
  assert grading_options(array['highest','last','average']) @> array['average'];
  perform set_config('request.jwt.claim.sub',md5('teacher')::uuid::text,true);
- v:=exam_save_draft(null,md5('c')::uuid,md5('group')::uuid,jsonb_build_object('grading_policy','average','attempt_limit',2,'title','Group exam','opens_at',now()-interval '1 hour','closes_at',now()+interval '1 hour','duration_seconds',600,'pass_percent',60),items);
+ v:=exam_save_draft(null,md5('c')::uuid,md5('group')::uuid,jsonb_build_object('grading_policy','average','attempt_limit',2,'title','Group exam','opens_at',now()-interval '1 hour','closes_at',clock_timestamp()+interval '8 seconds','duration_seconds',600,'pass_percent',60),items);
  select exam into strict e from exam_staff_versions() where version=v;
  begin perform exam_transition(v,'published'); assert false; exception when insufficient_privilege then null; end;
  perform set_config('request.jwt.claim.sub',tid(1)::text,true);
@@ -73,6 +73,29 @@ begin
 end $$;
 \if :{?connected_qa}
 reset role;
+savepoint exam_family_review;
+select pg_sleep_until(closes_at) from academic.versions where title='Group exam' and state='closed';
+do $$ declare u uuid:=md5('student')::uuid; p uuid:=md5('parent')::uuid; x uuid; ver uuid;
+begin
+ select exam,id into strict x,ver from academic.versions where title='Group exam' and state='closed';
+ perform set_config('request.jwt.claim.sub',p::text,true);
+ set local role authenticated;
+ assert (select count(*)=2 from selected_exam_results(u) where exam=x);
+ assert not exists(select from selected_exam_results(u) r,jsonb_array_elements(r.details) d where d?'answer');
+ perform set_config('request.jwt.claim.sub',md5('admin')::uuid::text,true);
+ perform exam_transition(ver,'archived');
+ perform exam_release_answers(x,'Approved review');
+ perform exam_release_answers(x,'Duplicate');
+ reset role;
+ assert (select count(*)=1 from academic.audit where action='answer_review_release' and subject=x);
+ perform set_config('request.jwt.claim.sub',p::text,true);
+ set local role authenticated;
+ assert exists(select from selected_exam_results(u) r,jsonb_array_elements(r.details) d where r.exam=x and d->>'answer'='B');
+ reset role;
+ update guardian_links set guardian_access=array['finance'] where student_id=u and guardian_id=p;
+ assert not exists(select from selected_exam_results(u));
+end $$;
+rollback to exam_family_review;
 commit;
 \else
 rollback;

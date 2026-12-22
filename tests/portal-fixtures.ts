@@ -527,6 +527,7 @@ const fixtures = createServer((request, response) => {
       teacher_parent_status: portal?.parentPending ? "pending" : "none",
       family_balances:[],family_month_archive:[],guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
       family_learning_report:{results:[],work:[],notes:[]},
+      finance_report_scopes:{people:[{id:examId,name:'Scoped admin',eligible:true}],courses:[{id:attemptId,title:'Math'}],grants:[]},
       homework_exception_list: [], archived_operational_profiles: [], guardian_exit_queue: portal.handoff?[{id:examId,guardian:attemptId,display_name:'Fixture closed payer',state:'closed',opened:'2026-12-21T10:00:00Z',links:0,pending_refunds:1,unresolved_claims:0,security_hold:false}]:[], family_evidence_history: portal.proof?[{id:examId,request:attemptId,stage:"required",note:"Fixture proof",current_step:true,recorded:"2026-12-21T10:00:00Z"}]:[], cleared_family_requests: [], family_intake_details: [], pending_family_intakes: [],
       guardian_exam_petitions:{options:[{title:"Exam",attempt:attemptId,ordinal:1,revision:1,at:"2026-12-10T12:00:00Z"}],history:[]},
       transfer_review_sources:[{item:attemptId,label:"مجموعة المراجعة"}],
@@ -544,6 +545,13 @@ const fixtures = createServer((request, response) => {
     request.on("data", chunk => { body += chunk; });
     request.on("end", () => {
       const args = JSON.parse(body || "{}");
+      if(action==="family_attendance_page"&&portal?.role==="parent"){
+        const learner=family[1];
+        const selected=args.p_student===learner.student_id;
+        responses[action]={summary:selected?[{student_id:learner.student_id,display_name:"Fixture learner",eligible:136,present:130,late:2,absent:1,excused:2}]:[],
+          records:selected?[{student_id:learner.student_id,profiles:learner.profiles,session_id:examId,status:"present",remedial:false,
+            required_seconds:3600,attended_seconds:2700,class_sessions:{title:args.p_page===1?"Attendance two":"History page",starts_at:"2026-12-16T10:00:00Z"}}]:[]};
+      }
       if (attachmentSession && portal?.role === "student" && args.p_thread === examId) {
         if (action === "can_submit_file") responses[action] = true;
         if (action === "submit_portal_file" && privateUploads.has(args.p_name) && args.p_body === "مرفق") {
@@ -638,6 +646,7 @@ const fixtures = createServer((request, response) => {
         responses[action] = { closed: false, closing_due: "350", collections: "1000", count: 3, ledger: "fixture" };
       if (action === "finance_close_period" && portal?.role === "admin" &&
           args.p_expected?.ledger === "fixture" && args.p_reason === "مطابقة") responses[action] = examId;
+      if (action === "guardian_exam_in_progress") responses[action]=args.p_student===family[1].student_id;
       if (action === "selected_exam_results" && args.p_student === family[1].student_id)
         responses[action] = responses.exam_results;
       if (action === "save_course_edition" && args.p_submit && args.p_units[0]?.lessons[0]?.body === "واحد زائد واحد" &&
@@ -1621,6 +1630,12 @@ for (const [section, label, title] of [
       await expect(page).toHaveURL(path);
       await expect(page.getByText(title, { exact: true })).toBeVisible();
       await expect(page.locator('a[href="/parent/' + section + '"]').filter({ hasText: "كل الأبناء" })).toBeVisible();
+      if(section==="attendance"){
+        await expect(page.getByText(/نسبة الحضور المؤقتة/)).toBeVisible();
+        await expect(page.getByText(/2700 ثانية/)).toBeVisible();
+        await page.getByRole("navigation",{name:"صفحات الحضور"}).getByText("التالي").click();
+        await expect(page.getByText("History page")).toBeVisible();
+      }
       const unavailable = page.getByText("الطالب المحدد غير متاح لهذا الحساب.");
       await page.goto(path + "&student=" + family[0].student_id);
       await expect(unavailable).toBeVisible();
@@ -2471,6 +2486,8 @@ test("parent navigation keeps explicit child context on scoped pages only", asyn
     await page.goto("/parent?student=" + id);
     await page.locator('main a[href="/exams?student=' + id + '"]').click();
     await expect(page.getByText(/للطالب المحدد فقط/)).toBeVisible();
+    await expect(page.getByText("الطالب يؤدي اختبارًا الآن.")).toBeVisible();
+    await expect(page.getByText("بدء الاختبار أو استئنافه")).toHaveCount(0);
     await expect(page.getByText(/النتيجة المحتسبة/)).toBeVisible();
     await expect(page.getByText(/أفضل نتيجة/)).toHaveCount(0);
     await page.goto("/exams");
@@ -2541,6 +2558,38 @@ test("admin group, profile and service projections render without error boundari
   } finally {
     portal = undefined;
   }
+});
+
+test("administration grants and revokes only the selected course report scope",async({page,baseURL})=>{
+  portal={role:"admin",active:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    let active=false;
+    const grants:boolean[]=[];
+    await page.route("**/rest/v1/rpc/finance_delegate",route=>{
+      const args=route.request().postDataJSON();
+      expect(args).toEqual({p_actor:examId,p_course:attemptId,p_permission:"report",p_grant:!active,p_reason:"Scoped duty"});
+      active=args.p_grant;
+      grants.push(active);
+      return route.fulfill({json:true});
+    });
+    await page.route("**/rest/v1/rpc/finance_report_scopes",route=>route.fulfill({json:{
+      people:[{id:examId,name:"Scoped admin",eligible:true}],courses:[{id:attemptId,title:"Math"}],
+      grants:active?[{actor:examId,course:attemptId}]:[],
+    }}));
+    await page.goto("/admin/permissions?role=admin");
+    const area=page.getByRole("heading",{name:"تفويض التقارير المالية"}).locator("..");
+    await area.getByLabel("الموظف",{exact:true}).selectOption(examId);
+    await area.getByLabel("المقرر",{exact:true}).selectOption(attemptId);
+    for(const action of ["منح تفويض التقارير","سحب التفويض"]){
+      await area.getByRole("textbox").fill("Scoped duty");
+      await area.getByRole("checkbox").check();
+      await area.getByRole("button",{name:action}).click();
+      await expect(area.getByRole("status")).toContainText(action.startsWith("منح")?"تم منح":"تم سحب");
+    }
+    expect(grants).toEqual([true,false]);
+  }finally{portal=undefined;}
 });
 
 test("manual financial handoff requires two confirmations and clears the statement after delivery",async({page,baseURL})=>{

@@ -55,6 +55,44 @@ begin
    v:=student_attendance_totals('2025-05-02','2025-05-02',null);
    assert v='{"present":10,"late":2,"absent":1,"excused":2,"eligible":16}'::jsonb,v::text;
  end;
+ declare p uuid:=md5('parent')::uuid; alt uuid; page jsonb; seen uuid[]:='{}'; stamp timestamptz;
+ begin
+   alt:=gen_random_uuid();
+   insert into public.learning_groups(id,teacher_id,course_id,name,weekday,starts_at_local,timezone,active,capacity)
+     select alt,t,course_id,'Second attendance group',5,'13:00',timezone,true,5 from public.learning_groups where id=g;
+   insert into public.group_members(group_id,student_id,enrolled_at) values(alt,u,b-interval '170 days');
+   for j in 1..120 loop
+     s:=gen_random_uuid();
+     stamp:=b-interval '160 days'+j*interval '1 day';
+     insert into public.class_sessions(id,teacher_id,title,starts_at,ends_at,status,group_id,remedial_class_id)
+     values(s,t,'History',stamp,stamp+interval '1 hour','completed',
+       case j%3 when 0 then g when 1 then alt end,case when j%3=2 then md5('class')::uuid end);
+     insert into public.session_roster_snapshots(session_id,source,captured_by) values(s,case when j%3=2 then 'remedial' else 'group' end,t) on conflict do nothing;
+     insert into public.session_roster_entries(session_id,student_id,display_name,enrolled_at) values(s,u,'Learner',stamp);
+     insert into public.session_attendance(session_id,student_id,status,teacher_reviewed_at) values(s,u,'present',now());
+   end loop;
+   perform set_config('request.jwt.claim.sub',p::text,true);
+   set local role authenticated;
+   assert family_attendance_page(md5('other')::uuid,null,null,null,1) is null;
+   assert family_attendance_page(u,null,null,null,0) is null;
+   assert family_attendance_page(u,null,'2025-05-04','2025-05-02',1) is null;
+   page:=family_attendance_page(u,null,'2025-05-02','2025-05-02',1);
+   assert page->'summary'->0 @> v;
+   assert jsonb_array_length(page->'records')=16;
+   assert (select count(*)=1 from jsonb_array_elements(page->'records') e where e->>'status'='pending');
+   for j in 1..3 loop
+     page:=family_attendance_page(u,null,null,null,j);
+     assert page->'summary'->0->>'eligible'='136';
+     assert not exists(select from jsonb_array_elements(page->'records') e where e->>'student_id'<>u::text or
+       (e-array['student_id','session_id','profiles','class_sessions','status','required_seconds','attended_seconds','remedial'])<>'{}'::jsonb);
+     seen:=seen||array(select (e->>'session_id')::uuid from jsonb_array_elements(page->'records') e);
+   end loop;
+   assert cardinality(seen)=136 and (select count(distinct item) from unnest(seen) item)=136;
+   assert family_attendance_page(u,s,null,null,1)->'summary'->0->>'eligible'='1';
+   reset role;
+   update public.guardian_links set guardian_access=array['finance'] where student_id=u and guardian_id=p;
+   assert family_attendance_page(u,s,null,null,1) is null;
+ end;
 end $$;
 rollback;
 select 'PASS SA-16 official roster, Cairo date, incomplete and cross-user totals';

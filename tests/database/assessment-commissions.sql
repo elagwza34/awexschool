@@ -17,7 +17,35 @@ begin
  k:=exam_begin(v.id);
  perform exam_save_answer(k,1,1,'[1]');
  perform exam_save_answer(k,2,1,'"Reason"');
+ if current_database()='qa85_connected' then
+   perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+   set local role authenticated;
+   assert public.guardian_exam_in_progress(u) is true;
+   assert public.guardian_exam_in_progress(md5('other')::uuid) is null;
+   assert public.exam_attempt_view(k) is null;
+   assert not exists(select from selected_exam_results(u) where attempt=k);
+   assert not exists(select from public.exam_grade_view(k));
+   begin perform public.exam_begin(v.id);assert false;exception when insufficient_privilege then null;end;
+   begin perform public.exam_save_answer(k,1,2,'[0]');assert false;exception when insufficient_privilege then null;end;
+   begin perform public.exam_submit(k);assert false;exception when insufficient_privilege then null;end;
+   reset role;
+   assert not has_table_privilege('authenticated','academic.answers','select');
+   assert not has_table_privilege('authenticated','academic.questions','select');
+   assert not exists(select from pg_publication_tables where pubname='supabase_realtime' and schemaname='academic'
+     and tablename in ('attempts','answers','questions'));
+   assert exists(select from academic.answers where attempt=k and ordinal=1 and sequence=1 and response='[1]');
+   assert exists(select from academic.attempts where id=k and submitted_at is null);
+   update public.guardian_links set guardian_access=array['finance'] where student_id=u and guardian_id=md5('parent')::uuid;
+   assert public.guardian_exam_in_progress(u) is null;
+   update public.guardian_links set guardian_access=null where student_id=u and guardian_id=md5('parent')::uuid;
+   perform set_config('request.jwt.claim.sub',u::text,true);
+ end if;
  perform exam_submit(k);
+ if current_database()='qa85_connected' then
+   perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+   assert public.guardian_exam_in_progress(u) is false;
+   perform set_config('request.jwt.claim.sub',u::text,true);
+ end if;
  if current_database()='qa85_connected' and v.phase='initial' then
    declare compensation uuid;
    begin
@@ -59,6 +87,11 @@ begin
  perform set_config('request.jwt.claim.sub',a::text,true);
  begin perform exam_release(k);assert false;exception when raise_exception then assert sqlerrm='exam_window_open';end;
  perform pg_sleep_until((select w.closes_at from academic.versions w join academic.attempts att on att.version=w.id where att.id=k));
+ if current_database()='qa85_connected' then
+   perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+   assert not exists(select from selected_exam_results(u) where attempt=k);
+   perform set_config('request.jwt.claim.sub',a::text,true);
+ end if;
  assert exam_release(k)=1;
  if v.phase='initial' then
  marker:=clock_timestamp();
@@ -173,9 +206,29 @@ begin
     assert not exists(select from jsonb_array_elements(remedial_skill_report('family',u)) sk where (sk->>'difference')::numeric<>0);
    end;
  end if;
+
+ assert (select count(*) from academic.releases where attempt=k)=case when current_database()='qa85_connected' then 2 else 1 end;
+end $$;
+-- Use a new statement timestamp after both assessment windows have closed.
+do $$ declare u uuid:=md5('student')::uuid; p uuid:=md5('parent')::uuid; x uuid; ver uuid;
+begin
+ if current_database()='qa85_connected' then
+   select e.id,v.id into strict x,ver from academic.exams e join academic.versions v on v.exam=e.id
+     where e.remedial=md5('class')::uuid and e.phase='initial';
+   perform set_config('request.jwt.claim.sub',p::text,true);
+   set local role authenticated;
+   assert exists(select from selected_exam_results(u) where exam=x);
+   assert not exists(select from selected_exam_results(u) r,jsonb_array_elements(r.details) d where d?'answer');
+   begin perform exam_release_answers(x,'Parent');assert false;exception when insufficient_privilege then null;end;
+   reset role;
+   perform set_config('request.jwt.claim.sub',md5('admin')::uuid::text,true);
+   begin perform exam_transition(ver,'closed');assert false;exception when insufficient_privilege then null;end;
+   update guardian_links set guardian_access=array['finance'] where student_id=u and guardian_id=p;
+   assert not exists(select from selected_exam_results(u));
+ end if;
+ perform set_config('request.jwt.claim.sub',p::text,true);
  delete from guardian_links where student_id=u;
  assert remedial_evaluations('family',u)='[]';
- assert (select count(*) from academic.releases where attempt=k)=case when current_database()='qa85_connected' then 2 else 1 end;
 end $$;
 \if :{?connected_qa}
 reset role;

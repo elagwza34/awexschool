@@ -40,6 +40,12 @@ function createClient(responses) {
   const calls = [];
   return {
     calls,
+    async rpc(name, args) {
+      assert.equal(name,"family_attendance_page");
+      calls.push({table:name,args});
+      const source=responses.session_attendance;
+      return {data:{records:source.data,summary:[]},error:source.error};
+    },
     from(table) {
       const call = { table, filters: [], orders: [], selection: null, limit: null, values: null };
       calls.push(call);
@@ -143,12 +149,12 @@ test("parent attendance scopes records to active linked learners with current st
   const client = attendanceClient({ session_attendance: { data: records, error: null } });
   assert.deepEqual(await loadAttendanceData(client, { role: "parent", userId: teacherId, now }), {
     state: "ready",
-    records,
+    records, summary:[],
   });
-  assert.deepEqual(client.calls.map(({ table }) => table), ["guardian_links", "session_attendance"]);
+  assert.deepEqual(client.calls.map(({ table }) => table), ["guardian_links", "family_attendance_page"]);
   assert.equal(client.calls[0].selection, "student_id,guardian_access");
   assert.deepEqual(client.calls[0].filters, [["eq", "guardian_id", teacherId]]);
-  assert.deepEqual(client.calls[1].filters, [["in", "student_id", [studentId, childId]]]);
+  assert.deepEqual(client.calls[1].args,{p_student:null,p_session:null,p_from:null,p_until:null,p_page:1});
 });
 
 test("parent attendance queries history only for the learners visible under guardian RLS", async () => {
@@ -161,10 +167,16 @@ test("parent attendance queries history only for the learners visible under guar
 
   assert.deepEqual(await loadAttendanceData(client, { role: "parent", userId: teacherId, now }), {
     state: "ready",
-    records,
+    records, summary:[],
   });
-  assert.deepEqual(client.calls.map(({ table }) => table), ["guardian_links", "session_attendance"]);
-  assert.deepEqual(client.calls[1].filters, [["in", "student_id", [studentId]]]);
+  assert.deepEqual(client.calls.map(({ table }) => table), ["guardian_links", "family_attendance_page"]);
+  assert.deepEqual(client.calls[1].args,{p_student:null,p_session:null,p_from:null,p_until:null,p_page:1});
+});
+
+test("parent attendance rejects records outside the active guardian links",async()=>{
+  const client=attendanceClient({guardian_links:{data:[{student_id:studentId}],error:null},
+    session_attendance:{data:[{...records[0],student_id:childId}],error:null}});
+  assert.deepEqual(await loadAttendanceData(client,{role:"parent",userId:teacherId}),{state:"error"});
 });
 
 test("attendance accepts real UUID identifiers and rejects fixture identifiers", () => {
@@ -203,8 +215,7 @@ test("attendance writes fail closed unless the database confirms the transition"
 test("attendance deep links filter only within authenticated learner scope", async () => {
   const client = attendanceClient({ session_attendance: { data: records, error: null } });
   await loadAttendanceData(client, { role: "parent", userId: teacherId, sessionId, now });
-  assert.ok(client.calls.find(({table}) => table === "session_attendance").filters.some(
-    ([op, field, value]) => op === "eq" && field === "session_id" && value === sessionId));
+  assert.equal(client.calls.find(({table})=>table==='family_attendance_page').args.p_session,sessionId);
   const invalid = attendanceClient();
   await loadAttendanceData(invalid, { role: "student", userId: studentId, sessionId: "invalid", now });
   assert.equal(invalid.calls.length, 0);
@@ -216,7 +227,7 @@ test("parent attendance intersects the requested learner with the current family
   const input = { role: "parent", userId: teacherId, now, sessionId };
   const result = await loadAttendanceData(client, { ...input, requestedLearner: studentId });
   assert.equal(result.state, "ready");
-  assert.deepEqual(client.calls[1].filters, [["in", "student_id", [studentId]], ["eq", "session_id", sessionId]]);
+  assert.deepEqual(client.calls[1].args,{p_student:studentId,p_session:sessionId,p_from:null,p_until:null,p_page:1});
   for (const requestedLearner of [otherSessionId, "", [studentId, childId], studentId]) {
     const revoked = attendanceClient({ guardian_links: { data: [{ student_id: childId }], error: null } });
     assert.deepEqual(await loadAttendanceData(revoked, { ...input, requestedLearner }), { state: "unavailable" });
