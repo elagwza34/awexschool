@@ -1,7 +1,7 @@
 import { grades, stages } from "../src/features/catalog/mock-data";
 
 export const catalog = {
-  "/rest/v1/site_settings": [{ social_links: { whatsapp: "https://wa.me/201033150405" } }],
+  "/rest/v1/site_settings": [{ social_links: { whatsapp: "https://wa.me/201092400443" } }],
   "/rest/v1/stages": stages.map(({ id, name }) => ({ id, name, image_path: null })),
   "/rest/v1/courses": grades.flatMap(grade => ["languages", "arabic"].flatMap(track => [1, 2].map(index => ({
     id: [grade.id, track, index].join("-"), grade_id: grade.id, track, subject_id: "math",

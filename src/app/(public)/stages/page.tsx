@@ -35,7 +35,7 @@ export default async function StagesPage() {
       >
         <div className="relative aspect-[2/1] bg-muted md:aspect-auto md:min-h-44">
           <Image
-            src="/school-home/img/langs-599.webp"
+            src="/school-home/img/awex-languages.webp"
             alt=""
             fill
             sizes="(min-width: 768px) 352px, 92vw"

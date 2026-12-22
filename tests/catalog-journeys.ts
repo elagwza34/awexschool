@@ -28,6 +28,10 @@ export function catalogJourneys() {
     await expect(page.locator("#school-stages article")).toHaveCount(5);
     await expect(page.locator("#contact")).toBeVisible();
     await expect(page.locator("#trial")).toBeVisible();
+    await expect(page.locator("#trial-form")).toHaveAttribute("data-wa", "201092400443");
+    await expect(page.locator("#contact a[href^='tel:'] bdi")).toHaveText(["01092400443", "01202920009"]);
+    await expect(page.locator("#contact a[href='mailto:info@awexen.com']")).toBeVisible();
+    await expect(page.locator("#school-stages img[src^='/school-home/img/awex-']")).toHaveCount(5);
     if (process.env.LIVESCHOOL_HOME_CATALOG === "true") {
       await expect(page.locator("#school-platform #home-title")).toBeVisible();
     } else {
@@ -36,7 +40,7 @@ export function catalogJourneys() {
     }
     await expect(page.locator("footer")).toBeVisible();
     await expect(page.locator("header").getByRole("link", { name: "واتساب" })).toHaveCount(0);
-    await expect(page.locator("footer").getByRole("link", { name: "واتساب" })).toHaveAttribute("href", "https://wa.me/201033150405");
+    await expect(page.locator("footer").getByRole("link", { name: "واتساب" })).toHaveAttribute("href", "https://wa.me/201092400443");
     await page.goto("/home-2");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("فاهمها");
     await expect(page.locator("#school-platform section")).toHaveCount(6);

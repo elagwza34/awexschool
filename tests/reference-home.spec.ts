@@ -100,7 +100,7 @@ test("mobile visitors can browse the gallery and prepare the WhatsApp trial requ
   await expect(form.getByRole("status")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute(
     "data-test-opened-url",
-    /^https:\/\/wa\.me\/201033150405\?text=.*Test%20Parent.*01000000000/,
+    /^https:\/\/wa\.me\/201092400443\?text=.*Test%20Parent.*01000000000/,
   );
   await form.locator("[data-ok-new]").click();
   await expect(form.locator("[name=parent]")).toBeEmpty();

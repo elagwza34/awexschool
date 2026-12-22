@@ -1094,6 +1094,12 @@ test("guest attendance deep links preserve valid session IDs only", async ({ req
 
 test("contact page presents readable Arabic channel instructions", async ({ page }) => {
   await page.goto("/contact");
+  for (const area of [page.locator("main"), page.locator("footer")]) {
+    for (const phone of ["01092400443", "01202920009"]) {
+      await expect(area.locator('a[href="tel:+2' + phone + '"]')).toHaveText(phone);
+    }
+    await expect(area.locator('a[href="mailto:info@awexen.com"]')).toBeVisible();
+  }
   await expect(page.getByText("تواصل مع فريق LiveSchool عبر قنواتنا الرسمية.")).toBeVisible();
 });
 

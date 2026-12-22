@@ -1,3 +1,4 @@
+import { ContactLinks } from "@/features/home/contact-links";
 import Link from "next/link";
 import { ArrowLeft, Headphones } from "lucide-react";
 import { Brand } from "@/shared/components/shared";
@@ -57,6 +58,7 @@ export async function SiteFooter() {
           <div className="col-span-2 rounded-2xl border border-white/15 bg-white/5 p-5 lg:col-span-1 lg:self-start">
             <Headphones aria-hidden="true" className="mb-3 size-5 text-[#f2ca84]" />
             <h2 className="font-bold">محتاج مساعدة؟</h2>
+            <ContactLinks compact />
             <Link href="/contact" className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm text-[#d4e5dc] hover:text-white hover:underline">
               ابعت لنا طلب
               <ArrowLeft aria-hidden="true" className="size-4" />
