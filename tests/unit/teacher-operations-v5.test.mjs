@@ -21,6 +21,9 @@ test("no default risk; incomplete attendance does not imply absence; late is pre
  assert.deepEqual(followupReasons(row,{}),[]);
  assert.deepEqual(followupReasons(row,{attendance:75}),[]);
  assert.deepEqual(followupReasons({...row,eligible:5},{attendance:99}),[]);
+ assert.equal(followupReasons({...row,eligible:5,excused:1},{attendance:76}).length,1);
+ assert.deepEqual(followupReasons({...row,eligible:5,excused:1},{attendance:75}),[]);
+ assert.deepEqual(followupReasons({...row,eligible:1,excused:1,present:0,late:0,absent:0},{attendance:75}),[]);
  assert.equal(followupReasons(row,{attendance:76,exam:50,homework:51}).length,3);
 });
 const hooks=registerHooks({resolve(name,ctx,next){

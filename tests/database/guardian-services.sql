@@ -1,0 +1,65 @@
+-- PA-11-03 and PA-11-05. Parent creates real support tickets in the private cluster.
+begin;
+do $service$
+declare
+ p uuid:=md5('parent')::uuid; a uuid:=md5('admin')::uuid; tech uuid:=md5('tech')::uuid;
+ k uuid; normal uuid; token uuid:=gen_random_uuid(); issued timestamptz; info jsonb;
+begin
+ assert current_database()='qa85_connected';
+ perform set_config('request.jwt.claim.sub',p::text,true);
+ k:=open_service_ticket(token,'Lesson','Technical problem with schedule','technical');
+ assert k is not null and open_service_ticket(token,'Lesson','Technical problem with schedule','technical')=k;
+ assert not await_requester(k,'No override');
+ select response_due into strict issued from liveschool_internal.support_clock where ticket=k and calendar->>'priority'='urgent';
+ assert issued<=now()+interval '11 minutes';
+ select to_jsonb(r) into strict info from messaging_tickets() r where r.id=k;
+ assert (info-array['id','title','status','created_at','unread','unread_count'])='{}'::jsonb,info::text;
+ perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
+ assert not exists(select from messaging_tickets() r where r.id=k);
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert review_service_assignment(k,tech,'urgent','Confirm technical route');
+ assert exists(select from liveschool_internal.support_clock where ticket=k and response_due<=issued and responded_at is null);
+ update liveschool_internal.support_clock set escalate_at=now()-interval '1 minute' where ticket=k;
+ perform run_service_deadlines();
+ perform run_service_deadlines();
+ assert (select count(*)=1 from liveschool_internal.support_log where ticket=k and event='escalated');
+ perform set_config('request.jwt.claim.sub',tech::text,true);
+ assert not await_requester(k,'No reply yet');
+ perform messaging_reply_to_ticket(k,gen_random_uuid(),'Which device?');
+ assert await_requester(k,'Device details required');
+ assert not await_requester(k,'Duplicate');
+ assert exists(select from liveschool_internal.support_clock where ticket=k and responded_at is not null and solution_due is null);
+ perform set_config('request.jwt.claim.sub',p::text,true);
+ perform messaging_reply_to_ticket(k,gen_random_uuid(),'Desktop');
+ assert exists(select from liveschool_internal.support_clock where ticket=k and waiting_since is null and solution_due is not null);
+ assert exists(select from public.in_app_notifications where recipient_id=p and source_id=k and event_type='support_reply');
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert configure_service('technical',3,4,'standard');
+ perform set_config('request.jwt.claim.sub',p::text,true);
+ normal:=open_service_ticket(gen_random_uuid(),'Follow up','Request for help','technical');
+ assert exists(select from liveschool_internal.support_clock where ticket=normal and calendar->>'priority'='standard');
+ assert liveschool_internal.service_due('2026-12-17 16:30+02',interval '1 hour',
+ '{"priority":"standard","days":[1,2,3,4,7],"opens":"09:00","closes":"17:00","holidays":["2026-12-20"]}')='2026-12-21 09:30+02'::timestamptz;
+ update support_requests set status='resolved' where id=normal;
+ assert respond_resolution(normal,false);
+ assert not respond_resolution(normal,false);
+ update support_requests set status='resolved' where id=normal;
+ assert respond_resolution(normal,true,5);
+ assert not respond_resolution(normal,true,1);
+ assert not submit_operation('termination',p,null,'Teacher-only',gen_random_uuid());
+ assert submit_operation('complaint',k,null,'Sensitive issue',token);
+ assert submit_operation('complaint',k,null,'Sensitive issue',token);
+ assert (select count(*)=1 from liveschool_internal.operational_requests where actor=p and resource=k and kind='complaint' and tech=any(excluded_staff));
+ perform set_config('request.jwt.claim.sub',tech::text,true);
+ assert not decide_operation((select id from liveschool_internal.operational_requests where actor=p and resource=k and kind='complaint'),true,'Self');
+ assert not exists(select from public.in_app_notifications n join liveschool_internal.operational_requests o on o.id=n.source_id where o.actor=p and o.resource=k and n.recipient_id=tech);
+ perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
+ assert not submit_operation('complaint',k,null,'Not mine',gen_random_uuid());
+ perform set_config('request.jwt.claim.sub',p::text,true);
+ update support_requests set status='resolved' where id=k;
+ update liveschool_internal.support_clock set close_at=now()-interval '1 hour' where ticket=k;
+ perform run_service_deadlines();
+ assert exists(select from support_requests where id=k and status='resolved');
+end $service$;
+rollback;
+select 'PASS parent scoped service deadlines, protected complaint, reply, escalation and resolution';

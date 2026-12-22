@@ -119,8 +119,8 @@ async function Report({data,query}:{data:TeacherData;query:Query}) {
       start={period.start} until={period.until}/>}
     {!!res.data.length&&<Records alwaysSearch label="بحث باسم الطالب" labels={res.data.map((r:{name:string})=>r.name)}>{res.data.map((row:LearningRecord&{name:string;id:string})=>
       <article className={card} key={row.id}><h3 className="font-bold">{row.name}</h3>
-        <p>الحضور {attendanceRate(row)} · التأخير {row.late} · الغياب {row.absent}</p>
-        {row.eligible>row.late+row.present+row.absent&&<p>توجد حالات غير محسوبة في النسبة.</p>}
+        <p>الحضور {attendanceRate(row)} · التأخير {row.late} · الغياب {row.absent} · بعذر {row.excused??0}</p>
+        {row.eligible>row.late+row.present+row.absent+(row.excused??0)&&<p>نسبة مؤقتة لحين اكتمال مراجعة الحضور.</p>}
         {followupReasons(row,rules?.data??{}).map((reason,index)=><p key={index} className="font-semibold">متابعة مقترحة · {reason}</p>)}
         {group&&<p>واجبات مسلّمة {row.submitted} من {row.due}</p>}
         {row.grades?.map((g,i)=><p key={i}>{g.title} · {g.score} من {g.maximum}</p>)}

@@ -1,3 +1,4 @@
+import {renderToStaticMarkup} from "react-dom/server";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
@@ -108,7 +109,7 @@ registerHooks({
 
           export async function sessionClient() {
             return {
-              async rpc(name) { if(name!=="family_attendance_page")throw Error(name);return {error:null,data:{records:[{student_id:"44444444-4444-4444-8444-444444444444",status:"present",session_id:"11111111-1111-4111-8111-111111111111"}],summary:[]}}; },
+              async rpc(name) { if(name==="guardian_course_plans")return {error:null,data:[]}; if(name!=="family_attendance_page")throw Error(name);return {error:null,data:{records:[{student_id:"44444444-4444-4444-8444-444444444444",status:"present",session_id:"11111111-1111-4111-8111-111111111111"}],summary:[]}}; },
               from(table) {
                 const builder = {
                   select() { return builder; },
@@ -259,6 +260,7 @@ registerHooks({
       };
     }
 
+    if (specifier === "./guardian-course-list") return nextResolve("./guardian-course-list.tsx", context);
     // Resolve extensionless TypeScript imports,
     // including imports inside other .ts files.
     if (
@@ -305,6 +307,7 @@ function textOf(value) {
     typeof value === "object" &&
     "props" in value
   ) {
+    if (value.type?.name === "GuardianCourseList") return renderToStaticMarkup(value);
     return textOf(value.props.children);
   }
 

@@ -240,6 +240,9 @@ rollback;
 select 'PASS guardian closure retains payer records, invalidates access and requires fresh authorization';
 \ir ../../supabase/migrations/20261222031000_quarantine_qa_profiles.sql
 \ir ../../supabase/migrations/20261222034000_quarantine_qa_business_writes.sql
+-- The bootstrap uses the pre-intake table shape. Match the production UUID column.
+alter table public.teacher_applications add column if not exists teacher_user_id uuid;
+\ir ../../supabase/migrations/20261222041000_quarantine_qa_services.sql
 begin;
 do $qa$
 declare tagged uuid:=gen_random_uuid(); boundary record; checked integer:=0;
@@ -265,7 +268,57 @@ begin
    exception when insufficient_privilege then assert sqlerrm='Account unavailable';end;
    checked:=checked+1;
  end loop;
- assert checked=19;
+ assert checked=39;
+ declare guardian uuid; child uuid; first_id uuid:=gen_random_uuid(); other_id uuid:=gen_random_uuid(); child_id uuid:=gen_random_uuid();
+ begin
+   select parent_id into strict guardian from public.race_fixture;
+   select o.student into strict child from public.race_fixture f join finance.orders o on o.id=f.item;
+   insert into auth.sessions(user_id,id) values(guardian,first_id),(guardian,other_id),(child,child_id);
+   perform set_config('request.jwt.claim.sub',guardian::text,true);
+   perform set_config('request.jwt.claims',json_build_object('session_id',first_id)::text,true);
+   set local role authenticated;
+   assert guardian_course_plans(child) is null;
+   assert jsonb_array_length(guardian_child_stages(child))>0;
+   reset role;
+   update public.guardian_links set guardian_access=array['academic','payments','finance'] where guardian_id=guardian and student_id=child;
+   set local role authenticated;
+   assert guardian_course_plans(child) is not null;
+   assert guardian_home_alerts(child) is not null;
+   reset role;
+   delete from auth.sessions where id=first_id;
+   set local role authenticated;
+   assert guardian_course_plans(child) is null;
+   assert guardian_home_alerts(child) is null;
+   assert guardian_child_stages(child)='[]'::jsonb;
+   assert guardian_day_summary(child) is null;
+   assert guardian_recommendations(child) is null;
+   perform set_config('request.jwt.claims',json_build_object('session_id',other_id)::text,true);
+   assert guardian_course_plans(child) is not null;
+   perform set_config('request.jwt.claim.sub',child::text,true);
+   perform set_config('request.jwt.claims',json_build_object('session_id',child_id)::text,true);
+   assert liveschool_internal.active_request_account();
+   reset role;
+ end;
+ -- Existing stream and private object permission must fail with the same session ID.
+ declare student uuid:=md5('student')::uuid; sid uuid:=gen_random_uuid();
+ begin
+   insert into auth.sessions(user_id,id) values(student,sid);
+   perform set_config('request.jwt.claim.sub',student::text,true);
+   perform set_config('request.jwt.claims',json_build_object('session_id',sid)::text,true);
+   perform set_config('realtime.topic','liveschool:inbox:'||student,true);
+   insert into realtime.messages values('broadcast','liveschool:inbox:'||student,'{}');
+   insert into storage.objects(bucket_id,name) values('fixture-exit','old-qa-file');
+   set local role authenticated;
+   assert exists(select from storage.objects where name='old-qa-file');
+   assert exists(select from realtime.messages where topic='liveschool:inbox:'||student);
+   reset role;
+   update auth.users set raw_app_meta_data=jsonb_build_object('qa_run','isolated') where id=student;
+   set local role authenticated;
+   assert not exists(select from storage.objects where name='old-qa-file');
+   assert not exists(select from realtime.messages where topic='liveschool:inbox:'||student);
+   reset role;
+   update auth.users set raw_app_meta_data='{}'::jsonb where id=student;
+ end;
  assert not exists(select from public.account_roles where user_id=tagged);
  assert exists(select from public.profiles where user_id=tagged and status='disabled');
  update public.profiles set status='active' where user_id=md5('student')::uuid;

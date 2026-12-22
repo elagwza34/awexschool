@@ -1,0 +1,34 @@
+begin;
+do $qa$
+declare p uuid:=gen_random_uuid(); s uuid:=md5('other')::uuid; a uuid:=md5('admin')::uuid; k uuid; summary jsonb;
+begin
+ assert current_database()='qa85_connected';
+ insert into auth.users(id,email,email_confirmed_at) values(p,'qa-family@example.invalid',now());
+ insert into public.profiles(user_id,display_name,status) values(p,'New family','active');
+ insert into public.account_roles values(p,'parent');
+ perform set_config('request.jwt.claim.sub',p::text,true);
+ assert not exists(select from public.guardian_links where guardian_id=p);
+ assert family_requests()->'requests'='[]'::jsonb;
+ assert guardian_day_summary(s) is null and guardian_course_plans(s) is null;
+ perform set_config('request.jwt.claim.sub',s::text,true);
+ k:=request_family_link('student',null);
+ assert k is not null;
+ perform set_config('request.jwt.claim.sub',p::text,true);
+ assert request_family_link('join',k)=k;
+ assert exists(select from jsonb_array_elements(family_requests()->'requests') item where item->>'id'=k::text and item->>'closed' is null);
+ assert not review_family_link(k,true,'Self approval',true);
+ assert guardian_home_alerts(s) is null;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert review_family_link(k,true,'Verified family',true);
+ assert not review_family_link(k,true,'Replayed',true);
+ assert exists(select from liveschool_internal.family_requests where id=k and closed is not null and decision);
+ assert exists(select from public.in_app_notifications where recipient_id=p and source_id=k);
+ perform set_config('request.jwt.claim.sub',p::text,true);
+ summary:=guardian_day_summary(s);
+ assert summary->>'active'='0' and summary->>'next' is null and summary->>'rate' is null,summary::text;
+ assert guardian_course_plans(s)='[]'::jsonb;
+ assert guardian_home_alerts(s)='{"balance":false,"recommendation":false}'::jsonb;
+ assert guardian_course_plans(md5('student')::uuid) is null;
+end $qa$;
+rollback;
+select 'PASS PA-01-03 empty, pending, approved, inactive learner and notification';

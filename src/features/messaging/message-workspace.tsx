@@ -30,8 +30,8 @@ function unreadLabel(count: number) {
   return count > 99 ? "99+" : count.toLocaleString("ar-EG");
 }
 
-export function MessageWorkspace({ threadId, ticketId, roles, supportPortal, guardianStudent }: {
-  guardianStudent?: string;
+export function MessageWorkspace({ threadId, ticketId, roles, supportPortal, guardianStudent, guardianCourse }: {
+  guardianStudent?: string; guardianCourse?: string;
   supportPortal?: "teacher" | "student" | "parent";
   threadId?: string; ticketId?: string; roles: string[];
 }) {
@@ -252,7 +252,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportPortal, gua
   }
 
   if(guardianStudent){
-    const choices=contacts.filter(c=>c.kind==="guardian:"+guardianStudent);
+    const choices=contacts.filter(c=>c.kind==="guardian:"+guardianStudent&&(!guardianCourse||c.scope===guardianCourse));
     return <section className="soft-card grid gap-2 p-4">
       {error&&<p role="alert">{error}</p>}
       {threads===null?<p role="status">جارٍ تحميل المدرسين…</p>:!choices.length&&!error&&<p>لا توجد محادثات متاحة لهذا الابن.</p>}
@@ -447,7 +447,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportPortal, gua
             ) : null}
             {selectedTicket && selectedTicket.status !== "resolved" && (roles.includes("support") || roles.includes("customer_service")) &&
               <RequesterWait ticket={selectedTicket.id} key={"wait-"+selectedTicket.id}/>}
-            {selectedTicket && roles.includes("teacher") &&
+            {selectedTicket && (roles.includes("teacher") || supportPortal==="parent") &&
               <OperationForm key={"complaint-"+selectedTicket.id} kind="complaint" resource={selectedTicket.id}/>}
           </>
         )}

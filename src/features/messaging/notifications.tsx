@@ -34,7 +34,7 @@ const labels: Record<string, string> = {
   operation_complaint:"رد الإدارة على الشكوى السرية",
   operation_transfer:"قرار نقل المجموعة",operation_learner_record:"قرار تصحيح بيانات الطالب",
   operation_parent_review:"رد الإدارة على طلب مراجعة التواصل",
-  operation_pending:"طلب جديد للمراجعة", operation_excuse:"قرار طلب العذر",
+  family_link_decision:"صدر قرار طلب الربط الأسري", operation_pending:"طلب جديد للمراجعة", operation_excuse:"قرار طلب العذر",
   exam_review_requested:"مسودة اختبار تنتظر مراجعة الإدارة",
   operation_termination:"قرار مراجعة إنهاء التعاون", operation_inquiry:"رد الإدارة على الاستفسار المالي",
   operation_report:"قرار تقرير متابعة الطالب", operation_recommend:"قرار ترشيح التقوية",academic_update:"تحديث في متابعة الطالب",
@@ -47,7 +47,8 @@ function destination(notice: Notice, roles: string[]) {
   if (notice.event_type==="guardian_exit" && roles.includes("admin")) return "/admin/people?tab=parent";
   if (notice.event_type==="guardian_exit_decision" && roles.includes("parent")) return "/account?portal=parent#guardian-exit";
   if (notice.event_type==="family_document_submitted" && roles.includes("admin")) return "/admin/people?tab=student";
-  if (notice.event_type==="family_document_review" && roles.includes("parent")) return "/parent/children";
+  if (notice.event_type==="operation_complaint" && roles.includes("parent") && !roles.includes("teacher")) return "/parent/help";
+  if (["family_document_review","family_link_decision"].includes(notice.event_type) && roles.includes("parent")) return "/parent/children";
   if (notice.event_type === "announcement") return detail;
   if (roles.length === 1 && roles[0] === "teacher") {
     const {thread,ticket}=conversationSelection({thread:notice.thread_id,ticket:notice.event_type==="support_reply"?notice.source_id:null});

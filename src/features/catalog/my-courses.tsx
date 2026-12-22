@@ -1,7 +1,7 @@
-import Link from "next/link";
+import { GuardianCourseList, type CourseRow, type GuardianPlan } from "./guardian-course-list";
 import { redirect } from "next/navigation";
 import { PortalMetrics } from "@/shared/components/layout/portal-metrics";
-import { getAccount } from "@/lib/supabase/server";
+import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { getCourseEnrollments, getEnrollmentLearners } from "./enrollment-actions";
 import { LiveGuardianSelection } from "@/dashboards/shared/live-guardian-selection";
 import { selectGuardianLearner } from "@/dashboards/shared/guardian-context";
@@ -87,6 +87,19 @@ export async function MyCourses({
   );
 
   const unavailable = enrollmentError || !learner;
+  const result = learner ? await (await sessionClient())?.rpc("guardian_course_plans",{p_student:learner.student_id}) : null;
+  const plans: GuardianPlan[] = Array.isArray(result?.data) ? result.data : [];
+  const rows = new Map<string,CourseRow>();
+  for (const request of requests) {
+    rows.set(request.course_id,{id:request.course_id,
+      title:titles.get(request.course_id) ?? "اسم المقرر غير متاح حاليًا",
+      status:enrollmentStatuses[request.status] ?? "حالة غير معروفة"});
+  }
+  for (const plan of plans) {
+    rows.set(plan.course,{id:plan.course,title:plan.title,
+      status:plan.active ? enrollmentStatuses.active : "سجل الاشتراك",plan});
+  }
+  const can = (permission:string) => learner?.guardian_access == null || learner.guardian_access.includes(permission);
 
   const metrics = [
     {
@@ -169,73 +182,12 @@ export async function MyCourses({
               </p>
             )}
 
-          {requests.length ? (
-            <ul className="grid gap-3">
-              {requests.map((request, index) => {
-                const {
-                  course_id,
-                  learner_name,
-                  status,
-                  student,
-                  student_id,
-                  requester_id,
-                } = request;
-
-                // Prefer authoritative student identity.
-                // Retain legacy names only for unresolved legacy rows.
-                const learnerName =
-                  student?.display_name?.trim() ||
-                  (student_id == null
-                    ? learner_name?.trim()
-                    : null) ||
-                  "غير محدد";
-
-                const courseTitle =
-                  titles.get(course_id);
-
-                return (
-                  <li
-                    key={`${course_id}-${requester_id ?? index}-${student_id ?? "legacy"}`}
-                    className="soft-card space-y-3 p-4"
-                  >
-                    {courseTitle ? (
-                      <Link
-                        href={`/courses/${encodeURIComponent(course_id)}`}
-                        className="font-bold text-primary underline"
-                      >
-                        {courseTitle}
-                      </Link>
-                    ) : (
-                      <h2 className="font-bold">
-                        {courseTitle ??
-                          "اسم المقرر غير متاح حاليًا"}
-                      </h2>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-sm text-muted-foreground">
-                        الطالب: {learnerName}
-                      </p>
-
-                      <span
-                        className={`rounded-md px-3 py-1 text-sm font-semibold ${
-                          status === "active"
-                            ? "bg-green-500/10 text-green-800"
-                            : status === "declined"
-                              ? "bg-red-500/10 text-red-800"
-                              : status === "pending"
-                                ? "bg-amber-500/10 text-amber-800"
-                                : "bg-muted text-muted-foreground"
-                        }`}
-                      >
-                        {enrollmentStatuses[status] ??
-                          "حالة غير معروفة"}
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+          {learner && (!result || result.error || !Array.isArray(result.data)) &&
+            <p role="alert">تعذّر تحميل الخطط وحالة الوصول. المعروض طلبات الالتحاق فقط.</p>}
+          {learner && rows.size>0 ? (
+            <GuardianCourseList key={learner.student_id} student={learner.student_id}
+              name={learner.profiles.display_name ?? "طالب مرتبط"} rows={Array.from(rows.values())}
+              communication={can("communication")} finance={["finance","booking","payments"].some(can)}/>
           ) : (
             <div className="soft-card space-y-2 p-6">
               <h2 className="font-bold">

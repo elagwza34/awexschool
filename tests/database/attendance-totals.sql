@@ -78,6 +78,20 @@ begin
    assert family_attendance_page(u,null,'2025-05-04','2025-05-02',1) is null;
    page:=family_attendance_page(u,null,'2025-05-02','2025-05-02',1);
    assert page->'summary'->0 @> v;
+   -- PA-06-01. Compare official totals for the same Cairo day, without an
+   -- implied absence for the unresolved row or the pre-enrollment lesson.
+   perform set_config('request.jwt.claim.sub',t::text,true);
+   assert exists(select from jsonb_array_elements(teacher_service_report(g,null,'2025-05-02','2025-05-03')) r
+     where r->>'id'=u::text and r @> v);
+   perform set_config('request.jwt.claim.sub',md5('admin')::uuid::text,true);
+   declare totals jsonb;
+   begin
+    select jsonb_object_agg(entry->>'metric',(entry->>'amount')::integer) into totals
+    from jsonb_array_elements(reporting_activity('2025-05-02','2025-05-03',null,g)) entry
+    where entry->>'metric' like 'attendance_%';
+    assert totals='{"attendance_present":10,"attendance_late":2,"attendance_absent":1,"attendance_excused":2,"attendance_unmarked":1}'::jsonb,totals::text;
+   end;
+   perform set_config('request.jwt.claim.sub',p::text,true);
    assert jsonb_array_length(page->'records')=16;
    assert (select count(*)=1 from jsonb_array_elements(page->'records') e where e->>'status'='pending');
    for j in 1..3 loop

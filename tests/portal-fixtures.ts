@@ -66,6 +66,7 @@ let linked = family;
 let indicatorFixture: "off" | "lessons" | "incomplete" = "off";
 let financeOrder: Record<string, unknown> | undefined;
 let statementUnavailable = false;
+let complaintFixture=false;
 let householdFixture=false;
 let familyChoice:string|null=null;
 let overviewFixture = false;
@@ -230,7 +231,7 @@ const fixtures = createServer((request, response) => {
     "/rest/v1/learning_groups": [],
     "/rest/v1/guardian_links": portal?.role === "parent" ? linked : [],
     "/rest/v1/course_enrollments": family.map(({ student_id, profiles }, i) => ({
-      student_id, student: profiles, course_id: catalog["/rest/v1/courses"][i].id,
+      student_id, student: profiles, course_id: householdFixture&&i===1?attemptId:catalog["/rest/v1/courses"][i].id,
       requester_id: applicant.id, status: "active",
     })),
   };
@@ -542,7 +543,7 @@ const fixtures = createServer((request, response) => {
       teacher_parent_status: portal?.parentPending ? "pending" : "none",
       student_indicator_policy: indicatorFixture==="off"?null:{revision:1,attendance:indicatorFixture==="lessons"?0:60,
         lessons:indicatorFixture==="lessons"?100:40,enabled:true,risk_below:30,minimum_coverage:90},
-      guardian_child_stages:[],guardian_home_alerts:{},family_balances:[],family_month_archive:[],guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
+      guardian_course_plans:[],guardian_child_stages:[],guardian_home_alerts:{},family_balances:[],family_month_archive:[],guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
       family_learning_report:{results:[],work:[],notes:[]},
       finance_report_scopes:{people:[{id:examId,name:'Scoped admin',eligible:true}],courses:[{id:attemptId,title:'Math'}],grants:[]},
       homework_exception_list: [], archived_operational_profiles: [], guardian_exit_queue: portal.handoff?[{id:examId,guardian:attemptId,display_name:'Fixture closed payer',state:'closed',opened:'2026-12-21T10:00:00Z',links:0,pending_refunds:1,unresolved_claims:0,security_hold:false}]:[], family_evidence_history: portal.proof?[{id:examId,request:attemptId,stage:"required",note:"Fixture proof",current_step:true,recorded:"2026-12-21T10:00:00Z"}]:[], cleared_family_requests: [], family_intake_details: [], pending_family_intakes: [],
@@ -562,12 +563,18 @@ const fixtures = createServer((request, response) => {
     request.on("data", chunk => { body += chunk; });
     request.on("end", () => {
       const args = JSON.parse(body || "{}");
+      if(complaintFixture&&portal?.role==="parent"&&action==="submit_operation"){
+        responses[action]=args.p_resource===examId&&args.p_kind==="complaint"&&args.p_body==="Private QA"&&args.p_student===null&&!!args.p_token;
+      }
       if(householdFixture&&portal?.role==="parent"){
         const first=args.p_student===family[0].student_id;
         if(action==="guardian_recommendation_choice"&&!first&&args.p_request===examId){
           familyChoice=args.p_choice;
           responses[action]=true;
         }
+        responses.guardian_course_plans=first?[]:[{course:attemptId,title:"Family Math",active:true,
+          groups:[{name:"Morning group",active:true}],units:[{title:"Unit One",lessons:[{title:"Lesson A",completed:"2026-12-10T08:00Z",attachment:true,exercise:true}]}]},
+          {course:examId,title:"Archived Science",active:false,groups:[{name:"Past group",active:false}],units:[]}];
         responses.guardian_recommendations=first?[]:[{id:examId,title:"Math Two",choice:familyChoice}];
         responses.guardian_home_alerts={balance:first,recommendation:!first};
         responses.guardian_day_summary={active:first?0:2,today:first?0:1,next:first?null:{title:"Science Two",starts_at:"2027-01-01T08:00:00Z"},rate:first?null:91};
@@ -1763,6 +1770,79 @@ test("PA-04-01 parent records a shared choice and loses write access with bookin
     await uniqueVisible(page.getByText("لا توجد توصيات معتمدة حاليًا."));
     await expect(page.getByText("Math Two")).toHaveCount(0);
   }finally{familyChoice=null;linked=family;householdFixture=false;portal=undefined;}
+});
+
+test("PA-03-01 PA-03-02 PA-03-03 PA-03-05 current and historical plans keep child context",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  householdFixture=true;
+  const student=family[1].student_id;
+  const url="/parent/courses?student="+student;
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    await page.goto(url);
+    const main=page.getByRole("main");
+    const filter=main.getByLabel("عرض المقررات");
+    await expect(main.getByRole("listitem")).toHaveCount(2);
+    await filter.selectOption("current");
+    await expect(main.getByRole("listitem")).toHaveCount(1);
+    await main.getByText("خطة المقرر").click();
+    await expect(main).toContainText("Lesson A · نص · مرفق · تدريب · مكتمل");
+    await expect(main.locator("details a, video, iframe, audio")).toHaveCount(0);
+    await main.getByRole("button",{name:"عرض كجدول"}).click();
+    await expect(main.getByRole("table")).toContainText("Morning group");
+    await expect(main.getByRole("table")).not.toContainText("Archived Science");
+    await filter.selectOption("past");
+    await expect(main.getByRole("table")).toContainText("Past group");
+    await expect(main.getByRole("table").getByRole("link")).toHaveCount(0);
+    await filter.selectOption("current");
+    const course=new URL((await main.getByText("التواصل مع مدرس المقرر").getAttribute("href"))!,baseURL!).searchParams.get("course");
+    expect(course).toBeTruthy();
+    const kind="guardian:"+student;
+    await page.route("**/rpc/messaging_contact_list",route=>route.fulfill({json:[
+      {kind,scope:course,counterpart:attemptId,title:"Scoped Teacher"},
+      {kind,scope:examId,counterpart:attemptId,title:"Wrong Course"},
+      {kind:"guardian:"+family[0].student_id,scope:course,counterpart:attemptId,title:"Wrong Child"}
+    ]}));
+    await page.route("**/rpc/open_message_thread",route=>route.fulfill({json:examId}));
+    await page.route("**/rpc/my_thread_controls",route=>route.fulfill({json:[]}));
+    await main.getByText("مراسلة مدرس المقرر بشأن المجموعة").click();
+    await uniqueVisible(page.getByRole("button",{name:"Scoped Teacher"}));
+    await expect(page.getByText(/Wrong Course|Wrong Child/)).toHaveCount(0);
+    const pending=page.waitForRequest("**/rpc/open_message_thread");
+    await page.getByRole("button",{name:"Scoped Teacher"}).click();
+    expect((await pending).postDataJSON()).toEqual({p_kind:kind,p_scope:course,p_counterpart:attemptId});
+    await page.waitForURL(u=>u.searchParams.get("thread")===examId);
+    linked=family.map(c=>({...c,guardian_access:["academic"]}));
+    await page.goto(url);
+    await uniqueVisible(main.getByText("Family Math"));
+    await expect(main.getByText(/التواصل مع مدرس المقرر|اشتراكات Learner|مراسلة مدرس/)).toHaveCount(0);
+    linked=family.slice(0,1);
+    await page.reload();
+    await uniqueVisible(page.getByText("الطالب المحدد غير متاح لهذا الحساب."));
+    await expect(page.getByText("Family Math")).toHaveCount(0);
+  }finally{linked=family;householdFixture=false;portal=undefined;}
+});
+
+test("PA-11-04 parent submits a confidential complaint on their selected ticket",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  complaintFixture=true;
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    await page.route("**/rpc/messaging_tickets",route=>route.fulfill({json:[{id:examId,title:"Family request",unread:0,status:"open"}]}));
+    await page.route("**/rpc/messaging_ticket_history",route=>route.fulfill({json:[]}));
+    await page.route("**/rpc/my_thread_controls",route=>route.fulfill({json:[]}));
+    await page.goto("/parent/help?ticket="+examId);
+    const panel=page.locator("details").filter({hasText:"شكوى سرية للإدارة"});
+    await panel.locator("summary").click();
+    await panel.locator("textarea").fill("Private QA");
+    await panel.getByRole("button",{name:"حفظ",exact:true}).click();
+    await expect(panel.getByRole("status")).toHaveText("تم الحفظ.");
+    await page.goto("/parent/help?ticket="+attemptId);
+    await uniqueVisible(page.getByText("المحادثة غير متاحة",{exact:true}));
+    await expect(panel).toHaveCount(0);
+  }finally{complaintFixture=false;portal=undefined;}
 });
 
 test("PA-10-01 parent chooses the correct sibling for the same teacher and course",async({page,baseURL})=>{

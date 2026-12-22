@@ -8,7 +8,7 @@ const table = (name, pattern) => readFileSync(new URL(name, directory), "utf8")
 const cases = table("17_FINAL_ACCEPTANCE_MATRIX.md", /^PA-/);
 const rules = table("16_FINAL_BUSINESS_RULE_MATRIX.md", /^P[DX]-/);
 const approved = table("LiveSchool_Parent_Dashboard_Specification_V2.0.md", /^PA-/);
-const baseline = new Set("02-01 02-03 02-04 03-04 04-02 06-02 06-03 06-04 07-01 07-02 07-04 08-02 08-04 08-05 10-01 12-05"
+const baseline = new Set("01-02 01-04 04-01 09-03 02-01 02-03 02-04 03-04 04-02 06-02 06-03 06-04 07-01 07-02 07-04 08-02 08-04 08-05 10-01 12-05"
   .split(" ").map(id => "PA-"+id));
 for (const [rows, count] of [[cases,68],[approved,68],[rules,144]]) {
   assert.equal(rows.length,count);
@@ -18,7 +18,7 @@ const statuses = new Set(["PASS_LIVE","PASS_ISOLATED","PARTIAL","FAIL","NOT_TEST
 const workflows = { A:"identity and family", B:"education and reports", C:"exceptions and approvals", D:"commerce", E:"communication and support", X:"cross-dashboard" };
 const backlog=[];
 for (const row of cases) {
-  const [,id,title,setup,expected,linked,status,evidence,gap,source,db,permission,test,live,copy,next,,result,group,classification] = row;
+  const [,id,title,setup,expected,linked,status,evidence,gap,source,db,permission,test,live,copy,next,,result,group,classification,implementation,deployment,isolated,production] = row;
   assert.deepEqual(approved.find(r=>r[1]===id)?.slice(1,5),row.slice(1,5),id);
   assert.ok(statuses.has(status) && copy===status,id);
   if (baseline.has(id)) {
@@ -27,9 +27,10 @@ for (const row of cases) {
   }
   const workflow = id.startsWith("PA-X") ? "X" : group[0];
   assert.ok(workflows[workflow] && setup && expected && next && classification,id);
-  backlog.push({workflow,id,title,setup,expected,linked,status,classification,gap,next,source,db,permission,test,evidence,result,live});
+  assert.ok(implementation && deployment && statuses.has(isolated) && statuses.has(production),id);
+  backlog.push({implementation,deployment,isolated,production,workflow,id,title,setup,expected,linked,status,classification,gap,next,source,db,permission,test,evidence,result,live});
 }
-assert.equal(backlog.length,52);
+assert.equal(backlog.length,48);
 const filter = process.argv.find(a=>a.startsWith("--group="))?.slice(8);
 if (filter!==undefined) assert.ok(Object.hasOwn(workflows,filter));
 for (const [key,title] of Object.entries(workflows)) {
