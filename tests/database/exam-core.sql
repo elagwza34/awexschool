@@ -1,4 +1,5 @@
 ﻿\set ON_ERROR_STOP on
+\ir ../../supabase/migrations/20261222030000_save_private_exam_bank.sql
 begin;
 insert into auth.users values
 ('00000000-0000-0000-0000-000000000011','teacher@fixture.test',now()),
@@ -21,6 +22,22 @@ insert into public.guardian_links values ('00000000-0000-0000-0000-000000000013'
 create temporary table test_ids(kind text primary key,id uuid);
 grant select,insert on test_ids to authenticated;
 set local role authenticated;
+do $bank$
+declare item jsonb:='[{"kind":"single","points":1,"prompt":"One?","options":["1","2"],"answer_key":[0]}]';
+  saved uuid;
+begin
+  assert not has_function_privilege('anon','public.save_private_exam_bank(text,jsonb)','execute');
+  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000011',true);
+  saved:=public.save_private_exam_bank('Arithmetic',item);
+  assert saved is not null and public.save_private_exam_bank(' Arithmetic ',item)=saved;
+  assert (select count(*)=1 from public.exam_bank() b where b.questions=item and b.title='Arithmetic');
+  assert public.save_private_exam_bank('Arithmetic',jsonb_set(item,'{0,points}','2'))<>saved;
+  begin perform public.save_private_exam_bank('Arithmetic','[]'); assert false;
+  exception when invalid_parameter_value then null;end;
+  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000012',true);
+  begin perform public.save_private_exam_bank('Arithmetic',item);assert false;
+  exception when insufficient_privilege then null;end;
+end $bank$;
 do $test$
 declare v uuid; e uuid; a uuid; submitted timestamptz;
 begin

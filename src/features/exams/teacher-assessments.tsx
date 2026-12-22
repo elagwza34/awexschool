@@ -1,3 +1,4 @@
+import { BankForm } from "./bank-form";
 import Link from "next/link";
 import {GradingOptions} from "./grading-options";
 import { sessionClient } from "@/lib/supabase/server";
@@ -38,13 +39,7 @@ export async function TeacherAssessments({query}:{query:Filters}){
     {(preview?.error||queue?.error||grades?.error)&&<p role="alert">تعذر تحميل بيانات النسخة.</p>}
     <details><summary className="cursor-pointer py-2">بنك أسئلتي</summary>
       {bank.data.map((b:Entry)=><Link key={b.id} className="block py-2 underline" href={root+"bank="+b.id}>استخدام {b.title}</Link>)}
-      <form action={manageExam} className="grid gap-2">{fields}
-        <input type="hidden" name="operation" value="bank"/>
-        <label>تصنيف الأسئلة<input className="field" name="category" required maxLength={50}/></label>
-        <label>اسم المجموعة في البنك<input name="title" className="field" required maxLength={100}/></label>
-        <QuestionEditor id="teacher-bank"/>
-        <button className="min-h-11 underline">حفظ في بنكي الخاص</button>
-      </form>
+      <BankForm teacher />
     </details>
     {items.map(v=><Link key={v.version} href={root+"version="+v.version} className="underline">
       {v.title} · نسخة {v.revision} · {v.state==="draft"?"مسودة":v.state==="published"?"منشور":"مغلق"}

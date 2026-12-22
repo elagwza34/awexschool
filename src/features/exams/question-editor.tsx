@@ -39,8 +39,8 @@ export function QuestionEditor({ initial, id }: { initial?: unknown[]; id: strin
           readOnly={item.kind==="boolean"} required onChange={(event)=>patch(index,{options:event.target.value.split("\n")})} /></label>
         <label className="grid gap-1">أرقام الخيارات الصحيحة (من 1)<input className="field" dir="ltr" required
           defaultValue={Array.isArray(item.answer_key)?item.answer_key.map((n)=>n+1).join(","):""}
-          key={item.kind} pattern={item.kind==="multiple"?"[0-9]+(,[0-9]+)*":"[0-9]+"}
-          onChange={(event)=>patch(index,{answer_key:event.target.value.split(",").filter(Boolean).map((n)=>Number(n)-1)})} /></label>
+          key={item.kind} pattern={item.kind==="multiple"?"[0-9٠-٩]+([,،] *[0-9٠-٩]+)*":"[0-9٠-٩]+"}
+          onChange={(event)=>patch(index,{answer_key:event.target.value.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).split(/[,،]/).filter(Boolean).map((n)=>Number(n)-1)})} /></label>
         {item.kind==="multiple" && <label className="grid gap-1">التصحيح<select className="field" value={item.scoring} onChange={(event)=>patch(index,{scoring:event.target.value})}><option value="exact">تطابق كامل</option><option value="partial">درجة جزئية</option></select></label>}
       </>}
       {item.kind==="short" && <label className="grid gap-1">التصحيح<select className="field" value={item.scoring}

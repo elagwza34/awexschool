@@ -29,7 +29,7 @@ export async function manageExam(form: FormData) {
   const client = await sessionClient(true);
   if (!account || !client) redirect("/login?next=%2Fexam-management");
   const teaching=value(form,"portal")==="teacher";
-  if (teaching ? !account.roles.includes("teacher")||!["bank","save","grade"].includes(value(form,"operation"))
+  if (teaching ? !account.roles.includes("teacher")||!["save","grade"].includes(value(form,"operation"))
     : !account.roles.some(role => role === "admin" || role === "manager")) redirect("/account");
   const version = uuid(value(form,"version"));
   const attempt = uuid(value(form,"attempt"));
@@ -61,7 +61,7 @@ export async function manageExam(form: FormData) {
           },
           p_questions: JSON.parse(value(form,"questions")),
         });
-        success = !result.error;
+        success = !result.error && typeof result.data === "string" && examId.test(result.data);
         if (success) query.set("version",result.data);
         break;
       }
@@ -79,9 +79,6 @@ export async function manageExam(form: FormData) {
         break;
       case "release-answers":
         success = !(await client.rpc("exam_release_answers", { p_exam:uuid(value(form,"exam")), p_reason:value(form,"reason") })).error;
-        break;
-      case "bank":
-        success = !(await client.rpc("exam_bank", { p_title:(teaching?value(form,"category")+" · ":"")+value(form,"title"), p_questions:JSON.parse(value(form,"questions")) })).error;
         break;
       case "scope":
         success = !(await client.rpc("exam_set_scope", {

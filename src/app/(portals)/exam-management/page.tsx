@@ -1,3 +1,4 @@
+import { BankForm } from "@/features/exams/bank-form";
 import Link from "next/link";
 import {GradingOptions} from "@/features/exams/grading-options";
 import { notFound, redirect } from "next/navigation";
@@ -243,17 +244,7 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
                   </li>
                 ))}
               </ul>
-              <form action={manageExam} className="mt-3 grid gap-2 sm:grid-cols-2">
-                <Operation name="bank" version={version} />
-                <label className="grid gap-1">
-                  <span className="text-sm font-semibold">اسم البنك</span>
-                  <input name="title" className="field" required />
-                </label>
-                <div className="sm:col-span-2">
-                  <QuestionEditor id="bank-questions" />
-                </div>
-                <button className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">إضافة بنك أسئلة</button>
-              </form>
+              <BankForm />
             </details>
           </div>
         </section>

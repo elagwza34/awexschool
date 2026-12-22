@@ -67,6 +67,7 @@ let financeOrder: Record<string, unknown> | undefined;
 let statementUnavailable = false;
 let overviewFixture = false;
 let teachingFixture = false;
+let bankFixture: {id:string;title:string;questions:unknown[]} | undefined;
 let savedEdition: {id:string;course_id:string;state:string;title:string;description:string;units:unknown[];sequential:boolean} | undefined;
 let editionWrites=0;
 let extraTeachingGroups = 0;
@@ -487,7 +488,7 @@ const fixtures = createServer((request, response) => {
         maximum: 2, title: "نتيجة منشورة", passed: true, effective: true, details: [] }],
       exam_author_scopes: teachingFixture && portal?.role==="teacher"
         ? [{course:attemptId, group_id:examId, title:"مجموعة التقييم"}] : [],
-      exam_staff_versions: [], exam_reports: [], exam_bank: [],
+      exam_staff_versions: [], exam_reports: [], exam_bank: bankFixture ? [bankFixture] : [],
       service_escalation_targets: [], finance_learning_access: true,
       family_packages:portal.role==="parent"?[{student:family[0].student_id,id:attemptId,title:"Fixture term",grade:"Grade 1",track:"arabic",term:"T1",items:[{id:examId,title:"Math"}]}]:[],
       family_session_choices:portal.role==="parent"?[{student:family[0].student_id,class:examId,name:"QA session",offer:attemptId,unit:"2500",sessions:[{id:examId,title:"QA slot",starts:"2026-12-25T09:00:00Z"}]}]:[],
@@ -654,6 +655,10 @@ const fixtures = createServer((request, response) => {
       if (action === "guardian_exam_in_progress") responses[action]=args.p_student===family[1].student_id;
       if (action === "selected_exam_results" && args.p_student === family[1].student_id)
         responses[action] = responses.exam_results;
+      if (action === "save_private_exam_bank" && teachingFixture && portal?.role==="teacher") {
+        bankFixture={id:examId,title:args.p_title,questions:args.p_questions};
+        responses[action]=examId;
+      }
       if (action === "save_course_edition" && teachingFixture && portal?.role==="teacher" &&
           !("p_minor" in args) && !("p_teacher" in args)) {
         editionWrites++;
@@ -1828,6 +1833,40 @@ if (process.env.LIVESCHOOL_UX_CAPTURE) {
     });
   }
 }
+
+test("private bank preserves answers on interruption, verifies save and reopens on mobile",async({page,baseURL})=>{
+  portal={role:"teacher",active:true};
+  teachingFixture=true;
+  try {
+    await signInFixture(page,baseURL!);
+    await page.setViewportSize({width:375,height:820});
+    await page.goto("/teacher/assignments?assess=1");
+    await page.getByText("بنك أسئلتي",{exact:true}).click();
+    const form=page.locator("form").filter({has:page.locator("#teacher-bank")});
+    await form.locator('[name=category]').fill("جغرافيا");
+    await form.locator('[name=title]').fill("الاتجاهات");
+    await form.getByLabel("نص السؤال").fill("ما أداة تحديد الاتجاه؟");
+    await form.getByLabel(/الخيارات،/).fill("البوصلة\nالمسطرة");
+    const key=form.getByLabel(/أرقام الخيارات/);
+    await key.fill("٣");
+    const save=form.getByRole("button",{name:"حفظ في بنكي الخاص"});
+    await save.click();
+    await expect(form.getByRole("alert")).toContainText("رقم إجابة");
+    await key.fill("١");
+    await page.route("**/api/exam-bank",route=>route.abort(),{times:1});
+    await save.click();
+    await expect(form.getByRole("alert")).toContainText("انقطع الاتصال");
+    await expect(key).toHaveValue("١");
+    await save.click();
+    await expect(form.getByRole("status")).toContainText("تم حفظ الأسئلة");
+    await expect(page.getByText("استخدام جغرافيا · الاتجاهات")).toBeVisible();
+    await page.reload();
+    await page.getByText("بنك أسئلتي",{exact:true}).click();
+    await page.getByText("استخدام جغرافيا · الاتجاهات").click();
+    await expect(page.locator("#teacher-questions").getByLabel("نص السؤال")).toHaveValue("ما أداة تحديد الاتجاه؟");
+    await expect(page.locator("#teacher-questions").getByLabel(/أرقام الخيارات/)).toHaveValue("1");
+  } finally {bankFixture=undefined;teachingFixture=false;portal=undefined;}
+});
 
 test("teacher assessment editor restricts the author context on mobile", async ({page,baseURL})=>{
   portal={role:"teacher",active:true};
