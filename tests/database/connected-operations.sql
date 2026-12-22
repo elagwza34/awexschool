@@ -131,6 +131,47 @@ begin
  assert teacher_homework_responses(k)->0->>'feedback'='QA85 reviewed';
  declare ticket uuid;
  begin
+ begin
+   declare g uuid:=md5('parent')::uuid; case_id uuid; due date:=current_date+3;
+   begin
+     update public.group_members set enrolled_at=now()-interval '6 days' where group_id=md5('group')::uuid and student_id=u;
+     update public.course_assignments set due_on=current_date-1 where id=k;
+     perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
+     assert not request_homework_exception(k,u,'Unrelated learner');
+     perform set_config('request.jwt.claim.sub',g::text,true);
+     assert request_homework_exception(k,u,'Family review');
+     assert not request_homework_exception(k,u,'Repeated');
+     select id into strict case_id from homework_exception_list(u) where task=k;
+     assert not review_homework_exception(case_id,true,due,'Self');
+     update public.guardian_links set guardian_access=array['finance'] where guardian_id=g and student_id=u;
+     update public.guardian_links set guardian_access=null where guardian_id=g and student_id=u;
+     perform set_config('request.jwt.claim.sub',t::text,true);
+     assert not review_homework_exception(case_id,true,due,'Stale');
+     perform set_config('request.jwt.claim.sub',u::text,true);
+     assert request_homework_exception(k,u,'Review please');
+     perform set_config('request.jwt.claim.sub',t::text,true);
+     select id into strict case_id from homework_exception_list(null) where task=k;
+     assert review_homework_exception(case_id,false,null,'Rejected');
+     assert not review_homework_exception(case_id,true,due,'Already rejected');
+     perform set_config('request.jwt.claim.sub',g::text,true);
+     assert request_homework_exception(k,u,'Further details');
+     perform set_config('request.jwt.claim.sub',t::text,true);
+     select id into strict case_id from homework_exception_list(null) where task=k;
+     assert not review_homework_exception(case_id,true,current_date-1,'Invalid');
+     assert review_homework_exception(case_id,true,due,'Approved');
+     assert not review_homework_exception(case_id,true,due,'Again');
+     assert liveschool_internal.extended_homework_day(k,u)=due;
+     assert liveschool_internal.extended_homework_day(k,md5('other')::uuid) is null;
+     assert (select count(*)=2 from public.in_app_notifications where event_key=case_id::text and event_type='homework_exception_reply');
+     perform set_config('request.jwt.claim.sub',u::text,true);
+     ticket:=(homework_revisions(k,u)->>'permission')::uuid;
+     assert replace_homework(k,ticket,'Extended answer');
+     assert (select due_on=current_date-1 from public.course_assignments where id=k);
+     assert not replace_homework(k,ticket,'Replayed answer');
+     assert homework_revisions(k,u)->'versions'->0->>'feedback'='QA85 reviewed';
+     raise sqlstate 'P9985';
+   end;
+ exception when sqlstate 'P9985' then null;end;
  assert permit_revision(k,u,(teacher_homework_responses(k)->0->>'submitted')::timestamptz);
  select (homework_revisions(k,u)->>'permission')::uuid into ticket;
  assert ticket is not null;

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { assignmentSelection } from "./assignment-selection";
 import { AdminAssignmentCreateDialog } from "./admin-assignment-create-dialog";
+import type { HomeworkCase } from "./homework-exception";
 import { AdminAssignmentCard } from "./admin-assignment-card";
 import { AssignmentNotice } from "./assignment-notice";
 import { loadEnrollmentLearners } from "@/features/catalog/catalog-data";
@@ -52,6 +53,10 @@ export async function LiveAssignments({ role, searchParams }: {
     return !enrollment?.error && enrollment?.data?.some(m => m.group_id === task.group_id &&
       (Array.isArray(m.learning_groups) ? m.learning_groups[0] : m.learning_groups)?.course_id === task.course_id);
   });
+  const studentId=role==="student"?account.user.id:role==="parent"?chosen?.student_id:undefined;
+  const canRequest=role==="student"|| (role==="parent" && (chosen?.guardian_access==null||chosen.guardian_access.includes("requests")));
+  const cases=studentId&&canRequest?await (await sessionClient())?.rpc("homework_exception_list",{p_student:studentId}):null;
+  const extensions:HomeworkCase[]=Array.isArray(cases?.data)?cases.data:[];
   const today = cairoDate();
   const ids = assignments.map(({ id }) => id);
   let submissionQuery = client.from("course_assignment_submissions")
@@ -80,6 +85,7 @@ export async function LiveAssignments({ role, searchParams }: {
     {learner && <Link className="inline-flex min-h-11 items-center text-primary underline" href={`/parent/courses?student=${encodeURIComponent(learner)}`}>الطالب: {chosen?.profiles.display_name} · تغيير الطالب</Link>}
     {learner && <Link href={`/parent/progress?student=${encodeURIComponent(learner)}`}
         className="inline-flex min-h-11 items-center text-primary underline">تقدّم الطالب</Link>}
+    {cases?.error && <p role="alert">تعذر تحميل طلبات التمديد.</p>}
     {failed && <p role="alert" className="soft-card p-4">تعذّر تحميل الواجبات.</p>}
     {message && role !== "student" && <AssignmentNotice message={message} />}
     {courseResult?.data?.length ? (
@@ -95,6 +101,8 @@ export async function LiveAssignments({ role, searchParams }: {
           role={role}
           submissions={cardSubmissions}
           today={today}
+          requestStudent={canRequest&&item.group_id&&!item.allow_late&&item.due_on?studentId:undefined}
+          exceptions={extensions.filter(row=>row.task===item.id)}
         />
       ))}
       {!visibleAssignments.length && !failed && <li className="soft-card p-5">لسه مفيش واجبات متاحة.</li>}

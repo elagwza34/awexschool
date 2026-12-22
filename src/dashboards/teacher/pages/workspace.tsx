@@ -1,3 +1,4 @@
+import {HomeworkReview} from "@/features/assignments/homework-review";
 import {ReviewQueue} from "@/features/exams/review-queue";
 import {Revisions} from "@/features/assignments/revisions";
 import { action, card, grid, Heading, Empty, empty, Status, Indicator, Page } from "../presentation";
@@ -193,6 +194,7 @@ async function Academic({section,data:workspace,query}:{section:Section;data:Tea
     {query.result==="saved"&&<p role="status">تم نشر الواجب.</p>}
     {query.result==="reviewed"&&<p role="status">تم حفظ تعليق التصحيح.</p>}
     {query.result==="invalid"&&<p role="alert">تعذر الحفظ. راجع التكليف والموعد والحقول.</p>}
+    <HomeworkReview/>
     <section id="homework" className="ts-list">
     {!!data.groups.length&&<form action={publishHomework} className={card}>
       {query.group&&<input type="hidden" name="contextGroup" value={query.group}/>}

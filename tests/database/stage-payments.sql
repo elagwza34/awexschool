@@ -49,6 +49,26 @@ begin
      assert finance_settle_payment(payment,true,200,'Confirmed');
      assert review_paid_booking(package_key,jsonb_build_object(x,'{}'::jsonb));
      perform set_config('request.jwt.claim.sub',p::text,true);
+     declare refund_id uuid; reduced jsonb;
+     begin
+       update public.guardian_links set guardian_access=array['finance','booking','payments','refunds']
+         where guardian_id=p and student_id=u;
+       refund_id:=finance_request_refund(payment,100,gen_random_uuid(),'Correct original payer');
+       begin perform family_upgrade_price(u,k,'{}');assert false;
+       exception when raise_exception then assert sqlerrm='credit_review_required';end;
+       perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+       assert finance_approve_refund(refund_id,'Reviewed partial');
+       perform set_config('request.jwt.claim.sub',a::text,true);
+       assert finance_settle_refund(refund_id,'FAMILY-UPGRADE-REFUND','Verified partial');
+       assert not finance_settle_refund(refund_id,'FAMILY-UPGRADE-REFUND','Replay');
+       perform set_config('request.jwt.claim.sub',p::text,true);
+       reduced:=family_upgrade_price(u,k,'{}');
+       assert reduced->>'credit'='100' and reduced->>'net'='500';
+       booked:=checkout_family_packages(gen_random_uuid(),array[(reduced->>'offer')::uuid],'[]','[]');
+       assert exists(select from finance.credit_uses cu where cu.source_order=x and cu.amount=100 and cu.booking=booked[1]);
+       assert exists(select from finance.entitlements where order_id=x and revoked_at is null);
+       raise sqlstate 'P9994';
+     exception when sqlstate 'P9994' then null;end;
      assert family_upgrade_price(u,k,array[(items->0->>'offer')::uuid,(items->1->>'offer')::uuid])->>'net'='400';
      begin
        update finance.claims set submitted_by=u where id=payment;
@@ -157,6 +177,16 @@ begin
    perform set_config('request.jwt.claim.sub',a::text,true);
    assert finance_settle_refund(request,request::text,'Partial payment');
    assert not finance_settle_refund(request,request::text,'Repeated');
+   perform set_config('request.jwt.claim.sub',parent_id::text,true);
+   begin perform finance_request_refund(claim_a,amount,gen_random_uuid(),'Exceeds remaining'); assert false;
+   exception when invalid_parameter_value then assert sqlerrm='finance_refund_exceeds_balance';end;
+   perform set_config('request.jwt.claim.sub',peer::text,true);
+   request:=finance_request_refund(claim_b,amount,gen_random_uuid(),'Full installment');
+   perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+   assert finance_approve_refund(request,'Approved');
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   assert finance_settle_refund(request,request::text,'Full installment');
+   assert not finance_settle_refund(request,request::text,'Replay');
    assert not exists(select from finance.entitlements where student in(parent_id,peer));
    raise sqlstate 'P9994';
   end;

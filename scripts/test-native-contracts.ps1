@@ -384,6 +384,7 @@ try {
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221060000_guardian_permissions.sql')
   Invoke-FixtureSql reporting024 @('-c','alter table auth.users add column if not exists created_at timestamptz, add column if not exists raw_app_meta_data jsonb')
   Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261221100000_student_registration_clearance.sql')
+  Invoke-FixtureSql reporting024 @('-f','supabase/migrations/20261222010000_family_verification_documents.sql')
   Invoke-FixtureSql reporting024 @('-f','tests/database/student-clearance.sql')
   Write-Output 'Reviewed family intake PASS'
   Write-Output 'Teacher parent activation, family review and finance isolation PASS'
@@ -477,6 +478,7 @@ try {
     Invoke-FixtureSql stage_race @('-v','stage_race=1','-f','tests/database/stage-payments.sql')
     & node tests/database/family-race.mjs $FixturePort
     if ($LASTEXITCODE) { throw 'Family payment serialization failed' }
+    Invoke-FixtureSql stage_race @('-f','tests/database/guardian-exit.sql')
     if ($CaptureCatalog) {
       Invoke-FixtureSql qa85_connected @('-A','-t','-o',"$results/acceptance-local.json",'-f','scripts/acceptance-fingerprints.sql')
     }

@@ -28,7 +28,7 @@ const applicant = {
   email_confirmed_at: "2026-11-30T12:00:00Z", aud: "authenticated", role: "authenticated",
   app_metadata: {}, user_metadata: {},
 };
-let portal: { role: string; active: boolean; teacherParent?: boolean; parentPending?: boolean } | undefined;
+let portal: { role: string; active: boolean; teacherParent?: boolean; parentPending?: boolean; proof?:boolean } | undefined;
 async function mockPortalEvents(page: import("@playwright/test").Page) {
     const api="http://127.0.0.1:54321/rest/v1/";
     for (const path of ["in_app_notifications**","rpc/messaging_thread_list","rpc/messaging_tickets","rpc/messaging_contact_list"]) {
@@ -527,10 +527,10 @@ const fixtures = createServer((request, response) => {
       teacher_parent_status: portal?.parentPending ? "pending" : "none",
       family_balances:[],family_month_archive:[],guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
       family_learning_report:{results:[],work:[],notes:[]},
-      cleared_family_requests: [], family_intake_details: [], pending_family_intakes: [],
+      homework_exception_list: [], archived_operational_profiles: [], guardian_exit_queue: [], family_evidence_history: portal.proof?[{id:examId,request:attemptId,stage:"required",note:"Fixture proof",current_step:true,recorded:"2026-12-21T10:00:00Z"}]:[], cleared_family_requests: [], family_intake_details: [], pending_family_intakes: [],
       guardian_exam_petitions:{options:[{title:"Exam",attempt:attemptId,ordinal:1,revision:1,at:"2026-12-10T12:00:00Z"}],history:[]},
       guardian_academic_options:{grades:[{id:"p2",name:"الصف الثاني"}],moves:[],marks:[],history:[]},
-      family_requests: {requests:[],links:[]},
+      family_requests: {requests:portal.proof?[{id:attemptId,opened:"2026-12-21T10:00:00Z",paired:"2026-12-21T10:00:01Z",closed:null,removing:false}]:[],links:[]},
       teacher_family_overlaps: [],
       student_mfa_policy: false,
       student_my_groups_v2: sixCourses?[{group_id:examId,course_id:attemptId,group_name:"QA",enrolled_at:"2020-01-01T00:00:00Z"}]:calendarStart!==undefined ? [attemptId,examId].map(group_id=>({group_id,group_name:"مجموعة 1",enrolled_at:"2020-01-01T00:00:00Z"})) : [],
@@ -2375,6 +2375,29 @@ test("parent submits a scoped correction for one learner",async({page,baseURL})=
     await page.locator("main article").first().getByRole("button",{name:"إرسال للمراجعة",exact:true}).click();
     expect((await sent).postDataJSON()).toMatchObject({p_student:family[0].student_id,p_kind:"learner_record",p_details:{grade:"p2"}});
     await expect(page.getByText(/تم إرسال الطلب للمراجعة/)).toBeVisible();
+  }finally{portal=undefined;}
+});
+
+test("guardian submits evidence for the specific request only and confirms account closure explicitly",async({page,baseURL})=>{
+  portal={role:"parent",active:true,proof:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    await page.goto("/parent/children");
+    await expect(page.getByRole("listitem").getByText("Fixture proof",{exact:true})).toBeVisible();
+    await expect(page.getByText("تنزيل المستند للمراجعة")).toHaveCount(0);
+    const path="/api/family-document?request="+attemptId+"&previous="+examId;
+    await page.route("**/api/family-document**",route=>route.fulfill({status:204}));
+    await page.locator('input[name="file"][accept*="pdf"]').setInputFiles({name:"proof.pdf",mimeType:"application/pdf",buffer:Buffer.from("%PDF-1.4 local fixture only")});
+    const upload=page.waitForRequest(r=>r.url().endsWith(path)&&r.method()==="POST");
+    await page.getByRole("button",{name:"رفع الإثبات للمراجعة"}).click();
+    expect((await upload).headers()["content-type"]).toContain("multipart/form-data");
+    await expect(page.getByText("تم حفظ الإجراء.")).toBeVisible();
+    await page.goto("/account?portal=parent");
+    const closure=page.locator("#guardian-exit");
+    await closure.locator("summary").click();
+    await closure.locator("button").click();
+    await expect(closure.locator("input:invalid")).toHaveCount(1);
   }finally{portal=undefined;}
 });
 

@@ -6,6 +6,7 @@ import { ProfileChangeForm } from "@/features/teachers/profile-review";
 import { Qualifications } from "@/features/teachers/qualification-review";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
 import { SecurityPolicy } from "@/features/auth/authenticator";
+import { GuardianExit } from "@/features/enrollments/guardian-exit";
 import { FamilyPanel } from "@/features/enrollments/family-panel";
 import { requestTeacherParent } from "@/features/enrollments/enable-teacher-parent";
 import { redirect } from "next/navigation";
@@ -29,6 +30,8 @@ const messages: Record<string, string> = {
   "profile-sent": "طلب تحديث الملف قيد المراجعة.",
   "profile-failed": "تعذر تقديم الطلب. راجع رقم التواصل والبيانات المهنية.",
   unavailable: "ربط الحسابات غير متاح في النسخة الحالية.",
+  "exit-requested":"تم إرسال طلب الإغلاق للمراجعة.",
+  "exit-failed":"تعذّر إرسال طلب الإغلاق. راجع حالة الطلب.",
   login: "تعذّر تسجيل الدخول. راجع البريد وكلمة المرور وتأكيد البريد.",
   invalid: "راجع البيانات المطلوبة وكلمة المرور.",
   signup: "تعذّر إكمال التسجيل. جرّب مرة تانية.",
@@ -188,6 +191,7 @@ export default async function AccountPage({
             ? <SecurityPolicy audience="student" mandatory={studentPolicy.data}/>
             : <p role="alert">تعذر تحميل سياسة التحقق للطلاب.</p>)}
           {accountRole === "student" && <LearnerRecords/>}
+          {accountRole==="parent" && account.roles.length===1 && <GuardianExit/>}
           {accountRole==="parent" && <Link className="block font-bold text-primary underline" href="/parent/children#family">إدارة روابط الأسرة</Link>}
           {accountRole==="student"&&<div id="family" className="scroll-mt-24"><FamilyPanel role={accountRole}/></div>}
           {accountRole === "student" && <FinanceWorkspace embedded />}

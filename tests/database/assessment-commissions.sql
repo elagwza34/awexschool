@@ -119,6 +119,21 @@ begin
      assert finalize_exam_review(case_id,true,1,'Reviewed');
      assert (select count(*)=2 from academic.releases where attempt=k);
      assert exists(select from public.in_app_notifications where recipient_id=md5('parent')::uuid and event_key=case_id::text);
+     assert not finalize_exam_review(case_id,true,1,'Replay');
+     perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
+     assert public.guardian_exam_petitions(u)->'history'->0->>'reply'='Reviewed';
+     insert into liveschool_internal.family_report_schedule(reviewer,every_months,starts)
+       values(a,1,date_trunc('month',now() at time zone 'Africa/Cairo')::date);
+     perform liveschool_internal.run_family_reports();
+     perform liveschool_internal.run_family_reports();
+     declare revised jsonb:=public.family_month_archive(u,date_trunc('month',now() at time zone 'Africa/Cairo')::date,true);
+     begin
+       assert jsonb_array_length(revised)=2 and revised->0->>'previous'=revised->1->>'id';
+       assert revised->0->'data'->'grades'<>revised->1->'data'->'grades';
+       update public.guardian_links set guardian_access=array['finance'] where student_id=u and guardian_id=md5('parent')::uuid;
+       assert family_learning_report(u) is null;
+       assert guardian_exam_petitions(u) is null;
+     end;
      raise sqlstate 'P9997';
     exception when sqlstate 'P9997' then null;end;
     assert ask_exam_review(k,2,'Please review the reasoning',gen_random_uuid());

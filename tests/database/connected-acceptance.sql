@@ -79,6 +79,7 @@ begin
    end if;
  end loop;
 end $$;
+\ir ../../supabase/migrations/20261222013000_review_homework_exceptions.sql
 \ir stage-payments.sql
 \ir connected-operations.sql
 \ir ../../supabase/migrations/20261220045000_student_closure.sql

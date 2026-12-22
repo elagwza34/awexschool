@@ -12,6 +12,9 @@ import { useInbox } from "./inbox-provider";
 
 type Notice = { id: string; event_type: string; source_id: string | null; thread_id: string | null; detail: string | null; created_at: string; read_at: string | null };
 const labels: Record<string, string> = {
+  homework_exception:"طلب تمديد واجب", homework_exception_reply:"قرار تمديد واجب",
+  guardian_exit:"طلب إغلاق حساب ولي أمر", guardian_exit_decision:"تحديث حالة حساب ولي الأمر",
+  family_document_submitted:"مستند قرابة للمراجعة", family_document_review:"تحديث إثبات صلة القرابة",
   course_decision: "قرار مراجعة المقرر",
   message: "رسالة جديدة", announcement: "إعلان إداري", enrollment_active: "تم قبول التسجيل",
   enrollment_declined: "لم يُقبل التسجيل", assignment_new: "واجب جديد", assignment_submitted: "تم تسليم واجب",
@@ -39,6 +42,12 @@ const labels: Record<string, string> = {
 };
 function destination(notice: Notice, roles: string[]) {
   const detail = "/notifications?notice=" + encodeURIComponent(notice.id);
+  if (notice.event_type==="homework_exception" && roles.includes("teacher")) return "/teacher/assignments";
+  if (notice.event_type==="homework_exception_reply") return roles.includes("student")?"/student/assessments":"/parent/assignments";
+  if (notice.event_type==="guardian_exit" && roles.includes("admin")) return "/admin/people?tab=parent";
+  if (notice.event_type==="guardian_exit_decision" && roles.includes("parent")) return "/account?portal=parent#guardian-exit";
+  if (notice.event_type==="family_document_submitted" && roles.includes("admin")) return "/admin/people?tab=student";
+  if (notice.event_type==="family_document_review" && roles.includes("parent")) return "/parent/children";
   if (notice.event_type === "announcement") return detail;
   if (roles.length === 1 && roles[0] === "teacher") {
     const {thread,ticket}=conversationSelection({thread:notice.thread_id,ticket:notice.event_type==="support_reply"?notice.source_id:null});

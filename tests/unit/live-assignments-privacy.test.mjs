@@ -104,6 +104,7 @@ const { LiveAssignments } = await import("../../src/features/assignments/live-as
 
 function client() {
   return {
+    rpc(name) { assert.equal(name, "homework_exception_list"); return { data: [], error: null }; },
     from(table) {
       const builder = {
         select() { return builder; },

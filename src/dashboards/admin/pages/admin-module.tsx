@@ -10,6 +10,7 @@ import {LearnerRecords, AdminOperations, OperationHistory } from "@/features/tea
 import { TeacherParentQueue } from "@/features/enrollments/teacher-parent-queue";
 import { FamilySchedule } from "@/features/reporting/family-schedule";
 import { GuardianAccess } from "@/features/enrollments/guardian-access";
+import { GuardianExit } from "@/features/enrollments/guardian-exit";
 import { FamilyPanel } from "@/features/enrollments/family-panel";
 import { ServiceControls } from "@/features/support/service-controls";
 import { Qualifications } from "@/features/teachers/qualification-review";
@@ -36,6 +37,7 @@ const deleteMessages: Record<string, string> = {
   "last-admin": "لا يمكن تعطيل أو حذف آخر مدير في المنصة.",
   blocked: "تعذر الحذف لوجود سجلات مرتبطة (حضور/مدفوعات/تعليم) يجب الاحتفاظ بها.",
   "delete-failed": "تعذر تنفيذ الإجراء. تحقق من البيانات المرتبطة.",
+  "exit-declined":"تم رفض طلب الإغلاق وإبلاغ ولي الأمر.",
   deactivated: "تم تعطيل الملف وتأكيد الحظر وعدم وجود جلسات أو رموز تحديث نشطة.",
   "status-unknown": "تعذّر تأكيد النتيجة. راجع حالة الحساب وسجل العملية قبل إعادة المحاولة.",
   "status-incomplete": "الملف معطّل. لم يكتمل التحقق من المصادقة والجلسات. أعد نفس الإجراء.",
@@ -183,9 +185,7 @@ export default async function AdministrationModule({ module, searchParams }: {
         </div>
       );
     } else if (tab.key === "archived") {
-      let read = privileged?.from("profiles")
-        .select("user_id,display_name,status,created_at,account_roles(role_code)")
-        .eq("status", "disabled").order("display_name").order("user_id").range(start, start + pageSize);
+      let read = session?.rpc("archived_operational_profiles").order("display_name").order("user_id").range(start, start + pageSize);
       if (term) read = read?.ilike("display_name", pattern);
       const result = await read;
       failed = !result || Boolean(result.error);
@@ -378,6 +378,7 @@ export default async function AdministrationModule({ module, searchParams }: {
       <OperationHistory view="admin" kind="attendance_review"/>
       <AdminOperations />
     </>}
+    {module==="people"&&query.tab==="parent"&&account.roles.includes("admin")&&<GuardianExit admin/>}
     {module==="people"&&query.tab==="student"&&account.roles.includes("admin")&&<><FamilyPanel role="admin"/><GuardianAccess message={query.access}/><FamilySchedule/><LearnerRecords admin/></>}
     {showSearch && <form action={path} className="flex flex-wrap gap-2">
       {query.tab && <input type="hidden" name="tab" value={query.tab} />}

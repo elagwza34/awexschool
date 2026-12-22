@@ -1,4 +1,5 @@
 "use client";
+import { FamilyDocuments, type Evidence } from "./family-documents";
 import { labels } from "./guardian-labels";
 
 import { useState } from "react";
@@ -23,7 +24,7 @@ type Role = "admin" | "student" | "parent";
 const button = "min-h-11 rounded-lg border border-border px-3 font-semibold disabled:opacity-50";
 
 type Intake = {request:string; contact:string; relation:string; new_student:boolean;cleared?:boolean};
-export function FamilyLinks({ role, data, intake=[] }: { role: Role; data: FamilyState; intake?:Intake[] }) {
+export function FamilyLinks({ role, data, evidence=[], intake=[] }: { role: Role; data: FamilyState; evidence?:Evidence[]; intake?:Intake[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -101,6 +102,7 @@ export function FamilyLinks({ role, data, intake=[] }: { role: Role; data: Famil
       <p>{r.removing ? "فك ربط" : "ربط"} · {new Date(r.opened).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})} · {
         r.closed ? r.decision === null ? "مسحوب" : r.decision ? "مقبول" : "مرفوض" : r.paired ? "بانتظار الإدارة" : "بانتظار الطرف الآخر"}</p>
       {intake.filter(item=>item.request===r.id).map(item=><p key={item.request} className="break-all">{item.new_student?"تسجيل ابن جديد":"ربط طالب موجود"} · {item.relation} · <bdi>{item.contact}</bdi></p>)}
+      {role!=="student" && r.paired && !r.removing && <FamilyDocuments admin={admin} id={r.id} closed={!!r.closed} steps={evidence.filter(row=>row.request===r.id)}/>}
       {!r.closed && intake.some(item=>item.request===r.id && item.new_student) && <p>
         {needsClearance(r.id) ? "بانتظار التحقق من الهوية وصلة القرابة قبل إنشاء الحساب."
           : admin ? "تم السماح بالتسجيل. اعتمد الربط بعد تفعيل حساب الطالب بنفس البريد ومراجعة صلاحيات ولي الأمر."
@@ -127,7 +129,7 @@ export function FamilyLinks({ role, data, intake=[] }: { role: Role; data: Famil
         {r.student ? <p className="break-all">الطالب {r.student_name} <bdi>{r.student}</bdi></p> : null}
         <p className="break-all">ولي الأمر {r.guardian_name} <bdi>{r.guardian}</bdi></p>
         <label>القرار<select name="decision" className="field" required defaultValue="">
-          <option value="" disabled>اختر القرار</option><option value="approve">{needsClearance(r.id)?"السماح بتسجيل الطالب دون ربط":"اعتماد"}</option><option value="reject">رفض</option>
+          <option value="" disabled>اختر القرار</option><option value="approve" disabled={evidence.some(e=>e.request===r.id&&e.current_step&&e.stage!=="accepted")}>{needsClearance(r.id)?"السماح بتسجيل الطالب دون ربط":"اعتماد"}</option><option value="reject">رفض</option>
         </select></label>
         <label><input type="checkbox" name="verified"/> تحققت من الهوية وصلة القرابة وصحة الإجراء</label>
         {!r.removing&&!needsClearance(r.id)&&<fieldset className="grid gap-2 sm:grid-cols-2"><legend>صلاحيات ولي الأمر عند الاعتماد</legend>

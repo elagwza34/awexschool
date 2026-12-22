@@ -44,6 +44,7 @@ async function submit(roles, courseIds, archivedAt, dueOn = null) {
   globalThis.assignmentActor = { roles, user: { id: "student" } };
   globalThis.assignmentScope = { ids: courseIds, error: false };
   globalThis.assignmentClient = {
+    rpc(name) { assert.equal(name, "homework_exception_list"); return { data: [], error: null }; },
     from(table) {
       const query = {
         select() { return query; },

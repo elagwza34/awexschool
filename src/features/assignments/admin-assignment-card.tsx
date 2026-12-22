@@ -1,5 +1,6 @@
 "use client";
 
+import {HomeworkException,type HomeworkCase} from "./homework-exception";
 import {Revisions} from "./revisions";
 import { StudentAnswer } from "./student-answer";
 import { useState } from "react";
@@ -36,16 +37,17 @@ export function AdminAssignmentCard({
   item,
   role,
   submissions,
-  today,
+  today, requestStudent, exceptions=[],
 }: {
   item: Assignment;
   role: string;
   submissions: Submission[];
-  today: string;
+  today: string; requestStudent?:string; exceptions?:HomeworkCase[];
 }) {
   const [editOpen, setEditOpen] = useState(false);
   const matching = submissions.filter(({ assignment_id }) => assignment_id === item.id);
-  const open = item.allow_late || !item.due_on || item.due_on >= today;
+  const extended=exceptions.find(row=>row.decision&&row.until_day&&row.due===item.due_on)?.until_day;
+  const open = (extended && extended>=today) || item.allow_late || !item.due_on || item.due_on >= today;
   const archived = Boolean(item.archived_at);
 
   return (
@@ -98,6 +100,8 @@ export function AdminAssignmentCard({
           </div>
         );
       })}
+      {!archived && extended && <p>الموعد بعد التمديد {extended} بتوقيت القاهرة</p>}
+      {!archived && requestStudent && <HomeworkException task={item.id} student={requestStudent} latest={exceptions[0]} submitted={matching.length>0}/>}
       {!archived && role === "student" && !matching.length && (open ? (
         <form action={submitPortalAssignment.bind(null, item.id)} className="grid gap-3">
           {selectedHidden(item.id)}

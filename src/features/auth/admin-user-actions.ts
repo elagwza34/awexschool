@@ -83,7 +83,9 @@ export async function setAccountStatus(form: FormData) {
   const action = text(form, "action");
   const tab = /^[a-z]{3,12}$/.test(text(form, "tab")) ? text(form, "tab") : "student";
   const destination = `/admin/people?tab=${tab}`;
-  if (!uuid.test(userId) || !["deactivate", "reactivate"].includes(action))
+  const exitId = text(form,"exitId");
+  if (!uuid.test(userId) || (exitId && (!uuid.test(exitId) || tab !== "parent")) ||
+      (!["deactivate", "reactivate"].includes(action) && !(exitId && action==="reject")))
     redirect(`${destination}&message=invalid`);
   if (userId === account.user.id) redirect(`${destination}&message=self`);
 
@@ -94,19 +96,25 @@ export async function setAccountStatus(form: FormData) {
   if (roles.error || target.error || !target.data.user)
     redirect(`${destination}&message=delete-failed`);
   const roleCodes = roles.data.map(({ role_code }) => role_code);
-  if (roleCodes.includes("owner") ||
+  if (target.data.user.app_metadata?.qa_run != null || roleCodes.includes("owner") ||
     target.data.user.email?.toLowerCase() === process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase())
     redirect(`${destination}&message=delete-failed`);
 
   const request = {
     p_actor: account.user.id, p_target: userId, p_action: action, p_request: crypto.randomUUID(),
   };
-  const transition = (p_step: string) => admin.rpc("transition_account", { ...request, p_step });
+  const transition = (p_step: string) => exitId
+    ? admin.rpc("process_guardian_exit", {
+        ...request, p_step, p_id:exitId, p_identity:text(form,"identity"),
+        p_settlement:text(form,"settlement"),p_reason:text(form,"reason"),
+      })
+    : admin.rpc("transition_account", { ...request, p_step });
   let message = "status-unknown";
   try {
     const started = await transition("begin");
     if (started.error?.code === "23514") message = "last-admin";
     else if (started.error) message = "status-unknown";
+    else if (action==="reject") message=started.data==="rejected"?"exit-declined":"status-failed";
     else if (started.data === "busy") message = "status-busy";
     else if (started.data !== "pending") message = "status-failed";
     else {
@@ -152,7 +160,7 @@ export async function deleteUser(form: FormData) {
   if (roles.error || target.error || !target.data.user || blockers.error)
     redirect(`${destination}message=delete-failed`);
   const roleCodes = roles.data.map(({ role_code }) => role_code);
-  if (roleCodes.includes("owner") ||
+  if (target.data.user.app_metadata?.qa_run != null || roleCodes.includes("owner") ||
     target.data.user.email?.toLowerCase() === process.env.LIVESCHOOL_OWNER_EMAIL?.trim().toLowerCase())
     redirect(`${destination}message=delete-failed`);
   if (!Array.isArray(blockers.data)) redirect(`${destination}message=delete-failed`);

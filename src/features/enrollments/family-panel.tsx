@@ -9,12 +9,13 @@ export async function FamilyPanel({role}:{role:"student"|"parent"|"admin"}) {
   }
   if(role==="student") return <FamilyLinks role={role} data={result.data}/>;
   const details = await db.rpc("family_intake_details");
+  const evidence = await db.rpc("family_evidence_history");
   const approvals = await db.rpc("cleared_family_requests");
   const queue = role==="admin" ? await db.rpc("pending_family_intakes") : null;
   const family = {...result.data, requests:[...(queue?.data ?? []),...result.data.requests]};
   const links = <>
-    {(approvals.error || details.error || queue?.error) && <p role="alert">تعذر تحميل تفاصيل طلبات الربط المباشر.</p>}
-    <FamilyLinks role={role} data={family} intake={(details.data ?? []).map((row:{request:string;contact:string;relation:string;new_student:boolean})=>({...row,cleared:approvals.data?.some((entry:{request:string})=>entry.request===row.request)===true}))}/>
+    {(evidence.error || approvals.error || details.error || queue?.error) && <p role="alert">تعذر تحميل تفاصيل طلبات الربط المباشر.</p>}
+    <FamilyLinks evidence={evidence.data ?? []} role={role} data={family} intake={(details.data ?? []).map((row:{request:string;contact:string;relation:string;new_student:boolean})=>({...row,cleared:approvals.data?.some((entry:{request:string})=>entry.request===row.request)===true}))}/>
   </>;
   if(role==="parent") return links;
   const overlaps = await db.rpc("teacher_family_overlaps");

@@ -1,7 +1,7 @@
 ﻿"use server";
 
 import { redirect } from "next/navigation";
-import { getAccount, ownerClient } from "@/lib/supabase/server";
+import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { assignmentScope, cairoDate } from "./live-assignment-access";
 import { mutationOutcome } from "@/shared/utils/mutation-result";
 
@@ -48,8 +48,12 @@ export async function submitPortalAssignment(id: string, form: FormData) {
     client.from("course_assignments").select("course_id,group_id,due_on,archived_at,allow_late").eq("id", id).maybeSingle(),
     assignmentScope(client, "student", account.user.id),
   ]);
+  const late=assignment.data?.due_on && !assignment.data.allow_late && assignment.data.due_on<cairoDate();
+  const extensions=late?await (await sessionClient())?.rpc("homework_exception_list",{p_student:account.user.id}):null;
+  const authorized=extensions?.data?.some((entry:{task:string;decision:boolean;until_day:string;due:string})=>
+    entry.task===id && entry.decision && entry.due===assignment.data?.due_on && entry.until_day>=cairoDate());
   if (assignment.error || scope.error || !uuid.test(id) || !assignment.data || assignment.data.archived_at ||
-      !scope.ids?.includes(assignment.data.course_id) || (!assignment.data.allow_late && assignment.data.due_on && assignment.data.due_on < cairoDate()) ||
+      !scope.ids?.includes(assignment.data.course_id) || (late&&!authorized) ||
       !response || response.length > 10000) redirect(assignmentResult("/student/assessments", form, id, "failed"));
   if (assignment.data.group_id) {
     const membership = await client.from("group_members").select("group_id,learning_groups!inner(active,course_id)")
