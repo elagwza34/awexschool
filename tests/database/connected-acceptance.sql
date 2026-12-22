@@ -86,6 +86,8 @@ end $$;
 \ir ../../supabase/migrations/20261222013000_review_homework_exceptions.sql
 \ir stage-payments.sql
 \ir student-private-cases.sql
+\ir ../../supabase/migrations/20261222033000_guardian_home_alerts.sql
+\ir ../../supabase/migrations/20261222035000_guardian_recommendation_choices.sql
 \ir connected-operations.sql
 \ir ../../supabase/migrations/20261220045000_student_closure.sql
 \ir student-closure.sql

@@ -35,12 +35,29 @@ begin
  assert finance_settle_payment(charge,true,paid,'Verified');
  perform set_config('request.jwt.claim.sub',g::text,true);
  perform set_config('request.jwt.claim.sub',f.peer::text,true);
+ assert guardian_home_alerts(u)->>'balance'='true';
+ assert exists(select from jsonb_array_elements(guardian_child_stages(u)) i where i->>'order'=f.item::text);
+ assert guardian_child_stages(gen_random_uuid())='[]'::jsonb;
  peer_charge:=pay_stage(f.item,2,f.method,'PEER-ONLY',gen_random_uuid());
  perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
  assert finance_review_payment(peer_charge,'Checked');
  perform set_config('request.jwt.claim.sub',a::text,true);
  assert finance_settle_payment(peer_charge,true,paid,'Verified');
  perform set_config('request.jwt.claim.sub',g::text,true);
+ -- PA-09-03. Same obligation and separate payer receipts, including settlement replay.
+ declare statement jsonb;
+ begin
+   assert (select count(*)=2 and sum(amount_minor)=paid*2 from finance.postings where order_id=f.item and kind='collection');
+   select x into strict statement from jsonb_array_elements(family_balances(u,false)) x
+    where x->'receipts'->0->>'reference'=charge::text;
+   assert statement->>'remaining'='0' and (statement->>'paid')::bigint=2*paid;
+   assert jsonb_array_length(statement->'receipts')=1 and not statement::text like '%'||peer_charge::text||'%';
+   perform set_config('request.jwt.claim.sub',f.peer::text,true);
+   select x into strict statement from jsonb_array_elements(family_balances(u,false)) x
+    where x->'receipts'->0->>'reference'=peer_charge::text;
+   assert jsonb_array_length(statement->'receipts')=1 and not statement::text like '%'||charge::text||'%';
+   perform set_config('request.jwt.claim.sub',g::text,true);
+ end;
  refund:=finance_request_refund(charge,1,gen_random_uuid(),'Pending review');
  assert refund is not null;
  select count(*) into old_count from public.group_members where student_id=u;
@@ -222,9 +239,10 @@ end $$;
 rollback;
 select 'PASS guardian closure retains payer records, invalidates access and requires fresh authorization';
 \ir ../../supabase/migrations/20261222031000_quarantine_qa_profiles.sql
+\ir ../../supabase/migrations/20261222034000_quarantine_qa_business_writes.sql
 begin;
 do $qa$
-declare tagged uuid:=gen_random_uuid();
+declare tagged uuid:=gen_random_uuid(); boundary record; checked integer:=0;
 begin
  assert not has_function_privilege('authenticated','liveschool_internal.quarantine_qa_profile()','execute');
  insert into auth.users(id,email,raw_app_meta_data) values(tagged,'isolated@example.invalid','{"qa_run":"isolated"}');
@@ -236,6 +254,18 @@ begin
  begin insert into public.account_roles(user_id,role_code) values(tagged,'parent');assert false;
  exception when insufficient_privilege then null;end;
  assert not liveschool_internal.messaging_active(tagged);
+ assert not has_function_privilege('authenticated','liveschool_internal.reject_qa_business_reference()','execute');
+ for boundary in select t.tgrelid::regclass as target, a.attname as key
+   from pg_trigger t join pg_attribute a on a.attrelid=t.tgrelid and a.attnum=any(t.tgattr)
+   where t.tgname='block_qa_business_reference' and t.tgenabled='O'
+ loop
+   begin
+    execute format('insert into %s(%I) values($1)',boundary.target,boundary.key) using tagged;
+    assert false;
+   exception when insufficient_privilege then assert sqlerrm='Account unavailable';end;
+   checked:=checked+1;
+ end loop;
+ assert checked=19;
  assert not exists(select from public.account_roles where user_id=tagged);
  assert exists(select from public.profiles where user_id=tagged and status='disabled');
  update public.profiles set status='active' where user_id=md5('student')::uuid;

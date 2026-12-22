@@ -6,8 +6,9 @@ const states={paid:"تم السداد",pending:"جاري التحقق من ال�
 type Stage={order:string;student:string;title:string;seq:number;amount:string;due:string;grace:number;state:keyof typeof states};
 type Method={id:string;kind:string;label:string;instructions:string};
 
-export async function FamilyStages({payer,methods}:{payer:string;methods:Method[]}){
-  const result=await (await sessionClient())?.rpc("family_stages");
+export async function FamilyStages({payer,methods,student}:{student?:string;payer:string;methods:Method[]}){
+  const client=await sessionClient();
+  const result=student?await client?.rpc("guardian_child_stages",{p_student:student}):await client?.rpc("family_stages");
   if(result?.error||!Array.isArray(result?.data))return <p role="alert">تعذر تحميل أقساط الأبناء.</p>;
   const items:Stage[]=result.data;
   if(!items.length)return null;

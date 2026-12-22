@@ -66,6 +66,8 @@ let linked = family;
 let indicatorFixture: "off" | "lessons" | "incomplete" = "off";
 let financeOrder: Record<string, unknown> | undefined;
 let statementUnavailable = false;
+let householdFixture=false;
+let familyChoice:string|null=null;
 let overviewFixture = false;
 let teachingFixture = false;
 let bankFixture: {id:string;title:string;questions:unknown[]} | undefined;
@@ -133,6 +135,12 @@ let sessionUser = applicant;
 let catalogFixture=false;
 const fixtures = createServer((request, response) => {
   const { pathname: path, searchParams } = new URL(request.url ?? "/", "http://127.0.0.1");
+  if(path==="/auth/v1/authorize" && searchParams.get("provider")==="google"){
+    const google=new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    google.searchParams.set("client_id","1234-loopback.apps.googleusercontent.com");
+    google.searchParams.set("redirect_uri","http://127.0.0.1:54321/auth/v1/callback");
+    response.writeHead(302,{location:google.href});response.end();return;
+  }
   if(catalogFixture && ["/rest/v1/subjects","/rest/v1/stages","/rest/v1/grades","/rest/v1/courses"].includes(path)){
     if(path.endsWith("/courses")) {
       response.writeHead(503,{"Content-Type":"application/json"});
@@ -534,7 +542,7 @@ const fixtures = createServer((request, response) => {
       teacher_parent_status: portal?.parentPending ? "pending" : "none",
       student_indicator_policy: indicatorFixture==="off"?null:{revision:1,attendance:indicatorFixture==="lessons"?0:60,
         lessons:indicatorFixture==="lessons"?100:40,enabled:true,risk_below:30,minimum_coverage:90},
-      family_balances:[],family_month_archive:[],guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
+      guardian_child_stages:[],guardian_home_alerts:{},family_balances:[],family_month_archive:[],guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
       family_learning_report:{results:[],work:[],notes:[]},
       finance_report_scopes:{people:[{id:examId,name:'Scoped admin',eligible:true}],courses:[{id:attemptId,title:'Math'}],grants:[]},
       homework_exception_list: [], archived_operational_profiles: [], guardian_exit_queue: portal.handoff?[{id:examId,guardian:attemptId,display_name:'Fixture closed payer',state:'closed',opened:'2026-12-21T10:00:00Z',links:0,pending_refunds:1,unresolved_claims:0,security_hold:false}]:[], family_evidence_history: portal.proof?[{id:examId,request:attemptId,stage:"required",note:"Fixture proof",current_step:true,recorded:"2026-12-21T10:00:00Z"}]:[], cleared_family_requests: [], family_intake_details: [], pending_family_intakes: [],
@@ -554,6 +562,17 @@ const fixtures = createServer((request, response) => {
     request.on("data", chunk => { body += chunk; });
     request.on("end", () => {
       const args = JSON.parse(body || "{}");
+      if(householdFixture&&portal?.role==="parent"){
+        const first=args.p_student===family[0].student_id;
+        if(action==="guardian_recommendation_choice"&&!first&&args.p_request===examId){
+          familyChoice=args.p_choice;
+          responses[action]=true;
+        }
+        responses.guardian_recommendations=first?[]:[{id:examId,title:"Math Two",choice:familyChoice}];
+        responses.guardian_home_alerts={balance:first,recommendation:!first};
+        responses.guardian_day_summary={active:first?0:2,today:first?0:1,next:first?null:{title:"Science Two",starts_at:"2027-01-01T08:00:00Z"},rate:first?null:91};
+        responses.family_learning_report={work:[],results:first?[]:[{effective:true,score:8,maximum:10},{effective:false,score:1,maximum:10}],notes:["Hidden note"]};
+      }
       if(action==="family_attendance_page"&&portal?.role==="parent"){
         const learner=family[1];
         const selected=args.p_student===learner.student_id;
@@ -767,8 +786,19 @@ test("subject catalog admin filters and edits associations",async({page,baseURL}
 });
 test.skip(({ baseURL }) => baseURL !== "http://127.0.0.1:3101", "Requires the dedicated loopback guest preview");
 
+// Don't race Google's external script or the 10s fallback against a 5s assertion.
+const identityScript="https://accounts.google.com/gsi/client";
+test("Google entry renders the loaded identity widget without the fallback",async({page})=>{
+  await page.route(identityScript,route=>route.fulfill({contentType:"application/javascript",body:
+    "window.google={accounts:{id:{initialize(c){if(!c.nonce||!c.client_id)throw Error()},renderButton(el,o){const b=document.createElement('button');b.textContent='Fixture '+o.locale;el.replaceChildren(b)}}}}"}));
+  await page.goto("/login");
+  await expect(page.getByRole("button",{name:"Fixture ar"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"المتابعة باستخدام Google"})).toHaveCount(0);
+});
+
 for (const [path,name,width] of [["/login","login",1440],["/register","register",390],["/teachers/apply","teacher",390],["/login?lang=en","login-en",390]] as const){
   test("Google entry "+name,async({page})=>{
+    await page.route(identityScript,route=>route.abort("failed"));
     await page.setViewportSize({width,height:900});
     await page.goto(path);
     const button=page.getByRole("button",{name:name==="login-en"?"Continue with Google":"المتابعة باستخدام Google"});
@@ -801,6 +831,7 @@ test("Public policies open before Google registration", async ({page}) => {
 });
 
 test("Google PKCE cancellation, missing state and external destination rejection",async({page,baseURL})=>{
+  await page.route(identityScript,route=>route.abort("failed"));
   await page.route("http://127.0.0.1:54321/auth/v1/authorize**",route=>route.fulfill({status:302,headers:{location:baseURL+"/account/google/callback?error=access_denied"}}));
   await page.goto("/login");
   await page.getByRole("button",{name:"المتابعة باستخدام Google"}).click();
@@ -810,6 +841,7 @@ test("Google PKCE cancellation, missing state and external destination rejection
 });
 
 test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, persists only Supabase session and logs out",async({page,baseURL})=>{
+  await page.route(identityScript,route=>route.abort("failed"));
   googleFixture=true;
   try{
     await page.route("http://127.0.0.1:54321/auth/v1/authorize**",route=>{
@@ -1630,6 +1662,107 @@ test("PA-08-02 parent indicator follows approved weights and hides incomplete to
     await expect(heading.locator("..").locator("strong")).toHaveCount(0);
     await expect(page.getByText("Progress 2",{exact:true})).toBeVisible();
   }finally{indicatorFixture="off";portal=undefined;}
+});
+
+// The streamed page can briefly contain both the incoming and outgoing tree.
+// Require exactly one visible match after React commits the new tree.
+async function uniqueVisible(target: import("@playwright/test").Locator){
+  await expect(async()=>{
+    await expect(target).toHaveCount(1,{timeout:800});
+    await expect(target).toBeVisible({timeout:800});
+  }).toPass({timeout:5000});
+}
+
+test("PA-01-01 PA-01-03 PA-01-04 family transitions and authorized priorities",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  householdFixture=true;
+  linked=[];
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    await page.goto("/parent");
+    await expect(page.getByText(/لا يوجد أبناء مرتبطون/)).toHaveCount(1);
+    await uniqueVisible(page.getByText(/لا يوجد أبناء مرتبطون/));
+    await expect(page.getByText("طلب الربط قيد المراجعة")).toHaveCount(0);
+    portal.proof=true;
+    await page.reload();
+    await uniqueVisible(page.getByRole('link',{name:'طلب الربط قيد المراجعة'}));
+    portal.proof=false;
+    linked=family;
+    await page.reload();
+    const cards=page.getByRole("article");
+    await expect(cards).toHaveCount(2);
+    await expect(cards.first().locator("dd").first()).toHaveText("0");
+    for(const [index,child] of family.entries()){
+      await page.locator('select[name="student"]:visible').selectOption(child.student_id);
+      await page.getByRole("button",{name:"عرض",exact:true}).click();
+      await page.waitForURL(url=>url.searchParams.get("student")===child.student_id);
+      await expect(cards).toHaveCount(1);
+      await expect(cards.locator("h2")).toHaveText([child.profiles.display_name]);
+      await expect(page.getByText(/Hidden note/)).toHaveCount(0);
+      await expect(cards.locator('a[href*="remedial-classes"]')).toHaveCount(index);
+      await expect(cards.getByText(/رصيد مطلوب/)).toHaveCount(1-index);
+      if(index)await expect(cards).toHaveText([/تقوية[\s\S]*Science Two[\s\S]*80٪/]);
+      else await expect(page.getByText(/Science Two/)).toHaveCount(0);
+    }
+  }finally{linked=family;householdFixture=false;portal=undefined;}
+});
+
+test("PA-01-02 PA-01-05 sibling shortcuts recheck permissions in an existing session",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  householdFixture=true;
+  const id=family[1].student_id;
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    await page.goto("/parent?student="+id);
+    await page.locator("main article").getByRole("link",{name:"التواصل مع المدرس"}).click();
+    await uniqueVisible(page.getByRole("heading",{name:/التواصل بشأن Learner 2/}));
+    linked=family.map(l=>({...l,guardian_access:["finance"]}));
+    await page.reload();
+    await uniqueVisible(page.getByText("الطالب المحدد غير متاح لهذا الحساب."));
+    await page.goto("/parent?student="+id);
+    const card=page.locator("main article");
+    await uniqueVisible(card);
+    await expect(card.locator("dd")).toHaveCount(0);
+    await expect(card.getByText(/Science Two|التواصل مع المدرس/)).toHaveCount(0);
+    await expect(card).toHaveCount(1);
+    await card.getByRole("link",{name:"الاشتراكات والمدفوعات",exact:true}).click();
+    await uniqueVisible(page.getByRole("heading",{name:/الاشتراكات والمدفوعات · Learner 2/}));
+    linked=family.map(l=>({...l,guardian_access:["academic"]}));
+    await page.reload();
+    await uniqueVisible(page.getByText("الطالب المحدد غير متاح لهذا الحساب."));
+    await page.goto("/parent?student="+family[0].student_id);
+    await uniqueVisible(card);
+    await expect(card.getByText(/رصيد مطلوب|الاشتراكات والمدفوعات/)).toHaveCount(0);
+    linked=[];
+    await page.reload();
+    await uniqueVisible(page.getByText("الطالب المحدد غير متاح لهذا الحساب."));
+  }finally{linked=family;householdFixture=false;portal=undefined;}
+});
+
+test("PA-04-01 parent records a shared choice and loses write access with booking permission",async({page,baseURL})=>{
+  portal={role:"parent",active:true};
+  householdFixture=true;
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    await page.goto("/parent/remedial-classes?student="+family[1].student_id);
+    await uniqueVisible(page.getByRole("heading",{name:"Math Two"}));
+    await page.getByRole("button",{name:"حفظ التوصية"}).click();
+    await expect(page.locator("article p")).toHaveText(["محفوظة"]);
+    expect(familyChoice).toBe("saved");
+    await page.getByRole("button",{name:"رفض التوصية"}).click();
+    await expect(page.locator("article p")).toHaveText(["مرفوضة"]);
+    expect(familyChoice).toBe("declined");
+    linked=family.map(l=>({...l,guardian_access:["academic"]}));
+    await page.reload();
+    await expect(page.locator("article p")).toHaveText(["مرفوضة"]);
+    await expect(page.locator("article button")).toHaveCount(0);
+    await page.goto("/parent/remedial-classes?student="+family[0].student_id);
+    await uniqueVisible(page.getByText("لا توجد توصيات معتمدة حاليًا."));
+    await expect(page.getByText("Math Two")).toHaveCount(0);
+  }finally{familyChoice=null;linked=family;householdFixture=false;portal=undefined;}
 });
 
 test("PA-10-01 parent chooses the correct sibling for the same teacher and course",async({page,baseURL})=>{

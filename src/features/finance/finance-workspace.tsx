@@ -15,6 +15,7 @@ import { notFound, redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { financialOperations } from "@/features/finance/operations";
 import { FinanceOperationForm } from "@/features/finance/operation-form";
+import { loadEnrollmentLearners } from "@/features/catalog/catalog-data";
 import { FamilyBalances } from "./family-balances";
 import { FamilyStages } from "./family-stages";
 import { FamilyCart } from "./family-cart";
@@ -52,8 +53,8 @@ const tabs = [
   { key: "operations", label: "عمليات مباشرة" },
 ];
 
-export async function FinanceWorkspace({ searchParams, embedded = false }: { searchParams?: Promise<{ from?: string; until?: string; tab?: string }>; embedded?: boolean }) {
-  const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams ?? Promise.resolve({ from: undefined, until: undefined, tab: undefined })]);
+export async function FinanceWorkspace({ searchParams, embedded = false }: { searchParams?: Promise<{ from?: string; until?: string; tab?: string; student?:string|string[] }>; embedded?: boolean }) {
+  const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams ?? Promise.resolve({ from: undefined, until: undefined, tab: undefined, student:undefined })]);
   if (!account || !client) redirect("/login?next=%2Ffinance");
   if (!embedded && account.roles.length===1 && account.roles[0]==="teacher") redirect("/teacher/finance");
   if (embedded && !account.roles.includes("student")) return null;
@@ -91,6 +92,30 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   };
   const orders: Order[] = ordersResult?.data ?? [];
   const parent=roles.includes("parent");
+  if(!embedded&&parent&&query.student!==undefined){
+    const family=await loadEnrollmentLearners(client,account.user.id);
+    const selected=family.state==="ready"?family.data.find(l=>l.student_id===query.student):null;
+    const can=(right:string)=>!!selected&&(selected.guardian_access==null||selected.guardian_access.includes(right));
+    if(!selected||!["finance","booking","payments"].some(can))return <main id="main-content"><p role="alert">الطالب المحدد غير متاح لهذا الحساب.</p></main>;
+    const student=selected.student_id;
+    const [ledger,terms,choices]=await Promise.all([
+      can("finance")?client.rpc("family_balances",{p_student:student,p_export:false}):null,
+      can("booking")?client.rpc("family_packages"):null,
+      can("booking")?client.rpc("family_session_choices"):null
+    ]);
+    const onlyChild=(x:{student:string})=>x.student===student;
+    return <main id="main-content" key={student} className="dashboard-width space-y-4 py-5">
+      <h1 className="text-2xl font-bold">الاشتراكات والمدفوعات · {selected.profiles.display_name}</h1>
+      {(ledger?.error||terms?.error||choices?.error||catalogResult?.error)&&<p role="alert">تعذّر تحميل بعض بيانات الاشتراك.</p>}
+      {can("payments")&&<FamilyStages payer={account.user.id} student={student} methods={catalog?.methods??[]}/>}
+      {Array.isArray(ledger?.data)&&<FamilyBalances fixedStudent={student} data={ledger.data.filter(onlyChild)}/>}
+      {can("booking")&&catalog&&<FamilyCart students={catalog.students.filter(s=>s.id===student)}
+        packages={Array.isArray(terms?.data)?terms.data.filter(onlyChild):[]}
+        sessions={Array.isArray(choices?.data)?choices.data.filter(onlyChild):[]}
+        offers={catalog.offers.filter(o=>o.kind==="single"&&BigInt(o.price_minor)>BigInt(0))}/>}
+      <Link className="block underline" href="/finance?tab=orders">عرض جميع الطلبات المصرّح بها</Link>
+    </main>;
+  }
   const terms=parent&&activeTab==="orders"?await client.rpc("family_packages"):null;
   const choices=parent&&activeTab==="orders"?await client.rpc("family_session_choices"):null;
   const balances=parent?await client.rpc("family_balances",{p_student:null,p_export:false}):null;

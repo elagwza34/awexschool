@@ -485,6 +485,7 @@ try {
     Invoke-FixtureSql stage_race @('-f','tests/database/guardian-exit.sql')
     if ($CaptureCatalog) {
       Invoke-FixtureSql qa85_connected @('-A','-t','-o',"$results/acceptance-local.json",'-f','scripts/acceptance-fingerprints.sql')
+      Invoke-FixtureSql stage_race @('-A','-t','-o',"$results/acceptance-final.json",'-f','scripts/acceptance-fingerprints.sql')
     }
     return
   }

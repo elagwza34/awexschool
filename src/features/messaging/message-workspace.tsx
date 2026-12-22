@@ -30,7 +30,8 @@ function unreadLabel(count: number) {
   return count > 99 ? "99+" : count.toLocaleString("ar-EG");
 }
 
-export function MessageWorkspace({ threadId, ticketId, roles, supportPortal }: {
+export function MessageWorkspace({ threadId, ticketId, roles, supportPortal, guardianStudent }: {
+  guardianStudent?: string;
   supportPortal?: "teacher" | "student" | "parent";
   threadId?: string; ticketId?: string; roles: string[];
 }) {
@@ -250,6 +251,14 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportPortal }: {
     if (!failure && data) { announcementToken.current = null; form.reset(); }
   }
 
+  if(guardianStudent){
+    const choices=contacts.filter(c=>c.kind==="guardian:"+guardianStudent);
+    return <section className="soft-card grid gap-2 p-4">
+      {error&&<p role="alert">{error}</p>}
+      {threads===null?<p role="status">جارٍ تحميل المدرسين…</p>:!choices.length&&!error&&<p>لا توجد محادثات متاحة لهذا الابن.</p>}
+      {choices.map(c=><button type="button" key={c.scope+":"+c.counterpart} className="min-h-11 text-start font-bold underline" disabled={pending} onClick={()=>void open(c)}>{c.title}</button>)}
+    </section>;
+  }
   const search = filter.trim().toLocaleLowerCase("ar");
   const matches = (title: string) => title.toLocaleLowerCase("ar").includes(search);
   const matchingThreads = threads?.filter(({ id,title, unread }) => Boolean(controls[id]?.archived)===(view==="archive") && matches(title) && (view !== "unread" || unread > 0)) ?? [];

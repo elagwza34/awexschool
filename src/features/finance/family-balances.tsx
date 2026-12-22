@@ -15,14 +15,14 @@ const date=(s:string)=>new Date(s).toLocaleString("ar-EG",{timeZone:"Africa/Cair
 const columns=["الابن","الخدمة","تاريخ الطلب","قيمة الطلب","المحصّل","المسترد","المتبقي","الحالة"];
 const row=(b:Balance)=>[b.name,b.title,date(b.opened),egpMinor(b.amount),egpMinor(b.paid),egpMinor(b.refunded),egpMinor(b.remaining),b.cancelled?"ملغى":"مسجّل"];
 
-export function FamilyBalances({data}:{data:Balance[]}){
+export function FamilyBalances({data,fixedStudent}:{data:Balance[];fixedStudent?:string}){
  const [student,setStudent]=useState("");
  if(!data.length)return null;
  const children=new Map(data.map(b=>[b.student,b.name]));
  const scope=data.filter(b=>!student||student===b.student);
  const authorized=scope.filter(b=>b.exportable);
  async function verify(){
-   const result=await createClient().rpc("family_balances",{p_student:student||null,p_export:true});
+   const result=await createClient().rpc("family_balances",{p_student:fixedStudent||student||null,p_export:true});
    return !result.error&&authorized.length>0&&JSON.stringify(result.data)===JSON.stringify(authorized);
  }
  return <section className="soft-card min-w-0 space-y-3 p-4">

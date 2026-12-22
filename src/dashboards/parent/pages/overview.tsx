@@ -25,24 +25,28 @@ async function Highlights({id,rights}:{id:string;rights?:string[]|null}){
   if(!db) return <p role="alert">تعذّر تحميل المؤشرات.</p>;
   const academic=rights==null||rights.includes("academic");
   const marks=rights==null||rights.includes("reports")&&rights.includes("assessments");
-  if(!academic&&!marks)return <p>تتوفر الخدمات حسب صلاحيات هذا الرابط.</p>;
-  const [report, summary]=await Promise.all([
+  const finance=rights==null||rights.includes("finance");
+  if(!academic&&!marks&&!finance)return <p>تتوفر الخدمات حسب صلاحيات هذا الرابط.</p>;
+  const [alerts, report, summary]=await Promise.all([
+    db.rpc("guardian_home_alerts",{p_student:id}),
     marks?db.rpc("family_learning_report",{p_student:id}):null,
     academic?db.rpc("guardian_day_summary",{p_student:id}):null,
   ]);
   const {next,today,active,rate:percent}=summary?.data??{};
-  const rate=percent==null?null:percent+"٪";
+  const rate=percent==null||(rights!=null&&!rights.includes("attendance"))?null:percent+"٪";
   const pending=report?.data?.work?.filter((w:{submitted:string|null})=>!w.submitted).length;
   const scores=report?.data?.results?.filter((r:{effective:boolean;maximum:number;score:number|null})=>r.effective && r.maximum>0 && r.score!=null);
   const average=scores?.length?Math.round(scores.reduce((n:number,r:{score:number;maximum:number})=>n+100*r.score/r.maximum,0)/scores.length)+"٪":null;
   return <>
-    {(report?.error||summary?.error||(academic&&!summary?.data)||(marks&&!report?.data)) && <p role="alert">تعذّر تحميل بعض المؤشرات.</p>}
+    {(alerts.error||report?.error||summary?.error||(academic&&!summary?.data)||(marks&&!report?.data)) && <p role="alert">تعذّر تحميل بعض المؤشرات.</p>}
+    {finance&&alerts.data?.balance===true&&<Link className="block text-primary underline" href={"/finance?tab=orders&student="+id}>يوجد رصيد مطلوب سداده</Link>}
+    {academic&&alerts.data?.recommendation===true&&<Link className="block text-primary underline" href={"/parent/remedial-classes?student="+id}>توصية تقوية جديدة</Link>}
     {pending>0 && <Link className="block text-primary underline" href={"/parent/assignments?student="+id}>تكليفات لم تُسلّم بعد ({pending})</Link>}
-    {next && <p className="rounded-xl bg-accent p-3">الحصة الأقرب · {next.title} · {when.format(new Date(next.starts_at))}</p>}
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    {academic&&next && <p className="rounded-xl bg-accent p-3">الحصة الأقرب · {next.title} · {when.format(new Date(next.starts_at))}</p>}
+    {(academic||marks)&&<dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {Object.entries({"مقررات نشطة":active,"حصص اليوم":today,"حضور السجلات المعتمدة":rate,"تكليفات معلّقة":pending,"متوسط النتائج المعلنة":average}).map(([label,value])=>
         <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="text-xl font-bold">{value??"—"}</dd></div>)}
-    </dl>
+    </dl>}
   </>;
 }
 
@@ -51,7 +55,16 @@ export async function ChildrenOverview({requested,compact=false}:{requested?:str
   if(learners.state!=="ready")return <p role="alert">تعذّر تحميل الأبناء المرتبطين.</p>;
   const selected=selectGuardianLearner(learners.data,requested);
   if(requested!==undefined&&!selected)return <p role="alert">الطالب المحدد غير متاح لهذا الحساب.</p>;
-  if(!learners.data.length)return <p className="soft-card p-5">أهلًا بك. لا يوجد أبناء مرتبطون بحسابك حاليًا.</p>;
+  if(!learners.data.length){
+    const state=compact?null:await (await sessionClient())?.rpc("family_requests");
+    const pending=Array.isArray(state?.data?.requests)&&state.data.requests.some(
+      (request:{closed:string|null;removing:boolean})=>request.closed===null&&!request.removing);
+    return <section className="soft-card p-5">
+      <p>أهلًا بك. لا يوجد أبناء مرتبطون بحسابك حاليًا.</p>
+      {pending&&<Link href="/parent/children#family" className="block underline">طلب الربط قيد المراجعة</Link>}
+      {state?.error&&<p role="alert">تعذّر التحقق من حالة طلب الربط.</p>}
+    </section>;
+  }
   return <>
     {!compact && <form action="/parent" className="flex flex-wrap items-end gap-3">
       <label className="grid min-w-0 gap-1">الطالب<select className="field" name="student" required defaultValue={requested===undefined?"":selected?.student_id}>
@@ -69,6 +82,8 @@ export async function ChildrenOverview({requested,compact=false}:{requested?:str
         <div className="flex flex-wrap gap-x-4 border-t pt-2">
           {Object.entries({"/parent/courses":"المقررات","/parent/attendance":"الحضور","/parent/schedule":"الجدول","/parent/progress":"التقارير","/exams":"النتائج"}).filter(([path])=>rights==null||rights.includes(path==="/parent/attendance"?"attendance":path==="/exams"?"assessments":path==="/parent/progress"?"reports":"academic")).map(([path,label])=>
             <Link className="inline-flex min-h-11 items-center font-bold text-primary underline" key={path} href={path+"?student="+id}>{label}</Link>)}
+          {!compact&&(rights==null||rights.includes("communication"))&&<Link className="inline-flex min-h-11 items-center font-bold text-primary underline" href={"/messages?student="+id}>التواصل مع المدرس</Link>}
+          {!compact&&(rights==null||rights.some(scope=>["finance","booking","payments"].includes(scope)))&&<Link className="inline-flex min-h-11 items-center font-bold text-primary underline" href={"/finance?tab=orders&student="+id}>الاشتراكات والمدفوعات</Link>}
         </div>
       </article>)}
   </div></>;
@@ -83,8 +98,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     </header>
     {requested!==undefined && <Link className="block underline" href="/parent">عرض كل الأبناء</Link>}
     <ChildrenOverview requested={requested}/>
-    <div className="flex flex-wrap gap-5 font-bold text-primary underline">
-      <Link href="/finance">الحجز والمدفوعات</Link><Link href="/messages">المحادثات</Link>
-    </div>
+
   </main>;
 }
