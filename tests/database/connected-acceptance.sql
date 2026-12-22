@@ -15,6 +15,8 @@ update public.grades set name=id where name is null;
 \ir ../../supabase/migrations/20261220040000_academic_operations.sql
 \ir ../../supabase/migrations/20261220044000_learner_private_versions.sql
 \ir ../../supabase/migrations/20261221080000_guardian_academic_actions.sql
+\ir ../../supabase/migrations/20261222020000_guardian_attendance_decision.sql
+\ir ../../supabase/migrations/20261222021000_transfer_terms_review.sql
 \ir guardian-actions.sql
 \ir learner-record.sql
 \ir ../../supabase/migrations/20261221071000_family_balances.sql

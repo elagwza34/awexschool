@@ -241,6 +241,15 @@ begin
    insert into public.guardian_links(guardian_id,student_id,guardian_access) values(md5('parent')::uuid,u,array['academic','requests']);
    perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
    assert jsonb_array_length(public.guardian_academic_options(u)->'moves')>0;
+   if current_database()='guardian_move' then
+     assert inet_server_addr()='127.0.0.1'::inet;
+     create table public.move_fixture as select u as learner,md5('parent')::uuid as guardian,a as reviewer,
+       y as item,g as destination,e.group_id as previous,e.course as subject,
+       (select count(*) from finance.postings where order_id=y) as postings,
+       (select group_id from finance.entitlements where order_id=x) as different
+       from finance.entitlements e where e.order_id=y;
+     return;
+   end if;
    assert public.guardian_academic_request(u,'transfer',jsonb_build_object('item',y,'target',g),'Family move',gen_random_uuid());
    select id into strict request from liveschool_internal.operational_requests where resource=y and kind='transfer';
    assert not decide_operation(request,true,'Self');

@@ -47,6 +47,9 @@ begin
    assert not exists(select from liveschool_internal.operational_requests where kind='excuse' and resource=s);
    assert guardian_academic_request(u,'attendance_review',jsonb_build_object('session',s,'desired','late'),'Family dispute',gen_random_uuid());
    select id into strict issue from liveschool_internal.operational_requests where kind='attendance_review' and resource=s;
+   perform set_config('request.jwt.claim.sub',u::text,true);
+   assert not object_to_mark(s,'late','Concurrent student appeal',gen_random_uuid());
+   assert not review_mark_dispute(issue,'correct','Self');
    perform set_config('request.jwt.claim.sub',t::text,true);
    assert review_mark_dispute(issue,'reject','Verify');
    perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
@@ -54,13 +57,18 @@ begin
    assert not guardian_academic_request(u,'escalate',jsonb_build_object('id',issue),null,gen_random_uuid());
    perform set_config('request.jwt.claim.sub',a::text,true);
    assert decide_operation(issue,true,'Confirmed');
-   assert exists(select from public.session_attendance_events where session_id=s and student_id=u and new_status='late');
+   assert not decide_operation(issue,true,'Repeat');
+   assert (select count(*)=1 from public.session_attendance_events where session_id=s and student_id=u
+     and previous_status='absent' and new_status='late' and marked_by=a and marked_at is not null and correction_reason='Review '||issue::text);
+   assert (select count(*)=1 from public.in_app_notifications where recipient_id=md5('parent')::uuid
+      and source_id=s and event_type='attendance_changed' and event_key=issue::text);
    perform set_config('request.jwt.claim.sub',md5('parent')::uuid::text,true);
    assert exists(select from jsonb_array_elements(guardian_academic_options(u)->'marks') z
      where z->>'session'=s::text and z->>'status'='late');
    assert exists(select from jsonb_array_elements(learner_periods(u)) z where (z->>'late')::int>=1);
    assert exists(select from jsonb_array_elements(guardian_academic_options(u)->'history') z
-     where z->>'id'=issue::text);
+     where z->>'id'=issue::text and z->>'reply'='Confirmed' and z->'correction'->>'previous'='absent'
+      and z->'correction'->>'current'='late' and (z->'correction'->>'at')::timestamptz is not null);
    update public.guardian_links set guardian_access=array['finance'] where guardian_id=md5('parent')::uuid and student_id=u;
    assert guardian_academic_options(u) is null;
    assert coalesce(learner_periods(u),'[]')='[]';

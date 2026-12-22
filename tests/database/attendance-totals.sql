@@ -25,6 +25,36 @@ begin
  assert student_attendance_totals('2025-05-02','2025-05-01',null) is null;
  perform set_config('request.jwt.claim.sub',md5('other')::uuid::text,true);
  assert student_attendance_totals('2025-05-02','2025-05-02',null)->>'eligible'='0';
+ declare
+   sessions uuid[]; p uuid:=md5('parent')::uuid; a uuid:=md5('admin')::uuid;
+   k uuid; selected uuid; token uuid:=gen_random_uuid();
+ begin
+   select array_agg(session_id order by session_id) into sessions from public.session_attendance
+     where student_id=u and status='absent';
+   assert cardinality(sessions)=2;
+   perform set_config('request.jwt.claim.sub',p::text,true);
+   assert guardian_academic_request(u,'excuse',jsonb_build_object('sessions',sessions),'Shared reason',token);
+   perform set_config('request.jwt.claim.sub',u::text,true);
+   assert not submit_operation('excuse',sessions[1],u,'Duplicate',gen_random_uuid());
+   foreach selected in array sessions loop
+     select id into strict k from liveschool_internal.operational_requests where resource=selected and kind='excuse' and actor=p;
+     perform set_config('request.jwt.claim.sub',a::text,true);
+     assert not decide_operation(k,true,'Premature');
+     perform set_config('request.jwt.claim.sub',t::text,true);
+     assert recommend_excuse(k,'Evidence reviewed');
+     assert (select status='absent' from public.session_attendance where session_id=selected and student_id=u);
+     perform set_config('request.jwt.claim.sub',a::text,true);
+     assert decide_operation(k,selected=sessions[1],'Individual decision');
+     assert not decide_operation(k,true,'Replay');
+     assert (select count(*)=1 from public.in_app_notifications where recipient_id=p and event_key=k::text and event_type='operation_excuse');
+   end loop;
+   perform set_config('request.jwt.claim.sub',p::text,true);
+   assert (select count(*)=2 from jsonb_array_elements(guardian_academic_options(u)->'history') h
+     where h->>'reply'='Individual decision' and h->>'kind'='excuse');
+   perform set_config('request.jwt.claim.sub',u::text,true);
+   v:=student_attendance_totals('2025-05-02','2025-05-02',null);
+   assert v='{"present":10,"late":2,"absent":1,"excused":2,"eligible":16}'::jsonb,v::text;
+ end;
 end $$;
 rollback;
 select 'PASS SA-16 official roster, Cairo date, incomplete and cross-user totals';

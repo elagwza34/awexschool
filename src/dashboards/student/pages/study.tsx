@@ -1,3 +1,4 @@
+import {TransferTerms} from "@/features/enrollments/transfer-terms";
 import {StudentConflict} from "@/features/sessions/student-conflict";
 import {AcademicRequest} from "@/features/teachers/academic-request";
 import {OperationHistory} from "@/features/teachers/operation-history";
@@ -50,10 +51,11 @@ export async function MyGroups({searchParams}:{searchParams:Promise<{view?:strin
   const table=(await searchParams).view==="table";
   const context=await studentContext();
   const rows=await studentGroups(context);
-  const result=await context.db?.rpc("student_group_choices");
+  const [result,sources]=await Promise.all([context.db?.rpc("student_group_choices"),context.db?.rpc("transfer_review_sources",{p_student:context.id})]);
   const options:{item:string;target:string;description:string}[]=Array.isArray(result?.data)?result.data:[];
   return <StudyPage title="مجموعاتي" href="/student/schedule" label="عرض الجدول">
     <OperationHistory view="self" kind="transfer"/>
+    <TransferTerms student={context.id} sources={Array.isArray(sources?.data)?sources.data:[]}/>
     {options.length>0&&<section className="soft-card space-y-3 p-4">
       <h2 className="font-bold">بدائل النقل دون رسوم · أقرب حصة بتوقيت القاهرة</h2>
       {options.map(o=><article key={o.item+o.target}><p>{o.description}</p>

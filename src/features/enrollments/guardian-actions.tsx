@@ -9,7 +9,7 @@ type Options={
   grades:{id:string;name:string}[]|null;
   moves:{item:string;target:string;description:string}[]|null;
   marks:{session:string;title:string;date:string;status:string}[]|null;
-  history:{id:string;date:string;body:string;decision:boolean|null;note:string|null;reply:string|null;kind:Change;escalated:string|null}[];
+  history:{correction?:{previous:string;current:string;at:string}|null;id:string;date:string;body:string;decision:boolean|null;note:string|null;reply:string|null;kind:Change;escalated:string|null}[];
 };
 const titles={learner_record:"تصحيح بيانات الابن",transfer:"طلب نقل المجموعة",attendance_review:"اعتراض على الحضور",excuse:"عذر غياب"};
 const marks:Record<string,string>={absent:"غائب",present:"حاضر",late:"متأخر"};
@@ -93,9 +93,11 @@ export function GuardianActions({student,data,year}:{student:string;data:Options
     <h3 className="font-bold">سجل طلباتي</h3>
     {!data.history.length&&<p>لا توجد طلبات سابقة في نطاق صلاحياتك.</p>}
     {data.history.map(h=><div key={h.id} className="space-y-1 border-t py-2">
-      <p>{titles[h.kind]} · {date(h.date)} · {h.decision===null?h.escalated?"قيد مراجعة الإدارة":"قيد المراجعة":h.decision?"مقبول":"مرفوض"}</p>
+      <p>{titles[h.kind]} · {date(h.date)} · {h.decision===null?h.escalated?"قيد مراجعة الإدارة":"قيد المراجعة":h.decision?h.kind==="transfer"&&h.body.startsWith("مراجعة شروط نقل مختلفة دون تنفيذ · ")?"تمت المراجعة":"مقبول":"مرفوض"}</p>
       <p className="whitespace-pre-wrap">{h.body}</p>
       {h.note&&h.kind==="attendance_review"&&<p>رد المدرس · {h.note}</p>}
+      {h.kind==="attendance_review"&&h.decision&&h.correction&&
+        <p>تغيّر الحضور من {marks[h.correction.previous]} إلى {marks[h.correction.current]} · <time dateTime={h.correction.at}>{date(h.correction.at)}</time></p>}
       {h.reply&&<p>القرار · {h.reply}</p>}
       {h.kind==="attendance_review"&&h.note&&!h.escalated&&h.decision===null&&
         <button disabled={busy} className={button} onClick={()=>submit("escalate",{id:h.id},null)}>تصعيد للإدارة</button>}

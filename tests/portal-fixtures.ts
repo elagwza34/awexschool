@@ -28,7 +28,7 @@ const applicant = {
   email_confirmed_at: "2026-11-30T12:00:00Z", aud: "authenticated", role: "authenticated",
   app_metadata: {}, user_metadata: {},
 };
-let portal: { role: string; active: boolean; teacherParent?: boolean; parentPending?: boolean; proof?:boolean } | undefined;
+let portal: { role: string; active: boolean; teacherParent?: boolean; parentPending?: boolean; proof?:boolean; handoff?:boolean } | undefined;
 async function mockPortalEvents(page: import("@playwright/test").Page) {
     const api="http://127.0.0.1:54321/rest/v1/";
     for (const path of ["in_app_notifications**","rpc/messaging_thread_list","rpc/messaging_tickets","rpc/messaging_contact_list"]) {
@@ -527,9 +527,10 @@ const fixtures = createServer((request, response) => {
       teacher_parent_status: portal?.parentPending ? "pending" : "none",
       family_balances:[],family_month_archive:[],guardian_order_actions:{},family_access_directory:[],guardian_day_summary:{active:1,today:0,next:null,rate:null},
       family_learning_report:{results:[],work:[],notes:[]},
-      homework_exception_list: [], archived_operational_profiles: [], guardian_exit_queue: [], family_evidence_history: portal.proof?[{id:examId,request:attemptId,stage:"required",note:"Fixture proof",current_step:true,recorded:"2026-12-21T10:00:00Z"}]:[], cleared_family_requests: [], family_intake_details: [], pending_family_intakes: [],
+      homework_exception_list: [], archived_operational_profiles: [], guardian_exit_queue: portal.handoff?[{id:examId,guardian:attemptId,display_name:'Fixture closed payer',state:'closed',opened:'2026-12-21T10:00:00Z',links:0,pending_refunds:1,unresolved_claims:0,security_hold:false}]:[], family_evidence_history: portal.proof?[{id:examId,request:attemptId,stage:"required",note:"Fixture proof",current_step:true,recorded:"2026-12-21T10:00:00Z"}]:[], cleared_family_requests: [], family_intake_details: [], pending_family_intakes: [],
       guardian_exam_petitions:{options:[{title:"Exam",attempt:attemptId,ordinal:1,revision:1,at:"2026-12-10T12:00:00Z"}],history:[]},
-      guardian_academic_options:{grades:[{id:"p2",name:"الصف الثاني"}],moves:[],marks:[],history:[]},
+      transfer_review_sources:[{item:attemptId,label:"مجموعة المراجعة"}],
+      guardian_academic_options:{grades:[{id:"p2",name:"الصف الثاني"}],moves:[],marks:[],history:[{id:attemptId,kind:"attendance_review",date:"2026-12-21T09:00:00Z",decision:true,reply:"تم التحقق من سجل الاتصال",correction:{previous:"absent",current:"late",at:"2026-12-21T11:00:00Z"}}]},
       family_requests: {requests:portal.proof?[{id:attemptId,opened:"2026-12-21T10:00:00Z",paired:"2026-12-21T10:00:01Z",closed:null,removing:false}]:[],links:[]},
       teacher_family_overlaps: [],
       student_mfa_policy: false,
@@ -2388,11 +2389,13 @@ test("guardian submits evidence for the specific request only and confirms accou
     await expect(page.getByText("تنزيل المستند للمراجعة")).toHaveCount(0);
     const path="/api/family-document?request="+attemptId+"&previous="+examId;
     await page.route("**/api/family-document**",route=>route.fulfill({status:204}));
-    await page.locator('input[name="file"][accept*="pdf"]').setInputFiles({name:"proof.pdf",mimeType:"application/pdf",buffer:Buffer.from("%PDF-1.4 local fixture only")});
+    const visibleUpload = page.locator('input[name="file"][accept*="pdf"]:visible');
+    await expect(visibleUpload).toHaveCount(1);
+    await visibleUpload.setInputFiles({name:"proof.pdf",mimeType:"application/pdf",buffer:Buffer.from("%PDF-1.4 local fixture only")});
     const upload=page.waitForRequest(r=>r.url().endsWith(path)&&r.method()==="POST");
     await page.getByRole("button",{name:"رفع الإثبات للمراجعة"}).click();
     expect((await upload).headers()["content-type"]).toContain("multipart/form-data");
-    await expect(page.getByText("تم حفظ الإجراء.")).toBeVisible();
+    await expect(page.getByRole("status").filter({hasText:"تم حفظ الإجراء."})).toBeVisible();
     await page.goto("/account?portal=parent");
     const closure=page.locator("#guardian-exit");
     await closure.locator("summary").click();
@@ -2409,6 +2412,20 @@ test("parent children and support use live workspaces",async({page,baseURL})=>{
     await page.goto("/parent/children");
     await expect(page.getByRole("heading",{name:"أبنائي",exact:true})).toBeVisible();
     await expect(page.locator("main article")).toHaveCount(2);
+    const child = page.locator("main article").first();
+    await child.getByText("طلب مراجعة نقل بشروط مختلفة",{exact:true}).click();
+    const terms = child.locator("details").filter({hasText:"طلب مراجعة نقل بشروط مختلفة"});
+    await terms.getByRole("combobox").selectOption(attemptId);
+    await terms.getByRole("textbox").fill("تغيير المدرس مع مراجعة فرق الرسوم");
+    await page.route("**/rest/v1/rpc/request_transfer_terms",route=>route.fulfill({json:true}));
+    const submitted=page.waitForRequest(r=>r.url().endsWith("/rpc/request_transfer_terms")&&r.method()==="POST");
+    await terms.getByRole("button",{name:"إرسال للمراجعة المالية والإدارية"}).click();
+    expect((await submitted).postDataJSON().p_item).toBe(attemptId);
+    await expect(terms.getByRole("status")).toContainText("أُرسل طلب المراجعة");
+    await child.getByText("طلبات الابن وسجل المراجعة",{exact:true}).click();
+    await expect(child.getByText(/تغيّر الحضور من غائب إلى متأخر/)).toBeVisible();
+    await expect(child.locator('time[datetime="2026-12-21T11:00:00Z"]')).toBeVisible();
+    await expect(child.getByText(/تم التحقق من سجل الاتصال/)).toBeVisible();
     await page.locator('select[name="kind"]').selectOption("new");
     await page.getByRole("button",{name:"إرسال الطلب للإدارة"}).click();
     await expect(page.locator("input[name=relation]:invalid")).toHaveCount(1);
@@ -2524,6 +2541,44 @@ test("admin group, profile and service projections render without error boundari
   } finally {
     portal = undefined;
   }
+});
+
+test("manual financial handoff requires two confirmations and clears the statement after delivery",async({page,baseURL})=>{
+  portal={role:"admin",active:true,handoff:true};
+  try{
+    await signInFixture(page,baseURL!);
+    await mockPortalEvents(page);
+    const calls:string[]=[];
+    await page.route("**/rest/v1/rpc/guardian_handoff",async route=>{
+      const body=route.request().postDataJSON();
+      expect(body.p_exit).toBe(examId);
+      calls.push(body.p_action);
+      if(body.p_action==="issue"){
+        expect(body.p_issue).toBeNull();
+        await route.fulfill({json:{issue:attemptId,receipts:[{receipt:"R-123",paid:"10000",currency:"EGP",confirmed:"2026-12-21T08:00:00Z",refunds:[
+          {id:"R-A",amount:"100",status:"settled"},{id:"R-B",amount:"300",status:"pending"}]}]}});
+      }else{
+        expect(body.p_issue).toBe(attemptId);
+        await route.fulfill({json:{delivered:attemptId}});
+      }
+    });
+    await page.goto("/admin/people?tab=parent");
+    await page.getByText(/Fixture closed payer/).click();
+    await page.getByText("تسليم المستندات المالية يدويًا",{exact:true}).click();
+    const panel=page.getByText("تسليم المستندات المالية يدويًا",{exact:true}).locator("..");
+    for(const [ref,action] of [["VERIFY01","إصدار الكشف والإيصالات"],["DELIVER01","تأكيد تسجيل التسليم"]]){
+      await panel.getByRole("textbox").fill(ref);
+      const button=panel.getByRole("button",{name:action,exact:true});
+      await button.click();
+      await expect(panel.locator("input:invalid")).toHaveCount(1);
+      await panel.getByRole("checkbox").check();
+      await button.click();
+      if(ref==="VERIFY01")await expect(panel.locator("pre")).toContainText("99.00 EGP");
+    }
+    await expect(panel.getByRole("status")).toHaveText("تم تسجيل التسليم اليدوي.");
+    await expect(panel.locator("pre")).toHaveCount(0);
+    expect(calls).toEqual(["issue","deliver"]);
+  }finally{portal=undefined;}
 });
 
 test("admin reconciles a financial period and cannot confirm stale form dates", async ({page,baseURL}) => {

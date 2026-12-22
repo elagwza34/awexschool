@@ -474,6 +474,10 @@ try {
   if ($ConnectedOnly) {
     Invoke-FixtureSql postgres @('-c','create database qa85_connected template transfer_race')
     Invoke-FixtureSql qa85_connected @('-f','tests/database/connected-acceptance.sql')
+    Invoke-FixtureSql postgres @('-c','create database guardian_move template qa85_connected')
+    Invoke-FixtureSql guardian_move @('-v','stage_race=1','-f','tests/database/stage-payments.sql')
+    & node tests/database/guardian-move.mjs $FixturePort
+    if ($LASTEXITCODE) { throw 'Guardian and student move serialization failed' }
     Invoke-FixtureSql postgres @('-c','create database stage_race template qa85_connected')
     Invoke-FixtureSql stage_race @('-v','stage_race=1','-f','tests/database/stage-payments.sql')
     & node tests/database/family-race.mjs $FixturePort

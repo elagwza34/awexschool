@@ -1,3 +1,4 @@
+import {GuardianHandoff} from "@/features/finance/guardian-handoff";
 import { redirect } from "next/navigation";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { setAccountStatus } from "@/features/auth/admin-user-actions";
@@ -46,6 +47,7 @@ export async function GuardianExit({admin=false}:{admin?:boolean}){
       return <details key={row.id} className="space-y-3">
         <summary className="cursor-pointer">{row.display_name} · {labels[row.state]} · {new Date(row.opened).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</summary>
         <p>روابط حالية {row.links} · مطالبات قيد المراجعة {row.unresolved_claims} · استردادات معلقة {row.pending_refunds}</p>
+        {row.state==="closed"&&!row.security_hold&&<GuardianHandoff closure={row.id}/>}
         {row.security_hold?<p>يلزم حسم الإيقاف الأمني قبل استكمال الطلب.</p>:<form action={setAccountStatus} className="grid gap-2">
           <input type="hidden" name="exitId" value={row.id}/>
           <input type="hidden" name="userId" value={row.guardian}/>

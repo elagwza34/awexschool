@@ -1,3 +1,4 @@
+import {TransferTerms} from "@/features/enrollments/transfer-terms";
 import {GuardianExams} from "@/features/enrollments/guardian-exams";
 import {GuardianActions} from "@/features/enrollments/guardian-actions";
 import Link from "next/link";
@@ -9,12 +10,13 @@ const when = new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",dateStyle:
 
 async function Actions({student}:{student:string}){
   const db=await sessionClient();
-  const [result,exams]=await Promise.all([db?.rpc("guardian_academic_options",{p_student:student}),
-    db?.rpc("guardian_exam_petitions",{p_student:student})]);
+  const [result,exams,sources]=await Promise.all([db?.rpc("guardian_academic_options",{p_student:student}),
+    db?.rpc("guardian_exam_petitions",{p_student:student}),db?.rpc("transfer_review_sources",{p_student:student})]);
   if(!result||result.error)return <p role="alert">تعذّر تحميل طلبات الابن.</p>;
   if(!Array.isArray(result.data?.history))return null;
   const year=Number(new Intl.DateTimeFormat("en",{timeZone:"Africa/Cairo",year:"numeric"}).format(new Date()));
   return <><GuardianActions student={student} data={result.data} year={year}/>
+    <TransferTerms student={student} sources={Array.isArray(sources?.data)?sources.data:[]}/>
     {exams?.error?<p role="alert">تعذّر تحميل طلبات الامتحانات.</p>:exams?.data?.options&&<GuardianExams student={student} cases={exams.data}/>}</>;
 }
 

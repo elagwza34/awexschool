@@ -18,9 +18,10 @@ end $$;
 \ir ../../supabase/migrations/20261222011000_guardian_exit_review.sql
 alter table public.profiles add column if not exists created_at timestamptz default now();
 \ir ../../supabase/migrations/20261222012000_isolate_qa_archive.sql
+\ir ../../supabase/migrations/20261222022000_guardian_manual_handoff.sql
 begin;
 do $$
-declare f public.race_fixture; g uuid; a uuid:=md5('admin')::uuid; u uuid; k uuid; sid uuid:=gen_random_uuid(); token uuid:=gen_random_uuid(); old_count int; charge uuid; refund uuid; paid bigint;
+declare f public.race_fixture; g uuid; a uuid:=md5('admin')::uuid; u uuid; k uuid; sid uuid:=gen_random_uuid(); token uuid:=gen_random_uuid(); old_count int; charge uuid; refund uuid; paid bigint; peer_charge uuid;
 begin
  select * into strict f from public.race_fixture;
  g:=f.parent_id;
@@ -31,6 +32,13 @@ begin
  assert finance_review_payment(charge,'Checked');
  perform set_config('request.jwt.claim.sub',a::text,true);
  assert finance_settle_payment(charge,true,paid,'Verified');
+ perform set_config('request.jwt.claim.sub',g::text,true);
+ perform set_config('request.jwt.claim.sub',f.peer::text,true);
+ peer_charge:=pay_stage(f.item,2,f.method,'PEER-ONLY',gen_random_uuid());
+ perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+ assert finance_review_payment(peer_charge,'Checked');
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ assert finance_settle_payment(peer_charge,true,paid,'Verified');
  perform set_config('request.jwt.claim.sub',g::text,true);
  refund:=finance_request_refund(charge,1,gen_random_uuid(),'Pending review');
  assert refund is not null;
@@ -85,6 +93,47 @@ begin
  token:=gen_random_uuid();
  assert process_guardian_exit(a,k,g,token,'deactivate','begin','review','identity','settlement')='pending';
  assert process_guardian_exit(a,k,g,token,'deactivate','verify','','','')='complete';
+ declare doc jsonb; issued uuid;
+ begin
+   assert guardian_handoff(k,'issue','VERIFY01',null) is null;
+   assert not has_table_privilege('authenticated','liveschool_internal.guardian_handoffs','select');
+   assert not has_function_privilege('anon','public.guardian_handoff(uuid,text,text,uuid)','execute');
+   perform set_config('request.jwt.claim.sub',a::text,true);
+   assert guardian_handoff(k,'issue','VERIFY01',null) is null;
+   insert into auth.sessions(user_id,id) values(a,sid);
+   delete from finance.delegations where actor=a and permission='report';
+   assert guardian_handoff(k,'issue','VERIFY01',null) is null;
+   insert into finance.delegations select a,course,'report' from finance.orders where id=f.item;
+   set local role authenticated;
+   assert guardian_handoff(k,'issue','identity',null) is null;
+   doc:=guardian_handoff(k,'issue','VERIFY01',null);
+   assert doc is not null;
+   issued:=(doc->>'issue')::uuid;
+   assert jsonb_array_length(doc->'receipts')=1 and doc->'receipts'->0->>'receipt'=charge::text;
+   assert doc->'receipts'->0->>'paid'=paid::text and doc->'receipts'->0->'refunds'->0->>'id'=refund::text;
+   assert doc::text not like '%'||peer_charge::text||'%' and doc::text not like '%'||u::text||'%';
+   assert guardian_handoff(k,'issue','VERIFY01',null) is null;
+   assert guardian_handoff(k,'deliver','VERIFY01',issued) is null;
+   assert guardian_handoff(k,'deliver','DELIVER01',issued)->>'delivered'=issued::text;
+   assert guardian_handoff(k,'deliver','DELIVER02',issued) is null;
+   reset role;
+   assert exists(select from liveschool_internal.guardian_handoffs where operator_id=a and delivery_ref='DELIVER01' and delivered is not null);
+   assert not exists(select from public.guardian_links where guardian_id=g);
+   begin
+     perform set_config('request.jwt.claim.sub',md5('reviewer')::uuid::text,true);
+     assert finance_approve_refund(refund,'Approved after closure');
+     perform set_config('request.jwt.claim.sub',a::text,true);
+     assert finance_settle_refund(refund,'CLOSED-PAYER-QA','Fixture confirmation');
+     assert not finance_settle_refund(refund,'CLOSED-PAYER-QA','Replay');
+     doc:=guardian_handoff(k,'issue','VERIFY02',null);
+     assert doc->'receipts'->0->'refunds'->0->>'status'='settled';
+     assert not exists(select from public.guardian_links where guardian_id=g);
+     assert exists(select from public.profiles where user_id=g and status='disabled');
+     raise sqlstate 'P9901';
+   exception when sqlstate 'P9901' then null;end;
+   delete from auth.sessions where user_id=a and id=sid;
+   perform set_config('request.jwt.claim.sub',g::text,true);
+ end;
  begin perform transition_account(a,g,gen_random_uuid(),'reactivate','begin');assert false;
  exception when insufficient_privilege then null;end;
  token:=gen_random_uuid();

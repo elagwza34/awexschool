@@ -1,3 +1,4 @@
+import {TransferTerms} from "@/features/enrollments/transfer-terms";
 import {IndicatorSettings} from "@/features/reporting/indicator-settings";
 import Link from "next/link";
 import {ClosureForm} from "@/features/enrollments/closure-form";
@@ -45,12 +46,12 @@ export async function OperationHistory({view,student,resource,kind,service}:{vie
       </>}
       {r.obligations&&<p>مجموعات نشطة {r.obligations.groups} · فصول {r.obligations.classes} · حصص مجدولة {r.obligations.sessions} · قيود لم تُصرف {r.obligations.unpaid}. الاعتماد لا يوقف الحساب تلقائيًا.</p>}
       {r.recommendation&&<p>توصية المدرس · {r.recommendation}</p>}
-      {r.reviewed?<p>{r.decision?"معتمد":"مرفوض"} · {timestamp(r.reviewed)} · {r.reply}</p>:
+      {r.reviewed?<p>{r.decision?r.kind==="transfer"&&r.body.startsWith("مراجعة شروط نقل مختلفة دون تنفيذ · ")?"تمت المراجعة":"معتمد":"مرفوض"} · {timestamp(r.reviewed)} · {r.reply}</p>:
         r.kind==="attendance_review"&&view==="executor"&&!r.recommendation?<AcademicRequest mode="review" id={r.id}/>:
         r.kind==="attendance_review"&&r.recommendation&&view==="self"?r.escalated?<p>قيد مراجعة الإدارة</p>:<AcademicRequest mode="escalate" id={r.id}/>:
         r.kind==="excuse"&&!r.recommendation&&view==="executor"?<OperationForm id={r.id} recommendation/>:
         r.kind==="excuse"&&!r.recommendation&&view==="admin"?<p>بانتظار توصية المدرس</p>:
-        view==="admin"?<OperationForm id={r.id}/>:r.kind!=="internal"&&<p>قيد المراجعة</p>}
+        view==="admin"&&r.kind==="transfer"&&r.body.startsWith("مراجعة شروط نقل مختلفة دون تنفيذ · ")?<TransferTerms request={r.id}/>:view==="admin"?<OperationForm id={r.id}/>:r.kind!=="internal"&&<p>قيد المراجعة</p>}
     </article>)}
   </section>;
 }
