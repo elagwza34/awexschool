@@ -41,16 +41,23 @@ export function EditionEditor({ edition, id, grades, course }: {
       heading.current?.scrollIntoView({block:"start"});
     });
   }
-  const [message, submit, busy] = useActionState(async(previous:string,form:FormData)=>{
+  const [editionId] = useState(id);
+  const [courseId, setCourseId] = useState(edition?.course_id ?? "");
+  const [message, submit, busy] = useActionState(async(_:string,form:FormData)=>{
     try {
-      const result=await changeEdition(previous,form);
-      if(result!=="تم الحفظ.") return result;
+      const response=await fetch("/api/course-edition",{method:"POST",body:form,redirect:"error"});
+      if (response.status===413) return "حجم الطلب كبير. قلّل حجم الغلاف أو المحتوى ثم أعد المحاولة.";
+      const saved=await response.json();
+      if(!response.ok) return String(saved.message || "تعذّر الحفظ. أعد المحاولة.");
+      if(!saved.course || saved.message!=="تم الحفظ.") throw new Error();
+      setCourseId(saved.course);
+      const result=saved.message as string;
       setDirty(false);
       if(cover.current) cover.current.value="";
       setCoverName("");
       return form.get("action")==="submit" ? "تم إرسال المقرر للمراجعة." : result;
     } catch {
-      return "تعذّر تأكيد الحفظ. راجع اتصالك وحالة المقرر قبل المحاولة مرة أخرى.";
+      return "انقطع الاتصال قبل تأكيد الحفظ. احتفظ بالصفحة مفتوحة وأعد المحاولة.";
     }
   }, "");
   useEffect(()=>{
@@ -117,8 +124,8 @@ export function EditionEditor({ edition, id, grades, course }: {
     }}
     onChange={()=>{setDirty(true);setIssue("");}}
     onClick={event=>{if(event.target instanceof Element&&event.target.closest('[data-content] button[type="button"]'))setDirty(true);}}>
-    <input type="hidden" name="edition" value={id} />
-    <input type="hidden" name="course" value={edition?.course_id ?? ""} />
+    <input type="hidden" name="edition" value={editionId} />
+    <input type="hidden" name="course" value={courseId} />
     <input type="hidden" name="units" value={JSON.stringify(units.map((u,i)=>i?u:{...u,sequential}))} />
     <ol aria-label="خطوات إعداد المقرر" className="grid grid-cols-3 gap-2">
       {steps.map((label,index)=><li key={label} aria-current={step===index?"step":undefined}
@@ -134,7 +141,7 @@ export function EditionEditor({ edition, id, grades, course }: {
       <div className="grid min-w-0 gap-4">
         <p className="text-sm text-muted-foreground">اختر الصف ولغة الدراسة، ثم اكتب ما سيتعلمه الطالب. يمكنك حفظ مسودة بالاسم والصف فقط.</p>
         <label>اسم المقرر<input className="field" placeholder="مثال: أساسيات الرياضيات للصف الرابع" name="title" required minLength={3} maxLength={160} value={title} onChange={e => setTitle(e.target.value)} /></label>
-        {course ? <>
+        {course || courseId ? <>
           <p>{gradeName} · {track==="arabic"?"عربي":"لغات"}</p>
           <input type="hidden" name="grade" value={grade} /><input type="hidden" name="track" value={track} />
         </> : <>
@@ -234,6 +241,14 @@ export function EditionEditor({ edition, id, grades, course }: {
     </div>
     </fieldset>
     {busy&&<p role="status">جارٍ الحفظ…</p>}
+    {!busy && message && message!=="تم الحفظ." && <button type="button" className={button} onClick={()=>{
+      const text=[title,description,...units.flatMap(unit=>[unit.title,...unit.lessons.flatMap(l=>[l.title,l.body,l.exercise??""])])].join("\n\n");
+      const link=document.createElement("a");
+      link.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+      link.download="course-notes.txt";
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    }}>تنزيل نسخة من النصوص قبل المغادرة</button>}
     {message&&<p role={message==="تم الحفظ."?"status":"alert"}>{message}</p>}
   </form>;
 }

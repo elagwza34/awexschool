@@ -67,6 +67,8 @@ let financeOrder: Record<string, unknown> | undefined;
 let statementUnavailable = false;
 let overviewFixture = false;
 let teachingFixture = false;
+let savedEdition: {id:string;course_id:string;state:string;title:string;description:string;units:unknown[];sequential:boolean} | undefined;
+let editionWrites=0;
 let extraTeachingGroups = 0;
 let requiresFactor=false;
 let googleFixture = false;
@@ -447,6 +449,9 @@ const fixtures = createServer((request, response) => {
       }
     }
   }
+  if (teachingFixture && portal?.role==="teacher" && path.endsWith("/course_editions") &&
+      savedEdition && searchParams.get("author_id")==="eq."+applicant.id && searchParams.get("id")==="eq."+savedEdition.id)
+    responses[path]=[savedEdition];
   if (reviewNavigation && portal?.role === "teacher" && path.endsWith("/course_editions") &&
       searchParams.get("author_id") === "eq." + applicant.id) {
     responses[path] = [examId, attemptId].map((id, index) => ({
@@ -649,8 +654,19 @@ const fixtures = createServer((request, response) => {
       if (action === "guardian_exam_in_progress") responses[action]=args.p_student===family[1].student_id;
       if (action === "selected_exam_results" && args.p_student === family[1].student_id)
         responses[action] = responses.exam_results;
-      if (action === "save_course_edition" && args.p_submit && args.p_units[0]?.lessons[0]?.body === "واحد زائد واحد" &&
-          !("p_minor" in args) && !("p_teacher" in args)) responses[action] = examId;
+      if (action === "save_course_edition" && teachingFixture && portal?.role==="teacher" &&
+          !("p_minor" in args) && !("p_teacher" in args)) {
+        editionWrites++;
+        const units=structuredClone(args.p_units);
+        const sequential=units[0]?.sequential??false;
+        if(units.length)delete units[0].sequential;
+        // A replay with no course id returns the original id without modifying the draft.
+        if(!savedEdition || (savedEdition.id===args.p_id && args.p_course===examId && savedEdition.state==="draft")){
+          savedEdition={id:args.p_id,course_id:examId,state:args.p_submit?"review":"draft",title:args.p_title,
+            description:args.p_description,units,sequential};
+        }
+        responses[action]=examId;
+      }
       if (action === "decide_course_edition" && args.p_action === "approve" && args.p_reason === "تمت المراجعة") responses[action] = true;
       if (overviewFixture && action === "reporting_activity") {
         reportWindow = args;
@@ -2087,6 +2103,7 @@ test("public course keeps signed-in teachers out of guest signup and learner enr
 
 test("teacher submits a complete edition without setting a price or teacher id", async ({page,baseURL})=>{
   portal={role:"teacher",active:true};
+  editionWrites=0;
   teachingFixture=true;
   try {
     await signInFixture(page,baseURL!);
@@ -2104,6 +2121,19 @@ test("teacher submits a complete edition without setting a price or teacher id",
     await expect(page).toHaveURL(/teacher\/courses$/);
     await page.locator('textarea[name="description"]').fill("مقدمة في الجمع");
     await page.locator('select[name="grade"]').selectOption("primary-4");
+    await page.getByRole("button",{name:"حفظ المسودة",exact:true}).click();
+    await expect(page.getByText("تم الحفظ.",{exact:true})).toBeVisible();
+    expect(savedEdition?.state).toBe("draft");
+    const mismatched=await page.request.post("/api/course-edition",{
+      headers:{Origin:new URL(baseURL!).origin},
+      multipart:{action:"submit",edition:savedEdition!.id,course:attemptId,units:"[]"}
+    });
+    expect(mismatched.status()).toBe(409);
+    const foreign=await page.request.post("/api/course-edition",{
+      headers:{Origin:"https://other.invalid"},multipart:{action:"save",edition:savedEdition!.id,units:"[]"}
+    });
+    expect(foreign.status()).toBe(403);
+    expect(editionWrites).toBe(1);
     await expect(page.getByRole("button",{name:"إرسال للمراجعة"})).toHaveCount(0);
     await page.getByRole("button",{name:"التالي · الوحدات والدروس"}).click();
     await page.getByRole("button",{name:"التالي · معاينة المقرر"}).click();
@@ -2119,9 +2149,22 @@ test("teacher submits a complete edition without setting a price or teacher id",
     await page.getByRole("button",{name:"السابق",exact:true}).click();
     await expect(page.getByLabel("محتوى الدرس")).toHaveValue("واحد زائد واحد");
     await page.getByRole("button",{name:"التالي · معاينة المقرر"}).click();
+    await page.route("**/api/course-edition",async route=>{
+      await route.fetch();
+      await route.abort();
+    },{times:1});
+    await page.getByRole("button",{name:"إرسال للمراجعة"}).click();
+    await expect(page.getByText(/انقطع الاتصال قبل تأكيد الحفظ/)).toBeVisible();
+    await expect(page.getByRole("article").getByText("واحد زائد واحد",{exact:true})).toBeVisible();
+    const download = page.waitForEvent("download");
+    await page.getByRole("button",{name:"تنزيل نسخة من النصوص قبل المغادرة"}).click();
+    expect((await download).suggestedFilename()).toBe("course-notes.txt");
+    expect(savedEdition?.state).toBe("review");
+    expect(savedEdition?.units).toMatchObject([{lessons:[{body:"واحد زائد واحد"}]}]);
     await page.getByRole("button",{name:"إرسال للمراجعة"}).click();
     await expect(page.getByText("تم إرسال المقرر للمراجعة.",{exact:true})).toBeVisible();
-  } finally {teachingFixture=false;portal=undefined;}
+    expect(editionWrites).toBe(2);
+  } finally {savedEdition=undefined;teachingFixture=false;portal=undefined;}
 });
 
 test("teacher legacy links keep shared resources separate from the reset portal", async ({page,baseURL}) => {

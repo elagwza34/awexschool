@@ -18,8 +18,16 @@ do $$
 declare c uuid; e uuid:=gen_random_uuid(); saved uuid; student uuid:=md5('student')::uuid;
 begin
  perform set_config('request.jwt.claim.sub',md5('teacher')::uuid::text,true);
- c:=save_course_edition(e,null,'g','arabic','Math','text',
+ c:=save_course_edition(e,null,'g','arabic','Math','text','[]',false);
+ assert exists(select from public.course_editions where id=e and course_id=c and state='draft' and units='[]');
+ -- A create retry acknowledges the same course, without applying the submitted content.
+ assert save_course_edition(e,null,'g','arabic','Math','text',
+   '[{"title":"One","lessons":[{"title":"First","body":"A"}]}]',true)=c;
+ assert exists(select from public.course_editions where id=e and state='draft' and units='[]');
+ perform save_course_edition(e,c,'g','arabic','Math','text',
  '[{"title":"One","lessons":[{"title":"First","body":"A"},{"title":"Second","body":"B"}]},{"title":"Two","lessons":[{"title":"Third","body":"C"}]}]',true);
+ assert exists(select from public.course_editions where id=e and course_id=c and state='review'
+    and units#>>'{0,lessons,1,body}'='B' and units#>>'{1,lessons,0,body}'='C');
  insert into finance.delegations(actor,course,permission) values(md5('admin')::uuid,c,'offers');
  perform set_config('request.jwt.claim.sub',md5('admin')::uuid::text,true);
  perform decide_course_edition(e,'approve','Approved');
