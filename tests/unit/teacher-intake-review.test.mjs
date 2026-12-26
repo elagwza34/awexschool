@@ -10,10 +10,13 @@ registerHooks({resolve(name,ctx,next){
   };
   if(Object.hasOwn(modules,name))return {shortCircuit:true,url:"data:text/javascript,"+encodeURIComponent(modules[name])};
   if(name==="./intake-files")return next(name+".ts",ctx);
+  if(name==="./intake-review")return next(name+".ts",ctx);
+  if(name==="@/features/auth/private-upload-origin")return next("../../src/features/auth/private-upload-origin.ts",{...ctx,parentURL:import.meta.url});
   if(name==="@/features/catalog/material-format")return next("../../src/features/catalog/material-format.ts",{...ctx,parentURL:import.meta.url});
   return next(name,ctx);
 }});
 const {recordIntake,readIntakeEvidence}=await import("../../src/features/teachers/intake-review.ts");
+const {submitTeacherDocuments}=await import("../../src/features/teachers/submit-teacher-documents.ts");
 const id="11111111-1111-4111-8111-111111111111";
 test("identity is gated by acceptance, linked account and agreement version; admin downloads require audit",async()=>{
   const rows=[{actor:"teacher",kind:"application"}],audit=[];
@@ -50,14 +53,32 @@ test("identity is gated by acceptance, linked account and agreement version; adm
   assert.match(await recordIntake("",form),/تعذّر تأكيد حفظ المستندات/);
   assert.equal(rows.length,2);
   writeFails=false;
-  assert.equal(await recordIntake("",form),"تم الحفظ.");
-  assert.equal(await recordIntake("",form),"تم الحفظ.");
+  const site=process.env.LIVESCHOOL_WEB_ORIGIN||"https://liveschool.awexen.com";
+  const post=(origin=new URL(site).origin)=>submitTeacherDocuments(new Request(new URL("/account/teacher/documents",site),{
+    method:"POST",headers:{origin},body:form,
+  }));
+  assert.equal((await post("https://example.invalid")).status,403);
+  form.set("kind","verified");
+  assert.equal((await post()).status,400);
+  form.set("kind","identity");
+  const sharp=(await import("sharp")).default;
+  const image=await sharp({create:{width:32,height:32,channels:3,background:"white"}}).jpeg().toBuffer();
+  for(const key of ["card","degree"])form.set(key,new File([image],key+".jpeg",{type:"image/jpeg"}));
+  const certificate=new File(["%PDF-1.7\n",new Uint8Array(700000),"%%EOF"],"same.pdf",{type:"application/pdf"});
+  for(const key of ["training","experienceProof"])form.set(key,certificate);
+  login("other");assert.equal((await post()).status,422);
+  login("teacher");
+  for(let attempt=0;attempt<2;attempt++){
+    const response=await post();
+    assert.equal(response.status,200);
+    assert.equal((await response.json()).message,"تم الحفظ.");
+  }
   assert.equal(rows.length,3);
   assert.equal(rows.at(-1).details.name,"one two three four");
-  assert.deepEqual(Object.keys(rows.at(-1).files).sort(),["card","degree"]);
+  assert.deepEqual(Object.keys(rows.at(-1).files).sort(),["card","degree","experienceProof","training"]);
   assert.equal(await readIntakeEvidence("identity",id,"card"),null);
   login("admin");auditFails=true;assert.equal(await readIntakeEvidence("identity",id,"card"),null);
-  auditFails=false;assert.equal((await readIntakeEvidence("identity",id,"card")).ext,"pdf");assert.equal(audit.length,1);
+  auditFails=false;assert.equal((await readIntakeEvidence("identity",id,"card")).ext,"jpg");assert.equal(audit.length,1);
   form.set("kind","verified");form.set("grade","primary-1");
   let calls=0;
   globalThis.intakeRpc=(name,args)=>{

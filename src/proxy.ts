@@ -243,7 +243,7 @@ async function continueRequest(request: NextRequest, verification: SessionVerifi
     }
     // Roleless applicants cannot select their own profile. This RPC checks the
     // current user's active status, confirmed email and applicant membership.
-    if (user && request.nextUrl.pathname === "/account/teacher" && !profile?.error && !profile?.data) {
+    if (user && ["/account/teacher", "/account/teacher/documents"].includes(request.nextUrl.pathname) && !profile?.error && !profile?.data) {
       const applicant = await client.rpc("is_current_teacher_applicant");
       if (applicant.error?.message === "teacher_mfa_required")
         return {response,authenticated:true,roles:[],challenge:true};
@@ -364,10 +364,14 @@ export async function proxy(request: NextRequest) {
       return NextResponse.next({ request, headers: { "Cache-Control": "private, no-store" } });
     }
 
-    const [pathLock, globalLock] = await Promise.all([
+    const [pathLock, globalLock, applicantLock] = await Promise.all([
       getRequestLock(pathname, false),
       getRequestLock("*"),
+      pathname === "/account/teacher/documents" ? getRequestLock("/account/teacher", false) : undefined,
     ]);
+    if (applicantLock && !hasSiteSession(request.cookies.get(lockCookie(applicantLock.scope))?.value, applicantLock.key)) {
+      return new NextResponse(null, { status: 403 });
+    }
     const globalExempt = Boolean(globalLock && globalLockExemptPaths.has(pathname));
     let globalAuthorized = !globalLock || globalExempt || hasSiteSession(
       request.cookies.get(lockCookie("*"))?.value,
@@ -383,7 +387,7 @@ export async function proxy(request: NextRequest) {
       const account = await continueRequest(request, "user");
       if (account.authenticated && !account.challenge) return account.response;
     }
-    if (!globalAuthorized && globalLock && (portalPath.test(pathname) || pathname === "/account/teacher")) {
+    if (!globalAuthorized && globalLock && (portalPath.test(pathname) || ["/account/teacher", "/account/teacher/documents"].includes(pathname))) {
       const access = await continueRequest(request, sessionVerificationMode(pathname));
       if (access.authenticated) {
         globalAuthorized = true;

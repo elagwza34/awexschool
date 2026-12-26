@@ -8,6 +8,17 @@ export function IntakeForm({kind,id,children,label}:{kind:string;id:string;child
       let size=0;
       for(const value of form.values())if(value instanceof File)size+=value.size;
       if(size>5*1024*1024)return "إجمالي المستندات أكبر من ٥ ميجابايت. قلّل حجم الملفات ثم أعد الإرسال.";
+      const response=await fetch("/account/teacher/documents",{
+        method:"POST",body:form,redirect:"manual",
+      }).catch(()=>null);
+      if(response?.status===413)return "حجم الطلب أكبر من المسموح. قلّل حجم الملفات ثم أعد الإرسال.";
+      if(response?.type==="opaqueredirect"||response?.status===401||response?.status===403)
+        return "تعذّر الوصول للصفحة. تأكّد من تسجيل الدخول ثم أعد المحاولة.";
+      if(response?.ok||response?.status===422){
+        const result=await response.json().catch(()=>null);
+        if(typeof result?.message==="string")return result.message;
+      }
+      return "تعذّر تأكيد استلام المستندات. أعد الإرسال بنفس الملفات، ولن يتكرر الطلب.";
     }
     try{return await recordIntake(previous,form);}
     catch{return "تعذّر تأكيد الحفظ. راجع اتصالك وحدّث الصفحة قبل إعادة المحاولة.";}
