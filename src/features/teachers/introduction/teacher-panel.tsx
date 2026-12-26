@@ -1,15 +1,14 @@
 "use client";
 import { useRef, useState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createClient, readPublicSupabaseEnvironment } from "@/lib/supabase/browser";
-import type { Upload } from "tus-js-client";
+import { uploadIntro } from "./upload";
 import { beginIntro, submitIntro } from "./actions";
 import { date, states, embed, externalSource, sourceName, type Settings, type Version } from "./sources";
 import { IntroPlayer } from "./player";
 
 export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows: Version[]; teacher: string }) {
   const router = useRouter(),
-    task = useRef<Upload | null>(null);
+    task = useRef<AbortController | null>(null);
   const [busy, start] = useTransition(),
     [progress, setProgress] = useState<number | null>(null);
   const [link, setLink] = useState(""),
@@ -88,50 +87,40 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
     probe.src = localUrl;
   }
   async function upload(f: File, id: string, format: string) {
-    const { Upload } = await import("tus-js-client");
-    const client = createClient(),
-      session = (await client.auth.getSession()).data.session;
-    const endpoint = readPublicSupabaseEnvironment();
-    if (!endpoint || session?.user.id !== teacher) throw Error();
-    const tus = new Upload(f, {
-      endpoint: endpoint.url + "/storage/v1/upload/resumable",
-      chunkSize: 6 * 1024 * 1024,
-      uploadDataDuringCreation: true,
-      removeFingerprintOnSuccess: true,
-      retryDelays: [0, 1500, 4000, 9000],
-      fingerprint: async () => ["teacher-intro", teacher, id, f.name, f.size, f.lastModified].join("-"),
-      headers: { authorization: "Bearer " + session.access_token, apikey: endpoint.key, "x-upsert": "false" },
-      metadata: {
-        bucketName: "teacher-intros",
-        objectName: teacher + "/" + id + "." + format,
-        contentType: "video/" + format,
-        cacheControl: "0",
-      },
-      onProgress: (done, total) => setProgress(Math.round((done / total) * 100)),
-      onError: () => {
-        setProgress(null);
-        setMessage("تعذر الرفع. أعد المحاولة بنفس الملف أو تجاهل المسودة.");
-      },
-      onSuccess: () => {
-        setProgress(null);
-        setFile(undefined);
-        start(async () => {
-          const ok = await submitIntro(id, false, true).catch(() => false);
-          if (ok) setUrl("");
-          setMessage(
-            ok
-              ? "اكتمل التحقق. أرسل الفيديو للمراجعة بعد المعاينة."
-              : "اكتمل الرفع وتعذّر التحقق. راجع المدة والصيغة، أو أعد محاولة الإرسال.",
-          );
-          router.refresh();
-        });
-      },
-    });
-    task.current = tus;
-    const previous = await tus.findPreviousUploads();
-    if (previous[0]) tus.resumeFromPreviousUpload(previous[0]);
+    const controller = new AbortController();
+    task.current = controller;
     setProgress(0);
-    tus.start();
+    try {
+      const error = await uploadIntro(f, teacher, id, format, controller.signal, setProgress);
+      if (controller.signal.aborted) return;
+      if (error) {
+        setMessage(error);
+        return;
+      }
+      setProgress(null);
+      setFile(undefined);
+      start(() => verify(id));
+    } catch {
+      if (!controller.signal.aborted) setMessage("تعذر الاتصال بخدمة الرفع. استأنف بنفس الملف.");
+    } finally {
+      if (task.current === controller) {
+        task.current = null;
+        setProgress(null);
+      }
+    }
+  }
+  async function verify(id: string) {
+    const ok = await submitIntro(id, false, true).catch(() => false);
+    if (ok) {
+      setUrl("");
+      setFile(undefined);
+    }
+    setMessage(
+      ok
+        ? "اكتمل التحقق. أرسل الفيديو للمراجعة بعد المعاينة."
+        : "تعذّر التحقق. تأكد من اكتمال الرفع وصيغة الفيديو ومدته.",
+    );
+    router.refresh();
   }
   function act(action: "save" | "submit" | "discard") {
     setMessage("");
@@ -147,7 +136,7 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
           const id = active || (await beginIntro(uploading ? format! : link.trim(), uploading));
           if (!id) throw Error();
           setLocal(id);
-          if (uploading && file) await upload(file, id, format!);
+          if (uploading && file) void upload(file, id, format!);
           else {
             const verified = await submitIntro(id, false, true).catch(() => false);
             setMessage(
@@ -227,7 +216,7 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
               )}
             </div>
           )}
-          {(draft ? draft.source === "upload" : uploading) && config.uploads ? (
+          {(draft ? draft.source === "upload" : uploading) && config.uploads && !draft?.verified ? (
             <label
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
@@ -285,9 +274,17 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
             )}
             {active && (
               <>
-                <button type="button" className="ts-action" onClick={() => act("submit")}>
-                  إرسال للمراجعة
-                </button>
+                {uploading && !draft?.verified ? (
+                  !file && (
+                    <button type="button" className="ts-action" onClick={() => start(() => verify(active))}>
+                      إعادة التحقق
+                    </button>
+                  )
+                ) : (
+                  <button type="button" className="ts-action" onClick={() => act("submit")}>
+                    إرسال للمراجعة
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -308,7 +305,8 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
           <button
             type="button"
             onClick={async () => {
-              await task.current?.abort();
+              task.current?.abort();
+              task.current = null;
               setProgress(null);
               setMessage("توقف الرفع. يمكنك استئنافه بنفس الملف.");
             }}
@@ -317,7 +315,14 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
           </button>
         </div>
       )}
-      <p role="status">{busy ? "جارٍ التحقق…" : message}</p>
+      <p
+        role="status"
+        className={
+          !busy && /^(تعذ|رُفض|حجم|انتهت|صيغة|محاولات|يوجد)/.test(message) ? "text-red-800 bg-red-50" : undefined
+        }
+      >
+        {busy ? "جارٍ التحقق…" : message}
+      </p>
     </section>
   );
 }

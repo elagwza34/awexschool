@@ -95,6 +95,10 @@ const mock = http.createServer(async (req, res) => {
   if (url.pathname.includes("/object/sign/teacher-intros/"))
     data = { signedURL: "/object/sign/sample.webm?token=mock" };
   if (key === "sample.webm") {
+    if (!captured.length) {
+      res.writeHead(404);
+      return res.end();
+    }
     const pos = Number(req.headers.range?.match(/bytes=(\d+)/)?.[1] ?? 0);
     res.writeHead(req.headers.range ? 206 : 200, {
       "Content-Type": "video/webm",
@@ -154,7 +158,7 @@ try {
       await page.waitForTimeout(170);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name + width);
       await page.screenshot({
-        path: "docs/teacher-public-profile-v2/" + name + "-" + width + ".jpg",
+        path: "test-results/intro-qa/" + name + "-" + width + ".jpg",
         fullPage: true,
         quality: 78,
       });
@@ -261,7 +265,7 @@ try {
   await page.goto(site + "/account?portal=teacher", { waitUntil: "load" });
   await page.locator("#intro-video").waitFor();
   await page.locator("#intro-video").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: "docs/teacher-public-profile-v2/teacher.jpg", quality: 80 });
+  await page.screenshot({ path: "test-results/intro-qa/teacher.jpg", quality: 80 });
   await page.getByLabel("إضافة رابط فيديو خارجي").check();
   await page.locator("#intro-video input[type=url]").fill("javascript:alert(1)");
   await page.locator("#intro-video [role=alert]").waitFor();
@@ -272,6 +276,18 @@ try {
     .locator("#intro-video input[type=file]")
     .setInputFiles({ name: "demo.webm", mimeType: "video/webm", buffer });
   await page.locator("#intro-video video").waitFor();
+  const fallback = process.env.INTRO_FALLBACK === "1";
+  let fallbackCount = 0;
+  await page.route("**/storage/v1/object/teacher-intros/**", async (route) => {
+    const request = route.request();
+    assert.equal(request.method(), "POST");
+    assert.equal(request.headers()["x-upsert"], "false");
+    assert.ok(request.url().endsWith("/" + actor + "/" + id + ".webm"));
+    fallbackCount++;
+    captured = request.postDataBuffer();
+    uploaded = captured.length;
+    return route.fulfill({ status: 200, headers: { "access-control-allow-origin": site }, json: {} });
+  });
   let uploaded = 0,
     attempts = 0;
   await page.route("**/storage/v1/upload/resumable**", async (route) => {
@@ -290,7 +306,9 @@ try {
           "access-control-allow-headers": request.headers()["access-control-request-headers"] || "*",
         },
       });
-    if (!attempts++) return route.fulfill({ status: 503, headers });
+    if (!attempts++) return route.fulfill({ status: 413, headers });
+    if (fallback) return route.fulfill({ status: 405, headers });
+    if (attempts === 2) return route.fulfill({ status: 503, headers });
     captured = Buffer.concat([captured, request.postDataBuffer() ?? Buffer.alloc(0)]);
     uploaded = captured.length;
     return route.fulfill({
@@ -299,6 +317,10 @@ try {
     });
   });
   await page.getByRole("button", { name: "رفع الفيديو", exact: true }).click();
+  await page.getByText("حجم الفيديو أكبر من حد التخزين.", { exact: false }).waitFor({ timeout: 12000 });
+  assert.equal(fallbackCount, 0);
+  assert.equal(await page.getByRole("button", { name: "إرسال للمراجعة", exact: true }).count(), 0);
+  await page.getByRole("button", { name: "استئناف الرفع" }).click();
   await page
     .waitForFunction(
       () => document.querySelector("#intro-video [role=status]")?.textContent?.includes("اكتمل التحقق"),
@@ -308,7 +330,8 @@ try {
     .catch(async () =>
       console.log("upload status", await page.locator("#intro-video [role=status]").textContent()),
     );
-  console.log("TUS bytes", uploaded, buffer.length, "attested", attested);
+  assert.equal(fallbackCount, Number(fallback));
+  console.log(fallback ? "Fallback bytes" : "TUS bytes", uploaded, buffer.length, "attested", attested);
   assert.deepEqual(captured, buffer);
   assert.ok(attempts >= 2);
   assert.ok(attested);
@@ -331,7 +354,7 @@ try {
         .getByRole("dialog")
         .evaluate((d) => d.scrollWidth <= d.clientWidth + 1 && d.offsetHeight <= innerHeight),
     );
-    await page.screenshot({ path: "docs/teacher-public-profile-v2/review-" + width + ".jpg", quality: 80 });
+    await page.screenshot({ path: "test-results/intro-qa/review-" + width + ".jpg", quality: 80 });
   }
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });

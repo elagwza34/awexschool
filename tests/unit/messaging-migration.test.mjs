@@ -25,7 +25,7 @@ test("the browser can connect to the configured Supabase HTTP and WebSocket orig
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
     const [{ headers }] = await config.headers();
     const value = headers.find(({ key }) => key === "Content-Security-Policy").value;
-    assert.match(value, /connect-src[^;]* https:\/\/example\.supabase\.co wss:\/\/example\.supabase\.co;/);
+    assert.match(value, /connect-src[^;]* https:\/\/example\.supabase\.co wss:\/\/example\.supabase\.co https:\/\/example\.storage\.supabase\.co;/);
     assert.doesNotMatch(value, /wss:\/\/\*/);
   } finally {
     if (previous === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
