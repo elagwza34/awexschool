@@ -38,7 +38,7 @@ export async function AdminTeachersRoster({tab,query,grades=[]}:{
   return {...row,qualification:teacher_profiles?.qualification??undefined,experience:teacher_profiles?.experience_years?.toString(),
    photo:teacher_profiles?<span className="[&>*]:size-8! [&>*]:text-xs!"><LiveTeacherPhoto name={row.name} path={teacher_profiles.portrait_path}/></span>:null,
    details:<>
-    {teacher_profiles&&<section className="space-y-2">
+    {teacher_profiles&&<section className="space-y-2 rounded-xl bg-slate-50 p-4 leading-7 empty:hidden">
                 {teacher_profiles.onboarding_details?.governorate && <p>المحافظة: {teacher_profiles.onboarding_details?.governorate}</p>}
                 {!!teacher_profiles.onboarding_details?.grades?.length && (
                   <p>الصفوف: {grades.filter(({ id }) => teacher_profiles.onboarding_details?.grades?.includes(id)).map(({ name: gradeName }) => gradeName).join("، ")}</p>
@@ -49,7 +49,7 @@ export async function AdminTeachersRoster({tab,query,grades=[]}:{
                   <a href={teacher_profiles.onboarding_details?.video} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-primary underline">الفيديو التعريفي</a>
                 )}
     </section>}
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-2 [&>button]:border [&>button]:rounded-lg"><h3 className="me-auto font-bold">إدارة الحساب</h3>
      <AccountStatusControl userId={row.id} tab={tab} name={row.name} status={row.state}/>
      <DeleteUserControl userId={row.id} tab={tab} name={row.name}/>
     </div>

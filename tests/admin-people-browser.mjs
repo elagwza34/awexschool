@@ -62,7 +62,7 @@ for(const width of [1440,375,768,1024,1920]){
  await page.waitForTimeout(500);
  const open=page.getByRole('button',{name:'عرض التفاصيل'}).first();
  console.log(width);
- await page.screenshot({path:'docs/people-review/after-'+width+'.png'});
+ await page.screenshot({path:'test-results/people-after-'+width+'.png'});
  const region=page.getByRole('region',{name:'نتائج البحث'});
  const bounds=await region.boundingBox(),action=await open.locator('..').boundingBox();
  console.log('action position',action?.x,bounds?.x);
@@ -73,7 +73,13 @@ for(const width of [1440,375,768,1024,1920]){
  await open.click();
  const modal=page.getByRole('dialog');
  await modal.waitFor();await page.waitForTimeout(350);
+ await modal.getByRole('button',{name:'نسخ مرجع الطلب'}).waitFor();
  await page.screenshot({path:'docs/people-review/review-'+width+'.png'});
+ if(width<768){
+   await modal.getByRole('combobox',{name:'خطوة المراجعة'}).selectOption('1');
+ }else{
+   await modal.getByRole('navigation',{name:'خطوات المراجعة'}).getByRole('button').first().click();
+ }
  console.log('modal',await modal.evaluate(e=>[e.scrollWidth,e.clientWidth]));
  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
  await modal.getByRole('button',{name:'التالي'}).click();
@@ -104,7 +110,18 @@ for(const tab of ['teacher','student','parent','admin','archived']){
  await page.goto(site+'/admin/people?tab='+tab);await page.waitForTimeout(400);
  await page.getByRole('button',{name:'عرض التفاصيل'}).first().click();
  await page.getByRole('dialog').getByText(tab==='archived'?'تفعيل':'تعطيل',{exact:true}).first().waitFor();
- await page.keyboard.press('Escape');
+ if(tab==='teacher'){
+   const account=page.getByRole('dialog');
+   await account.getByRole('button',{name:'نسخ معرف الحساب'}).waitFor();
+   for(const width of [1440,375,768,1024,1920]){
+     await page.setViewportSize({width,height:900});
+     await page.waitForTimeout(350);
+     assert.ok(await account.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+     await page.screenshot({path:'docs/people-review/account-'+width+'.png'});
+   }
+   await account.getByRole('button',{name:'إغلاق',exact:true}).click();
+   await account.waitFor({state:'hidden'});
+ }else await page.keyboard.press('Escape');
  if(tab==='student'){
     await page.getByLabel('عدد الصفوف').selectOption('10');
     await page.waitForURL('**size=10**');

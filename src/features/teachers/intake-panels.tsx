@@ -50,9 +50,9 @@ export function IntakeSummary({step,records,id,accepted,labels,subject,requested
   const eligible = requested.filter(grade=>subject && canTeachGrade(subject,grade));
   const excluded = requested.filter(grade=>!eligible.includes(grade));
   const additional=details.additional as unknown as {subject:string;grades:string[]}[];
-  return <section className="grid gap-2 rounded-xl border p-3 text-sm">
-    {Object.entries(extraFields).map(([key,label])=>((step===1)===["country","city","birth","gender"].includes(key))&&step<=2&&details[key]&&<p key={key}>{label} · {details[key]}</p>)}
-    <p>{step===2&&Array.isArray(details.availability)&&details.availability.join("، ")}</p>
+  return <section className="grid gap-3 rounded-xl bg-slate-50 p-4 text-sm [&:not(:has(>_:not(:empty)))]:hidden">
+    <div className="grid grid-cols-2 gap-3 empty:hidden sm:grid-cols-3">{Object.entries(extraFields).map(([key,label])=>((step===1)===["country","city","birth","gender"].includes(key))&&step<=2&&details[key]&&<p key={key}><span className="block text-xs text-slate-500">{label}</span><strong className="font-semibold">{details[key]}</strong></p>)}</div>
+    {step===2&&Array.isArray(details.availability)&&details.availability.length>0&&<p>{details.availability.join("، ")}</p>}
     {step===2&&additional?.map(row=><p key={row.subject}>تخصص إضافي مطلوب · {labels.get(row.subject)} · {row.grades.map(id=>labels.get(id)).join("، ")} · يحتاج اعتمادًا مستقلًا</p>)}
     {step===3&&<div>{["photo","cv"].map(key=>details[key]&&<Evidence key={key} kind="application" id={id} item={key} label={key==="photo"?"الصورة":"السيرة الذاتية"}/>)}</div>}
     {step===4&&review&&<p className="whitespace-pre-wrap">{review.details.agreement}</p>}

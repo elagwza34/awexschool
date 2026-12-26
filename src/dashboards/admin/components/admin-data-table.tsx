@@ -2,8 +2,9 @@
 import {useRef,useState,useTransition,type ReactNode} from "react";
 import {useRouter,useSearchParams} from "next/navigation";
 import {ArrowDown,ArrowUp,ArrowUpDown,Columns3,Download,Search,X,ChevronLeft,ChevronRight} from "lucide-react";
-import {Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle,DialogTrigger} from "@/shared/components/ui/dialog";
+import {Dialog,DialogTrigger} from "@/shared/components/ui/dialog";
 import type {directoryPage,Person} from "@/features/auth/admin-directory";
+import {DirectoryDetails} from "./directory-details";
 import {directoryExport} from "./directory-export";
 
 type Page=Awaited<ReturnType<typeof directoryPage>>;
@@ -122,16 +123,12 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
      <td className="sticky left-0 w-px border-r bg-white group-hover:bg-emerald-50">
       <Dialog open={open===row.id} onOpenChange={value=>setOpen(value?row.id:null)}>
        <DialogTrigger asChild><button className="min-h-8 rounded-md border border-primary/30 px-2 text-xs font-bold text-primary hover:bg-primary hover:text-white">عرض التفاصيل</button></DialogTrigger>
-       <DialogContent dir="rtl" className="max-h-[92dvh] grid-cols-[minmax(0,1fr)] min-w-0 overflow-y-auto break-words p-4 sm:max-w-4xl sm:p-6">
-        <DialogHeader className="min-w-0 pe-7 text-start sm:text-start">
-         <DialogTitle>{row.name} · {display(row,"state")}</DialogTitle>
-         <DialogDescription className="break-all text-start">{label("id")} <bdi>{row.id}</bdi> · {date(row.registered)}</DialogDescription>
-        </DialogHeader>
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 text-sm">
-         <div className="flex flex-wrap gap-x-5 gap-y-1 rounded-lg bg-emerald-50 p-3">{columns.filter(k=>!["name","state","registered","id"].includes(k)).map(k=><span key={k} className="min-w-0 break-all">{label(k)} · <bdi>{display(row,k)}</bdi></span>)}</div>
-         {row.details}
-        </div>
-       </DialogContent>
+       <DirectoryDetails name={row.name} id={row.id} status={display(row,"state")} state={row.state}
+        photo={row.photo} tab={tab} date={date(row.registered)}
+        fields={columns.flatMap(k=>k==="name"||k==="state"||k==="registered"||k==="id"||k==="progress"
+          ?[]:[{key:k,label:label(k),value:display(row,k)}])}>
+        {row.details}
+       </DirectoryDetails>
       </Dialog>
      </td>
     </tr>)}</tbody>

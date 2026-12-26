@@ -1,11 +1,13 @@
 "use client";
 import {useState,useTransition,type ReactNode} from "react";
+import {Check,ChevronDown,ChevronLeft,ChevronRight,CircleCheck,FileCheck2,FolderOpen,GraduationCap,History,Info,MessageSquarePlus,Save,UserRound,UserRoundCheck} from "lucide-react";
 import {saveReviewStep} from "./save-review-step";
 
 export type ReviewEvent={application:string;step:number;event_id:number;reviewer:string;reviewer_name:string|null;recorded_at:string;decision:string;note:string};
 const titles=["البيانات الشخصية","البيانات الأكاديمية","المستندات والمؤهلات","اتفاقية التعاون والمقابل المالي","الاعتماد النهائي وتفعيل الحساب"];
 const decisions:Record<string,string>={reviewing:"قيد المراجعة",approved:"معتمد",information:"مطلوب استكمال",accepted:"قبول مبدئي",rejected:"رفض الطلب"};
-const btn="rounded-lg border bg-white px-3 py-2 text-xs font-bold disabled:opacity-50 hover:border-primary";
+const stepIcons=[UserRound,GraduationCap,FolderOpen,FileCheck2,UserRoundCheck];
+const btn="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border bg-white px-3 py-2 text-xs font-bold disabled:opacity-50 hover:border-primary";
 export function ReviewSteps({id,events,panels,pending,closed,canRequest,agreement,history}:{
  id:string;events:ReviewEvent[];panels:ReactNode[];pending:boolean;closed:boolean;canRequest:boolean;agreement:boolean;history:ReactNode;
 }){
@@ -27,35 +29,70 @@ export function ReviewSteps({id,events,panels,pending,closed,canRequest,agreemen
    setMessage(ok?"تم تسجيل القرار.":"تعذر تسجيل القرار. راجع حالة الطلب وآخر قرار قبل المحاولة.");
   });
  }
- return <div className="grid min-w-0 gap-4">
-  <nav className="grid grid-cols-2 gap-1 md:grid-cols-5" aria-label="خطوات المراجعة">
-   {titles.map((title,i)=><button key={title} disabled={busy} aria-current={step===i+1?"step":undefined} onClick={()=>navigate(i+1)}
-    className="rounded-lg border p-2 text-start text-xs font-bold aria-[current=step]:border-primary aria-[current=step]:bg-emerald-50">
-    {i+1}. {title}<span className="mt-1 block font-normal text-primary">{decisions[current(i+1)?.decision??""]??"بانتظار المراجعة"}</span></button>)}
-  </nav>
-  {panels.map((panel,i)=><div key={i} hidden={step!==i+1} className="min-w-0 space-y-2 break-words">{panel}</div>)}
-  {!closed&&<fieldset disabled={busy} className="grid min-w-0 gap-2">
-   <label>ملاحظات المراجعة أو سبب القرار
-    <textarea className="field" rows={2} maxLength={1500} value={notes[step]??""} onChange={e=>setNotes({...notes,[step]:e.target.value})}/>
-   </label>
-   <p className="text-xs text-muted-foreground">تظهر الملاحظة للمتقدم عند طلب الاستكمال فقط. اعتماد الخطوة لا يفعّل الحساب.</p>
-   <div className="flex flex-wrap gap-2">
-    <button className={btn} onClick={()=>save("reviewing")}>حفظ المراجعة</button>
-    {canRequest&&<button className={btn} onClick={()=>save("information")}>طلب معلومات إضافية</button>}
-    <button className={btn+" text-primary"} disabled={current(step)?.decision==="approved"||(step>=4&&!agreement)} onClick={()=>save("approved")}>اعتماد الخطوة</button>
-    {pending&&<><button className={btn+" text-primary"} onClick={()=>save("accepted")}>قبول مبدئي</button>
-    <button className={btn+" text-destructive"} onClick={()=>save("rejected")}>رفض الطلب</button></>}
+ const latest=titles.map((_,i)=>current(i+1));
+ const approved=latest.filter(e=>e?.decision==="approved").length;
+ const Icon=stepIcons[step-1];
+ const status=(i:number)=>decisions[latest[i]?.decision??""]??"بانتظار المراجعة";
+ return <div className="grid min-w-0 md:grid-cols-[15.5rem_minmax(0,1fr)]">
+  <nav className="space-y-3 border-b bg-slate-50 px-4 py-4 md:border-b-0 md:border-e md:p-5" aria-label="خطوات المراجعة">
+   <div className="flex items-center justify-between font-bold">
+    <span>تقدم المراجعة</span><bdi className="text-primary">{approved} / 5</bdi>
    </div>
-  </fieldset>}
-  <p role="status">{busy?"جارٍ الحفظ…":message}</p>
-  <div className="flex justify-between"><button className={btn} disabled={busy||step===1} onClick={()=>navigate(step-1)}>السابق</button>
-    <button className={btn} disabled={busy||step===5} onClick={()=>navigate(step+1)}>التالي</button></div>
-  <details className="rounded-lg border p-3">
-   <summary className="cursor-pointer font-bold">سجل المراجعة والقرارات</summary>
-   <ol className="divide-y">{events.map(e=><li key={e.event_id} className="py-2">
-    <strong>{titles[e.step-1]??"الطلب"} · {decisions[e.decision]}</strong>
-    <p>{e.reviewer_name||e.reviewer} · {new Date(e.recorded_at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</p>
-    <p className="whitespace-pre-wrap">{e.note}</p></li>)}</ol>{history}
-  </details>
+   <div aria-hidden className="flex gap-1">{latest.map((event,i)=><span key={i} className={"h-1.5 flex-1 rounded-full "+(event?.decision==="approved"?"bg-emerald-600":"bg-slate-200")}/>)}</div>
+   <select aria-label="خطوة المراجعة" className="field w-full min-w-0 bg-white md:hidden" value={step} disabled={busy} onChange={e=>navigate(Number(e.target.value))}>
+    {titles.map((title,i)=><option key={title} value={i+1}>{i+1}. {title}</option>)}
+   </select>
+   <div className="hidden space-y-1 md:block">
+    {titles.map((title,i)=>{
+     const selected=step===i+1;
+     return <button key={title} disabled={busy} aria-current={selected?"step":undefined} onClick={()=>navigate(i+1)}
+      className={"flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-3 text-start "+(selected?"border-emerald-200 bg-white shadow-sm":"border-transparent hover:bg-white")}>
+      <span className={"grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold "+(selected?"bg-primary text-white":"bg-emerald-100/70 text-emerald-900")}>
+       {latest[i]?.decision==="approved"?<Check size={16}/>:i+1}
+      </span>
+      <span className="text-[13px] font-bold leading-5">{title}
+       <span className={"mt-1 block text-xs font-normal "+(latest[i]?.decision==="information"?"text-amber-800":"text-slate-600")}>{status(i)}</span>
+      </span>
+     </button>
+    })}
+   </div>
+   {!!events.length&&<p className="text-xs leading-5 text-slate-600">آخر مراجعة · {events[0].reviewer_name||events[0].reviewer}</p>}
+  </nav>
+  <div className="min-w-0 space-y-4 p-4 sm:p-6">
+   <div className="flex flex-wrap items-center justify-between gap-2">
+    <h3 className="flex items-center gap-2 text-base font-bold text-emerald-950"><Icon size={20} className="shrink-0 text-primary"/>{titles[step-1]}</h3>
+    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">{status(step-1)}</span>
+   </div>
+   {panels.map((panel,i)=><div key={i} hidden={step!==i+1} className="min-w-0 leading-7">{panel}</div>)}
+   {!closed&&<fieldset disabled={busy} className="grid min-w-0 gap-3 border-t pt-4">
+    <label className="grid gap-2 font-bold">ملاحظات المراجعة أو سبب القرار
+     <textarea className="field min-h-20 resize-y rounded-xl bg-slate-50/60 font-normal" placeholder="اكتب ملاحظاتك على هذه الخطوة…" rows={2} maxLength={1500} value={notes[step]??""} onChange={e=>setNotes({...notes,[step]:e.target.value})}/>
+    </label>
+    <p className="flex items-start gap-1.5 text-xs leading-5 text-slate-600"><Info size={15} className="mt-0.5 shrink-0"/>تظهر الملاحظة للمتقدم عند طلب الاستكمال فقط. اعتماد الخطوة لا يفعّل الحساب.</p>
+    <div className="flex flex-wrap gap-2">
+     <button className={btn+" border-primary! bg-primary! text-white hover:brightness-110"} onClick={()=>save("reviewing")}><Save size={15}/>حفظ المراجعة</button>
+     <button className={btn+" text-primary"} disabled={current(step)?.decision==="approved"||(step>=4&&!agreement)} onClick={()=>save("approved")}><CircleCheck size={16}/>اعتماد الخطوة</button>
+     {canRequest&&<button className={btn} onClick={()=>save("information")}><MessageSquarePlus size={15}/>طلب معلومات إضافية</button>}
+    </div>
+    {pending&&<div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3">
+     <span className="me-auto text-xs font-bold">قرار الطلب</span>
+     <button className={btn+" text-primary"} onClick={()=>save("accepted")}>قبول مبدئي</button>
+     <button className={btn+" border-rose-200 text-rose-700 hover:bg-rose-50"} onClick={()=>save("rejected")}>رفض الطلب</button>
+    </div>}
+   </fieldset>}
+   <p role="status" className="font-semibold text-primary empty:hidden">{busy?"جارٍ الحفظ…":message}</p>
+   <details className="group border-y py-3">
+    <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold"><History size={17} className="text-primary"/>سجل المراجعة والقرارات<ChevronDown size={16} className="ms-auto group-open:rotate-180"/></summary>
+    <ol className="divide-y">{events.map(e=><li key={e.event_id} className="py-3">
+     <strong>{titles[e.step-1]??"الطلب"} · {decisions[e.decision]}</strong>
+     <p className="my-1 text-xs text-slate-600">{e.reviewer_name||e.reviewer} · {new Date(e.recorded_at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</p>
+     <p className="whitespace-pre-wrap">{e.note}</p></li>)}</ol><div className="mt-2 space-y-2 text-xs leading-6 text-slate-600">{history}</div>
+   </details>
+   <div className="flex items-center justify-between">
+    <button className={btn} disabled={busy||step===1} onClick={()=>navigate(step-1)}><ChevronRight size={15}/>السابق</button>
+    <span className="text-xs text-slate-500">الخطوة {step} من 5</span>
+    <button className={btn+" text-primary"} disabled={busy||step===5} onClick={()=>navigate(step+1)}>التالي<ChevronLeft size={15}/></button>
+   </div>
+  </div>
  </div>
 }
