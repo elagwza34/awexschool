@@ -1,26 +1,15 @@
-import { notFound } from "next/navigation";
-import { sessionClient } from "@/lib/supabase/server";
-import { Breadcrumbs } from "@/shared/components/shared";
-import { LiveTeacherPhoto } from "@/shared/components/live-teacher-photo";
+import {cache} from "react";
+import {notFound} from "next/navigation";
+import {sessionClient} from "@/lib/supabase/server";
+import {Profile,profileMetadata,type PublicTeacherCard} from "@/features/teachers/introduction/public-profile";
 
-export default async function TeacherProfile({ params }: { params: Promise<{ teacherId: string }> }) {
-  const { teacherId } = await params;
-  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(teacherId)) notFound();
-  const client = await sessionClient();
-  const result = await client?.from("teacher_profiles")
-    .select("full_name,qualification,bio,experience_years,portrait_path").eq("user_id", teacherId).maybeSingle();
-  if (!result?.data) notFound();
-  const teacher = result.data;
-  return <div className="container-shell py-8">
-    <Breadcrumbs items={[{ label: "مدرسونا", href: "/teachers" }, { label: teacher.full_name }]} />
-    <article className="soft-card grid gap-3 p-6">
-      <div className="flex items-center gap-4">
-        <LiveTeacherPhoto name={teacher.full_name} path={teacher.portrait_path} />
-        <h1 className="text-2xl font-bold">{teacher.full_name}</h1>
-      </div>
-      <p className="text-muted-foreground">{teacher.qualification}</p>
-      {teacher.experience_years !== null && <p>{teacher.experience_years} سنوات خبرة</p>}
-      <p className="whitespace-pre-line leading-7">{teacher.bio}</p>
-    </article>
-  </div>;
-}
+const load = cache(async (id: string) => {
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) notFound();
+  const result = await (await sessionClient())?.rpc("public_teacher_card", { p_teacher: id });
+  const profile = result?.data as PublicTeacherCard;
+  if (!profile || profile.user_id !== id.toLowerCase()) notFound();
+  return profile;
+});
+type Props={params:Promise<{teacherId:string}>};
+export async function generateMetadata({params}:Props){return profileMetadata(await load((await params).teacherId))}
+export default async function TeacherProfile({params}:Props){return <Profile p={await load((await params).teacherId)}/>}

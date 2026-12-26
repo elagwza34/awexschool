@@ -1,3 +1,4 @@
+import {VideoQueue} from "@/features/teachers/introduction/dashboard";
 import {AdminRecords,AdminStatus,AdminToolbar,AdminPagination,type RecordRow} from "../components/admin-records";
 import {anyText,isReference,listWindow,type ListQuery} from "../components/admin-list-query";
 import { AdminTeachersRoster } from "@/features/teachers/admin-teachers-roster";
@@ -159,6 +160,7 @@ export default async function AdministrationModule({ module, searchParams }: {
           </li>
         ))}
       </ul>
+      <VideoQueue query={query}/>
       <nav aria-label="مراجعات الأقسام" className="flex flex-wrap gap-2">
         {reviewLinks.map(([href, label]) => <Link className="rounded-lg border bg-white px-4 py-3 text-sm font-semibold hover:bg-secondary" key={href} href={href}>{label}</Link>)}
       </nav>

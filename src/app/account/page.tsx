@@ -1,3 +1,4 @@
+import {VideoPanel} from "@/features/teachers/introduction/dashboard";
 import Link from "next/link";
 import { Availability } from "@/dashboards/teacher/pages/availability";
 import { OperationForm } from "@/features/teachers/operation-form";
@@ -196,7 +197,7 @@ export default async function AccountPage({
           {accountRole==="student"&&<div id="family" className="scroll-mt-24"><FamilyPanel role={accountRole}/></div>}
           {accountRole === "student" && <FinanceWorkspace embedded />}
           {accountRole === "teacher" && account.roles.includes("teacher") && <>
-            <div className="ts-settings space-y-3">
+            <div className="ts-settings space-y-3"><VideoPanel/>
               <details className="soft-card p-4">
                 <summary>الملف التعليمي وطلبات التعديل</summary>
                 <ProfileChangeForm userId={account.user.id} />

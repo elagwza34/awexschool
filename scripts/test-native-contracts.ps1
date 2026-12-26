@@ -1,4 +1,5 @@
 param(
+  [switch]$IntroOnly,
   [switch]$CatalogOnly,
   [switch]$ConnectedOnly,
   [switch]$SchemaOnly,
@@ -100,6 +101,14 @@ try {
     catch { if ($_.Exception.Message -ne 'Invalid or expired disposable fixture scope') { throw } }
   }
   Write-Output "PASS isolated run $runId, cluster ownership and connection override denials"
+  if ($IntroOnly) {
+    Invoke-FixtureSql postgres @('-f','tests/database/intro-fixture.sql')
+    Invoke-FixtureSql postgres @('-1','-f','supabase/migrations/20261227010000_teacher_introductions.sql')
+    Invoke-FixtureSql postgres @('-f','tests/database/intro-contract.sql')
+    & node tests/database/intro-race.mjs $FixturePort
+    if ($LASTEXITCODE) { throw 'Concurrent introduction decisions failed' }
+    return
+  }
   if ($CatalogOnly) {
     Invoke-FixtureSql postgres @('-f','tests/database/subject-catalog.sql')
     return

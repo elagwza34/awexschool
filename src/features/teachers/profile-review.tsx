@@ -3,7 +3,7 @@ import {directoryPage,type DirectoryQuery} from "@/features/auth/admin-directory
 import {ProfileDecisionForm} from "./profile-decision-form";
 import { EducationalName } from "./educational-name";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
-import { decideProfileChange, requestProfileChange, updatePortrait } from "./profile-change-actions";
+import { decideProfileChange, requestProfileChange } from "./profile-change-actions";
 
 export async function ProfileChangeForm({userId,bio,qualification}:{userId:string;bio?:string|null;qualification?:string|null}) {
   const account=await getAccount();
@@ -14,17 +14,14 @@ export async function ProfileChangeForm({userId,bio,qualification}:{userId:strin
   if (!history || history.error) return <p role="status">تعديل الملف غير متاح حاليًا.</p>;
   const last = history.data?.[0];
   return <>
-    <form action={updatePortrait} className="soft-card grid gap-3 p-4">
-      <label>الصورة الشخصية (JPEG أو PNG أو WebP حتى 750 كيلوبايت)
-        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required className="field max-w-full"/>
-      </label>
-      <button className="min-h-11 rounded-lg border">تحديث الصورة مباشرة</button>
-    </form>
+
     {last && !last.reviewed_at ? <p role="status">طلب تعديل الملف قيد المراجعة. تظل بياناتك الحالية ظاهرة لحين الاعتماد.</p> :
   <form action={requestProfileChange} className="soft-card grid gap-3 p-4">
     <h2 className="font-bold">طلب تحديث الملف المهني</h2>
     {last && <p>{last.approved ? "اعتمدت الإدارة آخر تعديل." : "أعيد الطلب للتعديل · " + last.reason}</p>}
     <EducationalName />
+    <label>صورة الملف للمراجعة (حتى 750 كيلوبايت)<input className="field" name="photo" type="file" accept="image/jpeg,image/png,image/webp"/></label>
+    <label>منهجية التدريس (اختياري)<textarea name="method" maxLength={1200} className="field"/></label>
     <label>سنوات الخبرة الجديدة (اختياري)<input type="number" className="field" name="years" min={0} max={32767} step={1}/></label>
     <label>رقم التواصل<input className="field" type="tel" name="phone" required pattern="[+]?[0-9]{8,15}" dir="ltr" autoComplete="tel" /></label>
     <label>المؤهل<input className="field" name="qualification" defaultValue={qualification ?? ""} required minLength={2} maxLength={160} /></label>
@@ -38,7 +35,7 @@ export async function ProfileReviewQueue({query}:{query:DirectoryQuery}) {
   const db=await sessionClient();
   const {rows,...data}=await directoryPage("reviews",query);
   const changes=rows.length?await db?.from("teacher_profile_changes")
-    .select("id,bio,phone,qualification,teacher_id,educational_name,years")
+    .select("id,bio,phone,qualification,teacher_id,educational_name,years,teaching_method")
     .is("reviewed_at",null).in("id",rows.map(row=>row.id)):null;
   const entries=rows.map(person=>{
     const row=changes?.data?.find(item=>item.id===person.id);
@@ -47,6 +44,7 @@ export async function ProfileReviewQueue({query}:{query:DirectoryQuery}) {
       <p>معرف المدرس · <bdi>{row.teacher_id}</bdi></p>
       {row.educational_name && <p>الاسم التعليمي المقترح · {row.educational_name}</p>}
       {row.years != null && <p>سنوات الخبرة المقترحة · {row.years}</p>}
+      <ProfilePhotoProposal id={row.id}/><p>{row.teaching_method}</p>
       <p>{row.qualification} · <bdi>{row.phone}</bdi></p><p>{row.bio}</p>
       <label>سبب الرفض عند إعادة الطلب<input className="field" name="reason" maxLength={500} /></label>
       <div className="flex gap-3">
@@ -60,3 +58,10 @@ export async function ProfileReviewQueue({query}:{query:DirectoryQuery}) {
     <AdminDataTable tab="reviews" data={data} entries={entries}/>
   </section>;
 }
+
+async function ProfilePhotoProposal({id}:{id:string}){
+ const result=await (await sessionClient())?.rpc("intro_review_photo",{p_id:id});
+ if(!result?.data)return null;
+ return <Image unoptimized width={120} height={120} alt="الصورة المقترحة" src={"data:image/webp;base64,"+result.data}/>;
+}
+import Image from "next/image";

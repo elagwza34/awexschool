@@ -1,3 +1,4 @@
+import {VideoPanel} from "@/features/teachers/introduction/dashboard";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
@@ -18,6 +19,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
         <Button asChild variant="outline"><Link href="/admin/site-locks">أقفال الموقع</Link></Button>
         <Button asChild variant="outline"><Link href="/admin/integrations">ربط Meet وZoom</Link></Button>
       </div>
+      <VideoPanel settings/>
       <SocialLinksSettings action={saveSocialLinks} links={links} message={social} />
     </main>
   );

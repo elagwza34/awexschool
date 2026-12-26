@@ -12,6 +12,7 @@ import { useInbox } from "./inbox-provider";
 
 type Notice = { id: string; event_type: string; source_id: string | null; thread_id: string | null; detail: string | null; created_at: string; read_at: string | null };
 const labels: Record<string, string> = {
+  intro_review:"مراجعة فيديو تعريفي",intro_decision:"قرار الفيديو التعريفي",
   homework_exception:"طلب تمديد واجب", homework_exception_reply:"قرار تمديد واجب",
   guardian_exit:"طلب إغلاق حساب ولي أمر", guardian_exit_decision:"تحديث حالة حساب ولي الأمر",
   family_document_submitted:"مستند قرابة للمراجعة", family_document_review:"تحديث إثبات صلة القرابة",
@@ -42,6 +43,8 @@ const labels: Record<string, string> = {
 };
 function destination(notice: Notice, roles: string[]) {
   const detail = "/notifications?notice=" + encodeURIComponent(notice.id);
+  if(notice.event_type==="intro_review"&&roles.includes("admin"))return "/admin/approvals#videos";
+  if(notice.event_type==="intro_decision"&&roles.includes("teacher"))return "/account?portal=teacher#intro-video";
   if (notice.event_type==="homework_exception" && roles.includes("teacher")) return "/teacher/assignments";
   if (notice.event_type==="homework_exception_reply") return roles.includes("student")?"/student/assessments":"/parent/assignments";
   if (notice.event_type==="guardian_exit" && roles.includes("admin")) return "/admin/people?tab=parent";
