@@ -43,7 +43,7 @@ export function Evidence({kind,id,item,label}:{kind:string;id:string;item:string
 }
 
 type RecordRow={reference:string;kind:string;details:Record<string,string>;created_at:string};
-export function IntakeSummary({records,id,accepted,labels,subject,requested,applicant}:{subject?:SubjectScope;requested:string[];applicant:boolean;records:RecordRow[];id:string;accepted:boolean;labels:Map<string,string>}){
+export function IntakeSummary({step,records,id,accepted,labels,subject,requested,applicant}:{step:number;subject?:SubjectScope;requested:string[];applicant:boolean;records:RecordRow[];id:string;accepted:boolean;labels:Map<string,string>}){
   const details=records.find(r=>r.kind==="application")?.details;
   if(!details)return null;
   const review=records.find(r=>r.kind==="review"),identity=records.find(r=>r.kind==="identity"),verified=records.find(r=>r.kind==="verified");
@@ -51,22 +51,23 @@ export function IntakeSummary({records,id,accepted,labels,subject,requested,appl
   const excluded = requested.filter(grade=>!eligible.includes(grade));
   const additional=details.additional as unknown as {subject:string;grades:string[]}[];
   return <section className="grid gap-2 rounded-xl border p-3 text-sm">
-    {Object.entries(extraFields).map(([key,label])=>details[key]&&<p key={key}>{label} · {details[key]}</p>)}
-    <p>{Array.isArray(details.availability)&&details.availability.join("، ")}</p>
-    {additional?.map(row=><p key={row.subject}>تخصص إضافي مطلوب · {labels.get(row.subject)} · {row.grades.map(id=>labels.get(id)).join("، ")} · يحتاج اعتمادًا مستقلًا</p>)}
-    <div>{["photo","cv"].map(key=>details[key]&&<Evidence key={key} kind="application" id={id} item={key} label={key==="photo"?"الصورة":"السيرة الذاتية"}/>)}</div>
-    {review&&<p>تقييم المقابلة · {review.details.interview}</p>}
-    {accepted&&!review&&<IntakeForm id={id} kind="review" label="إتاحة الاتفاقية وطلب المستندات">
+    {Object.entries(extraFields).map(([key,label])=>((step===1)===["country","city","birth","gender"].includes(key))&&step<=2&&details[key]&&<p key={key}>{label} · {details[key]}</p>)}
+    <p>{step===2&&Array.isArray(details.availability)&&details.availability.join("، ")}</p>
+    {step===2&&additional?.map(row=><p key={row.subject}>تخصص إضافي مطلوب · {labels.get(row.subject)} · {row.grades.map(id=>labels.get(id)).join("، ")} · يحتاج اعتمادًا مستقلًا</p>)}
+    {step===3&&<div>{["photo","cv"].map(key=>details[key]&&<Evidence key={key} kind="application" id={id} item={key} label={key==="photo"?"الصورة":"السيرة الذاتية"}/>)}</div>}
+    {step===4&&review&&<p className="whitespace-pre-wrap">{review.details.agreement}</p>}
+    {step===4&&review&&<p>تقييم المقابلة · {review.details.interview}</p>}
+    {step===4&&accepted&&!review&&<IntakeForm id={id} kind="review" label="إتاحة الاتفاقية وطلب المستندات">
       <label>تقييم المقابلة الداخلي<textarea name="interview" className="field" required maxLength={1500}/></label>
       <label>نص اتفاقية التعاون المعتمد<textarea name="agreement" className="field" required maxLength={8000}/></label>
     </IntakeForm>}
-    {review&&!identity&&<p>في انتظار مستندات المتقدم وموافقته.</p>}
-    {identity&&<div><p>{identity.details.name} · وافق على الاتفاقية في {new Date(identity.created_at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</p>
-      {!identity.details.formVersion&&<Evidence kind="identity" id={id} item="national" label="الرقم القومي"/>}
-      {Object.entries(documents).map(([key,label])=>identity.details[key]&&<Evidence key={key} kind="identity" id={id} item={key} label={label}/>)}
+    {step===4&&review&&!identity&&<p>في انتظار مستندات المتقدم وموافقته.</p>}
+    {(step===3||step===4)&&identity&&<div><p>{identity.details.name} · وافق على الاتفاقية في {new Date(identity.created_at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</p>
+      {step===3&&!identity.details.formVersion&&<Evidence kind="identity" id={id} item="national" label="الرقم القومي"/>}
+      {step===3&&Object.entries(documents).map(([key,label])=>identity.details[key]&&<Evidence key={key} kind="identity" id={id} item={key} label={label}/>)}
     </div>}
-    {verified&&<p>تم توثيق الهوية · بدء التعاون {verified.details.start}</p>}
-    {identity&&accepted&&(!applicant
+    {step===5&&verified&&<p>تم توثيق الهوية · بدء التعاون {verified.details.start}</p>}
+    {step===5&&identity&&accepted&&(!applicant
       ? <p>هذا الطلب مرتبط بحساب آخر. يلزم مراجعة نوع الحساب قبل التفعيل.</p>
       : !eligible.length ? <p>لا توجد صفوف مطابقة للطلب حاليًا. راجع ربط المادة بالصفوف قبل التفعيل.</p>
       : <IntakeForm id={id} kind="verified" label={verified?"تفعيل حساب المدرس":"اعتماد التوثيق وتفعيل الحساب"}>

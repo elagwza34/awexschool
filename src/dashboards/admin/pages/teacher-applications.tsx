@@ -1,76 +1,67 @@
-import { subjectFields } from "@/features/structure/subject-catalog";
+import {subjectFields} from "@/features/structure/subject-catalog";
 import {IntakeSummary} from "@/features/teachers/intake-panels";
-import { pendingApplications } from "@/features/teachers/pending-applications";
+import {ReviewSteps,type ReviewEvent} from "@/features/teachers/review-steps";
+import {directoryPage,type DirectoryQuery} from "@/features/auth/admin-directory";
+import {AdminDataTable} from "../components/admin-data-table";
 import Link from "next/link";
-import { TeacherApplicationTime } from "@/features/teachers/teacher-application-time";
-import { redirect } from "next/navigation";
-import { getAccount, ownerClient } from "@/lib/supabase/server";
-import { reviewTeacherApplication } from "@/features/teachers/application-actions";
+import {TeacherApplicationTime} from "@/features/teachers/teacher-application-time";
+import {redirect} from "next/navigation";
+import {getAccount,ownerClient,sessionClient} from "@/lib/supabase/server";
 
-export async function TeacherApplications({ searchParams }: { searchParams: Promise<{ status?: string; filter?: string; application?: string; page?: string }> }) {
-  const account = await getAccount();
-  const client = ownerClient();
-  if (!client || !account?.roles.some((role) => role === "owner" || role === "admin")) redirect("/account");
-  const { status, filter, application: selected, page } = await searchParams;
-  const current = /^[1-9]\d{0,3}$/.test(page ?? "") ? Number(page) : 1;
-  const start = (current - 1) * 25;
-  const focus = selected && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(selected);
-  const filters = { all: "كل الطلبات", pending: "قيد المراجعة", accepted: "المقبولة", rejected: "المرفوضة" };
-  const state = filter && Object.hasOwn(filters, filter) ? filter : "all";
-  const url = "/admin/people?tab=teacher&view=applications&filter=";
-  const query = client.from("teacher_applications").select("id, full_name, email, subject_id, details, status, teacher_user_id, created_at")
-    .order("created_at", { ascending: false }).order("id").range(start, start + 25);
-  const pending = !focus && state === "pending" ? await pendingApplications(client) : null;
-  const pageIds = pending?.ids.slice(start, start + 25);
-  const { data: rows, error } = pageIds
-    ? pageIds.length ? await query.in("id", pageIds).range(0, 24) : {data: [], error: pending?.error}
-    : await (focus ? query.eq("id", selected) : state === "all" ? query : query.eq("status", state));
-  const data = rows?.slice(0, 25);
-  const [records,subjects,grades]=await Promise.all([
-    data?.length?client.from("teacher_intake_records").select("kind,reference,details,created_at").in("reference",data.map(a=>a.id)).in("kind",["application","identity","verified","review"]):null,
-    client.from("subjects").select(subjectFields),client.from("grades").select("id,name")
-  ]);
-  const labels=new Map<string,string>([...(subjects.data??[]),...(grades.data??[])].map(item=>[item.id,item.name]));
-  return (
-      <section className="space-y-4">
-        <h2 className="text-lg font-bold">طلبات تقديم المدرسين</h2>
-        <nav aria-label="حالة الطلب" className="flex flex-wrap gap-2">
-          {Object.entries(filters).map(([key, label]) => <Link key={key} href={url + key}
-            aria-current={!focus && key === state ? "page" : undefined}
-            className="rounded-lg border px-4 py-2 text-sm aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">{label}</Link>)}
-        </nav>
-        {records?.error && <p role="alert">تعذر تحميل المستندات.</p>}
-        {(status === "failed" || error) && <p role="alert" className="text-destructive">تعذّر تحميل الطلبات أو حفظ المراجعة.</p>}
-        {data?.length ? data.map((application) => <article id={"application-"+application.id} key={application.id} className="soft-card space-y-3 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-bold">{application.full_name}</h3>
-            <span className="rounded-full bg-secondary px-3 py-1 text-sm">{application.status === "pending" ? "قيد المراجعة" :
-              application.status === "rejected" ? "مرفوض" : application.teacher_user_id ? "الحساب مفعّل" :
-              records?.data?.some(row=>row.reference===application.id && row.kind==="verified") ? "تم التوثيق · بانتظار التفعيل" :
-              records?.data?.some(row=>row.reference===application.id && row.kind==="identity") ? "المستندات قيد المراجعة" : "قبول مبدئي"}</span>
-          </div>
-          <TeacherApplicationTime createdAt={application.created_at} />
-          <p className="text-sm"><bdi>{application.email}</bdi> · <bdi>{application.details?.phone}</bdi></p>
-          <p className="text-sm">{application.details?.qualification} · {application.details?.experience} سنوات خبرة</p>
-          <p className="whitespace-pre-line text-sm leading-7">{application.details?.bio}</p>
-          <p className="whitespace-pre-line text-sm leading-7">{application.details?.approach}</p>
-          {typeof application.details?.video === "string" && application.details.video.startsWith("https://") &&
-            <a className="inline-flex min-h-11 items-center text-primary underline" href={application.details.video} target="_blank" rel="noopener noreferrer">فيديو الشرح</a>}
-          <p>{labels.get(application.subject_id)} · {application.details?.grades?.map((g:string)=>labels.get(g)).join("، ")}</p>
-          <IntakeSummary records={records?.data?.filter(row=>row.reference===application.id)??[]} id={application.id} labels={labels}
-            subject={subjects.data?.find(item=>item.id===application.subject_id)}
-            requested={application.details?.grades ?? []} applicant={!!application.details?.verified_applicant} accepted={application.status==="accepted"&&!application.teacher_user_id}/>
-          {application.status === "pending" ? <form className="flex gap-2" action={reviewTeacherApplication.bind(null, application.id)}>
-            <button className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground" name="status" value="accepted">قبول مبدئي</button>
-            <button className="min-h-11 rounded-lg border px-4" name="status" value="rejected">رفض الطلب</button>
-          </form> : application.status === "accepted" && !application.teacher_user_id
-            ? records?.error?<p>تعذر التحقق من المستندات.</p>:records?.data?.some(r=>r.reference===application.id&&r.kind==="application")?null:<Link href={`/admin/people?tab=teacher&application=${application.id}`} className="inline-flex min-h-11 items-center text-primary underline">استكمال إنشاء حساب المدرس</Link>
-            : <p role="status">{application.status === "accepted" ? "تم قبول الطلب وتفعيل حساب المدرس" : "لم يُقبل الطلب"}</p>}
-        </article>) : !error && <p className="text-muted-foreground">{state === "pending" ? "مفيش طلبات تقديم قيد المراجعة." : "مفيش طلبات تقديم حتى الآن."}</p>}
-        <div className="flex gap-4 text-primary">
-          {current > 1 && <Link href={url + state + "&page=" + (current - 1)}>السابق</Link>}
-          {(pending ? pending.ids.length > start + 25 : rows && rows.length > 25) && <Link href={url + state + "&page=" + (current + 1)}>التالي</Link>}
-        </div>
-      </section>
-  );
+export async function TeacherApplications({searchParams}:{searchParams:Promise<DirectoryQuery & {status?:string}>}){
+ const db=await sessionClient(),client=ownerClient();
+ if(!client||!db||!(await getAccount())?.roles.includes("admin"))redirect("/account");
+ const query=await searchParams;
+ const {rows,...data}=await directoryPage("applications",query);
+ const ids=rows.map(row=>row.id);
+ const [apps,records,subjects,grades]=await Promise.all([
+  ids.length?client.from("teacher_applications").select("id,subject_id,details,teacher_user_id,requester_id,status").in("id",ids):null,
+  ids.length?client.from("teacher_intake_records").select("kind,reference,details,created_at,actor").in("reference",ids).in("kind",["application","identity","verified","review"]):null,
+  client.from("subjects").select(subjectFields),client.from("grades").select("id,name")
+ ]);
+ const events:ReviewEvent[]=[];
+ if(ids.length)for(let start=0;;start+=500){
+  const result=await db.rpc("admin_review_history",{p_ids:ids}).order("event_id",{ascending:false}).range(start,start+499);
+  if(result.error||!result.data){data.error=true;break}
+  events.push(...result.data);
+  if(result.data.length<500)break;
+ }
+ data.error||=!!(apps?.error||records?.error||subjects.error||grades.error);
+ const labels=new Map<string,string>([...(subjects.data??[]),...(grades.data??[])].map(item=>[item.id,item.name]));
+ const entries=rows.map(row=>{
+  const app=apps?.data?.find(a=>a.id===row.id);
+  if(!app||app.status!==row.state){data.error=true;return {...row,details:null}}
+  const intake=records?.data?.filter(r=>r.reference===row.id)??[];
+  const has=(kind:string)=>intake.some(r=>r.kind===kind);
+  const accepted=row.state==="accepted"&&!app.teacher_user_id;
+  const history=events.filter(e=>e.application===row.id);
+  const approved=[1,2,3,4,5].filter(step=>history.find(e=>e.step===step)?.decision==="approved").length;
+  const details=app.details??{};
+  const requested:string[]=Array.isArray(details.grades)?details.grades:[];
+  const badge=row.state!=="accepted"?undefined:app.teacher_user_id?"الحساب مفعّل":has("verified")?"تم التوثيق · بانتظار التفعيل":has("identity")?"المستندات قيد المراجعة":"قبول مبدئي";
+  const progress=approved+" / 5"+(history.length?" · "+(history[0].reviewer_name||history[0].reviewer):"");
+  return {...row,badge,progress,details:<ReviewSteps id={row.id} events={history} pending={row.state==="pending"}
+   closed={row.state==="rejected"||!!app.teacher_user_id} agreement={accepted&&(!has("application")||has("identity"))}
+   canRequest={!!app.requester_id||has("application")}
+   history={<>{intake.map(r=><div key={r.kind}>{({application:"التقديم",review:"إتاحة الاتفاقية",identity:"استلام المستندات",verified:"التوثيق"} as Record<string,string>)[r.kind]} · <bdi>{r.actor}</bdi> · <time dateTime={r.created_at}>{new Date(r.created_at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</time></div>)}</>}
+   panels={[1,2,3,4,5].map(step=><div key={step} className="grid gap-2">
+    {step===1&&<><TeacherApplicationTime createdAt={row.registered}/><p>{details.governorate}</p></>}
+    {step===2&&<>
+     <p>{row.subject} · {requested.map(g=>labels.get(g)??g).join("، ")}</p>
+     <p>{details.qualification} · {details.experience??"—"} سنوات خبرة</p>
+     <p className="whitespace-pre-line">{details.bio}</p><p className="whitespace-pre-line">{details.approach}</p>
+     {typeof details.video==="string"&&details.video.startsWith("https://")&&<a className="text-primary underline" href={details.video} target="_blank" rel="noopener noreferrer">فيديو الشرح</a>}
+    </>}
+    {step===3&&<p>{details.qualification} · {has("identity")?"تم استلام المستندات":"لم تُستلم مستندات الهوية بعد"}</p>}
+    {step===4&&!has("review")&&!accepted&&<p>إتاحة الاتفاقية بعد القبول المبدئي.</p>}
+    {step===5&&<p>{badge??(row.state==="pending"?"بانتظار القبول المبدئي":"لم يُقبل الطلب")}</p>}
+    <IntakeSummary step={step} records={intake} id={row.id} labels={labels} subject={subjects.data?.find(s=>s.id===app.subject_id)}
+      requested={requested} applicant={!!details.verified_applicant} accepted={accepted}/>
+    {step===5&&accepted&&!has("application")&&<Link className="text-primary underline" href={"/admin/people?tab=teacher&application="+row.id}>استكمال إنشاء حساب المدرس</Link>}
+   </div>)}/>};
+ });
+ return <section className="min-w-0 space-y-3"><h2 className="text-lg font-bold">طلبات تقديم المدرسين</h2>
+  {query.status==="failed"&&<p role="alert">تعذّر حفظ المراجعة.</p>}
+  <AdminDataTable tab="applications" data={data} entries={entries}/>
+ </section>;
 }

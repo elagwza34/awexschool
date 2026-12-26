@@ -1,3 +1,6 @@
+import {AdminDataTable} from "@/dashboards/admin/components/admin-data-table";
+import {directoryPage,type DirectoryQuery} from "@/features/auth/admin-directory";
+import {ProfileDecisionForm} from "./profile-decision-form";
 import { EducationalName } from "./educational-name";
 import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { decideProfileChange, requestProfileChange, updatePortrait } from "./profile-change-actions";
@@ -30,18 +33,18 @@ export async function ProfileChangeForm({userId,bio,qualification}:{userId:strin
   </form>}</>;
 }
 
-export async function ProfileReviewQueue() {
+export async function ProfileReviewQueue({query}:{query:DirectoryQuery}) {
   if(!(await getAccount())?.roles.includes("admin")) return null;
-  const db = await sessionClient();
-  const queue = await db?.from("teacher_profile_changes").select("id,bio,phone,qualification,teacher_id,educational_name,years")
-    .is("reviewed_at",null).order("created_at").limit(25);
-  if (!queue || queue.error) return <p role="status">تعذّر تحميل تعديلات الملفات المهنية.</p>;
-  if (!queue.data?.length) return null;
-  const profiles = await db?.from("teacher_profiles").select("user_id,full_name").in("user_id",queue.data.map(row=>row.teacher_id));
-  return <section className="grid gap-3">
-    <h2 className="font-bold">طلبات تعديل الملفات المهنية</h2>
-    {queue.data.map(row => <form key={row.id} action={decideProfileChange.bind(null,row.id)} className="soft-card grid gap-2 break-words p-4">
-      <h3 className="font-semibold">{profiles?.data?.find(profile=>profile.user_id===row.teacher_id)?.full_name ?? row.teacher_id}</h3>
+  const db=await sessionClient();
+  const {rows,...data}=await directoryPage("reviews",query);
+  const changes=rows.length?await db?.from("teacher_profile_changes")
+    .select("id,bio,phone,qualification,teacher_id,educational_name,years")
+    .is("reviewed_at",null).in("id",rows.map(row=>row.id)):null;
+  const entries=rows.map(person=>{
+    const row=changes?.data?.find(item=>item.id===person.id);
+    if(!row){data.error=true;return {...person,details:null}}
+    return {...person,details:<ProfileDecisionForm action={decideProfileChange.bind(null,row.id)}>
+      <p>معرف المدرس · <bdi>{row.teacher_id}</bdi></p>
       {row.educational_name && <p>الاسم التعليمي المقترح · {row.educational_name}</p>}
       {row.years != null && <p>سنوات الخبرة المقترحة · {row.years}</p>}
       <p>{row.qualification} · <bdi>{row.phone}</bdi></p><p>{row.bio}</p>
@@ -50,6 +53,10 @@ export async function ProfileReviewQueue() {
         <button className="min-h-11 px-3 font-bold text-primary" name="decision" value="approve">اعتماد التعديل</button>
         <button className="min-h-11 px-3 font-bold text-destructive" name="decision" value="reject">إعادة للتعديل</button>
       </div>
-    </form>)}
+    </ProfileDecisionForm>};
+  });
+  return <section className="min-w-0 space-y-3">
+    <h2 className="font-bold">طلبات تعديل الملفات المهنية</h2>
+    <AdminDataTable tab="reviews" data={data} entries={entries}/>
   </section>;
 }

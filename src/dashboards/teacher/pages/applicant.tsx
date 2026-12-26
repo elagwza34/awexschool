@@ -49,10 +49,12 @@ export default async function ApplicantPage({searchParams}:{searchParams:Promise
       <Link href="/account/teacher#application-status" className="block rounded-lg p-2 hover:bg-secondary">
         <strong className="text-primary underline">{title}</strong>
         <span className="block">{description}</span>
+        {current.information.length>0&&<strong>مطلوب استكمال بيانات</strong>}
       </Link>
     </NotificationMenu>}>
     <main id="main-content" tabIndex={-1} className="dashboard-width space-y-5">
       <h1 className="text-2xl font-bold">{overview?"أهلًا، "+current.name:active.label}</h1>
+      {current.information.length>0&&<section className="rounded-xl border bg-amber-50 p-4"><h2 className="font-bold">مطلوب استكمال بيانات</h2>{current.information.map((note,i)=><p key={i} className="whitespace-pre-wrap break-words">{note}</p>)}</section>}
       {overview?<section className={"flex items-start gap-3 rounded-2xl border p-5 "+(current.status==="pending"?"border-amber-200 bg-amber-50 text-amber-950":current.status==="accepted"?"border-emerald-200 bg-emerald-50 text-emerald-950":"border-red-200 bg-red-50 text-red-950")}>
         <Icon aria-hidden className="shrink-0"/>
         <div id="application-status" className="scroll-mt-24 space-y-2"><h2 className="text-lg font-bold">{title}</h2><p>{description}</p>

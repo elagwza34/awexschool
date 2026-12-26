@@ -78,6 +78,7 @@ function Invoke-TeacherIntakeContracts {
   Invoke-FixtureSql public_teacher_intake @('-f','supabase/migrations/20261221020000_approve_teacher_documents.sql')
   Invoke-FixtureSql public_teacher_intake @('-f','tests/database/teacher-applicant-auth.sql')
   Write-Output 'Atomic teacher verification and activation PASS'
+  Invoke-FixtureSql public_teacher_intake @('-f','tests/database/admin-people.sql')
   Write-Output 'Google onboarding, staff hook and legacy teacher signup PASS'
 }
 

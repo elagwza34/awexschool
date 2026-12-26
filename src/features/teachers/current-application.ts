@@ -14,7 +14,7 @@ export const currentApplication=cache(async()=>{
   const owner=ownerClient();
   if(!owner||!/^[a-f0-9-]{36}$/i.test(actor))return {state:"error"} as const;
   const {data,error}=await owner.from("teacher_applications")
-    .select("full_name,status,created_at,requester_id,applicant:details->>verified_applicant,subjects(name)")
+    .select("id,full_name,status,created_at,requester_id,applicant:details->>verified_applicant,subjects(name)")
     .or("requester_id.eq."+actor+",details->>verified_applicant.eq."+actor)
     .not("email_verified_at","is",null).is("teacher_user_id",null)
     .order("created_at",{ascending:false}).limit(1).maybeSingle();
@@ -22,7 +22,9 @@ export const currentApplication=cache(async()=>{
   if(!data)return {state:"empty",applicant:account.applicant} as const;
   if((data.requester_id??data.applicant)!==actor||!["pending","accepted","rejected"].includes(data.status))return {state:"error"} as const;
   const subject=Array.isArray(data.subjects)?data.subjects[0]:data.subjects;
-  return {state:"submitted",status:data.status as "pending"|"accepted"|"rejected",
+  const requests=await db?.rpc("my_teacher_information",{p_application:data.id});
+  const information:string[]=requests?.data?.map((r:{note:string})=>r.note)??[];
+  return {information,state:"submitted",status:data.status as "pending"|"accepted"|"rejected",
     name:String(data.full_name),subject:subject?.name,createdAt:data.created_at,
     email:account.user.email,linked:!account.applicant} as const;
 });

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getAccount, ownerClient } from "@/lib/supabase/server";
-import { AdminTeachersRoster, teacherAccountSelect, type TeacherAccount } from "@/features/teachers/admin-teachers-roster";
+import { AdminTeachersRoster } from "@/features/teachers/admin-teachers-roster";
 import { TeacherOnboardingDialog, type TeacherApplicationDraft } from "@/features/teachers/teacher-onboarding-dialog";
 
 
@@ -9,13 +9,9 @@ export async function TeacherAccounts({ searchParams }: {
 }) {
   const account = await getAccount();
   const client = ownerClient();
-  if (!client || !account?.roles.some((role) => role === "admin" || role === "owner")) redirect("/account");
+  if (!client || !account?.roles.some((role) => role === "admin")) redirect("/account");
   const { message, application, created } = await searchParams;
-  const [teachers, subjects, grades, applicationResult] = await Promise.all([
-    client.from("profiles")
-      .select(teacherAccountSelect)
-      .eq("account_roles.role_code", "teacher").order("display_name")
-      .overrideTypes<TeacherAccount[], { merge: false }>(),
+  const [subjects, grades, applicationResult] = await Promise.all([
     client.from("subjects").select("id,name,category,active,grade_subjects(grade_id,school_system,branch,academic_year)").eq("active",true).order("position").order("name"),
     client.from("grades").select("id,name").order("stage_id").order("position"),
     application && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(application)
@@ -30,7 +26,6 @@ export async function TeacherAccounts({ searchParams }: {
       redirect("/admin/people?tab=teacher&view=applications&application="+applicationResult.data.id);
     }
   }
-  const roster = teachers.data ?? [];
   const feedback = message === "added" ? "تم إنشاء حساب المدرس."
     : message === "cleanup-failed" ? "الحساب اتعمل لكن الدور ما اتحفظش. راجع دليل الحسابات قبل استخدامه."
     : null;
@@ -39,7 +34,6 @@ export async function TeacherAccounts({ searchParams }: {
     <section className="min-w-0 space-y-4">
 
       {feedback && <p role="status" className="soft-card p-4">{feedback}</p>}
-      {teachers.error && <p role="alert">تعذّر تحميل حسابات المدرسين.</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">حسابات وملفات المدرسين</h2>
         {!subjects?.error && !grades?.error && <TeacherOnboardingDialog
@@ -48,7 +42,7 @@ export async function TeacherAccounts({ searchParams }: {
       </div>
       {(subjects?.error || grades?.error) && <p role="alert">تعذّر تحميل المواد والصفوف.</p>}
       {application && !applicationResult?.data && <p role="alert">طلب التقديم ده غير متاح لاستكمال إنشاء الحساب.</p>}
-      {!teachers.error && <AdminTeachersRoster manage={account.roles.includes("admin")} teachers={roster} grades={grades?.data ?? []} />}
+      <AdminTeachersRoster tab="teacher" query={await searchParams} grades={grades.data??[]} />
     </section>
   );
 }

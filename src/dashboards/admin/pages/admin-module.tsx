@@ -1,3 +1,4 @@
+import { AdminTeachersRoster } from "@/features/teachers/admin-teachers-roster";
 import Link from "next/link";
 import { pendingApplications } from "@/features/teachers/pending-applications";
 import { TeacherApplications } from "./teacher-applications";
@@ -85,7 +86,7 @@ export default async function AdministrationModule({ module, searchParams }: {
   searchParams: Promise<AdminModuleQuery>;
 }) {
   const [account, query] = await Promise.all([getAccount(), searchParams]);
-  if (!account?.roles.some((role) => role === "admin" || role === "owner")) redirect("/account");
+  if (!account?.roles.some((role) => role === "admin")) redirect("/account");
   const privileged = ownerClient();
   const session = await sessionClient();
   const page = /^(?:[1-9]\d{0,2})$/.test(query.page ?? "") ? Number(query.page) : 1;
@@ -176,7 +177,7 @@ export default async function AdministrationModule({ module, searchParams }: {
               {query.message === "invalid-review" && <p role="alert">تعذر حفظ القرار. تحقق من سبب الرفض وحالة الطلب.</p>}
               {query.message === "reviewed" && <p role="status">تم تسجيل قرار المراجعة.</p>}
               {account.roles.includes("admin") && <TeacherParentQueue message={query.message}/>}
-              <ProfileReviewQueue />
+              <ProfileReviewQueue query={query} />
               <Qualifications admin message={query.message} />
               <TeacherReviews admin area="specialization" />
             </> : view === "cooperation" ? <OperationHistory view="admin" kind="termination" /> :
@@ -184,32 +185,8 @@ export default async function AdministrationModule({ module, searchParams }: {
             <TeacherAccounts searchParams={searchParams} />}
         </div>
       );
-    } else if (tab.key === "archived") {
-      let read = session?.rpc("archived_operational_profiles").order("display_name").order("user_id").range(start, start + pageSize);
-      if (term) read = read?.ilike("display_name", pattern);
-      const result = await read;
-      failed = !result || Boolean(result.error);
-      more = (result?.data?.length ?? 0) > pageSize;
-      for (const row of result?.data?.slice(0, pageSize) ?? []) {
-        const roles = (row.account_roles as unknown as { role_code: string }[] | null) ?? [];
-        items.push({
-          id: row.user_id, label: row.display_name,
-          detail: [roles.map((role) => role.role_code).join("، "), statuses[row.status] ?? row.status, dateFormat.format(new Date(row.created_at))].filter(Boolean).join(" · "),
-          userId: row.user_id, tab: "archived", status: row.status,
-        });
-      }
     } else {
-      let read = privileged?.from("profiles")
-        .select("user_id,display_name,status,created_at,account_roles!inner(role_code)")
-        .eq("account_roles.role_code", tab.key).neq("status", "disabled").order("display_name").order("user_id").range(start, start + pageSize);
-      if (term) read = read?.ilike("display_name", pattern);
-      const result = await read;
-      failed = !result || Boolean(result.error);
-      more = (result?.data?.length ?? 0) > pageSize;
-      for (const row of result?.data?.slice(0, pageSize) ?? []) items.push({
-        id: row.user_id, label: row.display_name, detail: [statuses[row.status] ?? row.status, dateFormat.format(new Date(row.created_at))].join(" · "),
-        userId: row.user_id, tab: tab.key, status: row.status,
-      });
+      custom = <AdminTeachersRoster key={tab.key} tab={tab.key} query={query} />;
     }
   } else if (module === "structure") {
     title = "الهيكل التعليمي";
@@ -408,7 +385,7 @@ export default async function AdministrationModule({ module, searchParams }: {
       </li>)}
     </ul> : !failed && module !== "approvals" && <p>{module === "search" && term.length < 2
       ? "أدخل حرفين على الأقل للبحث في المقررات المنشورة والمجموعات النشطة." : "لا توجد نتائج مطابقة."}</p>)}
-    {(page > 1 || more) && <nav aria-label="صفحات النتائج" className="flex gap-2">
+    {module !== "people" && (page > 1 || more) && <nav aria-label="صفحات النتائج" className="flex gap-2">
       {page > 1 && <Link className={linkClass} href={pageLink(page - 1)}>السابق</Link>}
       {more && page < 999 && <Link className={linkClass} href={pageLink(page + 1)}>التالي</Link>}
     </nav>}

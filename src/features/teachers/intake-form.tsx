@@ -20,6 +20,8 @@ export function IntakeForm({kind,id,children,label}:{kind:string;id:string;child
       }
       return "تعذّر تأكيد استلام المستندات. أعد الإرسال بنفس الملفات، ولن يتكرر الطلب.";
     }
+    if(kind==="verified"&&!window.confirm("تأكيد اعتماد المستندات وتفعيل حساب المدرس؟"))return previous;
+    if(kind==="review"&&!window.confirm("إتاحة الاتفاقية للمتقدم وطلب المستندات؟"))return previous;
     try{return await recordIntake(previous,form);}
     catch{return "تعذّر تأكيد الحفظ. راجع اتصالك وحدّث الصفحة قبل إعادة المحاولة.";}
   },"");
