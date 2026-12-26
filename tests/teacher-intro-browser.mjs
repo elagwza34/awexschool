@@ -51,13 +51,14 @@ const config = {
   providers: ["youtube", "vimeo"],
   retention_days: null,
 };
+const large = process.env.INTRO_LARGE_MP4;
 const item = {
   teacher,
   id,
   name: profile.full_name,
   subject: profile.subject,
   source: "upload",
-  media: "webm",
+  media: large ? "mp4" : "webm",
   state: "submitted",
   submitted: now,
   created: now,
@@ -101,7 +102,7 @@ const mock = http.createServer(async (req, res) => {
     }
     const pos = Number(req.headers.range?.match(/bytes=(\d+)/)?.[1] ?? 0);
     res.writeHead(req.headers.range ? 206 : 200, {
-      "Content-Type": "video/webm",
+      "Content-Type": large ? "video/mp4" : "video/webm",
       "accept-ranges": "bytes",
       "content-length": String(captured.length - pos),
       "Content-Range": "bytes " + pos + "-" + (captured.length - 1) + "/" + captured.length,
@@ -272,9 +273,12 @@ try {
   await page.locator("#intro-video input[type=url]").fill("https://youtu.be/abcdefghijk");
   await page.getByRole("button", { name: "حفظ المسودة" }).waitFor();
   await page.getByLabel("رفع فيديو من الجهاز").check();
-  await page
-    .locator("#intro-video input[type=file]")
-    .setInputFiles({ name: "demo.webm", mimeType: "video/webm", buffer });
+  if (large) {
+    await page.locator("#intro-video input[type=file]").setInputFiles(large);
+  } else
+    await page
+      .locator("#intro-video input[type=file]")
+      .setInputFiles({ name: "demo.webm", mimeType: "video/webm", buffer });
   await page.locator("#intro-video video").waitFor();
   const fallback = process.env.INTRO_FALLBACK === "1";
   let fallbackCount = 0;
@@ -282,7 +286,7 @@ try {
     const request = route.request();
     assert.equal(request.method(), "POST");
     assert.equal(request.headers()["x-upsert"], "false");
-    assert.ok(request.url().endsWith("/" + actor + "/" + id + ".webm"));
+    assert.ok(request.url().endsWith("/" + actor + "/" + id + "." + item.media));
     fallbackCount++;
     captured = request.postDataBuffer();
     uploaded = captured.length;
@@ -316,8 +320,14 @@ try {
       headers: { ...headers, location: request.url() + "/synthetic", "upload-offset": String(uploaded) },
     });
   });
-  await page.getByRole("button", { name: "رفع الفيديو", exact: true }).click();
-  await page.getByText("حجم الفيديو أكبر من حد التخزين.", { exact: false }).waitFor({ timeout: 12000 });
+  await page.getByRole("button", { name: large ? "ضغط ورفع الفيديو" : "رفع الفيديو", exact: true }).click();
+  await page
+    .getByText("حجم الفيديو أكبر من حد التخزين.", { exact: false })
+    .waitFor({ timeout: large ? 180000 : 12000 })
+    .catch(async (error) => {
+      console.log(await page.locator("#intro-video [role=status]").textContent());
+      throw error;
+    });
   assert.equal(fallbackCount, 0);
   assert.equal(await page.getByRole("button", { name: "إرسال للمراجعة", exact: true }).count(), 0);
   await page.getByRole("button", { name: "استئناف الرفع" }).click();
@@ -331,8 +341,21 @@ try {
       console.log("upload status", await page.locator("#intro-video [role=status]").textContent()),
     );
   assert.equal(fallbackCount, Number(fallback));
-  console.log(fallback ? "Fallback bytes" : "TUS bytes", uploaded, buffer.length, "attested", attested);
-  assert.deepEqual(captured, buffer);
+  console.log(fallback ? "Fallback bytes" : "TUS bytes", uploaded, large ? "MP4" : buffer.length, "attested", attested);
+  if (large) {
+    const { Input, MP4 } = await import("mediabunny");
+    const source = new Input({ source: new BufferSource(captured), formats: [MP4] });
+    try {
+      const audio = await source.getPrimaryAudioTrack();
+      assert.ok(audio);
+      const duration = await source.computeDuration();
+      const original = (await (await import("node:fs/promises")).stat(large)).size;
+      console.log("compressed MP4", original, captured.length, duration, await audio.getCodec());
+      assert.ok(original > 50 * 1048576 && captured.length < 50 * 1048576 && Math.abs(duration - 57) < 1);
+    } finally {
+      source.dispose();
+    }
+  } else assert.deepEqual(captured, buffer);
   assert.ok(attempts >= 2);
   assert.ok(attested);
   await page.getByRole("button", { name: "إرسال للمراجعة", exact: true }).click();

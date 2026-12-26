@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { compressVideo, storageLimit } from "./compress-video";
 import { uploadIntro } from "./upload";
 import { beginIntro, submitIntro } from "./actions";
 import { date, states, embed, externalSource, sourceName, type Settings, type Version } from "./sources";
@@ -9,6 +10,7 @@ import { IntroPlayer } from "./player";
 export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows: Version[]; teacher: string }) {
   const router = useRouter(),
     task = useRef<AbortController | null>(null);
+  const [compressing, setCompressing] = useState(false);
   const [busy, start] = useTransition(),
     [progress, setProgress] = useState<number | null>(null);
   const [link, setLink] = useState(""),
@@ -133,10 +135,33 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
             return;
           }
           if ((uploading && !format) || (!uploading && !external)) throw Error();
+          let prepared = file;
+          if (uploading && file && file.size > storageLimit) {
+            const controller = new AbortController();
+            task.current = controller;
+            setProgress(0);
+            setCompressing(true);
+            try {
+              prepared = await compressVideo(file, controller.signal, setProgress);
+              if (controller.signal.aborted) return;
+              setFile(prepared);
+              setUrl(URL.createObjectURL(prepared));
+            } catch {
+              if (!controller.signal.aborted)
+                setMessage(
+                  "تعذّر ضغط الفيديو على جهازك. جرّب متصفح Chrome محدثًا أو اختر نسخة لا تتجاوز 50 ميجا.",
+                );
+              return;
+            } finally {
+              setCompressing(false);
+              setProgress(null);
+              task.current = null;
+            }
+          }
           const id = active || (await beginIntro(uploading ? format! : link.trim(), uploading));
           if (!id) throw Error();
           setLocal(id);
-          if (uploading && file) void upload(file, id, format!);
+          if (uploading && prepared) void upload(prepared, id, format!);
           else {
             const verified = await submitIntro(id, false, true).catch(() => false);
             setMessage(
@@ -266,10 +291,22 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
               />
             )
           )}
+          {uploading && file && file.size > storageLimit && (
+            <p>
+              حجم الفيديو {(file.size / 1048576).toFixed(1)} ميجا. هنضغطه على جهازك قبل الرفع لحد 50 ميجا، والملف
+              الأصلي هيفضل زي ما هو.
+            </p>
+          )}
           <div className="flex flex-wrap gap-3">
             {((uploading && file) || (!active && !uploading && external)) && (
               <button type="button" className="ts-action" onClick={() => act("save")}>
-                {uploading ? (active ? "استئناف الرفع" : "رفع الفيديو") : "حفظ المسودة"}
+                {uploading && file && file.size > storageLimit
+                  ? "ضغط ورفع الفيديو"
+                  : uploading
+                    ? active
+                      ? "استئناف الرفع"
+                      : "رفع الفيديو"
+                    : "حفظ المسودة"}
               </button>
             )}
             {active && (
@@ -300,7 +337,8 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
       )}
       {progress !== null && (
         <div className="flex items-center gap-2">
-          <progress aria-label="تقدم الرفع" max="100" value={progress} />
+          {compressing && <span>جارٍ ضغط الفيديو</span>}
+          <progress aria-label={compressing ? "تقدم الضغط" : "تقدم الرفع"} max="100" value={progress} />
           {progress}%{" "}
           <button
             type="button"
@@ -308,10 +346,10 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
               task.current?.abort();
               task.current = null;
               setProgress(null);
-              setMessage("توقف الرفع. يمكنك استئنافه بنفس الملف.");
+              setMessage(compressing ? "تم إلغاء الضغط." : "توقف الرفع. يمكنك استئنافه بنفس الملف.");
             }}
           >
-            إلغاء الرفع
+            {compressing ? "إلغاء الضغط" : "إلغاء الرفع"}
           </button>
         </div>
       )}
@@ -321,7 +359,7 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
           !busy && /^(تعذ|رُفض|حجم|انتهت|صيغة|محاولات|يوجد)/.test(message) ? "text-red-800 bg-red-50" : undefined
         }
       >
-        {busy ? "جارٍ التحقق…" : message}
+        {compressing ? "" : busy ? "جارٍ التحقق…" : message}
       </p>
     </section>
   );
