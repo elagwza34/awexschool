@@ -1,5 +1,8 @@
 "use client";
 
+import {AdminRecords} from "./admin-records";
+import {listWindow} from "./admin-list-query";
+import {useSearchParams} from "next/navigation";
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
@@ -124,7 +127,7 @@ function EditItemDialog({
           تعديل
         </Button>
       </DialogTrigger>
-      <DialogContent dir="rtl" className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent size="lg" dir="rtl" className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>تعديل العنصر</DialogTitle>
           <DialogDescription>عدّل الاسم ثم احفظ.</DialogDescription>
@@ -200,24 +203,24 @@ function DeleteItemDialog({ kind, item }: { kind: Kind; item: Item }) {
 
 export function StructureManager({
   kind,
-  items,
+  items,total,
   stages, grades=[],
 }: {
   grades?: GradeChoice[];
   kind: Kind;
-  items: Item[];
+  items: Item[]; total?:number|null;
   stages: Stage[];
 }) {
   const [imagePath, setImagePath] = useState("");
-  const [term,setTerm]=useState("");
-  const [level,setLevel]=useState("");
-  const [grade,setGrade]=useState("");
-  const [system,setSystem]=useState("");
+  const query=Object.fromEntries(useSearchParams());
+  const {term,start,end,ascending}=listWindow(query);
+  const {grade,level,system}=query;
   const visible=kind!=="subjects"?items:items.filter(item=>
     [item.name,item.name_en,item.subject_code].some(v=>v?.toLowerCase().includes(term.trim().toLowerCase())) &&
     ((!grade&&!level&&!system)||item.grade_subjects?.some(l=>l.academic_year===schoolYear &&
       (!system||l.school_system===system)&&(!grade||l.grade_id===grade)&&
       (!level||grades.some(g=>g.id===l.grade_id&&g.stage_id===level)))));
+  if(kind==="subjects"&&query.sort==="name")visible.sort((a,b)=>a.name.localeCompare(b.name,"ar")*(ascending?1:-1));
   const stageName = (id?: string | null) =>
     stages.find((stage) => stage.id === id)?.name ?? "";
 
@@ -253,44 +256,20 @@ export function StructureManager({
         <Button type="submit">إضافة</Button>
       </form>
 
-      {kind==="subjects" && <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <input type="search" className="field" placeholder="اسم المادة أو الكود" aria-label="بحث المواد" value={term} onChange={e=>setTerm(e.target.value)}/>
-        <select className="field" aria-label="فلتر المرحلة" value={level} onChange={e=>{setLevel(e.target.value);setGrade("")}}>
-          <option value="">كل المراحل</option>{stages.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select>
-        <select className="field" aria-label="فلتر الصف" value={grade} onChange={e=>setGrade(e.target.value)}>
-          <option value="">كل الصفوف</option>{grades.filter(g=>!level||g.stage_id===level).map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select>
-        <select className="field" aria-label="فلتر النظام" value={system} onChange={e=>setSystem(e.target.value)}>
-          <option value="">كل الأنظمة</option>{Object.entries(systems).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select>
-      </div>}
-      {visible.length ? (
-        <ul className="divide-y rounded-lg border bg-white">
-          {visible.map((item) => {
-            const url = stageImageUrl(item.image_path);
-            return (
-              <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 p-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  {url && (
-                    <NextImage unoptimized width={44} height={44} src={url} alt="" className="size-11 shrink-0 rounded-md border object-cover" />
-                  )}
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">{item.name}</p>
-                    {kind==="subjects" && <small>{item.active?"مفعلة":"متوقفة"} · {item.category==="extra"?"دورة إضافية":item.category==="custom"?"مخصصة":"مدرسية"} · {item.position} · {item.languages?.join(" / ")}</small>}
-                    {kind === "grades" && item.stage_id && (
-                      <p className="text-xs text-muted-foreground">{stageName(item.stage_id)}</p>
-                    )}
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <EditItemDialog key={item.catalog_revision} kind={kind} item={item} grades={grades} />
-                  {kind!=="subjects" && <DeleteItemDialog kind={kind} item={item} />}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="text-muted-foreground">لا توجد عناصر بعد.</p>
-      )}
+      <AdminRecords label={kind==="subjects"?"المواد":kind==="grades"?"الصفوف":"المراحل"}
+        search={kind==="subjects"?"اسم المادة أو الكود":"الاسم"} total={kind==="subjects"?visible.length:total}
+        filters={kind==="subjects"?[
+          {key:"level",reset:"grade",label:"كل المراحل",values:Object.fromEntries(stages.map(s=>[s.id,s.name]))},
+          {key:"grade",label:"كل الصفوف",values:Object.fromEntries(grades.filter(g=>!level||g.stage_id===level).map(g=>[g.id,g.name]))},
+          {key:"system",label:"كل الأنظمة",values:systems}]:[]}
+        columns={[{label:"الاسم",sort:"name"},{label:"الصورة"},...(kind==="subjects"?["الكود","الحالة","التصنيف","الترتيب","اللغات"].map(label=>({label})):kind==="grades"?[{label:"المرحلة"}]:[])]}
+        rows={(kind==="subjects"?visible.slice(start,end+1):visible).map(item=>{
+          const url=stageImageUrl(item.image_path);
+          return {id:item.id,title:item.name,cells:[item.name,url?<NextImage key="image" unoptimized width={44} height={44} src={url} alt="" className="size-10 rounded-md object-cover"/>:null,
+            ...(kind==="subjects"?[item.subject_code,item.active?"مفعلة":"متوقفة",item.category==="extra"?"دورة إضافية":item.category==="custom"?"مخصصة":"مدرسية",item.position,item.languages?.join(" / ")]:[stageName(item.stage_id)])],
+            actions:<><EditItemDialog key={item.catalog_revision} kind={kind} item={item} grades={grades}/>
+            {kind!=="subjects"&&<DeleteItemDialog kind={kind} item={item}/>}</>};
+        })}/>
     </div>
   );
 }

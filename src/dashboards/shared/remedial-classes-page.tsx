@@ -1,3 +1,5 @@
+import {AdminToolbar} from "@/dashboards/admin/components/admin-records";
+import {listWindow} from "@/dashboards/admin/components/admin-list-query";
 import { OperationHistory } from "@/features/teachers/operation-history";
 import { Evaluations } from "@/features/remedial-classes/evaluations";
 import Link from "next/link";
@@ -7,7 +9,7 @@ import { deleteRemedialClass, updateRemedialClass } from "@/features/remedial-cl
 import { RemedialSessionSchedule } from "@/features/remedial-classes/session-schedule";
 import { RemedialClassFormDialog } from "@/features/remedial-classes/remedial-class-form-dialog";
 
-export type RemedialQuery = { class?: string; state?: string; q?: string; edit?: string; name?: string; status?: string; page?: string };
+export type RemedialQuery = { size?:string; class?: string; state?: string; q?: string; edit?: string; name?: string; status?: string; page?: string };
 type ClassRow = {
   id: string; name: string; description: string; objectives: string; grade_id: string; subject_id: string;
   teacher_id: string | null; starts_on: string; ends_on: string; capacity: number; status: Status;
@@ -43,9 +45,11 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   const name = typeof query.name === "string" ? query.name.trim().slice(0, 80) : "";
   const statusFilter = typeof query.status === "string" && Object.hasOwn(labels, query.status) ? query.status : "";
   const page = typeof query.page === "string" && /^[1-9]\d{0,2}$/.test(query.page) ? Number(query.page) : 1;
-  const offset = (page - 1) * 25;
+  const adminList=role==="admin";
+  const size=adminList?listWindow(query).size:25;
+  const offset=(page-1)*size;
   const fields = "id,name,description,objectives,grade_id,subject_id,teacher_id,starts_on,ends_on,capacity,status";
-  let listQuery = client.from("remedial_classes").select(fields).order("starts_on", { ascending: false }).order("id").range(offset, offset + 25);
+  let listQuery = client.from("remedial_classes").select(fields,adminList?{count:"exact"}:{}).order("starts_on", { ascending: false }).order("id").range(offset, offset + size);
   if (name) listQuery = listQuery.ilike("name", "%" + name.replace(/[\\%_]/g, "\\$&") + "%");
   if (statusFilter) listQuery = listQuery.eq("status", statusFilter);
   const [listing, record] = await Promise.all([
@@ -102,7 +106,7 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
   const action = updateRemedialClass.bind(null, path);
   const deleteAction = deleteRemedialClass.bind(null, path);
   const href = (value: string) => path + "?" + new URLSearchParams({ class: value });
-  const listHref = (value: number) => path + "?" + new URLSearchParams({ ...(name ? { name } : {}), ...(statusFilter ? { status: statusFilter } : {}), page: String(value) });
+  const listHref = (value: number) => path + "?" + new URLSearchParams({ ...(name ? { name } : {}), ...(statusFilter ? { status: statusFilter } : {}), ...(adminList?{size:String(size)}:{}), page: String(value) });
   const date = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" });
   return <main id="main-content" className="dashboard-width space-y-5 py-5">
     <h1 className="text-2xl font-bold">فصول التقوية</h1>
@@ -122,16 +126,17 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
         </select></label>
         <button className={button}>تصفية</button>
       </form>
+      {adminList&&<AdminToolbar total={listing.count??null} clear={["name","status"]}/>}
       <ul className="grid gap-2">
-      {listing.data.slice(0, 25).map((row) => <li key={row.id} className="soft-card p-3">
+      {listing.data.slice(0,size).map((row) => <li key={row.id} className="soft-card p-3">
         <Link href={href(row.id)} aria-current={id === row.id ? "page" : undefined} className="font-semibold underline">{row.name}</Link>
         <p className="text-sm">{labels[row.status as Status]} · <bdi>{row.starts_on}</bdi> – <bdi>{row.ends_on}</bdi></p>
       </li>)}
       {listing.data.length === 0 && <li>لا توجد فصول متاحة.</li>}
       </ul>
-      {(page > 1 || listing.data.length > 25) && <nav aria-label="صفحات فصول التقوية" className="flex gap-3">
+      {(page > 1 || listing.data.length > size) && <nav aria-label="صفحات فصول التقوية" className="flex gap-3">
         {page > 1 && <Link href={listHref(page - 1)} className="inline-flex min-h-11 items-center underline">السابق</Link>}
-        {page < 999 && listing.data.length > 25 && <Link href={listHref(page + 1)} className="inline-flex min-h-11 items-center underline">التالي</Link>}
+        {page < 999 && listing.data.length > size && <Link href={listHref(page + 1)} className="inline-flex min-h-11 items-center underline">التالي</Link>}
       </nav>}
     </>}
     {id && !selected && record && !record.error && <p>الفصل غير متاح لحسابك.</p>}

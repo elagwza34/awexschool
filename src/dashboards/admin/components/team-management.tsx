@@ -45,7 +45,7 @@ export function TeamManagement({ editable = false }: { editable?: boolean }) {
             <DialogTrigger asChild>
               <Button>إضافة عضو للإدارة</Button>
             </DialogTrigger>
-            <DialogContent dir="rtl">
+            <DialogContent size="lg" dir="rtl">
               <DialogHeader>
                 <DialogTitle>إضافة عضو للإدارة</DialogTitle>
                 <DialogDescription>

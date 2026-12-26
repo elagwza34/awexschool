@@ -1,6 +1,8 @@
 "use client";
 import { AcademicShell, TeacherShell } from "@/dashboards/teacher/teacher-shell";
 
+import "@/dashboards/admin/admin-system.css";
+import {AdminDialogScope} from "@/shared/components/ui/dialog";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -122,14 +124,14 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
         <button className="min-h-11 rounded-md bg-primary px-3 text-primary-foreground">بحث</button>
       </form>
     </div>;
-    return <div className="min-w-0">
+    return <AdminDialogScope.Provider value={true}><div className="admin-workspace min-w-0">
       {/* Desktop: fixed sidebar on the far right (RTL) + content with right padding */}
       <div className="w-full lg:pr-60">
         <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l border-[#0b3b2e] bg-gradient-to-b from-[#064e3b] to-[#053b2d] p-3 [direction:ltr] print:hidden lg:flex">
           <div className="mb-3 border-b border-white/10 px-2 pb-3"><span className="inline-flex px-3 py-1"><Brand /></span></div>
           <div dir="rtl">{sidebarNav}</div>
         </aside>
-        <div className="min-w-0 flex-1 bg-white [&_.dashboard-width]:mx-0 [&_.dashboard-width]:max-w-none">
+        <div className="admin-canvas min-w-0 flex-1 [&_.dashboard-width]:mx-0 [&_.dashboard-width]:max-w-none">
           {/* Sticky search bar (stays at top on scroll) */}
           <div className="sticky top-0 z-20 border-b bg-white print:hidden">
             <div className="flex flex-wrap items-center justify-end gap-2 px-4 py-2 sm:px-6">
@@ -159,7 +161,7 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
           {children}
         </div>
       </div>
-    </div>;
+    </div></AdminDialogScope.Provider>;
   }
 
   if (current.role === "parent") return <AcademicShell parent teacherAccess={teacherParent} learner={students.length?student:undefined} name={name} notifications={notifications}>{children}</AcademicShell>;

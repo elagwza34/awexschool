@@ -10,22 +10,23 @@ type GroupRow = EditableGroup & {
 };
 
 export async function loadGroupManagement(client: NonNullable<ReturnType<typeof ownerClient>>, filters: {
-  groupId?: string; namePattern?: string; active?: boolean; start?: number; end?: number;
+  listOnly?:boolean; groupId?: string; namePattern?: string; active?: boolean; inactive?: boolean; ascending?:boolean; start?: number; end?: number;
 } = {}) {
   let readGroups = client.from("learning_groups")
-    .select("id,name,course_id,capacity,fee_minor,weekday,starts_at_local,active,courses(title),group_members(student_id),group_join_requests(student_id,status,expires_at)")
+    .select("id,name,course_id,capacity,fee_minor,weekday,starts_at_local,active,courses(title),group_members(student_id),group_join_requests(student_id,status,expires_at)",{count:"exact"})
     .in("group_join_requests.status", ["reserved", "paid"])
-    .order("name").order("id");
+    .order("name",{ascending:filters.ascending??true}).order("id");
   if (filters.groupId) readGroups = readGroups.eq("id", filters.groupId);
   if (filters.namePattern) readGroups = readGroups.ilike("name", filters.namePattern);
+  if(filters.inactive)readGroups=readGroups.eq("active",false);
   if (filters.active) readGroups = readGroups.eq("active", true);
   if (filters.start !== undefined && filters.end !== undefined) readGroups = readGroups.range(filters.start, filters.end);
   const [groups, courses, students, enrollments] = await Promise.all([
     readGroups.overrideTypes<GroupRow[], { merge: false }>(),
-    client.from("courses").select("id,title").eq("status", "published").order("title"),
-    client.from("profiles").select("user_id,display_name,account_roles!inner(role_code)")
+    filters.listOnly?{data:[],error:null}:client.from("courses").select("id,title").eq("status", "published").order("title"),
+    filters.listOnly?{data:[],error:null}:client.from("profiles").select("user_id,display_name,account_roles!inner(role_code)")
       .eq("status", "active").eq("account_roles.role_code", "student").order("display_name"),
-    client.from("course_enrollments").select("course_id,student_id,requester_id").eq("status", "active")
+    filters.listOnly?{data:[],error:null}:client.from("course_enrollments").select("course_id,student_id,requester_id").eq("status", "active")
       .overrideTypes<{ course_id: string; student_id: string | null; requester_id: string }[], { merge: false }>(),
   ]);
   const enrollmentCourses = new Map<string, Set<string>>();
@@ -45,6 +46,7 @@ export async function loadGroupManagement(client: NonNullable<ReturnType<typeof 
   if (groups.error || courses.error || students.error || enrollments.error) return null;
   const now = Date.now();
   return {
+    total:groups.count??null,
     rows: groups.data.map(({ courses, group_members, group_join_requests, ...group }) => {
       const members = new Set(group_members.map(({ student_id }) => student_id));
       const held = new Set(group_join_requests.filter(({ student_id, status, expires_at }) =>
@@ -74,4 +76,15 @@ export async function AdminLearningGroups({ searchParams }: { searchParams: Prom
         : <p role="alert" className="text-destructive">تعذّر تحميل بيانات المجموعات.</p>}
     </section>
   );
+}
+
+export async function groupEditorOptions(groupId:string){
+  "use server";
+  const account=await getAccount();
+  if(!account?.roles.includes("admin")||typeof groupId!=="string"||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(groupId))return null;
+  const client=ownerClient();
+  const data=client&&await loadGroupManagement(client,{groupId});
+  if(!data?.rows.length)return null;
+  const members=new Set(data.rows[0].member_ids);
+  return {courses:data.courses,students:data.students.filter(s=>!members.has(s.id))};
 }

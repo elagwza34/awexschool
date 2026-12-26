@@ -1,0 +1,424 @@
+/* The workspace and its Radix portals share a scope, including on multi-role routes. */
+:is(.admin-workspace, [data-admin-dialog]) {
+  --admin-ink: #123e35;
+  --admin-line: #dce6e2;
+  --admin-muted: #536860;
+  --admin-wash: #f5f8f7;
+  --admin-accent: #e5f4ee;
+  --admin-radius: 12px;
+  --admin-control: 38px;
+  --admin-row: 44px;
+  --admin-gutter: clamp(14px, 1.5vw, 26px);
+  --admin-shadow: 0 1px 3px #123e3509;
+  --admin-small: 0.8125rem;
+  --admin-body: 0.875rem;
+  --admin-heading: clamp(1.15rem, 1.6vw, 1.4rem);
+  --admin-leading: 1.65;
+  --admin-ring: #187757;
+  --admin-success: #146347;
+  --admin-wait: #874809;
+  --admin-error: #a61b33;
+  --admin-info: #19548b;
+  --admin-neutral: #455461;
+  --admin-modal-sm: 28rem;
+  --admin-modal-md: 36rem;
+  --admin-modal-lg: 48rem;
+  --admin-modal-xl: 66rem;
+  font-variant-numeric: tabular-nums;
+}
+.admin-workspace {
+  min-height: 100dvh;
+  background: var(--admin-wash);
+  color: var(--admin-ink);
+}
+.admin-workspace .admin-canvas {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-workspace .admin-canvas :where(.dashboard-width, main.container-shell) {
+  inline-size: 100%;
+  max-inline-size: none;
+  margin-inline: 0;
+  padding-inline: var(--admin-gutter);
+  padding-block: 16px 32px;
+  overflow-wrap: anywhere;
+  font-size: var(--admin-body);
+  line-height: var(--admin-leading);
+}
+.admin-workspace .admin-canvas :where(main > *, section, article, form, fieldset, .grid > *) {
+  min-inline-size: 0;
+}
+.admin-workspace .admin-canvas :where(main > *:not(:last-child)) {
+  margin-block-end: 14px;
+}
+.admin-workspace .admin-canvas :where(h1) {
+  font-size: var(--admin-heading);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+.admin-workspace .admin-canvas :where(h2.text-2xl, h2.text-xl, h2.text-lg) {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.admin-workspace .admin-canvas :where(.soft-card, section.rounded-xl.border, article.rounded-xl.border) {
+  border-radius: var(--admin-radius);
+  border-color: var(--admin-line);
+  box-shadow: var(--admin-shadow);
+}
+.admin-workspace .admin-canvas :where(.soft-card.p-6, .soft-card.p-5, .soft-card.p-8) {
+  padding: 16px;
+}
+.admin-workspace .admin-canvas :where(.gap-6, .gap-8) {
+  gap: 16px;
+}
+.admin-workspace .admin-canvas :where(nav:not(.fixed) > a) {
+  font-size: var(--admin-small);
+  font-weight: 600;
+}
+.admin-workspace .admin-canvas nav[aria-label="مسار الصفحة"] {
+  font-size: 12px;
+  color: var(--admin-muted);
+  padding: 12px var(--admin-gutter) 0;
+}
+.admin-workspace .admin-canvas nav[aria-label="مسار الصفحة"] a {
+  text-decoration: none;
+  color: var(--primary);
+}
+.admin-workspace .admin-canvas :where(button.min-h-11, a.min-h-11, [data-slot="button"]:not([class*="size-"])) {
+  min-height: var(--admin-control);
+  font-size: var(--admin-small);
+  font-weight: 650;
+}
+:is(.admin-workspace, [data-admin-dialog]) :where(button, summary, select) {
+  cursor: pointer;
+}
+:is(.admin-workspace, [data-admin-dialog]) :where(button, select):disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+:is(.admin-workspace, [data-admin-dialog]) :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+:is(.admin-workspace, [data-admin-dialog])
+  :where(input.field, select.field, textarea.field, input[type="search"], .admin-control) {
+  min-height: var(--admin-control);
+  border: 1px solid #c6d6cf;
+  border-radius: 8px;
+  background-color: white;
+  font-size: var(--admin-body);
+  line-height: 1.55;
+  color: var(--admin-ink);
+}
+:is(.admin-workspace, [data-admin-dialog]) :where(input, select, textarea) {
+  accent-color: var(--primary);
+}
+:is(.admin-workspace, [data-admin-dialog]) :where(input[type="checkbox"], input[type="radio"]) {
+  width: 16px;
+  height: 16px;
+}
+:is(.admin-workspace, [data-admin-dialog])
+  :where(button, a, summary, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
+  scroll-margin-block: 6rem;
+}
+.admin-workspace aside a:focus-visible {
+  outline-color: white;
+}
+:is(.admin-workspace, [data-admin-dialog]) :where([role="alert"]:not(:empty)) {
+  border-inline-start: 3px solid var(--admin-error);
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: #fff2f2;
+  color: #93242c;
+}
+.admin-workspace .admin-canvas :where([aria-busy="true"]) {
+  cursor: progress;
+}
+.admin-workspace .admin-canvas :where(.admin-records) {
+  background: white;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius);
+  box-shadow: var(--admin-shadow);
+}
+.admin-toolbar,
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px;
+  background: white;
+  border-radius: var(--admin-radius);
+  font-size: var(--admin-small);
+}
+.admin-pagination {
+  justify-content: space-between;
+  border-top: 1px solid var(--admin-line);
+}
+.admin-toolbar:has(+ .admin-scroll) {
+  border-bottom: 1px solid var(--admin-line);
+}
+.admin-toolbar .admin-control {
+  padding-inline: 10px;
+}
+.admin-action,
+.admin-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--admin-control);
+  padding-inline: 12px;
+  font-size: var(--admin-small);
+  font-weight: 700;
+  border-radius: 8px;
+  color: var(--primary);
+}
+.admin-action {
+  border: 1px solid var(--admin-line);
+  background: white;
+}
+.admin-action:hover,
+.admin-link:hover {
+  background: var(--admin-accent);
+}
+.admin-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 12px;
+  color: var(--admin-muted);
+}
+.admin-workspace .admin-canvas :where(.admin-scroll, div:has(> table):not(.contents)) {
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  max-height: 64dvh;
+  max-width: 100%;
+  scrollbar-color: #a7c5ba transparent;
+}
+.admin-workspace .admin-canvas table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: var(--admin-small);
+  text-align: start;
+}
+.admin-workspace .admin-canvas :where(thead th, tbody td, tbody th) {
+  padding: 6px 12px;
+  height: var(--admin-row);
+  vertical-align: middle;
+  border-bottom: 1px solid var(--admin-line);
+}
+.admin-workspace .admin-canvas thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #eaf5f0;
+  color: var(--admin-ink);
+  font-weight: 750;
+  white-space: nowrap;
+}
+.admin-workspace .admin-canvas tbody tr:hover {
+  background: #f2faf6;
+}
+.admin-workspace .admin-grid :where(th, td) {
+  text-align: start;
+  white-space: nowrap;
+}
+.admin-workspace .admin-grid td:not(:last-child) {
+  max-width: 25rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.admin-workspace .admin-canvas :is(.admin-actions, .sticky.left-0, table[data-actions] tr > :last-child) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 1%;
+  white-space: nowrap;
+  border-right: 1px solid var(--admin-line);
+  background: white;
+}
+.admin-workspace
+  .admin-canvas
+  thead
+  :is(th.admin-actions, th.sticky.left-0, table[data-actions] tr > th:last-child) {
+  z-index: 3;
+  background: #eaf5f0;
+}
+.admin-workspace .admin-actions > .admin-action {
+  min-height: 32px;
+}
+.admin-status {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  background: #f0f3f5;
+  color: var(--admin-neutral);
+}
+.admin-status[data-tone="success"] {
+  background: #e2f6ec;
+  color: var(--admin-success);
+}
+.admin-status[data-tone="pending"] {
+  background: #fff3d9;
+  color: var(--admin-wait);
+}
+.admin-status[data-tone="error"] {
+  background: #ffedf0;
+  color: var(--admin-error);
+}
+.admin-status[data-tone="info"] {
+  background: #e6f2ff;
+  color: var(--admin-info);
+}
+[data-admin-dialog] {
+  background: white;
+  box-shadow: 0 20px 64px #122f2833;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+  font-size: var(--admin-body);
+}
+[data-admin-dialog]:not(.overflow-hidden) {
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: block;
+  padding: 0;
+  scroll-padding-block: 6rem;
+}
+[data-admin-dialog]:not(.overflow-hidden) > :not([data-slot="dialog-close"]) {
+  padding: 16px 20px;
+  min-inline-size: 0;
+}
+[data-admin-dialog] [data-slot="dialog-header"] {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: linear-gradient(270deg, #edf9f3, white);
+  text-align: start;
+  border-bottom: 1px solid var(--admin-line);
+  padding-inline-end: 56px !important;
+}
+[data-admin-dialog] [data-slot="dialog-title"] {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--admin-ink);
+  line-height: 1.6;
+}
+[data-admin-dialog] > [data-slot="dialog-close"].absolute {
+  z-index: 6;
+  border: 1px solid var(--admin-line);
+  background: white;
+  opacity: 1;
+  color: var(--admin-muted);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+[data-admin-dialog] :where([data-slot="dialog-footer"], form > .flex:last-child:has(button[type="submit"])) {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: white;
+  border-top: 1px solid var(--admin-line);
+  padding-block: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+[data-admin-dialog] :where(form, fieldset, form > *) {
+  min-inline-size: 0;
+}
+[data-admin-dialog][data-size="sm"] {
+  max-width: min(var(--admin-modal-sm), 95vw);
+}
+[data-admin-dialog][data-size="md"] {
+  max-width: min(var(--admin-modal-md), 95vw);
+}
+[data-admin-dialog][data-size="lg"] {
+  max-width: min(var(--admin-modal-lg), 95vw);
+}
+[data-admin-dialog][data-size="xl"] {
+  max-width: min(var(--admin-modal-xl), 95vw);
+}
+@media (max-width: 767px), (pointer: coarse) {
+  :is(.admin-workspace, [data-admin-dialog]) {
+    --admin-control: 44px;
+    --admin-row: 50px;
+  }
+  .admin-workspace .admin-canvas :where(input.field, select.field, textarea.field, input[type="search"]) {
+    font-size: 16px;
+  }
+  .admin-workspace .admin-canvas :where(.admin-actions button, .sticky.left-0 button) {
+    min-height: 40px;
+  }
+  .admin-workspace .admin-canvas :where(nav.flex:not(.overflow-x-auto), form.flex:not(.flex-nowrap)) {
+    flex-wrap: wrap;
+  }
+  .admin-workspace .admin-canvas :where(.grid-cols-2, .grid-cols-3, .grid-cols-4) {
+    min-width: 0;
+  }
+  [data-admin-dialog]:not(.overflow-hidden) {
+    max-height: 96dvh;
+    max-width: calc(100vw - 16px);
+  }
+  [data-admin-dialog]:not(.overflow-hidden) > :not([data-slot="dialog-close"]) {
+    padding: 14px;
+  }
+}
+@media print {
+  .admin-workspace .admin-canvas div:has(> table) {
+    overflow: visible;
+    max-height: none;
+  }
+  .admin-workspace .admin-canvas table :is(td, th) {
+    position: static;
+  }
+  .admin-toolbar,
+  .admin-pagination {
+    display: none;
+  }
+}
+
+[data-admin-dialog]:not(.overflow-hidden) > [data-slot="dialog-close"].absolute {
+  position: sticky;
+  float: left;
+  top: 9px;
+  margin: 9px 0 -45px 9px;
+}
+.admin-workspace .admin-canvas :where(main, section, article, nav, header, form, fieldset, .grid > *) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.admin-toolbar[aria-busy="true"],
+.admin-records[aria-busy="true"] .admin-scroll {
+  opacity: 0.72;
+}
+.admin-workspace .admin-canvas [role="alert"] {
+  overflow-wrap: anywhere;
+}
+
+.admin-workspace .admin-canvas :where(nav a, button, summary) {
+  overflow-wrap: normal;
+}
+.admin-workspace .admin-grid td:first-child {
+  min-width: 9rem;
+}
+.admin-workspace .admin-canvas .admin-grid td {
+  word-break: normal;
+}
+.admin-workspace .admin-canvas input[type="file"]::file-selector-button {
+  padding: 6px 10px;
+  background: var(--admin-accent);
+  border-radius: 6px;
+  color: var(--primary);
+  margin-inline-end: 8px;
+}

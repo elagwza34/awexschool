@@ -4,6 +4,7 @@ import {useRouter,useSearchParams} from "next/navigation";
 import {ArrowDown,ArrowUp,ArrowUpDown,Columns3,Download,Search,X,ChevronLeft,ChevronRight} from "lucide-react";
 import {Dialog,DialogTrigger} from "@/shared/components/ui/dialog";
 import type {directoryPage,Person} from "@/features/auth/admin-directory";
+import {AdminPageSize,AdminStatus} from "./admin-records";
 import {DirectoryDetails} from "./directory-details";
 import {directoryExport} from "./directory-export";
 
@@ -117,7 +118,7 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
      <td><input type="checkbox" aria-label={"تحديد "+row.name} checked={selection.includes(row.id)} onChange={e=>select(e.target.checked?[...selection,row.id]:selection.filter(id=>id!==row.id))}/></td>
      {visible.map(k=><td key={k} title={display(row,k)}>
       {k==="name"?<div className="flex items-center gap-2 font-bold">{row.photo??<span className="grid size-7 place-items-center rounded-full bg-emerald-100 text-emerald-900">{row.name?.[0]}</span>}<span className="max-w-52 truncate">{row.name}</span></div>:
-       k==="state"?<span className={"rounded-full px-2 py-1 text-xs font-bold "+(["disabled","rejected"].includes(row.state)?"bg-rose-50 text-rose-800":row.state==="pending"?"bg-amber-50 text-amber-900":"bg-emerald-50 text-emerald-800")}>{display(row,k)}</span>:
+       k==="state"?<AdminStatus tone={["disabled","rejected"].includes(row.state)?"error":row.state==="pending"?"pending":"success"}>{display(row,k)}</AdminStatus>:
        <bdi className="block max-w-60 truncate">{display(row,k)}</bdi>}
      </td>)}
      <td className="sticky left-0 w-px border-r bg-white group-hover:bg-emerald-50">
@@ -136,7 +137,7 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
   </div>}
   <footer className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs">
    <span aria-live="polite">{data.error?"—":data.total+" نتيجة"}</span>
-   <label>عدد الصفوف <select className="rounded-md border p-1.5" value={data.size} onChange={e=>change({size:e.target.value})}>{[10,25,50,100].map(n=><option key={n}>{n}</option>)}</select></label>
+   <AdminPageSize size={data.size} onChange={size=>change({size})}/>
    <div className="flex items-center gap-2"><button className={button} disabled={busy||data.page<=1} onClick={()=>change({page:String(data.page-1)})}><ChevronRight size={14}/>السابق</button>
    {data.page} / {pages}
    <button className={button} disabled={busy||data.page>=pages} onClick={()=>change({page:String(data.page+1)})}>التالي<ChevronLeft size={14}/></button></div>

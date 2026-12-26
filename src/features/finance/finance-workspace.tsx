@@ -1,3 +1,5 @@
+import {AdminRecords} from "@/dashboards/admin/components/admin-records";
+import {listWindow,anyText,isReference,type ListQuery} from "@/dashboards/admin/components/admin-list-query";
 import {PublishPlan,SubjectPlan,type Plan} from "./subject-plan";
 import { StatementExport } from "@/shared/components/statement-export";
 import { OperationHistory } from "@/features/teachers/operation-history";
@@ -53,7 +55,7 @@ const tabs = [
   { key: "operations", label: "عمليات مباشرة" },
 ];
 
-export async function FinanceWorkspace({ searchParams, embedded = false }: { searchParams?: Promise<{ from?: string; until?: string; tab?: string; student?:string|string[] }>; embedded?: boolean }) {
+export async function FinanceWorkspace({ searchParams, embedded = false }: { searchParams?: Promise<ListQuery & { from?: string; until?: string; tab?: string; student?:string|string[] }>; embedded?: boolean }) {
   const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams ?? Promise.resolve({ from: undefined, until: undefined, tab: undefined, student:undefined })]);
   if (!account || !client) redirect("/login?next=%2Ffinance");
   if (!embedded && account.roles.length===1 && account.roles[0]==="teacher") redirect("/teacher/finance");
@@ -67,6 +69,15 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   if (!customer && !staff) notFound();
   const report = roles.some(role => ["admin", "manager"].includes(role));
   const activeTab = tabs.find((t) => t.key === query.tab)?.key ?? "overview";
+  const adminClaims=activeTab==="claims"&&roles.includes("admin");
+  const filters:ListQuery=query as ListQuery;
+  function claimPage(session:NonNullable<typeof client>){
+    const {start,end,term,pattern,ascending}=listWindow(filters);
+    let request=session.rpc("finance_staff_queue",{},{count:"exact"}).order("title",{ascending}).order("claim").range(start,end);
+    if(term)request=request.or(anyText(["title","reference_code"],pattern)+(isReference(term)?",claim.eq."+term+",order_id.eq."+term:""));
+    if(filters.state==="pending"||filters.state==="under_review")request=request.eq("payment_state",filters.state);
+    return request;
+  }
   const showReports = report && activeTab === "reports";
   const clock = showReports && (query.from === undefined || !query.until)
     ? await client.rpc("finance_report_clock") : null;
@@ -76,7 +87,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   const [catalogResult, ordersResult, queueResult, reportResult, txResult, accountingResult] = await Promise.all([
     customer ? client.rpc("finance_catalog") : null,
     customer ? client.rpc("finance_my_orders") : null,
-    staff ? client.rpc("finance_staff_queue") : null,
+    adminClaims ? claimPage(client) : staff ? client.rpc("finance_staff_queue") : null,
     bounds ? client.rpc("finance_report", bounds) : null,
     bounds ? client.rpc("finance_transactions", bounds) : null,
     bounds ? client.rpc("finance_accounting_summary", bounds) : null,
@@ -143,6 +154,28 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
   const groups = new Map<string,PaymentGroup>(
     Array.isArray(summary?.data) ? summary.data.map((row: PaymentGroup) => [row.order_id,row] as const) : []
   );
+  const renderClaim=(claim:Claim)=>(<article key={claim.claim} className="space-y-2 border-b border-border py-3">
+                <h3 className="font-semibold">{claim.title}</h3>
+                <p>{claim.method} · {status(claim.payment_state)} · {egpMinor(claim.payable_minor)}</p>
+                <p>رقم الطلب<bdi>{claim.order_id}</bdi></p>
+                <p>رقم الدفع<bdi>{claim.claim}</bdi></p>
+                {claim.reference_code && <p>المرجع<bdi>{claim.reference_code}</bdi></p>}
+                {claim.receipt_key && <ReceiptDownload objectKey={claim.receipt_key} />}
+                {roles.includes("admin") && ["pending","under_review"].includes(claim.payment_state) &&
+                  <FinanceOperationForm>
+                    <input type="hidden" name="p_claim" value={claim.claim}/>
+                    <input type="hidden" name="operation" value={claim.payment_state==="pending"?"finance_review_payment":"finance_settle_payment"}/>
+                    {claim.payment_state==="under_review" && <>
+                      <label>قرار التحصيل<select name="p_confirm" className="field" required defaultValue="">
+                        <option value="" disabled>اختر بعد المطابقة</option>
+                        <option value="yes">تأكيد استلام المبلغ كاملًا</option><option value="no">رفض الإثبات</option>
+                      </select></label>
+                      <label>المبلغ المتحقق منه بالقروش<input name="p_verified_minor" className="field" type="number" min="0"/></label>
+                    </>}
+                    <label>سبب القرار أو دليل المطابقة<input name="p_reason" className="field" required/></label>
+                    <button className="min-h-11 underline">{claim.payment_state==="pending"?"بدء المراجعة":"تسجيل قرار مسؤول مستقل"}</button>
+                  </FinanceOperationForm>}
+              </article>);
   const claims: Claim[] = queueResult?.data ?? [];
   const totals: Report[] = reportResult?.data ?? [];
   const accounting: Accounting[] = accountingResult?.data ?? [];
@@ -338,31 +371,11 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
         <section className="space-y-5">
           <div className="soft-card space-y-3 p-4">
             <h2 className="font-bold">طلبات دفع في انتظار المراجعة</h2>
-            {!queueResult?.error && !claims.length && <p className="text-sm text-muted-foreground">لا توجد طلبات في الانتظار.</p>}
-            {claims.map((claim) => (
-              <article key={claim.claim} className="space-y-2 border-b border-border py-3">
-                <h3 className="font-semibold">{claim.title}</h3>
-                <p>{claim.method} · {status(claim.payment_state)} · {egpMinor(claim.payable_minor)}</p>
-                <p>رقم الطلب<bdi>{claim.order_id}</bdi></p>
-                <p>رقم الدفع<bdi>{claim.claim}</bdi></p>
-                {claim.reference_code && <p>المرجع<bdi>{claim.reference_code}</bdi></p>}
-                {claim.receipt_key && <ReceiptDownload objectKey={claim.receipt_key} />}
-                {roles.includes("admin") && ["pending","under_review"].includes(claim.payment_state) &&
-                  <FinanceOperationForm>
-                    <input type="hidden" name="p_claim" value={claim.claim}/>
-                    <input type="hidden" name="operation" value={claim.payment_state==="pending"?"finance_review_payment":"finance_settle_payment"}/>
-                    {claim.payment_state==="under_review" && <>
-                      <label>قرار التحصيل<select name="p_confirm" className="field" required defaultValue="">
-                        <option value="" disabled>اختر بعد المطابقة</option>
-                        <option value="yes">تأكيد استلام المبلغ كاملًا</option><option value="no">رفض الإثبات</option>
-                      </select></label>
-                      <label>المبلغ المتحقق منه بالقروش<input name="p_verified_minor" className="field" type="number" min="0"/></label>
-                    </>}
-                    <label>سبب القرار أو دليل المطابقة<input name="p_reason" className="field" required/></label>
-                    <button className="min-h-11 underline">{claim.payment_state==="pending"?"بدء المراجعة":"تسجيل قرار مسؤول مستقل"}</button>
-                  </FinanceOperationForm>}
-              </article>
-            ))}
+            {!adminClaims && !queueResult?.error && !claims.length && <p className="text-sm text-muted-foreground">لا توجد طلبات في الانتظار.</p>}
+            {adminClaims ? !queueResult?.error&&<AdminRecords detailSize="xl" label="طلبات الدفع" total={queueResult?.count??null} search="العنوان أو مرجع الدفع أو رقم الطلب"
+              filters={[{key:"state",label:"حالة الدفع",values:{pending:status("pending"),under_review:status("under_review")}}]}
+              columns={[{label:"الطلب",sort:"title"},{label:"الطريقة"},{label:"الحالة"},{label:"المبلغ",numeric:true}]}
+              rows={claims.map(c=>({id:c.claim,title:c.title,cells:[c.title,c.method,status(c.payment_state),egpMinor(c.payable_minor)],details:renderClaim(c)}))}/> : claims.map(renderClaim)}
           </div>
         </section>
       )}
@@ -416,9 +429,9 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       )}
 
       {/* Operations Tab (Staff) */}
-      {activeTab === "operations" && roles.includes("admin") && <><TermForm admin packages={[]}/><SiblingSettings/>{planResult?.error&&<p role="alert">تعذر تحميل الحجوزات المؤهلة للتقسيط.</p>}{plans.map(plan=><PublishPlan key={plan.booking} plan={plan}/>)}<SettlementQueue /></>}
+      {activeTab === "operations" && roles.includes("admin") && <><TermForm admin packages={[]}/><SiblingSettings/>{planResult?.error&&<p role="alert">تعذر تحميل الحجوزات المؤهلة للتقسيط.</p>}{plans.map(plan=><PublishPlan key={plan.booking} plan={plan}/>)}<SettlementQueue query={query}/></>}
       {activeTab === "operations" && roles.includes("admin") && <PeriodReconciliation />}
-      {activeTab === "operations" && roles.includes("admin") && <><TransferStatement admin /><TeacherReviews admin area="destination" /><OperationHistory view="admin" kind="inquiry" /></>}
+      {activeTab === "operations" && roles.includes("admin") && <><TransferStatement admin /><TeacherReviews query={query} admin area="destination" /><OperationHistory view="admin" kind="inquiry" /></>}
       {activeTab === "operations" && operations.length > 0 && (
         <section className="space-y-5">
           <div className="soft-card space-y-3 p-4">

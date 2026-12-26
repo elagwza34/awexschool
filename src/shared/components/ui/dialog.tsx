@@ -7,10 +7,25 @@ import * as DialogPrimitive from "radix-ui/dialog";
 
 import { Button } from "@/shared/components/ui/button";
 
+export const AdminDialogScope = React.createContext(false);
+const DirtyFields = React.createContext<Set<Element> | null>(null);
+
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+  const admin = React.useContext(AdminDialogScope);
+  const [changed] = React.useState(() => new Set<Element>());
+  const [internal, setInternal] = React.useState(props.defaultOpen ?? false);
+  if (!admin) return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+  return <DirtyFields.Provider value={changed}>
+    <DialogPrimitive.Root data-slot="dialog" {...props} open={props.open ?? internal} onOpenChange={next => {
+      if (!next && [...changed].some(field => field.isConnected && !(field instanceof HTMLTextAreaElement && field.value==="" && field.defaultValue==="")) &&
+          !window.confirm("لديك تغييرات لم تُحفظ. هل تريد إغلاق النافذة وتجاهلها؟")) return;
+      changed.clear();
+      setInternal(next);
+      props.onOpenChange?.(next);
+    }}/>
+  </DirtyFields.Provider>;
 }
 
 function DialogTrigger({
@@ -51,22 +66,36 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  size,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  size?: "sm" | "md" | "lg" | "xl";
 }) {
+  const admin = React.useContext(AdminDialogScope);
+  const changed = React.useContext(DirtyFields);
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        data-admin-dialog={admin ? "" : undefined}
+        data-size={admin ? size : undefined}
         className={cn(
           "fixed top-[50%] start-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] rtl:-translate-x-[-50%] translate-y-[-50%] gap-3 rounded-lg border bg-background p-4 shadow-none duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
           className,
         )}
         {...props}
+        onChangeCapture={event=>{
+          props.onChangeCapture?.(event);
+          const field = event.target;
+          if (!changed || !(field instanceof HTMLElement) || field.closest('[role="dialog"]') !== event.currentTarget) return;
+          if (field instanceof HTMLInputElement && field.type==="search") return;
+          if (!field.closest("form") && !(field instanceof HTMLTextAreaElement)) return;
+          changed.add(field);
+        }}
       >
-        {children}
+        {!admin && children}
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
@@ -76,6 +105,7 @@ function DialogContent({
             <span className="sr-only">إغلاق</span>
           </DialogPrimitive.Close>
         )}
+        {admin && children}
       </DialogPrimitive.Content>
     </DialogPortal>
   );

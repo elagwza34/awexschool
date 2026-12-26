@@ -1,3 +1,5 @@
+import {AdminToolbar} from "@/dashboards/admin/components/admin-records";
+import {listWindow} from "@/dashboards/admin/components/admin-list-query";
 import { activityAttendance, formatRate } from "@/features/attendance/lib/attendance-metrics";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -71,8 +73,8 @@ const domains = {
   finance: { label: "المالية", prefixes: ["finance_", "subscriptions_"] },
 };
 
-type Query = { domain?: string; from?: string; until?: string; course?: string; group?: string; grade?: string; stage?: string; subject?: string; teacher?: string; metric?: string; page?: string };
-const pageSize = 50;
+type Query = { size?:string; domain?: string; from?: string; until?: string; course?: string; group?: string; grade?: string; stage?: string; subject?: string; teacher?: string; metric?: string; page?: string };
+
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Query> }) {
   const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams]);
@@ -119,6 +121,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     });
   }
   const filtered = query.metric ? rows.filter(({ metric }) => metric === query.metric) : rows;
+  const admin=account.roles.includes("admin");
+  const pageSize=admin?listWindow(query).size:50;
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.max(1, Math.min(Number.parseInt(query.page ?? "1", 10) || 1, pages));
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
@@ -184,7 +188,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <span>{amount}</span>
             </li>)}
           </ol>}
-          <div className="overflow-x-auto">
+          {admin&&<AdminToolbar total={filtered.length}/>}
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="نتائج التقرير">
             <table className="w-full text-start">
               <thead><tr><th scope="col">التاريخ</th><th scope="col">المؤشر</th><th scope="col">القيمة</th></tr></thead>
               <tbody>{visible.map(({ day, metric, amount }) =>

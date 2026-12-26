@@ -69,6 +69,9 @@ registerHooks({
         shortCircuit: true,
       };
     }
+    if (specifier === "@/dashboards/admin/components/admin-records") {
+      return { url: "data:text/javascript,export function AdminRecords({rows}) { return rows.map(row=>row.actions); } export function AdminStatus({children}) { return children; }", shortCircuit:true };
+    }
     if (specifier === "@/shared/components/ui/button") {
       return { url: "data:text/javascript,export function Button({ children }) { return children; }", shortCircuit: true };
     }

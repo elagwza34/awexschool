@@ -1,3 +1,5 @@
+import {AdminRecords} from "@/dashboards/admin/components/admin-records";
+import {listWindow,anyText,type ListQuery} from "@/dashboards/admin/components/admin-list-query";
 import { TeacherReviews } from "@/features/teachers/teacher-reviews";
 import { EditionWorkspace } from "@/features/catalog/edition-workspace";
 import Link from "next/link";
@@ -10,36 +12,52 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, Di
 import { PublishedCourseCard } from "@/shared/components/published-course-card";
 import { cn } from "@/shared/utils/class-names";
 
-export default async function CatalogAdmin({ searchParams }: { searchParams: Promise<{ notice?: string; published?: string; tab?: string; track?: string; course?: string; page?: string; edit?: string }> }) {
+export default async function CatalogAdmin({ searchParams }: { searchParams: Promise<ListQuery & { notice?: string; published?: string; tab?: string; track?: string; course?: string; page?: string; edit?: string }> }) {
   const account = await getAccount();
   const client = ownerClient();
   if (!client || !account?.roles.some((role) => role === "owner" || role === "admin")) redirect("/account");
-  const { notice, tab, track, course, page, edit } = await searchParams;
+  const query=await searchParams;
+  const {notice,tab,track,course,edit}=query;
+  const {page,size,start,end,term,pattern,ascending}=listWindow(query);
+  const context=new URLSearchParams({page:String(page),size:String(size),q:term,dir:ascending?"asc":"desc",sort:"title"});
   const activeTrack = track === "languages" ? "languages" : "arabic";
   const showEnrollments = tab === "enrollments";
   const showArchive = tab === "archived";
   const showReview = tab === "review";
   const showCourses = !showEnrollments && !showArchive && !showReview;
-  const pageNum = typeof page === "string" && /^[1-9]\d{0,6}$/.test(page) ? Number(page) : 1;
-  const start = (pageNum - 1) * 12;
   const courseId = typeof course === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(course) ? course : undefined;
   const editId = typeof edit === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(edit) ? edit : undefined;
-  const publishedCourses = client.from("courses").select("id,title,description,cover_path,grade_id,track,status", { count: "exact" }).eq("track", activeTrack);
-  const [grades, subjects, requests, courses, archived, editCourseData] = await Promise.all([
+  function courseList(db:NonNullable<typeof client>,state:"published"|"review"|"archived"){
+    let request=db.from("courses").select("id,title,description,cover_path,grade_id,track,status,tutor:teacher_profiles(),discipline:subjects(),level:grades(stage_id)",{count:"exact"}).eq("status",state);
+    if(state==="published"){
+      request=request.eq("track",activeTrack);
+      if(courseId)request=request.eq("id",courseId);
+    }
+    if(term)request=request.ilike("tutor.full_name",pattern).ilike("discipline.name",pattern)
+      .or(anyText(["title"],pattern)+",tutor.not.is.null,discipline.not.is.null");
+    if(typeof query.stage==="string"&&query.stage&&query.stage.length<=100){
+      request=request.eq("level.stage_id",query.stage).not("level","is",null);
+      context.set("stage",query.stage);
+    }
+    return request.order("title",{ascending}).order("id").range(start,end);
+  }
+  const [grades, subjects, requests, courses, archived, editCourseData, stages] = await Promise.all([
     showCourses ? client.from("grades").select("id,name").order("stage_id").order("position") : null,
     showCourses && editId ? client.from("subjects").select("id,name,category,active,grade_subjects(grade_id,school_system,branch,academic_year)").eq("active",true).order("position").order("name") : null,
     showEnrollments ? client.from("course_enrollments")
       .select("course_id, requester_id, student_id, learner_name, student:profiles!course_enrollments_student_id_fkey(display_name)", { count: "exact" })
-      .eq("status", "pending").order("created_at").order("course_id").order("requester_id").order("student_id").range(start, start + 11) : null,
-    showCourses ? (courseId ? publishedCourses.eq("id", courseId) : publishedCourses).eq("status", "published").order("title").order("id").range(start, start + 11) : null,
-    showArchive || showReview ? client.from("courses").select("id,title,description,track", { count: "exact" }).eq("status", showReview ? "review" : "archived").order("title").order("id").range(start, start + 11) : null,
+       .eq("status","pending").or(term?anyText(["learner_name"],pattern):"status.eq.pending").order("created_at").order("course_id").order("requester_id").order("student_id").range(start, end) : null,
+    showCourses ? courseList(client,"published"):null,
+    showArchive || showReview ? courseList(client,showReview?"review":"archived"):null,
     editId ? client.from("courses").select("id,title,description,cover_path,grade_id,subject_id,track").eq("id", editId).maybeSingle() : null,
+    !showEnrollments?client.from("stages").select("id,name").order("position"):null,
   ]);
+  const stageFilters=[{key:"stage",label:"كل المراحل",values:Object.fromEntries((stages?.data??[]).map(s=>[s.id,s.name]))}];
   const pageCourses = courses?.data ?? [];
-  const list = courses ?? requests ?? archived;
-  const hasNext = start + 12 < (list?.count ?? 0);
-  const base = showCourses ? "track=" + activeTrack + (courseId ? "&course=" + courseId : "")
-    : showReview ? "tab=review" : showArchive ? "tab=archived" : "tab=enrollments";
+  if(courseId)context.set("course",courseId);
+  const catalogList=<AdminRecords label={showReview?"المقررات قيد المراجعة":"المقررات المؤرشفة"} total={archived?.count??null} search="عنوان المقرر أو المدرس أو المادة" filters={stageFilters}
+    columns={[{label:"المقرر",sort:"title"},{label:"المسار"}]}
+    rows={(archived?.data??[]).map(item=>({id:item.id,title:item.title,cells:[item.title,item.track==="languages"?"لغات":"عربي"],details:<p className="whitespace-pre-line">{item.description}</p>}))}/>;
   return (
     <main className="dashboard-width space-y-7 pt-5 pb-10" id="main-content">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -127,22 +145,20 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
               </Link>
             ))}
           </nav>
-          {courses?.error ? <p role="alert">تعذّر تحميل المقررات المنشورة.</p> : courses?.data?.length ? (
-            <>
-              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {pageCourses.map((course) => (
-                  <li key={course.id}>
-                    <PublishedCourseCard course={course} grade={grades?.data?.find(({ id }) => id === course.grade_id)?.name} cover={course.cover_path ?? undefined} headingLevel={3}
+          {courses?.error ? <p role="alert">تعذّر تحميل المقررات المنشورة.</p> : <AdminRecords label="المقررات المنشورة" search="عنوان المقرر أو المدرس أو المادة" filters={stageFilters} clear={["course"]} total={courses?.count??null}
+              columns={[{label:"المقرر",sort:"title"},{label:"الصف"},{label:"المسار"}]}
+              rows={pageCourses.map(course=>({id:course.id,title:course.title,cells:[course.title,grades?.data?.find(g=>g.id===course.grade_id)?.name,course.track==="languages"?"لغات":"عربي"],
+                details:<PublishedCourseCard course={course} grade={grades?.data?.find(({ id }) => id === course.grade_id)?.name} cover={course.cover_path ?? undefined} headingLevel={3}
                       actions={
                         <div className="flex flex-wrap gap-2">
-                          <Link href={`/admin/catalog?track=${activeTrack}&page=${pageNum}&edit=${course.id}`}
+                          <Link href={`/admin/catalog?track=${activeTrack}&${context}&edit=${course.id}`}
                             className="inline-flex min-h-11 items-center rounded-lg border px-3 py-2" aria-label={`تعديل ${course.title}`}>تعديل
                           </Link>
                           <Dialog>
                             <DialogTrigger asChild>
                               <Button type="button" variant="outline" className="min-h-11 px-3" aria-label={`أرشفة ${course.title}`}>أرشفة</Button>
                             </DialogTrigger>
-                            <DialogContent dir="rtl">
+                            <DialogContent size="sm" dir="rtl">
                               <DialogHeader className="pe-12 text-start">
                                 <DialogTitle>أرشفة المقرر</DialogTitle>
                                 <DialogDescription>«{course.title}» هيتنقل للأرشيف ويختفي من المقررات المنشورة وصفحة التسجيل فيه.</DialogDescription>
@@ -157,7 +173,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
                             <DialogTrigger asChild>
                               <Button type="button" variant="outline" className="min-h-11 px-3 text-destructive" aria-label={`حذف ${course.title}`}>حذف</Button>
                             </DialogTrigger>
-                            <DialogContent dir="rtl" className="sm:p-6">
+                            <DialogContent size="sm" dir="rtl" className="sm:p-6">
                               <DialogHeader className="pe-12 text-start">
                                 <DialogTitle>حذف المقرر</DialogTitle>
                                 <DialogDescription>هل أنت متأكد من حذف «{course.title}»؟ لا يمكن التراجع عن هذه الخطوة.</DialogDescription>
@@ -169,53 +185,32 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
                             </DialogContent>
                           </Dialog>
                         </div>
-                      } />
-                  </li>
-                ))}
-              </ul>
-
-            </>
-          ) : <p className="text-muted-foreground">مفيش مقررات منشورة في المسار ده حاليًا.</p>}
+                      } />}))}/>}
         </section>
       }
-      {showReview && <><EditionWorkspace admin /><TeacherReviews admin area="content" /></>}
+      {showReview && <><EditionWorkspace admin /><TeacherReviews query={query} admin area="content" /></>}
       {showReview && (
         <section className="space-y-3" aria-labelledby="review-title">
           <h2 id="review-title" className="text-lg font-bold">المقررات قيد المراجعة حسب حالة الفهرس</h2>
           {archived?.error ? <p role="alert">تعذّر تحميل قائمة المراجعة. أعد المحاولة.</p> :
-            archived?.data?.length ? archived.data.map(item => (
-              <article className="soft-card break-words p-4" key={item.id}>
-                <h3 className="font-bold">{item.title} · {item.track === "languages" ? "لغات" : "عربي"}</h3>
-                <p>{item.description}</p>
-              </article>
-            )) : <p>لا توجد مقررات قيد المراجعة في هذه الصفحة.</p>}
+            catalogList}
         </section>
       )}
       {showArchive && (
         <section className="space-y-3" aria-labelledby="archived-courses-title">
           <h2 id="archived-courses-title" className="text-lg font-bold">مقررات مؤرشفة</h2>
-          {archived?.error ? <p role="alert">تعذّر تحميل المقررات المؤرشفة.</p> : archived?.data?.length ? (
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {archived.data.map((course) => (
-                <li key={course.id} className="soft-card space-y-2 p-4">
-                  <h3 className="font-semibold">{course.title}</h3>
-                  <p className="text-sm text-muted-foreground">{course.track === "languages" ? "لغات" : "عربي"}</p>
-                  {course.description && <p className="whitespace-pre-line break-words text-sm">{course.description}</p>}
-                </li>
-              ))}
-            </ul>
-          ) : <p className="text-muted-foreground">مفيش مقررات مؤرشفة حاليًا.</p>}
+          {archived?.error ? <p role="alert">تعذّر تحميل المقررات المؤرشفة.</p> : catalogList}
         </section>
       )}
       {showEnrollments && (
         <section id="enrollment-requests" className="space-y-3" aria-labelledby="enrollment-requests-title">
           <h2 id="enrollment-requests-title" className="text-lg font-bold">طلبات الالتحاق قيد المراجعة</h2>
-          {requests?.error ? <p role="alert">تعذّر تحميل طلبات الالتحاق.</p> : requests?.data?.length ? requests.data.map((request) => {
+          {requests?.error ? <p role="alert">تعذّر تحميل طلبات الالتحاق.</p> : <AdminRecords label="طلبات الالتحاق" search="اسم المتعلم المسجل في الطلب" total={requests?.count??null}
+           columns={[{label:"المتعلم"},{label:"الحالة"},{label:"مرجع المقرر"}]} rows={(requests?.data??[]).map(request=>{
             const student = Array.isArray(request.student) ? request.student[0] : request.student;
             const learnerName = student?.display_name ?? request.learner_name;
             const legacyNoticeId = `legacy-identity-${request.course_id}-${request.requester_id}`;
-            return (
-              <article key={`${request.course_id}-${request.requester_id}`} className="soft-card flex flex-wrap items-center justify-between gap-3 p-4">
+            return {id:legacyNoticeId,title:learnerName||"طلب التحاق",cells:[learnerName,request.student_id?"قيد المراجعة":"الهوية غير محسومة",request.course_id],details:<>
                 <div>
                   <p>{learnerName} · <Link className="underline" href={`/courses/${request.course_id}`}>عرض المقرر</Link></p>
                   {request.student_id === null && <p id={legacyNoticeId} className="mt-1 text-sm text-destructive">هوية الطالب في هذا الطلب القديم غير محسومة.</p>}
@@ -226,15 +221,11 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
                     aria-describedby={request.student_id === null ? legacyNoticeId : undefined}>قبول</button>
                   <button className="min-h-11 rounded-lg border px-4" name="status" value="declined">رفض</button>
                 </form>
-              </article>
-            );
-          }) : <p className="text-muted-foreground">مفيش طلبات قيد المراجعة.</p>}
+              </>};
+          })}/>}
         </section>
       )}
-      {(pageNum > 1 || hasNext) && <nav aria-label="صفحات القائمة" className="flex gap-3">
-        {pageNum > 1 && <Link className="rounded-lg border px-4 py-3" href={'/admin/catalog?' + base + '&page=' + (pageNum - 1)}>السابق</Link>}
-        {hasNext && <Link className="rounded-lg border px-4 py-3" href={'/admin/catalog?' + base + '&page=' + (pageNum + 1)}>التالي</Link>}
-      </nav>}
+
     </main>
   );
 }

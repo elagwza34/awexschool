@@ -1,9 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useTransition } from "react";
+import { AdminRecords, AdminStatus } from "@/dashboards/admin/components/admin-records";
 import Link from "next/link";
 import { Button } from "@/shared/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/shared/components/ui/dialog";
 import { deleteLearningGroup } from "./group-admin-actions";
 import { LiveGroupEditor, type EditableGroup, type StudentOption } from "./live-group-editor";
 
@@ -19,29 +28,104 @@ const money = new Intl.NumberFormat("ar-EG", { style: "currency", currency: "EGP
 
 type GroupsPath = "/admin/groups" | "/admin/group-requests";
 
-function DeleteGroupButton({ groupId, name, redirectTo }: { groupId: string; name: string; redirectTo: GroupsPath }) {
+function DeleteGroupButton({
+  groupId,
+  name,
+  redirectTo,
+}: {
+  groupId: string;
+  name: string;
+  redirectTo: GroupsPath;
+}) {
   const [error, submit, pending] = useActionState(deleteLearningGroup.bind(null, groupId, redirectTo), "");
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline" className="text-destructive" aria-label={`حذف مجموعة ${name}`}>حذف</Button>
+        <Button variant="outline" className="text-destructive" aria-label={`حذف مجموعة ${name}`}>
+          حذف
+        </Button>
       </DialogTrigger>
-      <DialogContent dir="rtl" className="sm:max-w-md">
+      <DialogContent size="sm" dir="rtl" className="sm:max-w-md">
         <DialogHeader className="text-start">
           <DialogTitle>حذف المجموعة</DialogTitle>
           <DialogDescription>{`هل تريد حذف مجموعة "${name}"؟ لا يمكن التراجع عن هذا الإجراء.`}</DialogDescription>
         </DialogHeader>
-        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
         <form action={submit} className="flex flex-wrap gap-2">
-          <Button type="submit" className="bg-destructive text-white hover:bg-destructive/90" disabled={pending}>{pending ? "جارٍ الحذف..." : "تأكيد الحذف"}</Button>
-          <DialogClose asChild><Button type="button" variant="outline" disabled={pending}>إلغاء</Button></DialogClose>
+          <Button type="submit" className="bg-destructive text-white hover:bg-destructive/90" disabled={pending}>
+            {pending ? "جارٍ الحذف..." : "تأكيد الحذف"}
+          </Button>
+          <DialogClose asChild>
+            <Button type="button" variant="outline" disabled={pending}>
+              إلغاء
+            </Button>
+          </DialogClose>
         </form>
       </DialogContent>
     </Dialog>
   );
 }
 
-export function AdminGroupsManager({ rows, courses, students, redirectTo, selectedGroup, saved }: {
+type LoadOptions = (id: string) => Promise<{ courses: Option[]; students: StudentOption[] } | null>;
+function GroupEdit({
+  group,
+  loadOptions,
+  redirectTo,
+}: {
+  group: GroupRow;
+  loadOptions: LoadOptions;
+  redirectTo: GroupsPath;
+}) {
+  const [options, setOptions] = useState<Awaited<ReturnType<LoadOptions>>>();
+  const [busy, start] = useTransition();
+  if (options)
+    return (
+      <LiveGroupEditor
+        group={group}
+        memberCount={group.member_ids.length}
+        heldSeats={group.held_seats}
+        {...options}
+        redirectTo={redirectTo}
+        openOnMount
+      />
+    );
+  return (
+    <>
+      {options === null && <span role="alert">تعذر تحميل خيارات التعديل</span>}
+      <Button
+        disabled={busy}
+        onClick={() =>
+          start(async () => {
+            try {
+              setOptions(await loadOptions(group.id));
+            } catch {
+              setOptions(null);
+            }
+          })
+        }
+      >
+        {busy ? "جارٍ التحميل…" : "تعديل"}
+      </Button>
+    </>
+  );
+}
+
+export function AdminGroupsManager({
+  loadOptions,
+  total,
+  rows,
+  courses,
+  students,
+  redirectTo,
+  selectedGroup,
+  saved,
+}: {
+  loadOptions?: LoadOptions;
+  total?: number | null;
   rows: GroupRow[];
   courses: Option[];
   students: StudentOption[];
@@ -52,47 +136,69 @@ export function AdminGroupsManager({ rows, courses, students, redirectTo, select
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">إنشاء المجموعات متوقف مؤقتًا. يمكنك تعديل المجموعات الحالية.</p>
-      {saved && <p role="status" className="text-sm font-semibold text-primary">تم حفظ المجموعة.</p>}
-      {rows.length ? (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {rows.map((group) => (
-            <li key={group.id} className="min-w-0">
-              <article className="soft-card flex h-full flex-col gap-4 p-4">
-                <header className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="break-words text-lg font-bold leading-7">{group.name}</h2>
-                    <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${group.active ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>
-                      {group.active ? "منشورة" : "غير منشورة"}
-                    </span>
-                  </div>
-                  <p className="text-sm text-muted-foreground">{group.course_title || "—"}</p>
-                </header>
-                <dl className="grid gap-2 text-sm">
-                  <div className="flex justify-between gap-2"><dt className="text-muted-foreground">الطلاب من السعة</dt><dd className="font-medium tabular-nums" dir="ltr">{group.member_ids.length} / {group.capacity}</dd></div>
-                  <div className="flex justify-between gap-2"><dt className="text-muted-foreground">المحجوزة / المتاحة</dt><dd className="font-medium tabular-nums" dir="ltr">{group.held_seats} / {Math.max(0, group.capacity - group.member_ids.length - group.held_seats)}</dd></div>
-                  <div className="flex justify-between gap-2"><dt className="text-muted-foreground">الاشتراك</dt><dd className="font-medium tabular-nums">{money.format(group.fee_minor / 100)}</dd></div>
-                  <div className="flex justify-between gap-2"><dt className="text-muted-foreground">الموعد بتوقيت القاهرة</dt><dd className="font-medium">{days[group.weekday]} · <bdi>{group.starts_at_local.slice(0, 5)}</bdi></dd></div>
-                </dl>
-                <footer className="mt-auto flex flex-wrap gap-2 border-t pt-3">
-                  <LiveGroupEditor
-                    group={group}
-                    memberCount={group.member_ids.length}
-                    heldSeats={group.held_seats}
-                    courses={courses}
-                    students={students.filter(({ id }) => !group.member_ids.includes(id))}
-                    redirectTo={redirectTo}
-                    openOnMount={selectedGroup === group.id}
-                  />
-                  <DeleteGroupButton groupId={group.id} name={group.name} redirectTo={redirectTo} />
-                  <Button asChild variant="ghost"><Link href={`/admin/attendance?group=${group.id}`}>الحضور</Link></Button>
-                </footer>
-              </article>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="soft-card p-6 text-center text-muted-foreground">لا توجد مجموعات للعرض.</p>
+      {saved && (
+        <p role="status" className="text-sm font-semibold text-primary">
+          تم حفظ المجموعة.
+        </p>
       )}
+
+      <AdminRecords
+        label="المجموعات التعليمية"
+        total={total}
+        initialOpen={selectedGroup}
+        clear={["group"]}
+        search="اسم المجموعة"
+        filters={[{ key: "active", label: "حالة النشر", values: { "1": "منشورة", "0": "غير منشورة" } }]}
+        columns={[
+          { label: "المجموعة", sort: "name" },
+          { label: "المقرر" },
+          { label: "الحالة" },
+          { label: "الطلاب من السعة" },
+          { label: "المحجوزة / المتاحة" },
+          { label: "الاشتراك", numeric: true },
+          { label: "الموعد بتوقيت القاهرة" },
+        ]}
+        rows={rows.map((group) => ({
+          id: group.id,
+          title: group.name,
+          cells: [
+            group.name,
+            group.course_title || "—",
+            <AdminStatus key="state" tone={group.active ? "success" : "neutral"}>
+              {group.active ? "منشورة" : "غير منشورة"}
+            </AdminStatus>,
+            <bdi key="capacity" dir="ltr">
+              {group.member_ids.length} / {group.capacity}
+            </bdi>,
+            <bdi key="available" dir="ltr">
+              {group.held_seats} / {Math.max(0, group.capacity - group.member_ids.length - group.held_seats)}
+            </bdi>,
+            money.format(group.fee_minor / 100),
+            days[group.weekday] + " · " + group.starts_at_local.slice(0, 5),
+          ],
+          actions: (
+            <>
+              {loadOptions ? (
+                <GroupEdit group={group} loadOptions={loadOptions} redirectTo={redirectTo} />
+              ) : (
+                <LiveGroupEditor
+                  group={group}
+                  memberCount={group.member_ids.length}
+                  heldSeats={group.held_seats}
+                  courses={courses}
+                  students={students.filter(({ id }) => !group.member_ids.includes(id))}
+                  redirectTo={redirectTo}
+                  openOnMount={selectedGroup === group.id}
+                />
+              )}
+              <DeleteGroupButton groupId={group.id} name={group.name} redirectTo={redirectTo} />
+              <Button asChild variant="ghost">
+                <Link href={`/admin/attendance?group=${group.id}`}>الحضور</Link>
+              </Button>
+            </>
+          ),
+        }))}
+      />
     </div>
   );
 }

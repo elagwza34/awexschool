@@ -83,7 +83,7 @@ export function AttendanceReportsPanel({ data }: { data: ReportData }) {
           </p>
         </div>
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" role="region" tabIndex={0} aria-label="تقرير الحضور">
         <table className="w-full text-sm border-collapse border border-border">
           <caption className="sr-only">جدول التقارير الإجمالية للحضور والغياب</caption>
           <thead className="border-b bg-muted/50 text-[11px] text-muted-foreground uppercase tracking-wider">

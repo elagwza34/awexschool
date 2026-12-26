@@ -38,7 +38,7 @@ export function AccountStatusControl({
           {label}
         </Button>
       </DialogTrigger>
-      <DialogContent dir="rtl">
+      <DialogContent size="sm" dir="rtl">
         <DialogHeader>
           <DialogTitle>{disabled ? "تفعيل المستخدم" : "تعطيل المستخدم"}</DialogTitle>
           <DialogDescription>

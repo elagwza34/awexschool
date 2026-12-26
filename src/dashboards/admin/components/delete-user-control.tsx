@@ -49,7 +49,7 @@ export function DeleteUserControl({
           {tab === "teacher" ? "حذف المدرس" : "حذف"}
         </Button>
       </DialogTrigger>
-      <DialogContent dir="rtl">
+      <DialogContent size="md" dir="rtl">
         <DialogHeader>
           <DialogTitle>حذف نهائي للمستخدم</DialogTitle>
           <DialogDescription>

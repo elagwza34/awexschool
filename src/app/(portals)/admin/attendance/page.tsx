@@ -1,3 +1,5 @@
+import {AdminToolbar} from "@/dashboards/admin/components/admin-records";
+import {listWindow,type ListQuery} from "@/dashboards/admin/components/admin-list-query";
 import { AdminRules } from "@/features/attendance/admin-rules";
 import { OperationHistory } from "@/features/teachers/operation-history";
 import { getAccount } from "@/lib/supabase/server";
@@ -31,7 +33,7 @@ export const dynamic = "force-dynamic";
 export default async function AttendancePage({
   searchParams,
 }: {
-  searchParams: Promise<{ message?: string; tab?: string; period?: string; page?: string; q?: string; group?: string }>;
+  searchParams: Promise<ListQuery & { message?: string; tab?: string; period?: string; page?: string; q?: string; group?: string }>;
 }) {
   const account = await getAccount();
   if (!account?.roles.some((r) => r === "admin" || r === "owner")) {
@@ -47,11 +49,13 @@ export default async function AttendancePage({
   const filters = new URLSearchParams({ tab, period });
   if (search) filters.set("q", search);
   if (group) filters.set("group", group);
+  const {size:pageSize}=listWindow(params);
+  filters.set("size",String(pageSize));
   const pageHref = `/admin/attendance?${filters}&page=`;
   const page = /^(?:[1-9]\d{0,2})$/.test(params.page ?? "")
     ? Math.max(1, Number(params.page))
     : 1;
-  const pageSize = 20;
+
 
   const [reportsResult, sessionsResult, studentsResult, teachersResult] = await Promise.all([
     loadReports(period),
@@ -108,10 +112,10 @@ export default async function AttendancePage({
         unmarkedRecords={kpisResult.error ? 0 : kpisResult.kpis.unmarkedRecords}
       />}
 
-      <div className="flex gap-1 border-b border-border mb-4">
+      <div className="mb-4 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-border">
         {tabs.map((t) => (
           <Link
-            key={t.key}
+            key={t.key} aria-current={tab===t.key?"page":undefined}
             href={`/admin/attendance?tab=${t.key}&period=${period}&page=1`}
             className={cn(
               "min-h-11 px-3 text-sm font-medium border-b-2 transition-colors",
@@ -135,18 +139,8 @@ export default async function AttendancePage({
           </Link>;
         })}
       </nav>
-      {(tab === "sessions" || tab === "students") && (
-        <form action="/admin/attendance" method="get" className="flex flex-wrap items-end gap-2">
-          <input type="hidden" name="tab" value={tab} />
-          <input type="hidden" name="period" value={period} />
-          {group && <input type="hidden" name="group" value={group} />}
-          <label className="grid gap-1">
-            {tab === "sessions" ? "ابحث عن حصة" : "ابحث عن طالب"}
-            <input className="field" type="search" name="q" defaultValue={search} maxLength={100} />
-          </label>
-          <button type="submit" className="min-h-11 rounded-md border px-3">بحث</button>
-        </form>
-      )}
+      {[sessionsResult,studentsResult,teachersResult].map((result,i)=>result&&
+        <AdminToolbar key={i} search={tab==="sessions"?"ابحث عن حصة":tab==="students"?"ابحث عن طالب":undefined} total={result.error?null:result.total} clear={["group"]}/>)}
 
       {sessionsResult && (
         <AttendanceSessionsTable

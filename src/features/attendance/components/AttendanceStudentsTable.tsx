@@ -71,8 +71,8 @@ export function AttendanceStudentsTable({
 
   return (
     <section className="soft-card overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse border border-border">
+      <div className="overflow-x-auto" role="region" tabIndex={0} aria-label="الطلاب">
+        <table data-actions="" className="w-full text-sm border-collapse border border-border">
           <caption className="sr-only">جدول حضور الطلاب حسب النسب</caption>
           <thead className="border-b bg-muted/50 text-[11px] text-muted-foreground uppercase tracking-wider">
             <tr>

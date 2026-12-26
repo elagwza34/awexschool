@@ -39,7 +39,7 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
   if (!owner && !account.roles.includes("manager")) notFound();
   const version = query.version && uuid.test(query.version) ? query.version : undefined;
   const attempt = query.attempt && uuid.test(query.attempt) ? query.attempt : undefined;
-  const activeTab = tabs.find((t) => t.key === query.tab)?.key ?? "overview";
+  const activeTab = owner && query.tab==="permissions"?"permissions":tabs.find((t) => t.key === query.tab)?.key ?? "overview";
   const [scopesResponse, versionsResponse, previewResponse, queueResponse, gradesResponse, reportsResponse, itemsResponse, bankResponse] = await Promise.all([
     owner ? client.rpc("exam_author_scopes") : null,
     owner ? client.rpc("exam_staff_versions") : null,

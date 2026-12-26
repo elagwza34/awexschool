@@ -1,3 +1,5 @@
+import {AdminRecords,AdminStatus,AdminToolbar,AdminPagination,type RecordRow} from "../components/admin-records";
+import {anyText,isReference,listWindow,type ListQuery} from "../components/admin-list-query";
 import { AdminTeachersRoster } from "@/features/teachers/admin-teachers-roster";
 import Link from "next/link";
 import { pendingApplications } from "@/features/teachers/pending-applications";
@@ -26,7 +28,7 @@ import { AddUserDialog } from "@/dashboards/admin/components/add-user-dialog";
 import { formatCount, formatMinorCurrency } from "@/dashboards/admin/components/overview/format";
 import { StructureManager } from "@/dashboards/admin/components/structure-manager";
 import { AdminGroupsManager } from "@/features/enrollments/admin-groups-manager";
-import { loadGroupManagement } from "@/features/enrollments/admin-learning-groups";
+import { groupEditorOptions, loadGroupManagement } from "@/features/enrollments/admin-learning-groups";
 import { reviewGroupSeat } from "@/features/enrollments/live-group-seat-actions";
 import { isGroupReservationExpired, reviewableGroupRequests } from "@/features/enrollments/live-group-seats";
 import { Button } from "@/shared/components/ui/button";
@@ -56,7 +58,7 @@ const deleteMessages: Record<string, string> = {
   "group-review-failed": "تعذرت مراجعة الطلب. تحقق من حالة الطلب والمجموعة.",
 };
 
-const pageSize = 20;
+
 const dateFormat = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" });
 const statuses: Record<string, string> = {
   active: "نشط", disabled: "موقوف", pending: "معلّق",
@@ -79,7 +81,7 @@ const structureTabs = [
 
 type Item = { id: string; label: string; detail?: string; href?: string; userId?: string; tab?: string; status?: string; reviewGroup?: boolean };
 
-export type AdminModuleQuery = { access?:string; tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string; view?: string; application?: string; created?: string; filter?: string; status?: string; saved?: string };
+export type AdminModuleQuery = ListQuery & { access?:string; tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string; view?: string; application?: string; created?: string; filter?: string; status?: string; saved?: string };
 
 export default async function AdministrationModule({ module, searchParams }: {
   module: "approvals" | "people" | "structure" | "groups" | "attendance" | "service" | "system" | "search";
@@ -89,8 +91,9 @@ export default async function AdministrationModule({ module, searchParams }: {
   if (!account?.roles.some((role) => role === "admin")) redirect("/account");
   const privileged = ownerClient();
   const session = await sessionClient();
-  const page = /^(?:[1-9]\d{0,2})$/.test(query.page ?? "") ? Number(query.page) : 1;
-  const start = (page - 1) * pageSize;
+  const {page,size:pageSize,start,end,ascending}=listWindow(query);
+  const records:RecordRow[]=[];
+  let total:number|null=null;
   const term = typeof query.q === "string" ? query.q.trim().slice(0, 80) : "";
   const pattern = "%" + term.replace(/[\\%_]/g, "\\$&") + "%";
   const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -102,7 +105,6 @@ export default async function AdministrationModule({ module, searchParams }: {
   let activeLink = "";
   let failed = false;
   let more = false;
-  let showSearch = false;
   let title = "";
 
   if (module === "approvals") {
@@ -176,10 +178,10 @@ export default async function AdministrationModule({ module, searchParams }: {
             view === "reviews" ? <>
               {query.message === "invalid-review" && <p role="alert">تعذر حفظ القرار. تحقق من سبب الرفض وحالة الطلب.</p>}
               {query.message === "reviewed" && <p role="status">تم تسجيل قرار المراجعة.</p>}
-              {account.roles.includes("admin") && <TeacherParentQueue message={query.message}/>}
+              {account.roles.includes("admin") && <TeacherParentQueue query={query} message={query.message}/>}
               <ProfileReviewQueue query={query} />
-              <Qualifications admin message={query.message} />
-              <TeacherReviews admin area="specialization" />
+              <Qualifications query={query} admin message={query.message} />
+              <TeacherReviews query={query} admin area="specialization" />
             </> : view === "cooperation" ? <OperationHistory view="admin" kind="termination" /> :
             view === "finance" ? <Link href="/finance?tab=operations">عرض المستحقات</Link> :
             <TeacherAccounts searchParams={searchParams} />}
@@ -204,18 +206,17 @@ export default async function AdministrationModule({ module, searchParams }: {
     } else {
     const [result, stages] = await Promise.all([
         tab.key === "grades"
-          ? session?.from("grades").select("id,name,stage_id,image_path").order("name").order("id").range(start, start + pageSize)
+          ? session?.from("grades").select("id,name,stage_id,image_path",{count:"exact"}).ilike("name",pattern).order("name",{ascending}).order("id").range(start,end)
         : tab.key === "stages"
-          ? session?.from("stages").select("id,name,image_path").order("name").order("id").range(start, start + pageSize)
-          : session?.from(tab.key).select("id,name,image_path").order("name").order("id").range(start, start + pageSize),
+          ? session?.from("stages").select("id,name,image_path",{count:"exact"}).ilike("name",pattern).order("name",{ascending}).order("id").range(start,end)
+          : session?.from(tab.key).select("id,name,image_path",{count:"exact"}).ilike("name",pattern).order("name",{ascending}).order("id").range(start,end),
       tab.key === "grades" ? session?.from("stages").select("id,name").order("name") : null,
     ]);
     failed = !result || Boolean(result.error);
-    more = (result?.data?.length ?? 0) > pageSize;
     custom = (
       <StructureManager
         kind={tab.key as "stages" | "grades" | "subjects"}
-        items={result?.data ?? []}
+        items={result?.data ?? []} total={result?.count??null}
         stages={stages?.data ?? []}
       />
     );
@@ -229,15 +230,17 @@ export default async function AdministrationModule({ module, searchParams }: {
     ];
     links.push({ id: "allocation", href: "/admin/groups?tab=allocation", label: "توزيع الطلاب" });
     activeLink = tab;
-    showSearch = false;
     if (tab === "allocation") {
       custom = <><OperationHistory view="admin" kind="transfer"/><GroupAllocation message={query.message} /></>;
     } else if (tab === "requests") {
-      const result = await privileged?.from("group_join_requests")
-        .select("id,status,fee_minor,created_at,expires_at,reviewed_at,learning_groups(name),student:profiles!group_join_requests_student_id_fkey(display_name)")
-        .order("created_at", { ascending: false }).order("id").range(start, start + pageSize);
+      let requests = privileged?.from("group_join_requests")
+        .select(term&&!isReference(term)?"id,status,fee_minor,created_at,expires_at,reviewed_at,learning_groups!inner(name),student:profiles!group_join_requests_student_id_fkey(display_name)":"id,status,fee_minor,created_at,expires_at,reviewed_at,learning_groups(name),student:profiles!group_join_requests_student_id_fkey(display_name)",{count:"exact"})
+        .order(query.sort==="fee_minor"?"fee_minor":"created_at",{ascending:query.sort?ascending:false}).order("id").range(start,end);
+      if(term)requests=isReference(term)?requests?.eq("id",term):requests?.ilike("learning_groups.name",pattern);
+      if(query.state)requests=requests?.eq("status",query.state);
+      const result=await requests;
+      total=result?.count??null;
       failed = !result || Boolean(result.error);
-      more = (result?.data?.length ?? 0) > pageSize;
       const reqStatuses: Record<string, string> = { reserved: "محجوز", expired: "منتهي", paid: "مدفوع", approved: "مقبول", rejected: "مرفوض" };
       const money = new Intl.NumberFormat("ar-EG", { style: "currency", currency: "EGP" });
       type JoinRequestRow = { id: string; status: string; fee_minor: number; created_at: string; expires_at: string; reviewed_at: string | null; learning_groups: { name: string } | { name: string }[] | null; student: { display_name: string } | { display_name: string }[] | null };
@@ -247,22 +250,30 @@ export default async function AdministrationModule({ module, searchParams }: {
         const expiry = new Date(row.expires_at);
         const hasExpiry = Number.isFinite(expiry.getTime());
         const expired = row.status === "reserved" && isGroupReservationExpired(row.expires_at);
-        items.push({
-          id: row.id,
-          label: [studentRel?.display_name, groupRel?.name].filter(Boolean).join(" · ") || "طلب انضمام",
-          detail: [reqStatuses[expired ? "expired" : row.status] ?? row.status, money.format((row.fee_minor ?? 0) / 100), `تقديم الطلب: ${dateFormat.format(new Date(row.created_at))}`, row.reviewed_at ? `المراجعة: ${dateFormat.format(new Date(row.reviewed_at))}` : hasExpiry && row.status === "reserved" ? `انتهاء الحجز: ${dateFormat.format(expiry)}` : null].filter(Boolean).join(" · "),
-          reviewGroup: row.status === "paid" || (row.status === "reserved" && !expired),
-        });
+        const state=expired?"expired":row.status;
+        const title=[studentRel?.display_name,groupRel?.name].filter(Boolean).join(" · ")||"طلب انضمام";
+        records.push({id:row.id,title,cells:[studentRel?.display_name,groupRel?.name,
+          <AdminStatus key="state" tone={state==="approved"?"success":state==="paid"?"info":state==="reserved"?"pending":"neutral"}>{reqStatuses[state]??state}</AdminStatus>,
+          money.format((row.fee_minor??0)/100),dateFormat.format(new Date(row.created_at))],
+          details:<div className="space-y-2"><bdi>{row.id}</bdi>
+           {row.reviewed_at?<p>المراجعة · {dateFormat.format(new Date(row.reviewed_at))}</p>:hasExpiry&&row.status==="reserved"?<p>انتهاء الحجز · {dateFormat.format(expiry)}</p>:null}
+          </div>,actions:row.status==="paid"||(row.status==="reserved"&&!expired)?<>
+           <form action={reviewGroupSeat.bind(null,row.id,true)}><Button type="submit">قبول</Button></form>
+           <form action={reviewGroupSeat.bind(null,row.id,false)}><Button type="submit" variant="outline">رفض</Button></form>
+          </>:null});
       }
+      if(!failed)custom=<AdminRecords label="طلبات الانضمام" total={total} search="اسم المجموعة أو مرجع الطلب" rows={records}
+        filters={[{key:"state",label:"حالة الحجز المسجلة",values:reqStatuses}]}
+        columns={[{label:"الطالب"},{label:"المجموعة"},{label:"الحالة"},{label:"الاشتراك",sort:"fee_minor",numeric:true},{label:"تقديم الطلب",sort:"created_at"}]}/>;
     } else {
       const data = privileged && await loadGroupManagement(privileged, {
-        namePattern: term ? pattern : undefined, groupId, active: query.active === "1", start, end: start + pageSize,
+        listOnly:true,namePattern: term ? pattern : undefined, groupId, active: query.active === "1", inactive: query.active==="0", start, end, ascending,
       });
       failed = !data;
       if (data) {
-        more = data.rows.length > pageSize;
+
         const saved = uuid.test(query.saved ?? "") ? query.saved : undefined;
-        custom = <AdminGroupsManager key={saved ?? query.message} {...data} rows={data.rows.slice(0, pageSize)} saved={saved} redirectTo="/admin/groups" />;
+        custom = <AdminGroupsManager loadOptions={groupEditorOptions} key={saved ?? query.message} {...data} rows={data.rows.slice(0, pageSize)} saved={saved} redirectTo="/admin/groups" />;
       }
     }
   } else if (module === "attendance") {
@@ -284,13 +295,20 @@ export default async function AdministrationModule({ module, searchParams }: {
     title = "دعم العملاء";
     links = [{ id: "messages", href: "/messages", label: "صندوق المحادثات" }, { id: "reports", href: "/reports?domain=operations", label: "تقارير العمليات" }];
     const scoped = account.roles.includes("admin") ? privileged : session;
-    const result = await scoped?.from("support_requests").select("id,title,status,created_at")
-      .order("created_at", { ascending: false }).order("id").range(start, start + pageSize);
-    failed = !result || Boolean(result.error);
-    more = (result?.data?.length ?? 0) > pageSize;
-    for (const row of result?.data?.slice(0, pageSize) ?? []) items.push({
-      id: row.id, label: row.title, detail: [statuses[row.status] ?? row.status, dateFormat.format(new Date(row.created_at))].join(" · "),
-    });
+    const categories:Record<string,string>={general:"عام",technical:"دعم فني",registration:"التسجيل",enrollment:"الاشتراك"};
+    let tickets=scoped?.from("support_requests").select("id,title,status,created_at,service_category",{count:"exact"})
+      .order(query.sort==="title"?"title":"created_at",{ascending:query.sort?ascending:false}).order("id").range(start,end);
+    if(term) tickets=isReference(term)?tickets?.or("id.eq."+term+",requester_id.eq."+term):tickets?.or(anyText(["title","contact_name","contact_email"],pattern));
+    if(query.state)tickets=tickets?.eq("status",query.state);
+    if(query.category)tickets=tickets?.eq("service_category",query.category);
+    const result=await tickets;
+    failed=!result||!!result.error;
+    if(!failed)custom=<AdminRecords label="طلبات الدعم" search="العنوان أو مقدم الطلب أو البريد أو المرجع" total={result?.count??null}
+      filters={[{key:"category",label:"كل التصنيفات",values:categories},{key:"state",label:"كل الحالات",values:{new:"جديد","in-progress":"قيد المعالجة",resolved:"تم الحل"}}]}
+      columns={[{label:"الموضوع",sort:"title"},{label:"التصنيف"},{label:"الحالة"},{label:"تاريخ الطلب",sort:"created_at"}]}
+      rows={(result?.data??[]).map(row=>({id:row.id,title:row.title,cells:[row.title,categories[row.service_category]??row.service_category,
+       <AdminStatus key="state" tone={row.status==="resolved"?"success":row.status==="new"?"pending":"info"}>{statuses[row.status]??row.status}</AdminStatus>,
+       dateFormat.format(new Date(row.created_at))],details:<bdi>{row.id}</bdi>}))}/>;
   } else if (module === "system") {
     title = "حالة النظام";
     const result = await session?.from("stages").select("id").limit(1);
@@ -301,21 +319,21 @@ export default async function AdministrationModule({ module, searchParams }: {
     );
   } else {
     title = "البحث في الإدارة";
-    showSearch = true;
     if (term.length >= 2) {
-      const [courses, groups] = await Promise.all([
-        session?.from("courses").select("id,title,track").eq("status", "published").ilike("title", pattern)
-          .order("title").order("id").range(start, start + pageSize),
-        session?.from("learning_groups").select("id,name").eq("active", true).ilike("name", pattern)
-          .order("name").order("id").range(start, start + pageSize),
-      ]);
+      const courses=await
+        session?.from("courses").select("id,title,track",{count:"exact"}).eq("status", "published").ilike("title", pattern)
+          .order("title").order("id").range(start,end);
+      const offset=Math.max(0,start-(courses?.count??0));
+      const remaining=pageSize-(courses?.data?.length??0);
+      const groups=await session?.from("learning_groups").select("id,name",{count:"exact",head:remaining===0}).eq("active",true).ilike("name",pattern)
+        .order("name").order("id").range(offset,offset+Math.max(0,remaining-1));
       failed = !courses || !groups || Boolean(courses.error || groups.error);
-      more = (courses?.data?.length ?? 0) > pageSize || (groups?.data?.length ?? 0) > pageSize;
+      total=failed?null:(courses?.count??0)+(groups?.count??0);
       for (const row of courses?.data?.slice(0, pageSize) ?? []) items.push({
         id: "course-" + row.id, label: row.title, detail: "مقرر منشور",
         href: "/admin/catalog?" + new URLSearchParams({ track: row.track, course: row.id }),
       });
-      for (const row of groups?.data?.slice(0, pageSize) ?? []) items.push({
+      for (const row of groups?.data?.slice(0,remaining) ?? []) items.push({
         id: "group-" + row.id, label: row.name, detail: "مجموعة تعليمية", href: "/admin/groups?group=" + row.id,
       });
     }
@@ -357,14 +375,8 @@ export default async function AdministrationModule({ module, searchParams }: {
     </>}
     {module==="people"&&query.tab==="parent"&&account.roles.includes("admin")&&<GuardianExit admin/>}
     {module==="people"&&query.tab==="student"&&account.roles.includes("admin")&&<><FamilyPanel role="admin"/><GuardianAccess message={query.access}/><FamilySchedule/><LearnerRecords admin/></>}
-    {showSearch && <form action={path} className="flex flex-wrap gap-2">
-      {query.tab && <input type="hidden" name="tab" value={query.tab} />}
-      {query.active === "1" && <input type="hidden" name="active" value="1" />}
-      <label className="flex min-w-0 flex-1 items-center gap-2">بحث
-        <input name="q" type="search" defaultValue={term} maxLength={80} className="min-h-11 min-w-0 flex-1 rounded-md border px-3" />
-      </label>
-      <button className={linkClass}>بحث</button>
-    </form>}
+    {module==="search"&&<AdminToolbar search="اسم مقرر منشور أو مجموعة نشطة" total={term.length>=2?total:undefined}/>}
+
     {failed && <p role="alert">تعذر تحميل بعض البيانات. حاول مرة أخرى.</p>}
     {custom ?? (items.length > 0 ? <ul className="divide-y rounded-lg border bg-white">
       {items.map(({ id, label, detail, href, userId, tab, status, reviewGroup }) => <li key={id} className="flex min-w-0 flex-wrap items-start justify-between gap-3 break-words p-4">
@@ -385,7 +397,8 @@ export default async function AdministrationModule({ module, searchParams }: {
       </li>)}
     </ul> : !failed && module !== "approvals" && <p>{module === "search" && term.length < 2
       ? "أدخل حرفين على الأقل للبحث في المقررات المنشورة والمجموعات النشطة." : "لا توجد نتائج مطابقة."}</p>)}
-    {module !== "people" && (page > 1 || more) && <nav aria-label="صفحات النتائج" className="flex gap-2">
+    {module==="search"&&term.length>=2&&<AdminPagination total={total}/>}
+    {module === "attendance" && (page > 1 || more) && <nav aria-label="صفحات النتائج" className="flex gap-2">
       {page > 1 && <Link className={linkClass} href={pageLink(page - 1)}>السابق</Link>}
       {more && page < 999 && <Link className={linkClass} href={pageLink(page + 1)}>التالي</Link>}
     </nav>}

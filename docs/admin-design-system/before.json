@@ -1,0 +1,1348 @@
+[
+  {
+    "route": "/admin",
+    "actual": "/admin",
+    "title": "نظرة عامة على المنصة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-375.jpg",
+      "admin-1440.jpg"
+    ],
+    "controls": 35
+  },
+  {
+    "route": "/exam-management",
+    "actual": "/exam-management",
+    "title": "إدارة الاختبارات والتقارير",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "exam-management-375.jpg",
+      "exam-management-1440.jpg"
+    ],
+    "controls": 6
+  },
+  {
+    "route": "/exams",
+    "actual": "/exams",
+    "title": "إدارة الاختبارات والتقارير",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "exams-375.jpg",
+      "exams-1440.jpg"
+    ],
+    "controls": 6
+  },
+  {
+    "route": "/finance",
+    "actual": "/finance",
+    "title": "إدارة الاشتراكات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "finance-375.jpg",
+      "finance-1440.jpg"
+    ],
+    "controls": 4
+  },
+  {
+    "route": "/messages",
+    "actual": "/messages",
+    "title": "المحادثات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "messages-375.jpg",
+      "messages-1440.jpg"
+    ],
+    "controls": 9
+  },
+  {
+    "route": "/notifications",
+    "actual": "/notifications",
+    "title": "حساب إدارة المدرسة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "notifications-375.jpg",
+      "notifications-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/reports",
+    "actual": "/reports",
+    "title": "تقارير النشاط",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "reports-375.jpg",
+      "reports-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/admin/approvals",
+    "actual": "/admin/approvals",
+    "title": "الطلبات والموافقات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-approvals-375.jpg",
+      "admin-approvals-1440.jpg"
+    ],
+    "controls": 13
+  },
+  {
+    "route": "/admin/assignments",
+    "actual": "/admin/assignments",
+    "title": "الاختبارات والواجبات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-assignments-375.jpg",
+      "admin-assignments-1440.jpg"
+    ],
+    "controls": 1
+  },
+  {
+    "route": "/admin/attendance",
+    "actual": "/admin/attendance",
+    "title": "الحضور والغياب",
+    "status": 200,
+    "overflow": [
+      [
+        375,
+        2
+      ]
+    ],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-attendance-375.jpg",
+      "admin-attendance-1440.jpg"
+    ],
+    "controls": 15
+  },
+  {
+    "route": "/admin/catalog",
+    "actual": "/admin/catalog",
+    "title": "إدارة المقررات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-catalog-375.jpg",
+      "admin-catalog-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/admin/chat",
+    "actual": "/admin/chat",
+    "title": "شات الإدارة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-chat-375.jpg",
+      "admin-chat-1440.jpg"
+    ],
+    "controls": 12
+  },
+  {
+    "route": "/admin/content",
+    "actual": "/account",
+    "title": "حساب إدارة المدرسة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [],
+    "controls": 10
+  },
+  {
+    "route": "/admin/curricula",
+    "actual": "/account",
+    "title": "حساب إدارة المدرسة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [],
+    "controls": 10
+  },
+  {
+    "route": "/admin/enrollments",
+    "actual": "/account",
+    "title": "حساب إدارة المدرسة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [],
+    "controls": 10
+  },
+  {
+    "route": "/admin/finance",
+    "actual": "/admin/finance",
+    "title": "",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-finance-375.jpg",
+      "admin-finance-1440.jpg"
+    ],
+    "controls": 0
+  },
+  {
+    "route": "/admin/group-requests",
+    "actual": "/admin/group-requests",
+    "title": "المجموعات التعليمية",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-group-requests-375.jpg",
+      "admin-group-requests-1440.jpg"
+    ],
+    "controls": 11
+  },
+  {
+    "route": "/admin/groups",
+    "actual": "/admin/groups",
+    "title": "المجموعات التعليمية",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-groups-375.jpg",
+      "admin-groups-1440.jpg"
+    ],
+    "controls": 6
+  },
+  {
+    "route": "/admin/integrations",
+    "actual": "/admin/integrations",
+    "title": "ربط Meet وZoom",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-integrations-375.jpg",
+      "admin-integrations-1440.jpg"
+    ],
+    "controls": 0
+  },
+  {
+    "route": "/admin/people",
+    "actual": "/admin/people",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-people-375.jpg",
+      "admin-people-1440.jpg"
+    ],
+    "controls": 80
+  },
+  {
+    "route": "/admin/permissions",
+    "actual": "/admin/permissions",
+    "title": "تعذّر تحميل اللوحة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-permissions-375.jpg",
+      "admin-permissions-1440.jpg"
+    ],
+    "controls": 2
+  },
+  {
+    "route": "/admin/remedial-classes",
+    "actual": "/admin/remedial-classes",
+    "title": "فصول التقوية",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-remedial-classes-375.jpg",
+      "admin-remedial-classes-1440.jpg"
+    ],
+    "controls": 3
+  },
+  {
+    "route": "/admin/schedule",
+    "actual": "/admin/schedule",
+    "title": "الجدول الأسبوعي",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-schedule-375.jpg",
+      "admin-schedule-1440.jpg"
+    ],
+    "controls": 9
+  },
+  {
+    "route": "/admin/search",
+    "actual": "/admin/search",
+    "title": "البحث في الإدارة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-search-375.jpg",
+      "admin-search-1440.jpg"
+    ],
+    "controls": 2
+  },
+  {
+    "route": "/admin/service",
+    "actual": "/admin/service",
+    "title": "دعم العملاء",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-service-375.jpg",
+      "admin-service-1440.jpg"
+    ],
+    "controls": 40
+  },
+  {
+    "route": "/admin/settings",
+    "actual": "/admin/settings",
+    "title": "إعدادات المنصة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-settings-375.jpg",
+      "admin-settings-1440.jpg"
+    ],
+    "controls": 9
+  },
+  {
+    "route": "/admin/structure",
+    "actual": "/admin/structure",
+    "title": "الهيكل التعليمي",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-structure-375.jpg",
+      "admin-structure-1440.jpg"
+    ],
+    "controls": 11
+  },
+  {
+    "route": "/admin/system",
+    "actual": "/admin/system",
+    "title": "حالة النظام",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-system-375.jpg",
+      "admin-system-1440.jpg"
+    ],
+    "controls": 0
+  },
+  {
+    "route": "/admin/teacher-applications",
+    "actual": "/admin/teacher-applications",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-teacher-applications-375.jpg",
+      "admin-teacher-applications-1440.jpg"
+    ],
+    "controls": 56
+  },
+  {
+    "route": "/admin/teachers",
+    "actual": "/admin/teachers",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-teachers-375.jpg",
+      "admin-teachers-1440.jpg"
+    ],
+    "controls": 59
+  },
+  {
+    "route": "/admin/team",
+    "actual": "/account",
+    "title": "حساب إدارة المدرسة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [],
+    "controls": 10
+  },
+  {
+    "route": "/admin/users",
+    "actual": "/account",
+    "title": "حساب إدارة المدرسة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [],
+    "controls": 10
+  },
+  {
+    "route": "/exams/11111111-1111-4111-8111-111111111111",
+    "actual": "/exams/11111111-1111-4111-8111-111111111111",
+    "title": "الصفحة دي مش في الخريطة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "exams-11111111-1111-4111-8111-111111111111-375.jpg",
+      "exams-11111111-1111-4111-8111-111111111111-1440.jpg"
+    ],
+    "controls": 2
+  },
+  {
+    "route": "/admin/learn/11111111-1111-4111-8111-111111111111",
+    "actual": "/account",
+    "title": "حساب إدارة المدرسة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [],
+    "controls": 10
+  },
+  {
+    "route": "/admin/attendance/sessions/11111111-1111-4111-8111-111111111111",
+    "actual": "/admin/attendance/sessions/11111111-1111-4111-8111-111111111111",
+    "title": "حصة الرياضيات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-attendance-sessions-11111111-1111-4111-8111-111111111111-375.jpg",
+      "admin-attendance-sessions-11111111-1111-4111-8111-111111111111-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/admin/people?tab=student",
+    "actual": "/admin/people",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-people-tab-student-375.jpg",
+      "admin-people-tab-student-1440.jpg"
+    ],
+    "controls": 81
+  },
+  {
+    "route": "/admin/people?tab=parent",
+    "actual": "/admin/people",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-people-tab-parent-375.jpg",
+      "admin-people-tab-parent-1440.jpg"
+    ],
+    "controls": 46
+  },
+  {
+    "route": "/admin/people?tab=admin",
+    "actual": "/admin/people",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-people-tab-admin-375.jpg",
+      "admin-people-tab-admin-1440.jpg"
+    ],
+    "controls": 46
+  },
+  {
+    "route": "/admin/people?tab=teacher",
+    "actual": "/admin/people",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-people-tab-teacher-375.jpg",
+      "admin-people-tab-teacher-1440.jpg"
+    ],
+    "controls": 59
+  },
+  {
+    "route": "/admin/people?tab=archived",
+    "actual": "/admin/people",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-people-tab-archived-375.jpg",
+      "admin-people-tab-archived-1440.jpg"
+    ],
+    "controls": 46
+  },
+  {
+    "route": "/admin/people?tab=teacher&view=applications",
+    "actual": "/admin/people",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-people-tab-teacher-view-applications-375.jpg",
+      "admin-people-tab-teacher-view-applications-1440.jpg"
+    ],
+    "controls": 56
+  },
+  {
+    "route": "/admin/people?tab=teacher&view=reviews",
+    "actual": "/admin/people",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-people-tab-teacher-view-reviews-375.jpg",
+      "admin-people-tab-teacher-view-reviews-1440.jpg"
+    ],
+    "controls": 51
+  },
+  {
+    "route": "/admin/people?tab=teacher&view=cooperation",
+    "actual": "/admin/people",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-people-tab-teacher-view-cooperation-375.jpg",
+      "admin-people-tab-teacher-view-cooperation-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/admin/people?tab=teacher&view=finance",
+    "actual": "/admin/people",
+    "title": "إدارة المستخدمين",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-people-tab-teacher-view-finance-375.jpg",
+      "admin-people-tab-teacher-view-finance-1440.jpg"
+    ],
+    "controls": 11
+  },
+  {
+    "route": "/admin/groups?tab=requests",
+    "actual": "/admin/groups",
+    "title": "المجموعات التعليمية",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-groups-tab-requests-375.jpg",
+      "admin-groups-tab-requests-1440.jpg"
+    ],
+    "controls": 11
+  },
+  {
+    "route": "/admin/groups?tab=allocation",
+    "actual": "/admin/groups",
+    "title": "المجموعات التعليمية",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-groups-tab-allocation-375.jpg",
+      "admin-groups-tab-allocation-1440.jpg"
+    ],
+    "controls": 3
+  },
+  {
+    "route": "/admin/catalog?tab=review",
+    "actual": "/admin/catalog",
+    "title": "إدارة المقررات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-catalog-tab-review-375.jpg",
+      "admin-catalog-tab-review-1440.jpg"
+    ],
+    "controls": 4
+  },
+  {
+    "route": "/admin/catalog?tab=archived",
+    "actual": "/admin/catalog",
+    "title": "إدارة المقررات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-catalog-tab-archived-375.jpg",
+      "admin-catalog-tab-archived-1440.jpg"
+    ],
+    "controls": 4
+  },
+  {
+    "route": "/admin/catalog?tab=enrollments",
+    "actual": "/admin/catalog",
+    "title": "إدارة المقررات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-catalog-tab-enrollments-375.jpg",
+      "admin-catalog-tab-enrollments-1440.jpg"
+    ],
+    "controls": 4
+  },
+  {
+    "route": "/admin/catalog?track=languages",
+    "actual": "/admin/catalog",
+    "title": "إدارة المقررات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-catalog-track-languages-375.jpg",
+      "admin-catalog-track-languages-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/admin/structure?tab=grades",
+    "actual": "/admin/structure",
+    "title": "الهيكل التعليمي",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-structure-tab-grades-375.jpg",
+      "admin-structure-tab-grades-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/admin/structure?tab=subjects",
+    "actual": "/admin/structure",
+    "title": "الهيكل التعليمي",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-structure-tab-subjects-375.jpg",
+      "admin-structure-tab-subjects-1440.jpg"
+    ],
+    "controls": 21
+  },
+  {
+    "route": "/admin/attendance?tab=students",
+    "actual": "/admin/attendance",
+    "title": "الحضور والغياب",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-attendance-tab-students-375.jpg",
+      "admin-attendance-tab-students-1440.jpg"
+    ],
+    "controls": 13
+  },
+  {
+    "route": "/admin/attendance?tab=teachers",
+    "actual": "/admin/attendance",
+    "title": "الحضور والغياب",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-attendance-tab-teachers-375.jpg",
+      "admin-attendance-tab-teachers-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/admin/attendance?tab=rules",
+    "actual": "/admin/attendance",
+    "title": "الحضور والغياب",
+    "status": 200,
+    "overflow": [
+      [
+        375,
+        2
+      ]
+    ],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-attendance-tab-rules-375.jpg",
+      "admin-attendance-tab-rules-1440.jpg"
+    ],
+    "controls": 14
+  },
+  {
+    "route": "/admin/attendance?tab=reports",
+    "actual": "/admin/attendance",
+    "title": "الحضور والغياب",
+    "status": 200,
+    "overflow": [
+      [
+        375,
+        2
+      ]
+    ],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-attendance-tab-reports-375.jpg",
+      "admin-attendance-tab-reports-1440.jpg"
+    ],
+    "controls": 9
+  },
+  {
+    "route": "/exam-management?tab=exams",
+    "actual": "/exam-management",
+    "title": "إدارة الاختبارات والتقارير",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "exam-management-tab-exams-375.jpg",
+      "exam-management-tab-exams-1440.jpg"
+    ],
+    "controls": 6
+  },
+  {
+    "route": "/exam-management?tab=grading",
+    "actual": "/exam-management",
+    "title": "إدارة الاختبارات والتقارير",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "exam-management-tab-grading-375.jpg",
+      "exam-management-tab-grading-1440.jpg"
+    ],
+    "controls": 6
+  },
+  {
+    "route": "/exam-management?tab=reports",
+    "actual": "/exam-management",
+    "title": "إدارة الاختبارات والتقارير",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "exam-management-tab-reports-375.jpg",
+      "exam-management-tab-reports-1440.jpg"
+    ],
+    "controls": 6
+  },
+  {
+    "route": "/exam-management?tab=permissions",
+    "actual": "/exam-management",
+    "title": "إدارة الاختبارات والتقارير",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "exam-management-tab-permissions-375.jpg",
+      "exam-management-tab-permissions-1440.jpg"
+    ],
+    "controls": 6
+  },
+  {
+    "route": "/finance?tab=orders",
+    "actual": "/finance",
+    "title": "إدارة الاشتراكات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "finance-tab-orders-375.jpg",
+      "finance-tab-orders-1440.jpg"
+    ],
+    "controls": 4
+  },
+  {
+    "route": "/finance?tab=claims",
+    "actual": "/finance",
+    "title": "إدارة الاشتراكات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "finance-tab-claims-375.jpg",
+      "finance-tab-claims-1440.jpg"
+    ],
+    "controls": 12
+  },
+  {
+    "route": "/finance?tab=operations",
+    "actual": "/finance",
+    "title": "إدارة الاشتراكات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "finance-tab-operations-375.jpg",
+      "finance-tab-operations-1440.jpg"
+    ],
+    "controls": 272
+  },
+  {
+    "route": "/finance?tab=reports",
+    "actual": "/finance",
+    "title": "إدارة الاشتراكات",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "finance-tab-reports-375.jpg",
+      "finance-tab-reports-1440.jpg"
+    ],
+    "controls": 8
+  },
+  {
+    "route": "/reports?domain=operations",
+    "actual": "/reports",
+    "title": "تقارير النشاط",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "reports-domain-operations-375.jpg",
+      "reports-domain-operations-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/reports?domain=finance",
+    "actual": "/reports",
+    "title": "تقارير النشاط",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "reports-domain-finance-375.jpg",
+      "reports-domain-finance-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/reports?domain=academic",
+    "actual": "/reports",
+    "title": "تقارير النشاط",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "reports-domain-academic-375.jpg",
+      "reports-domain-academic-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/reports?domain=executive",
+    "actual": "/reports",
+    "title": "تقارير النشاط",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "reports-domain-executive-375.jpg",
+      "reports-domain-executive-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/admin/search?q=QA",
+    "actual": "/admin/search",
+    "title": "البحث في الإدارة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "admin-search-q-QA-375.jpg",
+      "admin-search-q-QA-1440.jpg"
+    ],
+    "controls": 4
+  },
+  {
+    "route": "/account",
+    "actual": "/account",
+    "title": "حساب إدارة المدرسة",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "account-375.jpg",
+      "account-1440.jpg"
+    ],
+    "controls": 10
+  },
+  {
+    "route": "/notifications?notice=11111111-1111-4111-8111-111111111111",
+    "actual": "/notifications",
+    "title": "إعلان إداري",
+    "status": 200,
+    "overflow": [],
+    "widths": [
+      375,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "screens": [
+      "notifications-notice-11111111-1111-4111-8111-111111111111-375.jpg",
+      "notifications-notice-11111111-1111-4111-8111-111111111111-1440.jpg"
+    ],
+    "controls": 0
+  }
+]

@@ -1,3 +1,5 @@
+import {AdminRecords} from "@/dashboards/admin/components/admin-records";
+import {queueWindow} from "@/dashboards/admin/components/admin-list-query";
 import {Evidence} from "./intake-panels";
 import {sessionClient,ownerClient} from "@/lib/supabase/server";
 import {ReviewForm} from "./review-form";
@@ -15,7 +17,7 @@ export async function extraGrades(){
  return (rows.data as Entry[]).filter(r=>r.accepted).map(r=>({id:"@"+r.id,name:r.grade_name+" · "+r.subject_name}));
 }
 
-export async function TeacherReviews({admin=false,area}:{admin?:boolean;area?:"specialization"|"destination"|"content"}){
+export async function TeacherReviews({admin=false,area,query={}}:{query?:object;admin?:boolean;area?:"specialization"|"destination"|"content"}){
  const db=await sessionClient();
  if(!db)return null;
  const include = (kind: typeof area) => !area || area === kind;
@@ -24,7 +26,8 @@ export async function TeacherReviews({admin=false,area}:{admin?:boolean;area?:"s
    include("content") ? db.rpc("production_history",{p_admin:admin}) : null,admin?null:db.rpc("qualification_files",{p_admin:false}),
    admin?null:db.from("grades").select("id,name,stage_id"),admin?null:db.from("subjects").select("id,name").eq("active",true).order("position")
  ]);
- const ids=admin&&Array.isArray(pay?.data)?pay.data.map(row=>row.id):[];
+ const visible=(rows:Entry[],scope:string)=>queueWindow(rows,query,scope,r=>[r.name,r.title,r.grade_name,r.subject_name].filter(Boolean).join(" "));
+ const ids=admin&&Array.isArray(pay?.data)?visible(pay.data,"destination").rows.map(row=>row.id):[];
  const proofs=ids.length?await ownerClient()?.from("teacher_intake_records").select("reference,details").eq("kind","destination").in("reference",ids):null;
  const allowed=Object.keys(channels).filter(c=>process.env.TEACHER_DESTINATION_CHANNELS?.split(",").includes(c));
  const evidence:{key:string;approved:boolean}[]=Array.isArray(docs?.data)?docs.data.filter((f:{approved:boolean})=>f.approved):[];
@@ -45,7 +48,7 @@ export async function TeacherReviews({admin=false,area}:{admin?:boolean;area?:"s
   {([["specialization",spec],["content",work],["destination",pay]] as const).map(([kind,res])=>{
    if(!res)return null;
    if(!Array.isArray(res.data))return <p key={kind} role="status">تعذر تحميل سجل {kind==="content"?"الإنتاج":kind==="destination"?"الاستلام":"التخصصات"}.</p>;
-   return (res.data as Entry[]).map(r=>{
+   const render=(r:Entry)=>{
     const status=kind==="content"?r.approved:r.accepted;
     return <article className="grid gap-2 border-t py-3" key={r.id}>
      <h3>{r.name} · {timestamp(r.submitted)}</h3>
@@ -64,7 +67,17 @@ export async function TeacherReviews({admin=false,area}:{admin?:boolean;area?:"s
         <option value="">اختر إجراء</option>{!r.verified&&<option value="no">إرسال الطلب بعد التحقق</option>}<option value="yes">سحب الطلب</option></select></ReviewForm>
      </>}
     </article>;
-   });
+   };
+   if(!admin)return (res.data as Entry[]).map(render);
+   const list=visible(res.data,kind);
+   return <AdminRecords key={kind} scope={kind} label={kind==="content"?"إنتاج المحتوى":kind==="destination"?"وسائل الاستلام":"التخصصات"}
+    search="اسم المدرس أو وصف الطلب" total={list.total}
+    columns={[{label:"المدرس",sort:"name"},{label:"الطلب"},{label:"التقديم"},{label:"الحالة"}]}
+    rows={list.rows.map(r=>{
+     const status=kind==="content"?r.approved:r.accepted;
+     return {id:r.id,title:r.name,cells:[r.name,kind==="content"?r.title:kind==="destination"?channels[r.channel]:r.subject_name,timestamp(r.submitted),
+       status===false?"مرفوض أو مسحوب":r.current?"الوسيلة الحالية":status?"معتمد":kind==="destination"&&!r.verified?"بانتظار إعادة التحقق":"قيد المراجعة"],details:render(r)};
+    })}/>;
   })}
  </section>;
 }
