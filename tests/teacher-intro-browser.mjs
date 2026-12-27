@@ -72,6 +72,7 @@ let role = "teacher",
   draft = false,
   attested = false,
   sent = false;
+let submissions = 0;
 let captured = Buffer.alloc(0);
 const mock = http.createServer(async (req, res) => {
   const url = new URL(req.url, db),
@@ -85,7 +86,11 @@ const mock = http.createServer(async (req, res) => {
     let body = "";
     for await (const part of req) body += part;
     const { p_next } = JSON.parse(body);
-    if (p_next === "submitted") sent = true;
+    if (p_next === "submitted") {
+      assert.ok(attested);
+      submissions++;
+      sent = true;
+    }
     if (role === "admin") item.state = p_next;
     data = null;
   }
@@ -329,6 +334,7 @@ try {
       throw error;
     });
   assert.equal(fallbackCount, 0);
+  assert.equal(submissions, 0);
   assert.equal(await page.getByRole("button", { name: "إرسال للمراجعة", exact: true }).count(), 0);
   await page.getByRole("button", { name: "استئناف الرفع" }).click();
   await page
@@ -341,7 +347,13 @@ try {
       console.log("upload status", await page.locator("#intro-video [role=status]").textContent()),
     );
   assert.equal(fallbackCount, Number(fallback));
-  console.log(fallback ? "Fallback bytes" : "TUS bytes", uploaded, large ? "MP4" : buffer.length, "attested", attested);
+  console.log(
+    fallback ? "Fallback bytes" : "TUS bytes",
+    uploaded,
+    large ? "MP4" : buffer.length,
+    "attested",
+    attested,
+  );
   if (large) {
     const { Input, MP4 } = await import("mediabunny");
     const source = new Input({ source: new BufferSource(captured), formats: [MP4] });
@@ -358,9 +370,10 @@ try {
   } else assert.deepEqual(captured, buffer);
   assert.ok(attempts >= 2);
   assert.ok(attested);
-  await page.getByRole("button", { name: "إرسال للمراجعة", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "إرسال للمراجعة", exact: true }).count(), 0);
   await page.getByText("طلبك قيد المراجعة.", { exact: false }).first().waitFor();
   assert.ok(sent);
+  assert.equal(submissions, 1);
   role = "admin";
   await page.goto(site + "/admin/settings", { waitUntil: "load" });
   await page.getByText("إعدادات الفيديوهات التعريفية").waitFor();

@@ -26,7 +26,10 @@ export async function submitIntro(id: string, discard = false, previewOnly = fal
   const { db, id: teacher } = await actor("teacher");
   const row = await db.rpc("intro_rows", { p_admin: false }).eq("id", id).single();
   const v = row.data as Version;
-  if (!v || v.teacher !== teacher || v.state !== "draft") return false;
+  if (!v || v.teacher !== teacher) return false;
+  // A retry after a lost upload response must not trigger a second review notification.
+  if (v.state !== "draft")
+    return !discard && v.source === "upload" && ["submitted", "under_review", "published"].includes(v.state);
   if (!discard && !v.verified) {
     const config = (await db.rpc("intro_config")).data as Settings;
     if (!config?.enabled) return false;
@@ -47,7 +50,7 @@ export async function submitIntro(id: string, discard = false, previewOnly = fal
       return false;
     }
   }
-  if (previewOnly) {
+  if (previewOnly && v.source !== "upload") {
     refresh();
     return true;
   }

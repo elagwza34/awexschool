@@ -37,6 +37,11 @@ set test.stale='yes';
 select must_fail(format('select intro_transition(%L,''submitted'')',:'x'));
 set test.stale='no';
 select intro_transition(:'x','submitted');
+select must_fail(format('select intro_transition(%L,''submitted'')',:'x'));
+reset role;
+select check_it((select count(*)=1 and bool_and(recipient_id=:'a') from public.in_app_notifications
+ where source_id=:'x' and event_type='intro_review'));
+set role authenticated;
 set test.actor='00000000-0000-4000-8000-000000000004';
 select check_it(not exists(select from intro_rows(true)) and intro_play(:'x') is null);
 select must_fail(format('select intro_transition(%L,''under_review'')',:'x'));

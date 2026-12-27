@@ -101,7 +101,7 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
       }
       setProgress(null);
       setFile(undefined);
-      start(() => verify(id));
+      start(() => submitUpload(id));
     } catch {
       if (!controller.signal.aborted) setMessage("تعذر الاتصال بخدمة الرفع. استأنف بنفس الملف.");
     } finally {
@@ -111,16 +111,17 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
       }
     }
   }
-  async function verify(id: string) {
-    const ok = await submitIntro(id, false, true).catch(() => false);
+  async function submitUpload(id: string) {
+    const ok = await submitIntro(id).catch(() => false);
     if (ok) {
+      setLocal(null);
       setUrl("");
       setFile(undefined);
     }
     setMessage(
       ok
-        ? "اكتمل التحقق. أرسل الفيديو للمراجعة بعد المعاينة."
-        : "تعذّر التحقق. تأكد من اكتمال الرفع وصيغة الفيديو ومدته.",
+        ? "اكتمل التحقق وأُرسل الفيديو تلقائيًا للمراجعة."
+        : "تعذّر تأكيد إرسال الفيديو للمراجعة. راجع حالة الطلب وأعد المحاولة إذا ظل مسودة.",
     );
     router.refresh();
   }
@@ -291,6 +292,7 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
               />
             )
           )}
+          {uploading && <p>بعد اكتمال الرفع والتحقق، يُرسل الفيديو تلقائيًا للإدارة للمراجعة قبل النشر.</p>}
           {uploading && file && file.size > storageLimit && (
             <p>
               حجم الفيديو {(file.size / 1048576).toFixed(1)} ميجا. هنضغطه على جهازك قبل الرفع لحد 50 ميجا، والملف
@@ -311,10 +313,10 @@ export function TeacherPanel({ config, rows, teacher }: { config: Settings; rows
             )}
             {active && (
               <>
-                {uploading && !draft?.verified ? (
+                {uploading ? (
                   !file && (
-                    <button type="button" className="ts-action" onClick={() => start(() => verify(active))}>
-                      إعادة التحقق
+                    <button type="button" className="ts-action" onClick={() => start(() => submitUpload(active))}>
+                      إعادة التحقق والإرسال
                     </button>
                   )
                 ) : (
