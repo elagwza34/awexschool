@@ -1,3 +1,4 @@
+import { WhatsAppPhone } from "@/shared/components/whatsapp-phone";
 import {AdminDataTable} from "@/dashboards/admin/components/admin-data-table";
 import {directoryPage,type DirectoryQuery} from "@/features/auth/admin-directory";
 import {ProfileDecisionForm} from "./profile-decision-form";
@@ -45,7 +46,7 @@ export async function ProfileReviewQueue({query}:{query:DirectoryQuery}) {
       {row.educational_name && <p>الاسم التعليمي المقترح · {row.educational_name}</p>}
       {row.years != null && <p>سنوات الخبرة المقترحة · {row.years}</p>}
       <ProfilePhotoProposal id={row.id}/><p>{row.teaching_method}</p>
-      <p>{row.qualification} · <bdi>{row.phone}</bdi></p><p>{row.bio}</p>
+      <p>{row.qualification} · <WhatsAppPhone phone={row.phone}/></p><p>{row.bio}</p>
       <label>سبب الرفض عند إعادة الطلب<input className="field" name="reason" maxLength={500} /></label>
       <div className="flex gap-3">
         <button className="min-h-11 px-3 font-bold text-primary" name="decision" value="approve">اعتماد التعديل</button>

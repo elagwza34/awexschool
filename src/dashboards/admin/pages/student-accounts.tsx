@@ -1,3 +1,4 @@
+import { WhatsAppPhone } from "@/shared/components/whatsapp-phone";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -104,7 +105,7 @@ function Details({ row: r, evidence, extra }: { row: Entry; evidence: Evidence[]
           )}
           {(extra?.phone || extra?.email) && (
             <p>
-              التواصل المطلوب <bdi>{extra.email}</bdi> <bdi>{extra.phone}</bdi>
+              التواصل المطلوب <bdi>{extra.email}</bdi> {extra.phone && <WhatsAppPhone phone={extra.phone} />}
             </p>
           )}
         </>

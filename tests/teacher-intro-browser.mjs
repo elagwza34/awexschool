@@ -143,7 +143,16 @@ const mock = http.createServer(async (req, res) => {
     for await (const part of req) body += part;
     const tab = body ? JSON.parse(body).p_tab : url.searchParams.get("p_tab");
     if (tab === "student")
-      data = [{ id: teacher, name: "طالب تجريبي", roles: "student", state: "active", registered: now }];
+      data = [
+        {
+          id: teacher,
+          name: "طالب تجريبي",
+          phone: "٠١٠١٢٣٤٥٦٧٨",
+          roles: "student",
+          state: "active",
+          registered: now,
+        },
+      ];
   }
   if (key === "intro_rows") {
     const record =
@@ -463,7 +472,19 @@ try {
   await nav.waitFor();
   assert.equal(await nav.getByRole("link").count(), 5);
   const showDetails = page.locator("main").getByRole("button", { name: "عرض التفاصيل", exact: true });
+  const wa = 'a[href="https://wa.me/201012345678"]';
+  const phone = page.locator("main table").locator(wa);
+  await phone.waitFor();
+  assert.equal(await phone.innerText(), "٠١٠١٢٣٤٥٦٧٨");
+  assert.equal(await phone.getAttribute("target"), "_blank");
+  assert.match(await phone.getAttribute("rel"), /noreferrer/);
+  await page.context().route("https://wa.me/**", (route) => route.fulfill({ body: "intercepted" }));
+  const [chat] = await Promise.all([page.waitForEvent("popup"), phone.click()]);
+  assert.equal(chat.url(), "https://wa.me/201012345678");
+  await chat.close();
   await showDetails.first().click();
+  await page.getByRole("dialog").locator(wa).waitFor();
+  console.log("WhatsApp directory and dialog passed");
   await page.getByText("تعديل اسم العرض", { exact: true }).waitFor();
   await page.keyboard.press("Escape");
   for (const [view, label] of [

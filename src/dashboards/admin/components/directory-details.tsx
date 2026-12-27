@@ -1,4 +1,6 @@
 "use client";
+import { WhatsAppPhone } from "@/shared/components/whatsapp-phone";
+
 
 import {useState, type ReactNode} from "react";
 import {BadgeCheck, BookOpen, CalendarDays, Check, Clock3, Copy, GraduationCap, IdCard, Layers3, Mail, Phone, ShieldCheck, UserRound, X} from "lucide-react";
@@ -68,7 +70,7 @@ export function DirectoryDetails({name,id,photo,status,state,date,tab,fields,chi
             const Icon=icons[key];
             return <div key={key} className={cn("min-w-0",key==="email"&&(application?"col-span-2 lg:col-span-1":"col-span-2 sm:col-span-1"))}>
               <dt className="mb-1 flex items-center gap-1.5 text-xs text-slate-500"><Icon size={15} className="text-primary"/>{label}</dt>
-              <dd className="font-semibold leading-6"><bdi>{value}</bdi></dd>
+              <dd className="font-semibold leading-6">{key==="phone"?<WhatsAppPhone phone={value}/>:<bdi>{value}</bdi>}</dd>
             </div>;
           })}
         </dl>

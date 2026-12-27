@@ -1,4 +1,6 @@
 "use client";
+import { WhatsAppPhone } from "@/shared/components/whatsapp-phone";
+
 import {useRef,useState,useTransition,type ReactNode} from "react";
 import {useRouter,useSearchParams} from "next/navigation";
 import {ArrowDown,ArrowUp,ArrowUpDown,Columns3,Download,Search,X,ChevronLeft,ChevronRight} from "lucide-react";
@@ -118,7 +120,7 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
      <td><input type="checkbox" aria-label={"تحديد "+row.name} checked={selection.includes(row.id)} onChange={e=>select(e.target.checked?[...selection,row.id]:selection.filter(id=>id!==row.id))}/></td>
      {visible.map(k=><td key={k} title={display(row,k)}>
       {k==="name"?<div className="flex items-center gap-2 font-bold">{row.photo??<span className="grid size-7 place-items-center rounded-full bg-emerald-100 text-emerald-900">{row.name?.[0]}</span>}<span className="max-w-52 truncate">{row.name}</span></div>:
-       k==="state"?<AdminStatus tone={["disabled","rejected"].includes(row.state)?"error":row.state==="pending"?"pending":"success"}>{display(row,k)}</AdminStatus>:
+       k==="phone"?<WhatsAppPhone phone={display(row,k)}/>:k==="state"?<AdminStatus tone={["disabled","rejected"].includes(row.state)?"error":row.state==="pending"?"pending":"success"}>{display(row,k)}</AdminStatus>:
        <bdi className="block max-w-60 truncate">{display(row,k)}</bdi>}
      </td>)}
      <td className="sticky left-0 w-px border-r bg-white group-hover:bg-emerald-50">

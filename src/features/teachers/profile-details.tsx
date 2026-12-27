@@ -1,3 +1,4 @@
+import { WhatsAppPhone } from "@/shared/components/whatsapp-phone";
 import { grades, stages, getSubject } from "@/features/catalog/mock-data";
 import { curriculumOptions } from "@/dashboards/shared/management-fixtures";
 import type { TeacherProfileDraft } from "@/dashboards/shared/management-types";
@@ -21,7 +22,7 @@ export function TeacherProfileDetails({ profile }: { profile: TeacherProfileDraf
         {fields.filter(([, value]) => value !== "" && value !== undefined).map(([label, value]) => (
           <div key={label} className="min-w-0">
             <dt className="font-bold">{label}</dt>
-            <dd className="break-words"><bdi>{value}</bdi></dd>
+            <dd className="break-words">{label==="رقم الهاتف" ? <WhatsAppPhone phone={String(value??"")} /> : <bdi>{value}</bdi>}</dd>
           </div>
         ))}
       </dl>
