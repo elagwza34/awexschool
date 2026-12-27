@@ -168,7 +168,7 @@ export async function StudentAccounts({ query }: { query: AdminModuleQuery }) {
     });
     const match = (lookup?.data as Result | null)?.rows?.[0];
     if (match && match.id === term) redirect(base + match.section + "&q=" + encodeURIComponent(term));
-    redirect("/admin/people?tab=requests");
+    redirect("/admin#pending-title");
   }
   const [response, documents, privateData] = await Promise.all([
     db?.rpc("admin_student_requests", {

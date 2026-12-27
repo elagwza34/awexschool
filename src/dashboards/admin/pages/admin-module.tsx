@@ -3,7 +3,7 @@ import {AdminRecords,AdminStatus,AdminToolbar,AdminPagination,type RecordRow} fr
 import {anyText,isReference,listWindow,type ListQuery} from "../components/admin-list-query";
 import { AdminTeachersRoster } from "@/features/teachers/admin-teachers-roster";
 import Link from "next/link";
-import { loadPendingRequests } from "../components/overview/data";
+import { legacyRequestTarget } from "../legacy-request-target";
 import { TeacherApplications } from "./teacher-applications";
 import { StudentAccounts } from "./student-accounts";
 import { TeacherAccounts } from "./teacher-accounts";
@@ -24,7 +24,6 @@ import { AccountStatusControl } from "@/dashboards/admin/components/account-stat
 import { AdminTabNav } from "@/dashboards/admin/components/admin-tab-nav";
 import { teacherNavLinks } from "@/features/teachers/admin-teachers-nav";
 import { AddUserDialog } from "@/dashboards/admin/components/add-user-dialog";
-import { formatCount, formatMinorCurrency } from "@/dashboards/admin/components/overview/format";
 import { StructureManager } from "@/dashboards/admin/components/structure-manager";
 import { AdminGroupsManager } from "@/features/enrollments/admin-groups-manager";
 import { groupEditorOptions, loadGroupManagement } from "@/features/enrollments/admin-learning-groups";
@@ -69,7 +68,6 @@ const statuses: Record<string, string> = {
 const directoryTabs = [
   { key: "student", label: "الطلاب" },
   { key: "teacher", label: "المدرسون" },
-  { key: "requests", label: "الطلبات" },
   { key: "parent", label: "أولياء الأمور" },
   { key: "admin", label: "المشرفون" },
   { key: "archived", label: "الأرشيف" },
@@ -110,64 +108,11 @@ export default async function AdministrationModule({ module, searchParams }: {
 
   if (module === "people") {
     title = "إدارة المستخدمين";
+    if (query.tab === "requests") redirect(legacyRequestTarget(query));
     const tab = directoryTabs.find(({ key }) => key === query.tab) ?? directoryTabs[0];
     links = directoryTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/people?tab=" + key }));
     activeLink = "tab-" + tab.key;
-    if (tab.key === "requests") {
-      // Forward old bookmarks with video filters, including links from /admin/approvals.
-      const filters = new URLSearchParams({ tab: "teacher", view: "reviews" });
-      for (const [key, value] of Object.entries(query)) {
-        if (key.startsWith("intro.") && typeof value === "string") filters.set(key, value);
-      }
-      if (filters.size > 2) redirect("/admin/people?" + filters + "#videos");
-      const [dues, pending] = await Promise.all([
-        privileged?.from("teacher_earnings").select("amount_minor", { count: "exact" }).is("paid_at", null),
-        privileged ? loadPendingRequests(privileged, session) : [],
-      ]);
-      const duesMinor = !dues?.data || dues.error || dues.count !== dues.data.length
-        ? null
-        : dues.data.reduce((sum, row) => sum + Number(row.amount_minor), 0);
-      failed = duesMinor === null || pending.some(item => item.count === null);
-      const boxes = [
-        ...pending.map(item => ({ ...item, value: formatCount(item.count) })),
-        { id: "dues", title: "إجمالي مستحقات المدرسين", value: formatMinorCurrency(duesMinor), href: "/finance" },
-      ];
-      const reviewLinks = [
-        ["/admin/people?tab=student&view=registrations", "تسجيل الطلاب"],
-        ["/admin/people?tab=student&view=changes", "تعديل بيانات الطلاب"],
-        ["/admin/people?tab=student&view=guardians", "ربط أولياء الأمور"],
-        ["/admin/people?tab=student&view=closures", "إغلاق حسابات الطلاب"],
-        ["/admin/people?tab=teacher&view=reviews", "الملفات والمؤهلات والتخصصات"],
-        ["/admin/people?tab=teacher&view=cooperation", "إنهاء التعاون"],
-        ["/admin/groups?tab=allocation", "توزيع الطلاب"],
-        ["/admin/schedule", "الحصص والمزودون والتسجيلات"],
-        ["/admin/attendance?tab=rules", "قواعد الحضور والأعذار"],
-        ["/admin/service", "المحادثات والشكاوى والمتابعة"],
-        ["/finance?tab=operations", "وسائل الاستلام والاستفسارات المالية"],
-      ];
-      custom = (
-        <>
-          <h2 className="text-lg font-bold">الطلبات المعلقة</h2>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-            {boxes.map((box) => (
-              <li key={box.id} className="min-w-0">
-                <Link
-                  href={box.href}
-                  className="soft-card flex h-full flex-col gap-1 p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  <span className="text-[13px] font-semibold leading-snug text-muted-foreground">{box.title}</span>
-                  <span className="text-2xl font-bold tabular-nums">{box.value}</span>
-                  <span className="mt-auto text-[11px] font-semibold text-primary">عرض</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <nav aria-label="مراجعات الأقسام" className="flex flex-wrap gap-2">
-            {reviewLinks.map(([href, label]) => <Link className="rounded-lg border bg-white px-4 py-3 text-sm font-semibold hover:bg-secondary" key={href} href={href}>{label}</Link>)}
-          </nav>
-        </>
-      );
-    } else if (tab.key === "student") {
+    if (tab.key === "student") {
       custom = <StudentAccounts query={query}/>;
     } else if (tab.key === "teacher") {
       const view = teacherNavLinks.find(item => item.id === query.view)?.id ?? "accounts";
@@ -352,7 +297,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-bold">{title}</h1>
       <div className="flex items-center gap-2">
-        {module === "people" && query.tab !== "teacher" && query.tab !== "requests" && !(query.tab==="student" && query.view && query.view!=="accounts") && (
+        {module === "people" && query.tab !== "teacher" && !(query.tab==="student" && query.view && query.view!=="accounts") && (
           <AddUserDialog
             defaultRole={query.tab && ["student", "parent", "teacher", "admin"].includes(query.tab) ? query.tab : "student"}
           />

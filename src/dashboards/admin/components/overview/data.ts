@@ -132,7 +132,7 @@ function buildKpis(input: {
       title: "الطلبات المعلقة",
       value: formatCount(input.pending),
       icon: "pending",
-      href: "/admin/people?tab=requests",
+      href: "/admin#pending-title",
       note: "طلبات تحتاج إجراءً",
     },
     {
@@ -146,7 +146,7 @@ function buildKpis(input: {
   ];
 }
 
-export async function loadPendingRequests(owner: SupabaseClient, session: SupabaseClient | null) {
+async function loadPendingRequests(owner: SupabaseClient, session: SupabaseClient | null) {
   const [enrollments, applications, groups, remedial, content, videos] = await Promise.all([
     count(owner, "course_enrollments", { status: "pending" }),
     pendingApplications(owner),

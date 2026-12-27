@@ -275,7 +275,6 @@ try {
     "/messages",
     "/notifications",
     "/reports",
-    "/admin/people?tab=requests",
     "/admin/assignments",
     "/admin/attendance",
     "/admin/catalog",

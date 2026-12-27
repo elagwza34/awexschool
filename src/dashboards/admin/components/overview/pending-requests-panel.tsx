@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Bell, CircleAlert } from "lucide-react";
+import { Bell, CircleAlert } from "lucide-react";
 import { cn } from "@/shared/utils/class-names";
 import { DashboardEmptyState } from "./dashboard-empty-state";
 import { formatCount } from "./format";
@@ -12,18 +12,9 @@ export function PendingRequestsPanel({ requests }: { requests: PendingRequest[] 
       aria-labelledby="pending-title"
       className="soft-card flex min-w-0 flex-col p-4 sm:p-5"
     >
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 id="pending-title" className="text-[17px] font-bold sm:text-lg">
-          الطلبات المعلقة
-        </h2>
-        <Link
-          href="/admin/people?tab=requests"
-          className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          عرض الكل
-          <ArrowLeft aria-hidden="true" className="size-3.5" />
-        </Link>
-      </div>
+      <h2 id="pending-title" className="mb-3 scroll-mt-24 text-[17px] font-bold sm:text-lg">
+        الطلبات المعلقة
+      </h2>
 
       {actionable.length > 0 || requests.some(request => request.count === null) ? (
         <ul className="divide-y divide-border">
