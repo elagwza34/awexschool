@@ -2,6 +2,7 @@ import { AdminTabNav } from "@/dashboards/admin/components/admin-tab-nav";
 
 export const teacherNavLinks = [
   { id: "accounts", href: "/admin/people?tab=teacher", label: "الحسابات والملفات" },
+  { id: "videos", href: "/admin/people?tab=requests#videos", label: "الفيديوهات التعريفية" },
   { id: "applications", href: "/admin/people?tab=teacher&view=applications", label: "طلبات التقديم" },
   { id: "reviews", href: "/admin/people?tab=teacher&view=reviews", label: "تعديلات الملف والتخصصات" },
   { id: "cooperation", href: "/admin/people?tab=teacher&view=cooperation", label: "إنهاء التعاون" },

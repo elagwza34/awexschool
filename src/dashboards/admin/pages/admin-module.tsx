@@ -3,7 +3,7 @@ import {AdminRecords,AdminStatus,AdminToolbar,AdminPagination,type RecordRow} fr
 import {anyText,isReference,listWindow,type ListQuery} from "../components/admin-list-query";
 import { AdminTeachersRoster } from "@/features/teachers/admin-teachers-roster";
 import Link from "next/link";
-import { pendingApplications } from "@/features/teachers/pending-applications";
+import { loadPendingRequests } from "../components/overview/data";
 import { TeacherApplications } from "./teacher-applications";
 import { TeacherAccounts } from "./teacher-accounts";
 import { ProfileReviewQueue } from "@/features/teachers/profile-review";
@@ -31,7 +31,7 @@ import { StructureManager } from "@/dashboards/admin/components/structure-manage
 import { AdminGroupsManager } from "@/features/enrollments/admin-groups-manager";
 import { groupEditorOptions, loadGroupManagement } from "@/features/enrollments/admin-learning-groups";
 import { reviewGroupSeat } from "@/features/enrollments/live-group-seat-actions";
-import { isGroupReservationExpired, reviewableGroupRequests } from "@/features/enrollments/live-group-seats";
+import { isGroupReservationExpired } from "@/features/enrollments/live-group-seats";
 import { Button } from "@/shared/components/ui/button";
 
 const deleteMessages: Record<string, string> = {
@@ -70,6 +70,7 @@ const statuses: Record<string, string> = {
 const directoryTabs = [
   { key: "student", label: "الطلاب" },
   { key: "teacher", label: "المدرسون" },
+  { key: "requests", label: "الطلبات" },
   { key: "parent", label: "أولياء الأمور" },
   { key: "admin", label: "المشرفون" },
   { key: "archived", label: "الأرشيف" },
@@ -85,7 +86,7 @@ type Item = { id: string; label: string; detail?: string; href?: string; userId?
 export type AdminModuleQuery = ListQuery & { access?:string; tab?: string; page?: string; q?: string; session?: string; group?: string; active?: string; message?: string; blocked?: string; view?: string; application?: string; created?: string; filter?: string; status?: string; saved?: string };
 
 export default async function AdministrationModule({ module, searchParams }: {
-  module: "approvals" | "people" | "structure" | "groups" | "attendance" | "service" | "system" | "search";
+  module: "people" | "structure" | "groups" | "attendance" | "service" | "system" | "search";
   searchParams: Promise<AdminModuleQuery>;
 }) {
   const [account, query] = await Promise.all([getAccount(), searchParams]);
@@ -108,70 +109,57 @@ export default async function AdministrationModule({ module, searchParams }: {
   let more = false;
   let title = "";
 
-  if (module === "approvals") {
-    title = "الطلبات والموافقات";
-    const [dues, teacherApps, enrollments, groupRequests, remedialMembers, review] = await Promise.all([
-      privileged?.from("teacher_earnings").select("amount_minor", { count: "exact" }).is("paid_at", null),
-      privileged ? pendingApplications(privileged) : null,
-      privileged?.from("course_enrollments").select("*", { head: true, count: "exact" }).eq("status", "pending"),
-      privileged ? reviewableGroupRequests(privileged) : null,
-      privileged?.from("remedial_join_requests").select("*", { head: true, count: "exact" }).eq("status", "pending"),
-      privileged?.from("courses").select("*", { head: true, count: "exact" }).eq("status", "review"),
-    ]);
-    failed = [dues, teacherApps, enrollments, groupRequests, remedialMembers, review].some(
-      (result) => !result || Boolean(result.error),
-    );
-    const duesMinor = !dues?.data || dues.error || dues.count !== dues.data.length
-      ? null
-      : (dues?.data ?? []).reduce(
-          (sum, row) => sum + Number((row as { amount_minor: number }).amount_minor),
-          0,
-        );
-    const boxes = [
-      { id: "review", title: "مقررات قيد المراجعة", value: formatCount(review?.count ?? null), href: "/admin/catalog?tab=review" },
-      { id: "dues", title: "إجمالي مستحقات المدرسين", value: formatMinorCurrency(duesMinor), href: "/finance" },
-      { id: "teachers", title: "طلبات المدرسين", value: formatCount(teacherApps?.count ?? null), href: "/admin/people?tab=teacher&view=applications&filter=pending" },
-      { id: "enrollments", title: "طلبات الالتحاق", value: formatCount(enrollments?.count ?? null), href: "/admin/catalog?tab=enrollments" },
-      { id: "groups", title: "طلبات الانضمام للمجموعات", value: formatCount(groupRequests?.count ?? null), href: "/admin/group-requests" },
-      { id: "remedial", title: "طلبات الانضمام لفصول التقوية", value: formatCount(remedialMembers?.count ?? null), href: "/admin/remedial-classes" },
-    ];
-    const reviewLinks = [
-      ["/admin/people?tab=teacher&view=reviews", "الملفات والمؤهلات والتخصصات"],
-      ["/admin/people?tab=teacher&view=cooperation", "إنهاء التعاون"],
-      ["/admin/groups?tab=allocation", "توزيع الطلاب"],
-      ["/admin/schedule", "الحصص والمزودون والتسجيلات"],
-      ["/admin/attendance?tab=rules", "قواعد الحضور والأعذار"],
-      ["/admin/service", "المحادثات والشكاوى والمتابعة"],
-      ["/finance?tab=operations", "وسائل الاستلام والاستفسارات المالية"],
-    ];
-    custom = (
-      <>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-3">
-        {boxes.map((box) => (
-          <li key={box.id} className="min-w-0">
-            <Link
-              href={box.href}
-              className="soft-card flex h-full flex-col gap-1 p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <span className="text-[13px] font-semibold leading-snug text-muted-foreground">{box.title}</span>
-              <span className="text-2xl font-bold tabular-nums">{box.value}</span>
-              <span className="mt-auto text-[11px] font-semibold text-primary">عرض</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <VideoQueue query={query}/>
-      <nav aria-label="مراجعات الأقسام" className="flex flex-wrap gap-2">
-        {reviewLinks.map(([href, label]) => <Link className="rounded-lg border bg-white px-4 py-3 text-sm font-semibold hover:bg-secondary" key={href} href={href}>{label}</Link>)}
-      </nav>
-      </>
-    );
-  } else if (module === "people") {
+  if (module === "people") {
     title = "إدارة المستخدمين";
     const tab = directoryTabs.find(({ key }) => key === query.tab) ?? directoryTabs[0];
     links = directoryTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/people?tab=" + key }));
     activeLink = "tab-" + tab.key;
-    if (tab.key === "teacher") {
+    if (tab.key === "requests") {
+      const [dues, pending] = await Promise.all([
+        privileged?.from("teacher_earnings").select("amount_minor", { count: "exact" }).is("paid_at", null),
+        privileged ? loadPendingRequests(privileged, session) : [],
+      ]);
+      const duesMinor = !dues?.data || dues.error || dues.count !== dues.data.length
+        ? null
+        : dues.data.reduce((sum, row) => sum + Number(row.amount_minor), 0);
+      failed = duesMinor === null || pending.some(item => item.count === null);
+      const boxes = [
+        ...pending.map(item => ({ ...item, value: formatCount(item.count) })),
+        { id: "dues", title: "إجمالي مستحقات المدرسين", value: formatMinorCurrency(duesMinor), href: "/finance" },
+      ];
+      const reviewLinks = [
+        ["/admin/people?tab=teacher&view=reviews", "الملفات والمؤهلات والتخصصات"],
+        ["/admin/people?tab=teacher&view=cooperation", "إنهاء التعاون"],
+        ["/admin/groups?tab=allocation", "توزيع الطلاب"],
+        ["/admin/schedule", "الحصص والمزودون والتسجيلات"],
+        ["/admin/attendance?tab=rules", "قواعد الحضور والأعذار"],
+        ["/admin/service", "المحادثات والشكاوى والمتابعة"],
+        ["/finance?tab=operations", "وسائل الاستلام والاستفسارات المالية"],
+      ];
+      custom = (
+        <>
+          <h2 className="text-lg font-bold">الطلبات المعلقة</h2>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+            {boxes.map((box) => (
+              <li key={box.id} className="min-w-0">
+                <Link
+                  href={box.href}
+                  className="soft-card flex h-full flex-col gap-1 p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <span className="text-[13px] font-semibold leading-snug text-muted-foreground">{box.title}</span>
+                  <span className="text-2xl font-bold tabular-nums">{box.value}</span>
+                  <span className="mt-auto text-[11px] font-semibold text-primary">عرض</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <nav aria-label="مراجعات الأقسام" className="flex flex-wrap gap-2">
+            {reviewLinks.map(([href, label]) => <Link className="rounded-lg border bg-white px-4 py-3 text-sm font-semibold hover:bg-secondary" key={href} href={href}>{label}</Link>)}
+          </nav>
+          <VideoQueue query={query}/>
+        </>
+      );
+    } else if (tab.key === "teacher") {
       const view = teacherNavLinks.find(item => item.id === query.view)?.id ?? "accounts";
       custom = (
         <div className="min-w-0 space-y-4">
@@ -353,7 +341,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-bold">{title}</h1>
       <div className="flex items-center gap-2">
-        {module === "people" && query.tab !== "teacher" && (
+        {module === "people" && query.tab !== "teacher" && query.tab !== "requests" && (
           <AddUserDialog
             defaultRole={query.tab && ["student", "parent", "teacher", "admin"].includes(query.tab) ? query.tab : "student"}
           />
@@ -397,7 +385,7 @@ export default async function AdministrationModule({ module, searchParams }: {
           <form action={reviewGroupSeat.bind(null, id, false)}><Button type="submit" variant="outline">رفض</Button></form>
         </div>}
       </li>)}
-    </ul> : !failed && module !== "approvals" && <p>{module === "search" && term.length < 2
+    </ul> : !failed && <p>{module === "search" && term.length < 2
       ? "أدخل حرفين على الأقل للبحث في المقررات المنشورة والمجموعات النشطة." : "لا توجد نتائج مطابقة."}</p>)}
     {module==="search"&&term.length>=2&&<AdminPagination total={total}/>}
     {module === "attendance" && (page > 1 || more) && <nav aria-label="صفحات النتائج" className="flex gap-2">

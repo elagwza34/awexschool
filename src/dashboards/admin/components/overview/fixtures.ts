@@ -83,7 +83,7 @@ function buildKpis(): KpiCard[] {
       title: "الطلبات المعلقة",
       value: "12",
       icon: "pending",
-      href: "/admin/approvals",
+      href: "/admin/people?tab=requests",
       note: "طلبات تحتاج إجراءً",
     },
     {

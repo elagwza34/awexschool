@@ -12,7 +12,7 @@ async function actor(role: string) {
   return { db, id: user.user.id };
 }
 function refresh() {
-  for (const path of ["/admin/approvals", "/admin/settings", "/account", "/teachers"])
+  for (const path of ["/admin/people", "/admin", "/admin/settings", "/account", "/teachers"])
     revalidatePath(path, "layout");
 }
 export async function beginIntro(value: string, upload: boolean) {

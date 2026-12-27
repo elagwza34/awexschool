@@ -136,6 +136,8 @@ const mock = http.createServer(async (req, res) => {
   if (key === "profiles") data = [{ status: "active", user_id: actor, display_name: profile.full_name }];
   if (key === "account_roles") data = [{ role_code: role }];
   if (key === "finance_report_scopes") data = { people: [], courses: [], grants: [] };
+  if (Array.isArray(data) && req.headers.prefer?.includes("count=exact"))
+    res.setHeader("content-range", "*/" + data.length);
   res.setHeader("content-type", "application/json");
   res.end(JSON.stringify(data));
 });
@@ -378,7 +380,24 @@ try {
   await page.goto(site + "/admin/settings", { waitUntil: "load" });
   await page.getByText("إعدادات الفيديوهات التعريفية").waitFor();
   await shots("settings");
-  await page.goto(site + "/admin/approvals", { waitUntil: "load" });
+  await page.goto(site + "/admin", { waitUntil: "load" });
+  const pending = page.locator('[aria-labelledby="pending-title"]');
+  await pending.getByRole("link", { name: "عرض الكل" }).click();
+  await page.waitForURL("**/admin/people?tab=requests");
+  await page.locator("#videos").waitFor();
+  assert.equal(await page.locator("#videos").count(), 1);
+  assert.equal(await page.locator('a[href^="/admin/approvals"]').count(), 0);
+  assert.equal(await page.locator("main [role=alert]").count(), 0);
+  await shots("user-requests");
+  await page.goto(site + "/admin/approvals?intro.state=submitted", { waitUntil: "load" });
+  await page.waitForURL("**/admin/people?tab=requests&intro.state=submitted");
+  await page.getByRole("heading", { name: "إدارة المستخدمين" }).waitFor();
+  assert.equal(await page.locator("#videos").count(), 1);
+  await page.locator('main a[href="/admin/people?tab=teacher"]').first().click();
+  await page.getByRole("link", { name: "الفيديوهات التعريفية", exact: true }).click();
+  await page.waitForURL("**/admin/people?tab=requests#videos");
+  await page.getByRole("button", { name: "تصفية بالتاريخ" }).click();
+  await page.waitForURL(/people\?tab=requests&intro\.day=#videos/);
   await page.locator("#videos").scrollIntoViewIfNeeded();
   await page.locator("#videos button").filter({ hasText: "عرض التفاصيل" }).click();
   await page.getByRole("button", { name: "بدء المراجعة" }).waitFor();

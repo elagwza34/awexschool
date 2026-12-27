@@ -42,7 +42,7 @@ export async function VideoQueue({ query }: { query: object }) {
   if (!result?.data) return <p role="alert">تعذّر تحميل طلبات الفيديو.</p>;
   const { draft, ...filters } = states;
   return (
-    <section id="videos" className="grid min-w-0 gap-3">
+    <section id="videos" className="scroll-mt-24 grid min-w-0 gap-3">
       <h2 className="text-lg font-bold">الفيديوهات التعريفية</h2>
       <AdminRecords
         scope="intro"
@@ -126,7 +126,8 @@ export async function VideoQueue({ query }: { query: object }) {
             ),
           }))}
       >
-        <form action="/admin/approvals#videos" className="flex items-center gap-2">
+        <form action="/admin/people#videos" className="flex items-center gap-2">
+          <input type="hidden" name="tab" value="requests" />
           {Object.entries(q)
             .filter(([k]) => !["day", "page"].includes(k))
             .map(([key, value]) => (

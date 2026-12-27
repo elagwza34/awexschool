@@ -9,6 +9,6 @@ export async function saveReviewStep(id:string,step:number,decision:string,note:
     !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))return false;
  const {data,error}=await db.rpc("save_teacher_review",{p_application:id,p_step:step,p_decision:decision,p_note:note.trim(),p_previous:previous});
  if(error||!data)return false;
- for(const path of ["/admin/people","/admin/approvals","/account/teacher"])revalidatePath(path);
+ for(const path of ["/admin/people","/account/teacher"])revalidatePath(path);
  return true;
 }

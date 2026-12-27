@@ -17,7 +17,7 @@ export function PendingRequestsPanel({ requests }: { requests: PendingRequest[] 
           الطلبات المعلقة
         </h2>
         <Link
-          href="/admin/approvals"
+          href="/admin/people?tab=requests"
           className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           عرض الكل

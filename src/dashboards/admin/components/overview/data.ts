@@ -132,7 +132,7 @@ function buildKpis(input: {
       title: "الطلبات المعلقة",
       value: formatCount(input.pending),
       icon: "pending",
-      href: "/admin/approvals",
+      href: "/admin/people?tab=requests",
       note: "طلبات تحتاج إجراءً",
     },
     {
@@ -146,7 +146,24 @@ function buildKpis(input: {
   ];
 }
 
+export async function loadPendingRequests(owner: SupabaseClient, session: SupabaseClient | null) {
+  const [enrollments, applications, groups, remedial, content, videos] = await Promise.all([
+    count(owner, "course_enrollments", { status: "pending" }),
+    pendingApplications(owner),
+    reviewableGroupRequests(owner),
+    count(owner, "remedial_join_requests", { status: "pending" }),
+    count(owner, "courses", { status: "review" }),
+    session?.rpc("intro_rows", { p_admin: true }, { count: "exact", head: true })
+      .in("state", ["submitted", "under_review"]),
+  ]);
+  return buildPending({
+    enrollments, teachers: applications.count, groups: groups.error ? null : groups.count,
+    remedial, content, videos: videos?.error ? null : videos?.count ?? null,
+  });
+}
+
 function buildPending(input: {
+  videos: number | null;
   teachers: number | null;
   enrollments: number | null;
   groups: number | null;
@@ -161,6 +178,14 @@ function buildPending(input: {
       count: input.teachers,
       href: "/admin/people?tab=teacher&view=applications&filter=pending",
       tone: "warning",
+    },
+    {
+      id: "teacher-videos",
+      title: "الفيديوهات التعريفية",
+      description: "فيديوهات المدرسين بانتظار قرار الإدارة",
+      count: input.videos,
+      href: "/admin/people?tab=requests#videos",
+      tone: "info",
     },
     {
       id: "enrollments",
@@ -386,12 +411,8 @@ export async function loadAdminOverview(input: {
     students,
     teachers,
     admins,
-    pendingEnrollments,
-    pendingTeachers,
-    pendingGroups,
-    pendingRemedial,
+    pending,
     courses,
-    coursesReview,
     units,
     assignments,
     groups,
@@ -415,12 +436,8 @@ export async function loadAdminOverview(input: {
     owner.from("account_roles").select("user_id,profiles!inner(status)", { head: true, count: "exact" })
       .eq("role_code", "teacher").eq("profiles.status", "active").then(result => result.error ? null : result.count),
     count(owner, "account_roles", { role_code: "admin" }),
-    count(owner, "course_enrollments", { status: "pending" }),
-    pendingApplications(owner).then(result => result.count),
-    reviewableGroupRequests(owner).then(result => result.error ? null : result.count),
-    count(owner, "remedial_join_requests", { status: "pending" }),
+    loadPendingRequests(owner, session),
     count(owner, "courses"),
-    count(owner, "courses", { status: "review" }),
     count(owner, "course_units"),
     count(owner, "course_assignments"),
     count(owner, "learning_groups"),
@@ -454,10 +471,8 @@ export async function loadAdminOverview(input: {
       ? (reportResult.data as ReportRow[])
       : [];
 
-  const pendingTotal =
-    pendingEnrollments === null || pendingTeachers === null || pendingGroups === null || coursesReview === null || pendingRemedial === null
-      ? null
-      : pendingEnrollments + pendingTeachers + pendingGroups + coursesReview + pendingRemedial;
+  const pendingTotal = pending.some(item => item.count === null)
+    ? null : pending.reduce((sum, item) => sum + (item.count ?? 0), 0);
 
   const paymentsChart = seriesFrom(reportRows, "finance_net_collections");
   const periodRevenueMinor = paymentsChart.length
@@ -476,13 +491,7 @@ export async function loadAdminOverview(input: {
       pending: pendingTotal,
       paymentsMinor,
     }),
-    pending: buildPending({
-      teachers: pendingTeachers,
-      enrollments: pendingEnrollments,
-      groups: pendingGroups,
-      remedial: pendingRemedial,
-      content: coursesReview,
-    }),
+    pending,
     chart: buildChart(reportRows),
     management: buildManagement({
       totalProfiles,

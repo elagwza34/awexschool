@@ -43,7 +43,7 @@ const labels: Record<string, string> = {
 };
 function destination(notice: Notice, roles: string[]) {
   const detail = "/notifications?notice=" + encodeURIComponent(notice.id);
-  if(notice.event_type==="intro_review"&&roles.includes("admin"))return "/admin/approvals#videos";
+  if(notice.event_type==="intro_review"&&roles.includes("admin"))return "/admin/people?tab=requests#videos";
   if(notice.event_type==="intro_decision"&&roles.includes("teacher"))return "/account?portal=teacher#intro-video";
   if (notice.event_type==="homework_exception" && roles.includes("teacher")) return "/teacher/assignments";
   if (notice.event_type==="homework_exception_reply") return roles.includes("student")?"/student/assessments":"/parent/assignments";
@@ -74,7 +74,7 @@ function destination(notice: Notice, roles: string[]) {
   if(notice.event_type==="operation_parent_review"&&roles.includes("parent"))return "/parent/progress?student="+encodeURIComponent(notice.source_id??"");
   if(notice.event_type==="exam_review_requested") return "/exam-management?tab=exams&version="+encodeURIComponent(notice.source_id??"");
   if(["teacher_specialization","destination_review","production_review"].includes(notice.event_type))return "/account?portal=teacher";
-  if(notice.event_type==="operation_pending") return "/admin/approvals";
+  if(notice.event_type==="operation_pending") return "/admin/people?tab=requests";
   if(notice.event_type==="operation_inquiry") return "/teacher/finance";
   if(notice.event_type==="operation_termination"||notice.event_type==="operation_complaint") return "/account?portal=teacher";
   if(notice.event_type==="operation_report"||notice.event_type==="operation_recommend") return "/teacher/progress";

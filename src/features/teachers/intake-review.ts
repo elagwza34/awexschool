@@ -54,7 +54,7 @@ export async function recordIntake(_:string,form:FormData){
       if (error?.message === "missing_evidence") return "راجع مستندات الهوية والمؤهل ونسخة الاتفاقية.";
       return "تعذّر تأكيد التفعيل. حدّث الصفحة وراجع حالة الطلب والحساب قبل المحاولة مرة أخرى.";
     }
-    for (const path of ["/admin/people","/admin","/admin/approvals","/account","/account/teacher","/teacher","/teachers"]) revalidatePath(path);
+    for (const path of ["/admin/people","/admin","/account","/account/teacher","/teacher","/teachers"]) revalidatePath(path);
     return "تم تفعيل حساب المدرس.";
 
   }
@@ -64,7 +64,7 @@ export async function recordIntake(_:string,form:FormData){
       .eq("kind","identity").maybeSingle();
     if(saved.error||saved.data?.actor!==actor)return "تعذّر تأكيد حفظ المستندات. حدّث الصفحة ثم أعد المحاولة إذا ظهر النموذج.";
   }else if(result.error)return "لم يتم الحفظ. حدّث الصفحة وراجع حالة الطلب.";
-  for(const path of ["/account","/teachers/apply","/account/teacher","/admin/people","/admin","/admin/approvals"])revalidatePath(path);
+  for(const path of ["/account","/teachers/apply","/account/teacher","/admin/people","/admin"])revalidatePath(path);
   return "تم الحفظ.";
 }
 
