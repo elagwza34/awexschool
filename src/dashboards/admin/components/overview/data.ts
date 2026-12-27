@@ -184,7 +184,7 @@ function buildPending(input: {
       title: "الفيديوهات التعريفية",
       description: "فيديوهات المدرسين بانتظار قرار الإدارة",
       count: input.videos,
-      href: "/admin/people?tab=requests#videos",
+      href: "/admin/people?tab=teacher&view=reviews#videos",
       tone: "info",
     },
     {

@@ -114,6 +114,12 @@ export default async function AdministrationModule({ module, searchParams }: {
     links = directoryTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/people?tab=" + key }));
     activeLink = "tab-" + tab.key;
     if (tab.key === "requests") {
+      // Forward old bookmarks with video filters, including links from /admin/approvals.
+      const filters = new URLSearchParams({ tab: "teacher", view: "reviews" });
+      for (const [key, value] of Object.entries(query)) {
+        if (key.startsWith("intro.") && typeof value === "string") filters.set(key, value);
+      }
+      if (filters.size > 2) redirect("/admin/people?" + filters + "#videos");
       const [dues, pending] = await Promise.all([
         privileged?.from("teacher_earnings").select("amount_minor", { count: "exact" }).is("paid_at", null),
         privileged ? loadPendingRequests(privileged, session) : [],
@@ -159,7 +165,6 @@ export default async function AdministrationModule({ module, searchParams }: {
           <nav aria-label="مراجعات الأقسام" className="flex flex-wrap gap-2">
             {reviewLinks.map(([href, label]) => <Link className="rounded-lg border bg-white px-4 py-3 text-sm font-semibold hover:bg-secondary" key={href} href={href}>{label}</Link>)}
           </nav>
-          <VideoQueue query={query}/>
         </>
       );
     } else if (tab.key === "student") {
@@ -173,6 +178,7 @@ export default async function AdministrationModule({ module, searchParams }: {
             view === "reviews" ? <>
               {query.message === "invalid-review" && <p role="alert">تعذر حفظ القرار. تحقق من سبب الرفض وحالة الطلب.</p>}
               {query.message === "reviewed" && <p role="status">تم تسجيل قرار المراجعة.</p>}
+              <VideoQueue query={query} />
               {account.roles.includes("admin") && <TeacherParentQueue query={query} message={query.message}/>}
               <ProfileReviewQueue query={query} />
               <Qualifications query={query} admin message={query.message} />

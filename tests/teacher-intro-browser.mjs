@@ -138,8 +138,13 @@ const mock = http.createServer(async (req, res) => {
     };
     data = { counts: { registrations: 1, changes: 1, guardians: 1, closures: 1 }, total: 1, rows: [row] };
   }
-  if (key === "admin_people_rows")
-    data = [{ id: teacher, name: "طالب تجريبي", roles: "student", state: "active", registered: now }];
+  if (key === "admin_people_rows") {
+    let body = "";
+    for await (const part of req) body += part;
+    const tab = body ? JSON.parse(body).p_tab : url.searchParams.get("p_tab");
+    if (tab === "student")
+      data = [{ id: teacher, name: "طالب تجريبي", roles: "student", state: "active", registered: now }];
+  }
   if (key === "intro_rows") {
     const record =
       role === "admin"
@@ -409,20 +414,29 @@ try {
   const pending = page.locator('[aria-labelledby="pending-title"]');
   await pending.getByRole("link", { name: "عرض الكل" }).click();
   await page.waitForURL("**/admin/people?tab=requests");
-  await page.locator("#videos").waitFor();
-  assert.equal(await page.locator("#videos").count(), 1);
+  const shortcut = page.locator('main a[href="/admin/people?tab=teacher&view=reviews#videos"]');
+  await shortcut.waitFor();
+  assert.equal(await page.locator("#videos").count(), 0);
   assert.equal(await page.locator('a[href^="/admin/approvals"]').count(), 0);
   assert.equal(await page.locator("main [role=alert]").count(), 0);
   await shots("user-requests");
+  await shortcut.click();
+  await page.waitForURL("**/admin/people?tab=teacher&view=reviews#videos");
+  await page.locator("#videos").waitFor();
   await page.goto(site + "/admin/approvals?intro.state=submitted", { waitUntil: "load" });
-  await page.waitForURL("**/admin/people?tab=requests&intro.state=submitted");
+  await page.waitForURL("**/admin/people?tab=teacher&view=reviews&intro.state=submitted#videos");
   await page.getByRole("heading", { name: "إدارة المستخدمين" }).waitFor();
   assert.equal(await page.locator("#videos").count(), 1);
   await page.locator('main a[href="/admin/people?tab=teacher"]').first().click();
-  await page.getByRole("link", { name: "الفيديوهات التعريفية", exact: true }).click();
-  await page.waitForURL("**/admin/people?tab=requests#videos");
+  const teacherNav = page.getByRole("navigation", { name: "أقسام إدارة المدرسين" });
+  assert.equal(await teacherNav.getByRole("link", { name: "الفيديوهات التعريفية" }).count(), 0);
+  await teacherNav.getByRole("link", { name: "تعديلات الملف والتخصصات" }).click();
+  await page.waitForURL("**/admin/people?tab=teacher&view=reviews");
+  await page.locator("#videos").waitFor();
+  assert.equal(await page.locator("main [role=alert]").count(), 0);
+  await shots("teacher-reviews");
   await page.getByRole("button", { name: "تصفية بالتاريخ" }).click();
-  await page.waitForURL(/people\?tab=requests&intro\.day=#videos/);
+  await page.waitForURL(/people\?tab=teacher&view=reviews&intro\.day=#videos/);
   await page.locator("#videos").scrollIntoViewIfNeeded();
   await page.locator("#videos button").filter({ hasText: "عرض التفاصيل" }).click();
   await page.getByRole("button", { name: "بدء المراجعة" }).waitFor();
@@ -450,6 +464,7 @@ try {
   assert.equal(item.state, "published");
   await page.goto(site + "/admin/people?tab=student", { waitUntil: "load" });
   const nav = page.getByRole("navigation", { name: "أقسام الطلاب" });
+  await nav.waitFor();
   assert.equal(await nav.getByRole("link").count(), 5);
   const showDetails = page.locator("main").getByRole("button", { name: "عرض التفاصيل", exact: true });
   await showDetails.first().click();

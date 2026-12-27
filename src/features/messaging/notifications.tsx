@@ -43,7 +43,7 @@ const labels: Record<string, string> = {
 };
 function destination(notice: Notice, roles: string[]) {
   const detail = "/notifications?notice=" + encodeURIComponent(notice.id);
-  if(notice.event_type==="intro_review"&&roles.includes("admin"))return "/admin/people?tab=requests#videos";
+  if(notice.event_type==="intro_review"&&roles.includes("admin"))return "/admin/people?tab=teacher&view=reviews#videos";
   if(notice.event_type==="intro_decision"&&roles.includes("teacher"))return "/account?portal=teacher#intro-video";
   if (notice.event_type==="homework_exception" && roles.includes("teacher")) return "/teacher/assignments";
   if (notice.event_type==="homework_exception_reply") return roles.includes("student")?"/student/assessments":"/parent/assignments";

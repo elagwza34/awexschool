@@ -127,7 +127,8 @@ export async function VideoQueue({ query }: { query: object }) {
           }))}
       >
         <form action="/admin/people#videos" className="flex items-center gap-2">
-          <input type="hidden" name="tab" value="requests" />
+          <input type="hidden" name="tab" value="teacher" />
+          <input type="hidden" name="view" value="reviews" />
           {Object.entries(q)
             .filter(([k]) => !["day", "page"].includes(k))
             .map(([key, value]) => (
