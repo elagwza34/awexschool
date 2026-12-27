@@ -1,3 +1,4 @@
+import { TeacherFamilyOverlaps } from "@/features/enrollments/family-panel";
 import {AdminToolbar} from "@/dashboards/admin/components/admin-records";
 import {listWindow,type ListQuery} from "@/dashboards/admin/components/admin-list-query";
 import { AdminRules } from "@/features/attendance/admin-rules";
@@ -154,6 +155,7 @@ export default async function AttendancePage({
         />
       )}
 
+      {studentsResult && <TeacherFamilyOverlaps/>}
       {studentsResult && (
         <AttendanceStudentsTable
           period={period}

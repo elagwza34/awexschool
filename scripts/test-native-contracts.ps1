@@ -1,4 +1,5 @@
 param(
+  [switch]$StudentAccountsOnly,
   [switch]$IntroOnly,
   [switch]$CatalogOnly,
   [switch]$ConnectedOnly,
@@ -101,6 +102,11 @@ try {
     catch { if ($_.Exception.Message -ne 'Invalid or expired disposable fixture scope') { throw } }
   }
   Write-Output "PASS isolated run $runId, cluster ownership and connection override denials"
+  if ($StudentAccountsOnly) {
+    Invoke-FixtureSql postgres @('-f','tests/database/intro-fixture.sql')
+    Invoke-FixtureSql postgres @('-f','tests/database/student-account-contract.sql')
+    return
+  }
   if ($IntroOnly) {
     Invoke-FixtureSql postgres @('-f','tests/database/intro-fixture.sql')
     Invoke-FixtureSql postgres @('-1','-f','supabase/migrations/20261227010000_teacher_introductions.sql')

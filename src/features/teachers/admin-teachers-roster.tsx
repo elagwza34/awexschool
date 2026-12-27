@@ -1,3 +1,4 @@
+import { StudentDisplayName } from "@/features/enrollments/student-display-name";
 import {directoryPage,type DirectoryQuery} from "@/features/auth/admin-directory";
 import {AdminDataTable} from "@/dashboards/admin/components/admin-data-table";
 import { LiveTeacherPhoto } from "@/shared/components/live-teacher-photo";
@@ -38,6 +39,7 @@ export async function AdminTeachersRoster({tab,query,grades=[]}:{
   return {...row,qualification:teacher_profiles?.qualification??undefined,experience:teacher_profiles?.experience_years?.toString(),
    photo:teacher_profiles?<span className="[&>*]:size-8! [&>*]:text-xs!"><LiveTeacherPhoto name={row.name} path={teacher_profiles.portrait_path}/></span>:null,
    details:<>
+    {tab==="student"&&row.state==="active"&&row.roles==="student"&&<StudentDisplayName id={row.id} name={row.name}/>}
     {teacher_profiles&&<section className="space-y-2 rounded-xl bg-slate-50 p-4 leading-7 empty:hidden">
                 {teacher_profiles.onboarding_details?.governorate && <p>المحافظة: {teacher_profiles.onboarding_details?.governorate}</p>}
                 {!!teacher_profiles.onboarding_details?.grades?.length && (

@@ -61,8 +61,7 @@ export function FamilyLinks({ role, data, evidence=[], intake=[] }: { role: Role
       setBusy(false);
     }
   }
-  return <details open={role==="parent" || (admin && data.requests.length>0)} className="soft-card space-y-3 p-4">
-    <summary className="cursor-pointer py-2 font-bold">{admin ? "مراجعة روابط أولياء الأمور" : "روابط الأسرة"}</summary>
+  const content = <div className="space-y-3">
     {message && <p role="status">{message}</p>}
     {!admin && <>
       {role==="parent"&&<>
@@ -96,11 +95,11 @@ export function FamilyLinks({ role, data, evidence=[], intake=[] }: { role: Role
         <button type="button" disabled={busy} className={button} onClick={() => send(link.as_student ? "remove_parent" : "remove_student",link.id)}>طلب فك الربط</button>
       </div>)}
     </>}
-    <h3 className="font-bold">طلبات الربط وفك الربط</h3>
+    {!admin && <h3 className="font-bold">طلبات الربط وفك الربط</h3>}
     {!data.requests.length && <p>لا توجد طلبات.</p>}
     {data.requests.map(r => <article key={r.id} className="grid min-w-0 gap-2 border-t border-border pt-3">
-      <p>{r.removing ? "فك ربط" : "ربط"} · {new Date(r.opened).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})} · {
-        r.closed ? r.decision === null ? "مسحوب" : r.decision ? "مقبول" : "مرفوض" : r.paired ? "بانتظار الإدارة" : "بانتظار الطرف الآخر"}</p>
+      {!admin && <p>{r.removing ? "فك ربط" : "ربط"} · {new Date(r.opened).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})} · {
+        r.closed ? r.decision === null ? "مسحوب" : r.decision ? "مقبول" : "مرفوض" : r.paired ? "بانتظار الإدارة" : "بانتظار الطرف الآخر"}</p>}
       {intake.filter(item=>item.request===r.id).map(item=><p key={item.request} className="break-all">{item.new_student?"تسجيل ابن جديد":"ربط طالب موجود"} · {item.relation} · <bdi>{item.contact}</bdi></p>)}
       {role!=="student" && r.paired && !r.removing && <FamilyDocuments admin={admin} id={r.id} closed={!!r.closed} steps={evidence.filter(row=>row.request===r.id)}/>}
       {!r.closed && intake.some(item=>item.request===r.id && item.new_student) && <p>
@@ -139,5 +138,6 @@ export function FamilyLinks({ role, data, evidence=[], intake=[] }: { role: Role
         <button className={button} disabled={busy}>تسجيل القرار</button>
       </form>}
     </article>)}
-  </details>;
+  </div>;
+  return admin ? content : <details open={role==="parent"} className="soft-card space-y-3 p-4"><summary className="cursor-pointer py-2 font-bold">روابط الأسرة</summary>{content}</details>;
 }

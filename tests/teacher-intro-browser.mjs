@@ -115,6 +115,31 @@ const mock = http.createServer(async (req, res) => {
     return res.end(captured.subarray(pos));
   }
   if (key === "intro_config") data = config;
+  if (key === "admin_student_requests") {
+    let body = "";
+    for await (const part of req) body += part;
+    const { p_view: section, p_state: state } = JSON.parse(body);
+    const row = {
+      id,
+      section: section === "lookup" ? "changes" : section,
+      person: "طالب تجريبي",
+      created: now,
+      decision: state === "approved" ? true : state === "rejected" ? false : null,
+      guardian: actor,
+      guardian_name: "ولي أمر تجريبي",
+      removing: false,
+      new_student: section === "registrations",
+      contact: "example@example.invalid",
+      relation: "أب",
+      prior_name: "الاسم السابق",
+      new_name: "الاسم الجديد",
+      grade: "الأول",
+      body: "طلب تجريبي",
+    };
+    data = { counts: { registrations: 1, changes: 1, guardians: 1, closures: 1 }, total: 1, rows: [row] };
+  }
+  if (key === "admin_people_rows")
+    data = [{ id: teacher, name: "طالب تجريبي", roles: "student", state: "active", registered: now }];
   if (key === "intro_rows") {
     const record =
       role === "admin"
@@ -423,6 +448,46 @@ try {
   await page.getByRole("button", { name: "اعتماد ونشر" }).click();
   await page.getByRole("button", { name: "إيقاف النشر" }).waitFor();
   assert.equal(item.state, "published");
+  await page.goto(site + "/admin/people?tab=student", { waitUntil: "load" });
+  const nav = page.getByRole("navigation", { name: "أقسام الطلاب" });
+  assert.equal(await nav.getByRole("link").count(), 5);
+  const showDetails = page.locator("main").getByRole("button", { name: "عرض التفاصيل", exact: true });
+  await showDetails.first().click();
+  await page.getByText("تعديل اسم العرض", { exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  for (const [view, label] of [
+    ["registrations", "السماح بتسجيل الطالب دون ربط"],
+    ["changes", "قبل التعديل"],
+    ["guardians", "صلاحيات ولي الأمر عند الاعتماد"],
+    ["closures", "اعتماد بعد التحقق"],
+  ]) {
+    await nav.locator('a[href$="view=' + view + '"]').click();
+    await page.waitForURL("**/admin/people?tab=student&view=" + view);
+    assert.equal(await page.locator("main [role=alert]").count(), 0);
+    await page.getByLabel("كل الحالات", { exact: true }).selectOption("pending");
+    await page.waitForURL("**&state=pending");
+    await showDetails.first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.waitFor();
+    assert.ok((await dialog.textContent()).includes(label), view);
+    for (const width of [375, 1440]) {
+      await page.setViewportSize({ width, height: 850 });
+      await page.waitForTimeout(160);
+      assert.ok(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth + 1), view);
+      await page.screenshot({ path: "test-results/intro-qa/student-" + view + "-" + width + ".jpg" });
+    }
+    await page.keyboard.press("Escape");
+    await page.getByLabel("كل الحالات", { exact: true }).selectOption("rejected");
+    await page.waitForURL("**&state=rejected");
+    await showDetails.first().click();
+    await dialog.waitFor();
+    assert.equal(await dialog.locator("form").count(), 0);
+    await page.keyboard.press("Escape");
+    console.log("student queue passed", view);
+  }
+  await page.goto(site + "/admin/people?tab=student&view=lookup&q=" + id);
+  await page.waitForURL("**/admin/people?tab=student&view=changes&q=" + id);
+  await page.getByRole("dialog").getByText("قبل التعديل").waitFor();
   console.log("public, teacher and admin passed");
   status = 0;
 } catch (error) {

@@ -49,7 +49,8 @@ function destination(notice: Notice, roles: string[]) {
   if (notice.event_type==="homework_exception_reply") return roles.includes("student")?"/student/assessments":"/parent/assignments";
   if (notice.event_type==="guardian_exit" && roles.includes("admin")) return "/admin/people?tab=parent";
   if (notice.event_type==="guardian_exit_decision" && roles.includes("parent")) return "/account?portal=parent#guardian-exit";
-  if (notice.event_type==="family_document_submitted" && roles.includes("admin")) return "/admin/people?tab=student";
+  if (roles.includes("admin") && notice.source_id && ["family_document_submitted", "operation_pending"].includes(notice.event_type))
+    return "/admin/people?tab=student&view=lookup&q=" + encodeURIComponent(notice.source_id);
   if (notice.event_type==="operation_complaint" && roles.includes("parent") && !roles.includes("teacher")) return "/parent/help";
   if (["family_document_review","family_link_decision"].includes(notice.event_type) && roles.includes("parent")) return "/parent/children";
   if (notice.event_type === "announcement") return detail;

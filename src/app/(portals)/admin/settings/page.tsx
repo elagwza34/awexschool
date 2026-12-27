@@ -1,3 +1,4 @@
+import { FamilySchedule } from "@/features/reporting/family-schedule";
 import {VideoPanel} from "@/features/teachers/introduction/dashboard";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -20,6 +21,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
         <Button asChild variant="outline"><Link href="/admin/integrations">ربط Meet وZoom</Link></Button>
       </div>
       <VideoPanel settings/>
+      <FamilySchedule/>
       <SocialLinksSettings action={saveSocialLinks} links={links} message={social} />
     </main>
   );

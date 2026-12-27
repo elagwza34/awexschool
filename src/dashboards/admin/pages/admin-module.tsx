@@ -5,17 +5,15 @@ import { AdminTeachersRoster } from "@/features/teachers/admin-teachers-roster";
 import Link from "next/link";
 import { loadPendingRequests } from "../components/overview/data";
 import { TeacherApplications } from "./teacher-applications";
+import { StudentAccounts } from "./student-accounts";
 import { TeacherAccounts } from "./teacher-accounts";
 import { ProfileReviewQueue } from "@/features/teachers/profile-review";
 import { GroupAllocation } from "@/features/enrollments/group-allocation";
 import { ChatReviewQueue } from "@/features/messaging/review-queue";
 import {TeacherReviews} from "@/features/teachers/teacher-reviews";
-import {LearnerRecords, AdminOperations, OperationHistory } from "@/features/teachers/operation-history";
+import {StudentRollover, AdminOperations, OperationHistory } from "@/features/teachers/operation-history";
 import { TeacherParentQueue } from "@/features/enrollments/teacher-parent-queue";
-import { FamilySchedule } from "@/features/reporting/family-schedule";
-import { GuardianAccess } from "@/features/enrollments/guardian-access";
 import { GuardianExit } from "@/features/enrollments/guardian-exit";
-import { FamilyPanel } from "@/features/enrollments/family-panel";
 import { ServiceControls } from "@/features/support/service-controls";
 import { Qualifications } from "@/features/teachers/qualification-review";
 import { redirect } from "next/navigation";
@@ -50,6 +48,7 @@ const deleteMessages: Record<string, string> = {
   reactivated: "تم تفعيل المستخدم.",
   created: "تم إنشاء المستخدم بنجاح.",
   "create-failed": "تعذر إنشاء المستخدم. تحقق من البيانات وحاول مجددًا.",
+  "rename-failed": "تعذّر تعديل الاسم. تأكد من حالة الحساب وعدم وجود طلب تعديل معلّق أو أدوار أخرى.",
   saved: "تم الحفظ بنجاح.",
   duplicate: "الاسم مستخدم بالفعل.",
   "in-use": "لا يمكن الحذف لوجود بيانات مرتبطة بهذا العنصر.",
@@ -128,6 +127,10 @@ export default async function AdministrationModule({ module, searchParams }: {
         { id: "dues", title: "إجمالي مستحقات المدرسين", value: formatMinorCurrency(duesMinor), href: "/finance" },
       ];
       const reviewLinks = [
+        ["/admin/people?tab=student&view=registrations", "تسجيل الطلاب"],
+        ["/admin/people?tab=student&view=changes", "تعديل بيانات الطلاب"],
+        ["/admin/people?tab=student&view=guardians", "ربط أولياء الأمور"],
+        ["/admin/people?tab=student&view=closures", "إغلاق حسابات الطلاب"],
         ["/admin/people?tab=teacher&view=reviews", "الملفات والمؤهلات والتخصصات"],
         ["/admin/people?tab=teacher&view=cooperation", "إنهاء التعاون"],
         ["/admin/groups?tab=allocation", "توزيع الطلاب"],
@@ -159,6 +162,8 @@ export default async function AdministrationModule({ module, searchParams }: {
           <VideoQueue query={query}/>
         </>
       );
+    } else if (tab.key === "student") {
+      custom = <StudentAccounts query={query}/>;
     } else if (tab.key === "teacher") {
       const view = teacherNavLinks.find(item => item.id === query.view)?.id ?? "accounts";
       custom = (
@@ -341,7 +346,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-bold">{title}</h1>
       <div className="flex items-center gap-2">
-        {module === "people" && query.tab !== "teacher" && query.tab !== "requests" && (
+        {module === "people" && query.tab !== "teacher" && query.tab !== "requests" && !(query.tab==="student" && query.view && query.view!=="accounts") && (
           <AddUserDialog
             defaultRole={query.tab && ["student", "parent", "teacher", "admin"].includes(query.tab) ? query.tab : "student"}
           />
@@ -364,7 +369,7 @@ export default async function AdministrationModule({ module, searchParams }: {
       <AdminOperations />
     </>}
     {module==="people"&&query.tab==="parent"&&account.roles.includes("admin")&&<GuardianExit admin/>}
-    {module==="people"&&query.tab==="student"&&account.roles.includes("admin")&&<><FamilyPanel role="admin"/><GuardianAccess message={query.access}/><FamilySchedule/><LearnerRecords admin/></>}
+    {module==="structure"&&query.tab==="grades"&&<StudentRollover/>}
     {module==="search"&&<AdminToolbar search="اسم مقرر منشور أو مجموعة نشطة" total={term.length>=2?total:undefined}/>}
 
     {failed && <p role="alert">تعذر تحميل بعض البيانات. حاول مرة أخرى.</p>}

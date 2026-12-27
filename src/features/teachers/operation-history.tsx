@@ -65,25 +65,30 @@ export async function AdminOperations(){
 
 function mark(value:string){return value==="present"?"حاضر":value==="late"?"متأخر":"غائب";}
 
-export async function LearnerRecords({admin=false}:{admin?:boolean}){
+export async function StudentRollover(){
+ const result=await (await sessionClient())?.rpc("learner_record_options");
+ if(result?.error)return <p role="alert">تعذّر تحميل بيانات الترحيل السنوي.</p>;
+ return result?.data?<LearnerRecord data={result.data} admin year={Number(new Intl.DateTimeFormat("en",{timeZone:"Africa/Cairo",year:"numeric"}).format(new Date()))}/>:null;
+}
+
+export async function LearnerRecords(){
  const db=await sessionClient();
  const options=await db?.rpc("learner_record_options");
  const closure=await db?.rpc("closure_summary");
  type Case={id:string;name:string;student:string;body:string;decision:boolean|null;reply:string;executed:string;holds?:{access:number;orders:number;refunds:number;cases:number;roles:number}};
  const cases:Case[]=Array.isArray(closure?.data)?closure.data:[];
  return <>
-  {options?.data&&<LearnerRecord data={options.data} admin={admin} year={Number(new Intl.DateTimeFormat("en",{timeZone:"Africa/Cairo",year:"numeric"}).format(new Date()))}/>}
-  <OperationHistory view={admin?"admin":"self"} kind="learner_record"/>
+  {options?.data&&<LearnerRecord data={options.data} year={Number(new Intl.DateTimeFormat("en",{timeZone:"Africa/Cairo",year:"numeric"}).format(new Date()))}/>}
+  <OperationHistory view="self" kind="learner_record"/>
   {Array.isArray(closure?.data)&&<details className="soft-card p-4">
-   <summary className="cursor-pointer py-2 font-bold">{admin?"مراجعة إغلاق الحسابات":"طلب إغلاق الحساب"}</summary>
+   <summary className="cursor-pointer py-2 font-bold">طلب إغلاق الحساب</summary>
    {cases.map(c=><article key={c.id} className="my-2 border-t py-2">
     <p>{c.name} · {c.student.slice(0,8)} · {c.body}</p>
     {c.holds&&<p>وصول نشط {c.holds.access} · التزامات {c.holds.orders} · استرداد {c.holds.refunds} · حالات مفتوحة {c.holds.cases} · أدوار أخرى {c.holds.roles}</p>}
     <p>{c.executed?"تم الإغلاق":c.decision===null?"بانتظار المراجعة":c.decision?"بانتظار تأكيد الطالب":"مرفوض"} {c.reply}</p>
-    {admin&&c.decision===null&&<ClosureForm mode="verify" id={c.id}/>}
-    {!admin&&c.decision&&!c.executed&&<ClosureForm mode="finish" id={c.id}/>}
+    {c.decision&&!c.executed&&<ClosureForm mode="finish" id={c.id}/>}
    </article>)}
-   {!admin&&!cases.some(c=>c.decision!==false)&&<ClosureForm mode="close"/>}
+   {!cases.some(c=>c.decision!==false)&&<ClosureForm mode="close"/>}
   </details>}
  </>;
 }

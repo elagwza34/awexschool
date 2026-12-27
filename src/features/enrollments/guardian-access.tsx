@@ -13,7 +13,7 @@ async function changeAccess(form:FormData) {
   const account=await getAccount();
   if(!account?.roles.includes("admin")) redirect("/account?message=portal-denied");
   const db=await sessionClient(true);
-  const target="/admin/people?tab=student&access=";
+  const target="/admin/people?tab=student&view=guardians&access=";
   const permissions=form.getAll("permissions");
   if(!permissions.length && form.get("suspend")!=="yes") redirect(target+"empty#guardian-access");
   const result=await db?.rpc("review_guardian_access",{
