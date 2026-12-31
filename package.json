@@ -16,6 +16,13 @@
     "test:qa:live": "node scripts/live-test.mjs",
     "test:qa:readonly": "playwright test --config=playwright.readonly.config.ts",
     "test:qa:sql": "powershell -NoProfile -File scripts/test-native-contracts.ps1",
+    "test:interactions:check": "node scripts/interaction-registry.mjs",
+    "build:interactions": "node scripts/build-interactions.mjs",
+    "test:interactions:browser": "playwright test -c playwright.registry.config.ts && node scripts/report-interactions.mjs --compare-run",
+    "test:interactions:service": "powershell -NoProfile -File scripts/test-native-contracts.ps1 -InteractionOnly -FixturePort 56487",
+    "test:interactions:regression": "playwright test -c playwright.interaction-regression.config.ts && npm run test:interactions:tls",
+    "test:interactions:tls": "playwright test -c playwright.interaction-auth.config.ts --timeout=100000",
+    "report:interactions": "node scripts/report-interactions.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

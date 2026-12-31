@@ -20,7 +20,28 @@ function supabaseConnections(storage = false) {
   return "";
 }
 
+// Isolated interaction coverage uses a separate build and never exposes test IDs to production.
+const instrument = process.env.LIVESCHOOL_INTERACTION_TEST === "1";
+if (instrument && (process.env.LIVESCHOOL_ENV !== "test" ||
+    process.env.NEXT_PUBLIC_LIVESCHOOL_ENV !== "test" ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321" ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY !== "liveschool-teacher-guest-preview")) {
+  throw new Error("Interaction builds require the dedicated loopback fixture");
+}
+
 const nextConfig: NextConfig = {
+  ...(instrument ? {
+    distDir: "test-results/registry-next",
+    typescript: { tsconfigPath: "tsconfig.interactions.json" },
+    webpack(config: Parameters<NonNullable<NextConfig["webpack"]>>[0]) {
+      config.module.rules.unshift({
+        test: /\.tsx$/,
+        enforce: "pre",
+        use: [process.cwd()+"/scripts/interaction-loader.cjs"],
+      });
+      return config;
+    },
+  } : {}),
   poweredByHeader: false,
   experimental: {
     cpus: 2,

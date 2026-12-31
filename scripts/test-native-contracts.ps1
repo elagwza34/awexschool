@@ -1,4 +1,5 @@
 param(
+  [switch]$InteractionOnly,
   [switch]$StudentAccountsOnly,
   [switch]$IntroOnly,
   [switch]$CatalogOnly,
@@ -108,6 +109,39 @@ try {
     catch { if ($_.Exception.Message -ne 'Invalid or expired disposable fixture scope') { throw } }
   }
   Write-Output "PASS isolated run $runId, cluster ownership and connection override denials"
+  if ($InteractionOnly) {
+    Invoke-FixtureSql postgres @('-c','create role anon; create role authenticated; create role service_role bypassrls')
+    Invoke-FixtureSql postgres @('-c','create database service_scope')
+    Invoke-FixtureSql service_scope @('-f','tests/database/customer-service-scope.sql')
+    Invoke-FixtureSql service_scope @('-f','tests/database/interaction-service.sql')
+    Invoke-FixtureSql postgres @('-c','create database technical_scope template service_scope')
+    Invoke-FixtureSql technical_scope @('-c',"update account_roles set role_code='support' where role_code='customer_service'; update support_requests set service_category='technical'")
+    $env:INTERACTION_DB_SECRET = [guid]::NewGuid().ToString('N')
+    $env:INTERACTION_DB_PORT = "$FixturePort"
+    $env:INTERACTION_DB_RUN = $runId
+    $clusterSecret = $env:PGPASSWORD
+    try {
+      "create role interaction_driver login noinherit password '$env:INTERACTION_DB_SECRET'; grant authenticated to interaction_driver;" |
+        & "$PgBin/psql.exe" -h 127.0.0.1 -p $FixturePort -U postgres -d service_scope -X -q -v ON_ERROR_STOP=1
+      if ($LASTEXITCODE) { throw 'Failed to prepare restricted interaction driver' }
+      $env:PGPASSWORD = ''
+      foreach ($agent in @('support','customer_service')) {
+        $env:INTERACTION_AGENT = $agent
+        & node node_modules/@playwright/test/cli.js test -c playwright.service-interaction.config.ts --reporter=list
+        if ($LASTEXITCODE) { throw "Connected interaction failed for $agent" }
+      }
+    } finally {
+      $env:PGPASSWORD = $clusterSecret
+      $env:INTERACTION_DB_PORT = $null
+      $env:INTERACTION_DB_SECRET = $null
+      $env:INTERACTION_AGENT = $null
+      $env:INTERACTION_DB_RUN = $null
+    }
+    Invoke-FixtureSql service_scope @('-f','tests/database/interaction-postflight.sql')
+    Invoke-FixtureSql technical_scope @('-f','tests/database/interaction-postflight.sql')
+    Write-Output 'PASS service browser, restricted RPC, activity, target and rejection'
+    return
+  }
   if ($StudentAccountsOnly) {
     Invoke-FixtureSql postgres @('-f','tests/database/intro-fixture.sql')
     Invoke-FixtureSql postgres @('-f','tests/database/student-account-contract.sql')

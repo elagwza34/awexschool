@@ -1,0 +1,4760 @@
+{
+ "dbOrder": [
+  "full",
+  "connected",
+  "intake",
+  "intro"
+ ],
+ "application": "809b7af507cd3844be6a8f95d2f87f8085a2deca",
+ "suites": {
+  "chromium": {
+   "start": "2026-12-31T10:00:27.303Z",
+   "pass": 159,
+   "failed": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "failures": []
+  },
+  "firefox": {
+   "start": "2026-12-31T10:00:44.272Z",
+   "pass": 157,
+   "failed": 2,
+   "skipped": 0,
+   "flaky": 0,
+   "failures": [
+    "PA-08-04 PA-08-05 corrected archive filters both exports and rechecks a revoked link",
+    "parent navigation keeps explicit child context on scoped pages only"
+   ]
+  },
+  "firefox-final": {
+   "start": "2026-12-31T10:17:28.160Z",
+   "pass": 2,
+   "failed": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "failures": [],
+   "passedCases": [
+    "PA-08-04 PA-08-05 corrected archive filters both exports and rechecks a revoked link",
+    "parent navigation keeps explicit child context on scoped pages only"
+   ]
+  },
+  "webkit": {
+   "start": "2026-12-31T10:04:18.945Z",
+   "pass": 140,
+   "failed": 19,
+   "skipped": 0,
+   "flaky": 0,
+   "failures": [
+    "Google PKCE cancellation, missing state and external destination rejection",
+    "Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, persists only Supabase session and logs out",
+    "PA-08-04 PA-08-05 corrected archive filters both exports and rechecks a revoked link",
+    "parent sections use separate pages and sidebar navigation at 375px",
+    "parent sections use separate pages and sidebar navigation at 768px",
+    "parent sections use separate pages and sidebar navigation at 1024px",
+    "parent sections use separate pages and sidebar navigation at 1440px",
+    "parent sections use separate pages and sidebar navigation at 1920px",
+    "teacher pages use RTL side navigation at 375px",
+    "teacher pages use RTL side navigation at 768px",
+    "teacher pages use RTL side navigation at 1440px",
+    "dashboard routes, RTL, and responsive layout at 375px",
+    "dashboard routes, RTL, and responsive layout at 768px",
+    "dashboard routes, RTL, and responsive layout at 1440px",
+    "student shell and twelve destinations at 375px",
+    "student shell and twelve destinations at 768px",
+    "student shell and twelve destinations at 1024px",
+    "student shell and twelve destinations at 1440px",
+    "student shell and twelve destinations at 1920px"
+   ]
+  },
+  "webkit-recheck": {
+   "start": "2026-12-31T10:19:05.036Z",
+   "pass": 7,
+   "failed": 12,
+   "skipped": 0,
+   "flaky": 0,
+   "failures": [
+    "Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, persists only Supabase session and logs out",
+    "parent sections use separate pages and sidebar navigation at 768px",
+    "parent sections use separate pages and sidebar navigation at 1440px",
+    "parent sections use separate pages and sidebar navigation at 1920px",
+    "teacher pages use RTL side navigation at 375px",
+    "teacher pages use RTL side navigation at 768px",
+    "teacher pages use RTL side navigation at 1440px",
+    "student shell and twelve destinations at 375px",
+    "student shell and twelve destinations at 768px",
+    "student shell and twelve destinations at 1024px",
+    "student shell and twelve destinations at 1440px",
+    "student shell and twelve destinations at 1920px"
+   ],
+   "passedCases": [
+    "Google PKCE cancellation, missing state and external destination rejection",
+    "PA-08-04 PA-08-05 corrected archive filters both exports and rechecks a revoked link",
+    "parent sections use separate pages and sidebar navigation at 375px",
+    "parent sections use separate pages and sidebar navigation at 1024px",
+    "dashboard routes, RTL, and responsive layout at 375px",
+    "dashboard routes, RTL, and responsive layout at 768px",
+    "dashboard routes, RTL, and responsive layout at 1440px"
+   ]
+  },
+  "webkit-final": {
+   "start": "2026-12-31T10:21:05.628Z",
+   "pass": 10,
+   "failed": 6,
+   "skipped": 0,
+   "flaky": 0,
+   "failures": [
+    "teacher pages use RTL side navigation at 375px",
+    "student shell and twelve destinations at 375px",
+    "student shell and twelve destinations at 768px",
+    "student shell and twelve destinations at 1024px",
+    "student shell and twelve destinations at 1440px",
+    "student shell and twelve destinations at 1920px"
+   ],
+   "passedCases": [
+    "parent sections use separate pages and sidebar navigation at 375px",
+    "parent sections use separate pages and sidebar navigation at 768px",
+    "parent sections use separate pages and sidebar navigation at 1024px",
+    "parent sections use separate pages and sidebar navigation at 1440px",
+    "parent sections use separate pages and sidebar navigation at 1920px",
+    "teacher pages use RTL side navigation at 768px",
+    "teacher pages use RTL side navigation at 1440px",
+    "dashboard routes, RTL, and responsive layout at 375px",
+    "dashboard routes, RTL, and responsive layout at 768px",
+    "dashboard routes, RTL, and responsive layout at 1440px"
+   ]
+  },
+  "webkit-drawer": {
+   "start": "2026-12-31T10:23:53.269Z",
+   "pass": 1,
+   "failed": 2,
+   "skipped": 0,
+   "flaky": 0,
+   "failures": [
+    "student shell and twelve destinations at 375px",
+    "student shell and twelve destinations at 768px"
+   ],
+   "passedCases": [
+    "teacher pages use RTL side navigation at 375px"
+   ]
+  },
+  "webkit-student": {
+   "start": "2026-12-31T10:25:20.665Z",
+   "pass": 5,
+   "failed": 0,
+   "skipped": 0,
+   "flaky": 0,
+   "failures": [],
+   "passedCases": [
+    "student shell and twelve destinations at 375px",
+    "student shell and twelve destinations at 768px",
+    "student shell and twelve destinations at 1024px",
+    "student shell and twelve destinations at 1440px",
+    "student shell and twelve destinations at 1920px"
+   ]
+  }
+ },
+ "webkitTLS": "Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, persists only Supabase session and logs out (18.1s)",
+ "chromium": [
+  "parent evidence across twelve workspaces",
+  "subject catalog filters grades and systems without publishing an extra course",
+  "subject catalog admin filters and edits associations",
+  "Google entry renders the loaded identity widget without the fallback",
+  "Google entry login",
+  "Google entry register",
+  "Google entry teacher",
+  "Google entry login-en",
+  "Public policies open before Google registration",
+  "Google PKCE cancellation, missing state and external destination rejection",
+  "Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, persists only Supabase session and logs out",
+  "guest applicant signup renders without CAPTCHA at 375px",
+  "guest applicant signup renders without CAPTCHA at 768px",
+  "guest applicant signup renders without CAPTCHA at 1440px",
+  "confirmed roleless applicants reach the application even when profile RLS hides the row",
+  "retired teacher tracking URL never renders a public lookup form",
+  "isolated portal boundary for admin including suspension",
+  "isolated portal boundary for manager including suspension",
+  "isolated portal boundary for teacher including suspension",
+  "isolated portal boundary for student including suspension",
+  "isolated portal boundary for parent including suspension",
+  "isolated portal boundary for customer_service including suspension",
+  "isolated portal boundary for support including suspension",
+  "global internal tabs for admin",
+  "global internal tabs for manager",
+  "global internal tabs for teacher",
+  "global internal tabs for student",
+  "global internal tabs for parent",
+  "global internal tabs for customer_service",
+  "global internal tabs for support",
+  "dashboard tabs keep RTL selection visible across history and resizing",
+  "guest attendance deep links preserve valid session IDs only",
+  "contact page presents readable Arabic channel instructions",
+  "exam navigation and scoped reads for admin",
+  "exam navigation and scoped reads for manager",
+  "exam navigation and scoped reads for teacher",
+  "exam navigation and scoped reads for parent",
+  "exam navigation and scoped reads for student",
+  "exam navigation and scoped reads for customer_service",
+  "exam navigation and scoped reads for support",
+  "service pages deny a student before reading the queue, then allow assigned service work",
+  "subject teacher cards scroll horizontally within the mobile row",
+  "public header spans the viewport and stays at the top while scrolling",
+  "teachers directory combines stage, year and subject and resets pagination",
+  "the teachers directory filters by subject and shows square portraits above names",
+  "staff dashboards and team form are responsive and accessible at 375px",
+  "staff dashboards and team form are responsive and accessible at 768px",
+  "staff dashboards and team form are responsive and accessible at 1440px",
+  "weekly calendar renders its lessons without document overflow at 375px",
+  "weekly calendar renders its lessons without document overflow at 768px",
+  "weekly calendar renders its lessons without document overflow at 1440px",
+  "calendar lesson details, week controls, date picker, course filters and empty states work",
+  "admin creates staff via server action and rejects duplicate or retired roles",
+  "a student cannot open an unrelated group by its direct link",
+  "teacher rejects whitespace-only names without changing saved profile",
+  "parent bookmarks select only linked learners and stop showing data after unlink",
+  "PA-08-02 parent indicator follows approved weights and hides incomplete totals",
+  "PA-01-01 PA-01-03 PA-01-04 family transitions and authorized priorities",
+  "PA-01-02 PA-01-05 sibling shortcuts recheck permissions in an existing session",
+  "PA-04-01 parent records a shared choice and loses write access with booking permission",
+  "PA-03-01 PA-03-02 PA-03-03 PA-03-05 current and historical plans keep child context",
+  "PA-11-04 parent submits a confidential complaint on their selected ticket",
+  "PA-10-01 parent chooses the correct sibling for the same teacher and course",
+  "tagged parent is rejected before dashboard data loads",
+  "PA-08-04 PA-08-05 corrected archive filters both exports and rechecks a revoked link",
+  "parent financial access alone hides academic feedback",
+  "parent assignment feedback stays scoped to the selected active learner",
+  "parent attendance retains the chosen learner and rejects stale or duplicate selections",
+  "parent schedule retains the chosen learner and rejects stale or duplicate selections",
+  "the student account link switches from the public header to portal navigation",
+  "finance navigation and scoped data for admin",
+  "finance navigation and scoped data for manager",
+  "finance navigation and scoped data for teacher",
+  "finance navigation and scoped data for parent",
+  "finance navigation and scoped data for student",
+  "finance navigation and scoped data for customer_service",
+  "finance navigation and scoped data for support",
+  "a parent must choose the beneficiary before submitting an order",
+  "student payments never submit a stale receipt and reuse the same request on retry",
+  "private bank preserves answers on interruption, verifies save and reopens on mobile",
+  "teacher assessment editor restricts the author context on mobile",
+  "teacher AAL rejection routes a direct dashboard visit to challenge",
+  "teacher remedial report shows unavailable when neither exam is released",
+  "all twelve teacher screens fit four widths and allow keyboard access",
+  "scoped support destination for student",
+  "scoped support destination for teacher",
+  "header notification interactions for student",
+  "header notification interactions for parent",
+  "header notification interactions for admin",
+  "header notification interactions for teacher",
+  "header notification interactions for manager",
+  "header notification interactions for support",
+  "header notification interactions for customer_service",
+  "teacher bell opens scoped destinations and dismisses outside the menu",
+  "teacher RTL dashboard V2 across four widths with accessible navigation",
+  "public course keeps the enrollment path for guest",
+  "public course keeps the enrollment path for student",
+  "public course keeps the enrollment path for parent",
+  "teacher requests parent access, switches dashboards and can select only a linked child",
+  "public course keeps signed-in teachers out of guest signup and learner enrollment",
+  "teacher submits a complete edition without setting a price or teacher id",
+  "teacher legacy links keep shared resources separate from the reset portal",
+  "admin overview uses scoped totals, Cairo days, RTL tabs and the review queue",
+  "parent sections use separate pages and sidebar navigation at 375px",
+  "parent sections use separate pages and sidebar navigation at 768px",
+  "parent sections use separate pages and sidebar navigation at 1024px",
+  "parent sections use separate pages and sidebar navigation at 1440px",
+  "parent sections use separate pages and sidebar navigation at 1920px",
+  "parent submits the next installment only and cannot set the payer",
+  "parent full term uses a server quote key without client prices",
+  "guardian reviews their credit before checking out an upgrade",
+  "parent combines a session and a separate group across children",
+  "parent quotes two children and confirms the exact quote",
+  "parent submits a released question without answer keys",
+  "parent submits a scoped correction for one learner",
+  "guardian submits evidence for the specific request only and confirms account closure explicitly",
+  "parent children and support use live workspaces",
+  "parent navigation keeps explicit child context on scoped pages only",
+  "catalog remains responsive without teacher draft assignment",
+  "service queue scope and next action for support",
+  "service queue scope and next action for customer_service",
+  "service queue scope and next action for manager",
+  "admin group, profile and service projections render without error boundaries",
+  "administration grants and revokes only the selected course report scope",
+  "manual financial handoff requires two confirmations and clears the statement after delivery",
+  "admin reconciles a financial period and cannot confirm stale form dates",
+  "teacher group context stays selected across activities on mobile",
+  "teacher V2 keeps the account link and redirects retired aliases",
+  "teacher accessibility audit for every dashboard destination",
+  "admin retains teacher accounts and reviews applications inside user management",
+  "term booking retains the selected subject across quotation and acceptance",
+  "administrative message review requires recorded access before a decision",
+  "a student sees refund decisions and requests only an amount within the available balance",
+  "teacher drawer, group pagination, search and calendar preserve navigation",
+  "teacher pages use RTL side navigation at 375px",
+  "teacher pages use RTL side navigation at 768px",
+  "teacher pages use RTL side navigation at 1440px",
+  "student payments separate installments within each individual subject",
+  "student payments show the next installment without a duplicate full payment",
+  "student submits one receipt or cancellation for both subjects",
+  "dashboard routes, RTL, and responsive layout at 375px",
+  "dashboard routes, RTL, and responsive layout at 768px",
+  "dashboard routes, RTL, and responsive layout at 1440px",
+  "student shell and twelve destinations at 375px",
+  "student shell and twelve destinations at 768px",
+  "student shell and twelve destinations at 1024px",
+  "student shell and twelve destinations at 1440px",
+  "student shell and twelve destinations at 1920px",
+  "admin must explicitly verify the combined receipt amount",
+  "admin checks eligibility once and submits separate alternative slots for two subjects",
+  "SA-03 six student courses, scoped homework and session survive reload",
+  "student homework autosaves and reopens without submitting",
+  "student selects prepaid remedial sessions and continues to the payment workspace",
+  "public navigation preserves stage context and guests must sign in for the student portal",
+  "the landing page keeps its scroll scenes and Home 2 keeps the original catalog",
+  "every grade provides Arabic and Languages tracks",
+  "trial exercises cover every grade and subject without enrollment",
+  "each school stage card opens its academic years",
+  "the stages page links its languages card to the filtered catalog"
+ ],
+ "service": [
+  "support",
+  "customer_service"
+ ],
+ "db": [
+  [
+   "Teacher group scope, history and authenticated SQL contract PASS",
+   "assignment archive SQL contract PASS",
+   "finance-core SQL contract PASS",
+   "exam-core SQL contract PASS",
+   "reporting-activity SQL contract PASS",
+   "course editions SQL contract PASS",
+   "Reordered lesson identity, correction and approval SQL contract PASS",
+   "agreement priority and payout SQL contract PASS",
+   "financial reconciliation, carry and close SQL contract PASS",
+   "Concurrent settlement and payout serialization PASS",
+   "Teacher specialization and group-only edition publication PASS",
+   "learning-group deletion SQL contract PASS",
+   "Concurrent last seat and repeated request PASS",
+   "learning-group seat reservations SQL contract PASS",
+   "remedial classes, meetings and messaging SQL contract PASS",
+   "remedial sessions SQL contract PASS",
+   "mixed reporting and regular compatibility SQL contracts PASS",
+   "Teacher group exam, remedial, notification and conversation SQL contract PASS",
+   "Two teachers, private question bank and scoped exam approval PASS",
+   "remedial join requests migration PASS",
+   "PASS remedial request submission, isolation, support read and staff review",
+   "PASS disposable remedial grant recovery rehearsal",
+   "PASS maintenance grant recovery in disposable fixture",
+   "remedial request privilege SQL contract PASS",
+   "independent remedial, group and course entitlement SQL contract PASS",
+   "Paid order activation after remedial readmission PASS",
+   "Teacher proposals, meeting window and group course access PASS",
+   "Paid group approval, overflow, price and notifications PASS",
+   "Concurrent paid approval, last seat, overflow and idempotent replay PASS",
+   "Sequential lessons and private Storage policy PASS",
+   "Excuses, family visibility, private notes, obligations and risk settings PASS",
+   "Ticket routing, escalation, closure, reopening and feedback PASS",
+   "PASS group assignment late submission policy",
+   "PASS settlement cycles, independent approval and exact payout",
+   "Mapped provider events, replay and recording authorization PASS",
+   "Substitute scope, rescheduling, marks and actual payee PASS",
+   "Session emergency request, independent decision, cancellation and replay PASS",
+   "Chat files, receipt isolation and private qualifications PASS",
+   "Attendance interval union, review, automatic earning and all absent review PASS",
+   "Provider job locking and cancellation contract PASS",
+   "PASS SA-40 student assurance independent, verified admin only, no duplicate, voluntary preserved",
+   "PASS SA-39 consent from either side, two children, protected review, withdrawal and selective revocation",
+   "Reviewed family intake PASS",
+   "Teacher parent activation, family review and finance isolation PASS",
+   "PASS SA-39 concurrent join and review serialized with one new relationship",
+   "PASS two live sessions, admin scope changes, stale revision, suspension, restore, audit",
+   "PASS concurrent direct intake, single approval and independent two-parent revocation",
+   "PASS concurrent identity clearance and independent student activation yield one scoped link",
+   "PASS voluntary, incomplete and required teacher assurance",
+   "PASS additional specialization approval, scope and isolation",
+   "PASS content request, authorization, settlement and full payout",
+   "PASS remedial pair, exam lifecycle, release and family comparison",
+   "PASS identity and independent remedial agreement, execution and retry",
+   "PASS reviewed excuse, educational time, scoped parent request and revocation",
+   "PASS exam policy authorization and release embargo",
+   "PASS authenticated term quotes, schedule, discount and retry",
+   "PASS scoped refund approval, rejection, partial refund, final seat release and replay",
+   "PASS operational closure without fabricated grades",
+   "PASS calendar, continuous critical response, controlled resolution pause and automatic resume",
+   "PASS held message isolation, delegated review, distinct decisions and audit",
+   "PASS two teachers and subjects, one receipt, delegated review, atomic allocation and retry",
+   "PASS booking review from payment to eligibility and two isolated entitlements",
+   "PASS two prepaid remedial sessions, same receipt, no third session or course access",
+   "PASS provider change requires approval, old remote closure and unchanged educational session",
+   "PASS private held attachment, audited access, independent attestation and single release",
+   "PASS scoped alert, escalation and recovery of remaining SLA after priority changes",
+   "Teacher departure and retained earnings PASS",
+   "PASS customer service provisioning and role preservation",
+   "Concurrent administrator booking replay, no duplicate seats or entitlements PASS",
+   "Concurrent receipt replay and settlement across two subjects PASS",
+   "Concurrent refund reservation and single settlement posting PASS",
+   "Concurrent destination review, identity and masked history PASS",
+   "Full payout after reconciliation, fee allocation and independent evidence PASS",
+   "Concurrent cycle reservation, approval and payout PASS",
+   "public teacher intake and applicant Auth SQL contracts PASS",
+   "Atomic teacher verification and activation PASS",
+   "Concurrent field correction PASS",
+   "Concurrent preliminary approval and file decision PASS",
+   "Onboarding queue, evidence history and authorization PASS",
+   "Google onboarding, staff hook and legacy teacher signup PASS",
+   "last-admin protection SQL contract PASS",
+   "account lifecycle SQL contract PASS",
+   "Concurrent demotions serialized PASS",
+   "Mixed update/suspension serialization, banned fallback and isolation checks PASS",
+   "Role change and auth deletion contract PASS",
+   "PASS suspension, retry, stale claims, private storage and realtime policy contracts",
+   "PASS concurrent disable and reactivation",
+   "PASS remedial save teacher overload and role grants",
+   "Incomplete archive rejected PASS",
+   "Synthetic dump and restore PASS in 3114 ms",
+   "Customer service assignment, escalation, suspension and RLS PASS",
+   "owner->admin full transition SQL contract PASS"
+  ],
+  [
+   "Teacher group scope, history and authenticated SQL contract PASS",
+   "assignment archive SQL contract PASS",
+   "finance-core SQL contract PASS",
+   "exam-core SQL contract PASS",
+   "reporting-activity SQL contract PASS",
+   "course editions SQL contract PASS",
+   "Reordered lesson identity, correction and approval SQL contract PASS",
+   "agreement priority and payout SQL contract PASS",
+   "financial reconciliation, carry and close SQL contract PASS",
+   "Concurrent settlement and payout serialization PASS",
+   "Teacher specialization and group-only edition publication PASS",
+   "learning-group deletion SQL contract PASS",
+   "Concurrent last seat and repeated request PASS",
+   "learning-group seat reservations SQL contract PASS",
+   "remedial classes, meetings and messaging SQL contract PASS",
+   "remedial sessions SQL contract PASS",
+   "mixed reporting and regular compatibility SQL contracts PASS",
+   "Teacher group exam, remedial, notification and conversation SQL contract PASS",
+   "Two teachers, private question bank and scoped exam approval PASS",
+   "remedial join requests migration PASS",
+   "PASS remedial request submission, isolation, support read and staff review",
+   "PASS disposable remedial grant recovery rehearsal",
+   "PASS maintenance grant recovery in disposable fixture",
+   "remedial request privilege SQL contract PASS",
+   "independent remedial, group and course entitlement SQL contract PASS",
+   "Paid order activation after remedial readmission PASS",
+   "Teacher proposals, meeting window and group course access PASS",
+   "Paid group approval, overflow, price and notifications PASS",
+   "Concurrent paid approval, last seat, overflow and idempotent replay PASS",
+   "Sequential lessons and private Storage policy PASS",
+   "Excuses, family visibility, private notes, obligations and risk settings PASS",
+   "Ticket routing, escalation, closure, reopening and feedback PASS",
+   "PASS group assignment late submission policy",
+   "PASS settlement cycles, independent approval and exact payout",
+   "Mapped provider events, replay and recording authorization PASS",
+   "Substitute scope, rescheduling, marks and actual payee PASS",
+   "Session emergency request, independent decision, cancellation and replay PASS",
+   "Chat files, receipt isolation and private qualifications PASS",
+   "Attendance interval union, review, automatic earning and all absent review PASS",
+   "Provider job locking and cancellation contract PASS",
+   "PASS SA-40 student assurance independent, verified admin only, no duplicate, voluntary preserved",
+   "PASS SA-39 consent from either side, two children, protected review, withdrawal and selective revocation",
+   "Reviewed family intake PASS",
+   "Teacher parent activation, family review and finance isolation PASS",
+   "PASS SA-39 concurrent join and review serialized with one new relationship",
+   "PASS two live sessions, admin scope changes, stale revision, suspension, restore, audit",
+   "PASS concurrent direct intake, single approval and independent two-parent revocation",
+   "PASS concurrent identity clearance and independent student activation yield one scoped link",
+   "PASS voluntary, incomplete and required teacher assurance",
+   "PASS additional specialization approval, scope and isolation",
+   "PASS content request, authorization, settlement and full payout",
+   "PASS remedial pair, exam lifecycle, release and family comparison",
+   "PASS identity and independent remedial agreement, execution and retry",
+   "PASS reviewed excuse, educational time, scoped parent request and revocation",
+   "PASS exam policy authorization and release embargo",
+   "PASS authenticated term quotes, schedule, discount and retry",
+   "PASS scoped refund approval, rejection, partial refund, final seat release and replay",
+   "PASS operational closure without fabricated grades",
+   "PASS calendar, continuous critical response, controlled resolution pause and automatic resume",
+   "PASS held message isolation, delegated review, distinct decisions and audit",
+   "PASS two teachers and subjects, one receipt, delegated review, atomic allocation and retry",
+   "PASS booking review from payment to eligibility and two isolated entitlements",
+   "PASS two prepaid remedial sessions, same receipt, no third session or course access",
+   "PASS provider change requires approval, old remote closure and unchanged educational session",
+   "PASS private held attachment, audited access, independent attestation and single release",
+   "PASS scoped alert, escalation and recovery of remaining SLA after priority changes",
+   "Teacher departure and retained earnings PASS",
+   "PASS customer service provisioning and role preservation",
+   "Concurrent administrator booking replay, no duplicate seats or entitlements PASS",
+   "Concurrent receipt replay and settlement across two subjects PASS",
+   "Concurrent refund reservation and single settlement posting PASS",
+   "PASS student term holds, capacity, expiry, payment and cancellation",
+   "PASS two installments, confirmation, replay, activation and allocation",
+   "PASS guardian change approval, replay, revocation, audit and notification",
+   "PASS reviewed learner record and idempotent rollover",
+   "PASS upgrade credit, preserved membership and cancellation",
+   "PASS scoped playback resume, stale write and isolation",
+   "PASS student group visibility and isolation",
+   "PASS parent scoped service deadlines, protected complaint, reply, escalation and resolution",
+   "PASS articles, duplicate and withdrawal, muted bell, scoped pins",
+   "PASS SA-14 scoped schedule conflict, duplicate report, no attendance mutation, reschedule",
+   "PASS PA-03 scoped titles, group metadata, prior learning and lesson denial",
+   "PASS PA-03-02 two approved editions, retained progress and protected media denial",
+   "PASS SA-25 two enrolled subjects, scoped teacher and private conversations",
+   "PASS SA-16 official roster, Cairo date, incomplete and cross-user totals",
+   "PASS staged payment, replay, amount check and entitlement extension",
+   "PASS scoped complaints, no self review, private evidence, idempotent decisions, policy isolation",
+   "PASS PA-01-03 empty, pending, approved, inactive learner and notification",
+   "PASS moderated observations, attendance escalation, recommendation response, revision and history",
+   "PASS student closure, required review, scope and retention",
+   "PASS PA-03-04 concurrent equivalent transfer, enrollment, access, ledger, history and notices. Direct change denied and different terms reviewed separately.",
+   "PASS learner and two authorized parents, serialized installment, one payer and one claim",
+   "PASS guardian closure retains payer records, invalidates access and requires fresh authorization"
+  ],
+  [
+   "public teacher intake and applicant Auth SQL contracts PASS",
+   "Atomic teacher verification and activation PASS",
+   "Concurrent field correction PASS",
+   "Concurrent preliminary approval and file decision PASS",
+   "Onboarding queue, evidence history and authorization PASS",
+   "Google onboarding, staff hook and legacy teacher signup PASS"
+  ],
+  [
+   "intro authorization, review, settings and Storage PASS",
+   "atomic replacement, duplicate approval, suspension and unpublish PASS"
+  ]
+ ],
+ "checks": [
+  {
+   "role": "admin",
+   "key": "LSI-1490",
+   "path": "/admin",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1492",
+   "path": "/admin",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0210",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/people?tab=student",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0210",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/people?tab=teacher",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0210",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/finance",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0211",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/people",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0211",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/catalog",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0211",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/groups",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0211",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/remedial-classes",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0211",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/reports?domain=finance",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0211",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/service",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0214",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/people?tab=teacher&view=applications&filter=pending",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0214",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/catalog?tab=review",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0214",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/groups",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0214",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/finance",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0214",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/catalog",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1073",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/messages",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/people",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/structure",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/catalog",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/groups",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/remedial-classes",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/schedule",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/attendance",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/assignments",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/exam-management",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/finance",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/messages",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/service",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/reports",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/permissions",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/integrations",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/system",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin",
+   "check": "navigation",
+   "target": "/admin/settings",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0208",
+   "path": "/admin",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0205",
+   "path": "/admin",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0206",
+   "path": "/admin",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1110",
+   "path": "/admin",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1488",
+   "path": "/admin/assignments",
+   "check": "navigation",
+   "target": "/admin",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/assignments",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0490",
+   "path": "/admin/assignments",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0492",
+   "path": "/admin/assignments",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0493",
+   "path": "/admin/assignments",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0494",
+   "path": "/admin/assignments",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0489",
+   "path": "/admin/assignments",
+   "check": "dialog open, content, Escape and focus",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/attendance",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/catalog",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0175",
+   "path": "/admin/catalog",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0179",
+   "path": "/admin/catalog",
+   "check": "dialog open, content, Escape and focus",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/chat",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1104",
+   "path": "/admin/chat",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1105",
+   "path": "/admin/chat",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1106",
+   "path": "/admin/chat",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1107",
+   "path": "/admin/chat",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1232",
+   "path": "/admin/chat",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1233",
+   "path": "/admin/chat",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1234",
+   "path": "/admin/chat",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1235",
+   "path": "/admin/chat",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1236",
+   "path": "/admin/chat",
+   "check": "checkbox inclusion or omission in FormData",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1238",
+   "path": "/admin/chat",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1085",
+   "path": "/admin/chat",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1088",
+   "path": "/admin/chat",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1084",
+   "path": "/admin/chat",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/finance",
+   "check": "navigation",
+   "target": "/admin/people?tab=teacher",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/finance",
+   "check": "navigation",
+   "target": "/admin/people?tab=teacher&view=applications",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/finance",
+   "check": "navigation",
+   "target": "/admin/people?tab=teacher&view=reviews",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/finance",
+   "check": "navigation",
+   "target": "/admin/people?tab=teacher&view=cooperation",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/finance",
+   "check": "navigation",
+   "target": "/finance?tab=operations",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/finance",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/group-requests",
+   "check": "navigation",
+   "target": "/admin/groups",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/group-requests",
+   "check": "navigation",
+   "target": "/admin/groups?tab=requests",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/group-requests",
+   "check": "navigation",
+   "target": "/admin/groups?tab=allocation",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/group-requests",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/groups",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/integrations",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/people",
+   "check": "navigation",
+   "target": "/admin/people?tab=student",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/people",
+   "check": "navigation",
+   "target": "/admin/people?tab=parent",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/people",
+   "check": "navigation",
+   "target": "/admin/people?tab=admin",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/people",
+   "check": "navigation",
+   "target": "/admin/people?tab=archived",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0147",
+   "path": "/admin/people",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0137",
+   "path": "/admin/people",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0139",
+   "path": "/admin/people",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0140",
+   "path": "/admin/people",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0141",
+   "path": "/admin/people",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0136",
+   "path": "/admin/people",
+   "check": "dialog open, content, Escape and focus",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/permissions",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0164",
+   "path": "/admin/permissions",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0165",
+   "path": "/admin/permissions",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/remedial-classes",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1152",
+   "path": "/admin/remedial-classes",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1153",
+   "path": "/admin/remedial-classes",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1154",
+   "path": "/admin/remedial-classes",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1157",
+   "path": "/admin/remedial-classes",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1158",
+   "path": "/admin/remedial-classes",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1159",
+   "path": "/admin/remedial-classes",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1160",
+   "path": "/admin/remedial-classes",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1161",
+   "path": "/admin/remedial-classes",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1151",
+   "path": "/admin/remedial-classes",
+   "check": "dialog open, content, Escape and focus",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/schedule",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/search",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/service",
+   "check": "navigation",
+   "target": "/messages",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/service",
+   "check": "navigation",
+   "target": "/reports?domain=operations",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/service",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1116",
+   "path": "/admin/service",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1117",
+   "path": "/admin/service",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1118",
+   "path": "/admin/service",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1126",
+   "path": "/admin/service",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/settings",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0582",
+   "path": "/admin/settings",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0583",
+   "path": "/admin/settings",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/structure",
+   "check": "navigation",
+   "target": "/admin/structure?tab=stages",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/structure",
+   "check": "navigation",
+   "target": "/admin/structure?tab=grades",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0183",
+   "path": "/admin/structure",
+   "check": "navigation",
+   "target": "/admin/structure?tab=subjects",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/structure",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0230",
+   "path": "/admin/structure",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0231",
+   "path": "/admin/structure",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/system",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0099",
+   "path": "/account?portal=admin",
+   "check": "navigation",
+   "target": "/admin",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0109",
+   "path": "/account?portal=admin",
+   "check": "navigation",
+   "target": "/admin/teachers",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/account?portal=admin",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0105",
+   "path": "/account?portal=admin",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0106",
+   "path": "/account?portal=admin",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0094",
+   "path": "/account?portal=admin",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0095",
+   "path": "/account?portal=admin",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0107",
+   "path": "/account?portal=admin",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0125",
+   "path": "/account?portal=admin",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/messages",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1104",
+   "path": "/messages",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/reports",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0079",
+   "path": "/reports",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0080",
+   "path": "/reports",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0081",
+   "path": "/reports",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0082",
+   "path": "/reports",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0083",
+   "path": "/reports",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0084",
+   "path": "/reports",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0085",
+   "path": "/reports",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1207",
+   "path": "/reports",
+   "check": "browser beforeprint event",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/finance",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/exam-management",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=teacher",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1457",
+   "path": "/admin/people?tab=teacher",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1458",
+   "path": "/admin/people?tab=teacher",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0566",
+   "path": "/admin/people?tab=teacher",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1459",
+   "path": "/admin/people?tab=teacher",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1463",
+   "path": "/admin/people?tab=teacher",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1464",
+   "path": "/admin/people?tab=teacher",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1465",
+   "path": "/admin/people?tab=teacher",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1456",
+   "path": "/admin/people?tab=teacher",
+   "check": "dialog open, content, Escape and focus",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0159",
+   "path": "/admin/people?tab=teacher",
+   "check": "dialog open, content, Escape and focus",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=student",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=parent",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=teacher&view=applications",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=teacher&view=reviews",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/attendance?tab=rules&period=last30&page=1",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0514",
+   "path": "/admin/attendance?tab=rules&period=last30&page=1",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0515",
+   "path": "/admin/attendance?tab=rules&period=last30&page=1",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0516",
+   "path": "/admin/attendance?tab=rules&period=last30&page=1",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0517",
+   "path": "/admin/attendance?tab=rules&period=last30&page=1",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/attendance?tab=sessions&period=last30&page=1",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/attendance?tab=students&period=last30&page=1",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/attendance?tab=teachers&period=last30&page=1",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/attendance?tab=reports&period=last30&page=1",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/attendance?tab=sessions&period=today&size=25",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/attendance?tab=sessions&period=last7&size=25",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/attendance?tab=sessions&period=last30&size=25",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/catalog?tab=review",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0612",
+   "path": "/admin/catalog?tab=review",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0614",
+   "path": "/admin/catalog?tab=review",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0617",
+   "path": "/admin/catalog?tab=review",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/catalog?tab=archived",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/catalog?tab=enrollments",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/catalog?track=arabic",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/catalog?track=languages",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=teacher&view=cooperation",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/finance?tab=operations",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1026",
+   "path": "/finance?tab=operations",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1027",
+   "path": "/finance?tab=operations",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1028",
+   "path": "/finance?tab=operations",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1029",
+   "path": "/finance?tab=operations",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1030",
+   "path": "/finance?tab=operations",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1032",
+   "path": "/finance?tab=operations",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1039",
+   "path": "/finance?tab=operations",
+   "check": "checkbox inclusion or omission in FormData",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0979",
+   "path": "/finance?tab=operations",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0978",
+   "path": "/finance?tab=operations",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0971",
+   "path": "/finance?tab=operations",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0962",
+   "path": "/finance?tab=operations",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0960",
+   "path": "/finance?tab=operations",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/groups?tab=requests",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/groups?tab=allocation",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=admin",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=archived",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=student&view=accounts",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=student&view=registrations",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=student&view=changes",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=student&view=guardians",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/people?tab=student&view=closures",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/reports?domain=operations",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0079",
+   "path": "/reports?domain=operations",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1207",
+   "path": "/reports?domain=operations",
+   "check": "browser beforeprint event",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/structure?tab=stages",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0230",
+   "path": "/admin/structure?tab=stages",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/structure?tab=grades",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0230",
+   "path": "/admin/structure?tab=grades",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0232",
+   "path": "/admin/structure?tab=grades",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/admin/structure?tab=subjects",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0230",
+   "path": "/admin/structure?tab=subjects",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0235",
+   "path": "/admin/structure?tab=subjects",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0236",
+   "path": "/admin/structure?tab=subjects",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0237",
+   "path": "/admin/structure?tab=subjects",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0238",
+   "path": "/admin/structure?tab=subjects",
+   "check": "checkbox inclusion or omission in FormData",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0239",
+   "path": "/admin/structure?tab=subjects",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/finance?tab=overview",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/finance?tab=claims",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/finance?tab=reports",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0955",
+   "path": "/finance?tab=reports",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0956",
+   "path": "/finance?tab=reports",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0957",
+   "path": "/finance?tab=reports",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/exam-management?tab=overview",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/exam-management?tab=exams",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/exam-management?tab=grading",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/exam-management?tab=reports",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-1484",
+   "path": "/exam-management?tab=permissions",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0072",
+   "path": "/exam-management?tab=permissions",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0073",
+   "path": "/exam-management?tab=permissions",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0074",
+   "path": "/exam-management?tab=permissions",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0075",
+   "path": "/exam-management?tab=permissions",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0076",
+   "path": "/exam-management?tab=permissions",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "admin",
+   "key": "LSI-0077",
+   "path": "/exam-management?tab=permissions",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1490",
+   "path": "/customer-service",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1492",
+   "path": "/customer-service",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1488",
+   "path": "/customer-service",
+   "check": "navigation",
+   "target": "/customer-service/requests",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1488",
+   "path": "/customer-service",
+   "check": "navigation",
+   "target": "/customer-service/activity",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1488",
+   "path": "/customer-service",
+   "check": "navigation",
+   "target": "/messages",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1488",
+   "path": "/customer-service",
+   "check": "navigation",
+   "target": "/finance",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1488",
+   "path": "/customer-service",
+   "check": "navigation",
+   "target": "/reports?domain=operations",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1488",
+   "path": "/customer-service",
+   "check": "navigation",
+   "target": "/account?portal=customer_service",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1110",
+   "path": "/customer-service",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1488",
+   "path": "/customer-service/activity",
+   "check": "navigation",
+   "target": "/customer-service",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0379",
+   "path": "/customer-service/requests",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0375",
+   "path": "/customer-service/requests",
+   "check": "staff filter, empty dataset, restore assigned ticket",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0376",
+   "path": "/customer-service/requests",
+   "check": "staff filter, empty dataset, restore assigned ticket",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0377",
+   "path": "/customer-service/requests",
+   "check": "staff filter, empty dataset, restore assigned ticket",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0104",
+   "path": "/account?portal=customer_service",
+   "check": "navigation",
+   "target": "/customer-service",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0125",
+   "path": "/account?portal=customer_service",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1085",
+   "path": "/messages",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1088",
+   "path": "/messages",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1084",
+   "path": "/messages",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0079",
+   "path": "/reports?domain=operations",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0080",
+   "path": "/reports?domain=operations",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0081",
+   "path": "/reports?domain=operations",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0082",
+   "path": "/reports?domain=operations",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0083",
+   "path": "/reports?domain=operations",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0084",
+   "path": "/reports?domain=operations",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-0085",
+   "path": "/reports?domain=operations",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "customer_service",
+   "key": "LSI-1207",
+   "path": "/reports?domain=operations",
+   "check": "browser beforeprint event",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1490",
+   "path": "/manager",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1492",
+   "path": "/manager",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1488",
+   "path": "/manager",
+   "check": "navigation",
+   "target": "/manager/requests",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1488",
+   "path": "/manager",
+   "check": "navigation",
+   "target": "/manager/remedial-classes",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1488",
+   "path": "/manager",
+   "check": "navigation",
+   "target": "/exam-management",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1488",
+   "path": "/manager",
+   "check": "navigation",
+   "target": "/messages",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1488",
+   "path": "/manager",
+   "check": "navigation",
+   "target": "/finance",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1488",
+   "path": "/manager",
+   "check": "navigation",
+   "target": "/reports",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1488",
+   "path": "/manager",
+   "check": "navigation",
+   "target": "/account?portal=manager",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1110",
+   "path": "/manager",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1488",
+   "path": "/manager/remedial-classes",
+   "check": "navigation",
+   "target": "/manager",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0375",
+   "path": "/manager/requests",
+   "check": "staff filter, empty dataset, restore assigned ticket",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0376",
+   "path": "/manager/requests",
+   "check": "staff filter, empty dataset, restore assigned ticket",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0377",
+   "path": "/manager/requests",
+   "check": "staff filter, empty dataset, restore assigned ticket",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0104",
+   "path": "/account?portal=manager",
+   "check": "navigation",
+   "target": "/manager",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0125",
+   "path": "/account?portal=manager",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1085",
+   "path": "/messages",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1088",
+   "path": "/messages",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1084",
+   "path": "/messages",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0079",
+   "path": "/reports",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0080",
+   "path": "/reports",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0081",
+   "path": "/reports",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0082",
+   "path": "/reports",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0083",
+   "path": "/reports",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0084",
+   "path": "/reports",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-0085",
+   "path": "/reports",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "manager",
+   "key": "LSI-1207",
+   "path": "/reports",
+   "check": "browser beforeprint event",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-1490",
+   "path": "/parent",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-1492",
+   "path": "/parent",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0284",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/courses?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0284",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/attendance?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0284",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/schedule?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0284",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/progress?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0284",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/exams?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0284",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/courses?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0284",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/attendance?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0284",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/schedule?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0284",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/progress?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0284",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/exams?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0285",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/messages?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0285",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/messages?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0286",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/finance?tab=orders&student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0286",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/finance?tab=orders&student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/children",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/courses",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/remedial-classes",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/schedule",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/attendance",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/assignments",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/progress",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/finance",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/messages",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/parent/help",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent",
+   "check": "navigation",
+   "target": "/account?portal=parent",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0281",
+   "path": "/parent",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-1110",
+   "path": "/parent",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/assignments",
+   "check": "navigation",
+   "target": "/parent",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0543",
+   "path": "/parent/attendance",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0544",
+   "path": "/parent/attendance",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0545",
+   "path": "/parent/attendance",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0725",
+   "path": "/parent/children",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0726",
+   "path": "/parent/children",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0727",
+   "path": "/parent/children",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0728",
+   "path": "/parent/children",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0731",
+   "path": "/parent/children",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0757",
+   "path": "/parent/children",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0830",
+   "path": "/parent/children",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0833",
+   "path": "/parent/children",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0829",
+   "path": "/parent/children",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0771",
+   "path": "/parent/children",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0773",
+   "path": "/parent/children",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0770",
+   "path": "/parent/children",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0628",
+   "path": "/parent/courses",
+   "check": "navigation",
+   "target": "/finance?tab=orders&student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0315",
+   "path": "/parent/courses",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0316",
+   "path": "/parent/courses",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-1085",
+   "path": "/parent/help",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-1088",
+   "path": "/parent/help",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0315",
+   "path": "/parent/progress",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-1390",
+   "path": "/parent/progress",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-1394",
+   "path": "/parent/progress",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-1389",
+   "path": "/parent/progress",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0322",
+   "path": "/parent/schedule",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0104",
+   "path": "/account?portal=parent",
+   "check": "navigation",
+   "target": "/parent",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0125",
+   "path": "/account?portal=parent",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0777",
+   "path": "/account?portal=parent",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0778",
+   "path": "/account?portal=parent",
+   "check": "checkbox inclusion or omission in FormData",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0776",
+   "path": "/account?portal=parent",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-1085",
+   "path": "/messages",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-1084",
+   "path": "/messages",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0934",
+   "path": "/finance?tab=orders",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0935",
+   "path": "/finance?tab=orders",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0971",
+   "path": "/finance?tab=orders",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0949",
+   "path": "/finance?tab=orders",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0950",
+   "path": "/finance?tab=orders",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0972",
+   "path": "/finance?tab=orders",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0974",
+   "path": "/finance?tab=orders",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0940",
+   "path": "/finance?tab=orders",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0926",
+   "path": "/finance?tab=orders",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0927",
+   "path": "/finance?tab=orders",
+   "check": "checkbox inclusion or omission in FormData",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0925",
+   "path": "/finance?tab=orders",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0932",
+   "path": "/finance?tab=orders",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000001",
+   "check": "navigation",
+   "target": "/parent?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000001",
+   "check": "navigation",
+   "target": "/parent/schedule?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000001",
+   "check": "navigation",
+   "target": "/parent/attendance?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000001",
+   "check": "navigation",
+   "target": "/parent/assignments?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000001",
+   "check": "navigation",
+   "target": "/parent/progress?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0315",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000001",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/attendance?student=30000000-0000-4000-8000-000000000001",
+   "check": "navigation",
+   "target": "/parent/courses?student=30000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0543",
+   "path": "/parent/attendance?student=30000000-0000-4000-8000-000000000001",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0322",
+   "path": "/parent/schedule?student=30000000-0000-4000-8000-000000000001",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0315",
+   "path": "/parent/progress?student=30000000-0000-4000-8000-000000000001",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0934",
+   "path": "/finance?tab=orders&student=30000000-0000-4000-8000-000000000001",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000002",
+   "check": "navigation",
+   "target": "/parent?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000002",
+   "check": "navigation",
+   "target": "/parent/schedule?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000002",
+   "check": "navigation",
+   "target": "/parent/attendance?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000002",
+   "check": "navigation",
+   "target": "/parent/assignments?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000002",
+   "check": "navigation",
+   "target": "/parent/progress?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0628",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000002",
+   "check": "navigation",
+   "target": "/finance?tab=orders&student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0315",
+   "path": "/parent/courses?student=30000000-0000-4000-8000-000000000002",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0474",
+   "path": "/parent/attendance?student=30000000-0000-4000-8000-000000000002",
+   "check": "navigation",
+   "target": "/parent/courses?student=30000000-0000-4000-8000-000000000002",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0543",
+   "path": "/parent/attendance?student=30000000-0000-4000-8000-000000000002",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0322",
+   "path": "/parent/schedule?student=30000000-0000-4000-8000-000000000002",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0315",
+   "path": "/parent/progress?student=30000000-0000-4000-8000-000000000002",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0934",
+   "path": "/finance?tab=orders&student=30000000-0000-4000-8000-000000000002",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0079",
+   "path": "/reports?domain=academic",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0080",
+   "path": "/reports?domain=academic",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0081",
+   "path": "/reports?domain=academic",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0082",
+   "path": "/reports?domain=academic",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0083",
+   "path": "/reports?domain=academic",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0084",
+   "path": "/reports?domain=academic",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-0085",
+   "path": "/reports?domain=academic",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "parent",
+   "key": "LSI-1207",
+   "path": "/reports?domain=academic",
+   "check": "browser beforeprint event",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-1490",
+   "path": "/student",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-1492",
+   "path": "/student",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0391",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/courses",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0391",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/schedule",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0391",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/assessments",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0391",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/attendance",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0394",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/schedule",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0413",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/subscriptions",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/courses",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/groups",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/remedial-classes",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/schedule",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/attendance",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/assessments",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/reports",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/messages",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/support",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/student/subscriptions",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student",
+   "check": "navigation",
+   "target": "/account?portal=student",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-1110",
+   "path": "/student",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0474",
+   "path": "/student/assessments",
+   "check": "navigation",
+   "target": "/student",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0504",
+   "path": "/student/assessments",
+   "check": "navigation",
+   "target": "/exams",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0385",
+   "path": "/student/attendance",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0386",
+   "path": "/student/attendance",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0387",
+   "path": "/student/attendance",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0413",
+   "path": "/student/groups",
+   "check": "navigation",
+   "target": "/student/schedule",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0830",
+   "path": "/student/groups",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0833",
+   "path": "/student/groups",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0829",
+   "path": "/student/groups",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0413",
+   "path": "/student/remedial-classes",
+   "check": "navigation",
+   "target": "/student/reports",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0413",
+   "path": "/student/schedule",
+   "check": "navigation",
+   "target": "/student/schedule?period=past",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-1085",
+   "path": "/student/support",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "student",
+   "key": "LSI-1088",
+   "path": "/student/support",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0104",
+   "path": "/account?portal=student",
+   "check": "navigation",
+   "target": "/student",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0947",
+   "path": "/account?portal=student",
+   "check": "navigation",
+   "target": "/student/subscriptions",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0971",
+   "path": "/account?portal=student",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0952",
+   "path": "/account?portal=student",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0972",
+   "path": "/account?portal=student",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0974",
+   "path": "/account?portal=student",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0125",
+   "path": "/account?portal=student",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0731",
+   "path": "/account?portal=student",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0742",
+   "path": "/account?portal=student",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-1085",
+   "path": "/messages",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "student",
+   "key": "LSI-1084",
+   "path": "/messages",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0882",
+   "path": "/exams",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0896",
+   "path": "/exams",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0899",
+   "path": "/exams",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "student",
+   "key": "LSI-0895",
+   "path": "/exams",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1490",
+   "path": "/support",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1492",
+   "path": "/support",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1488",
+   "path": "/support",
+   "check": "navigation",
+   "target": "/support/requests",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1488",
+   "path": "/support",
+   "check": "navigation",
+   "target": "/support/activity",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1488",
+   "path": "/support",
+   "check": "navigation",
+   "target": "/messages",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1488",
+   "path": "/support",
+   "check": "navigation",
+   "target": "/reports?domain=operations",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1488",
+   "path": "/support",
+   "check": "navigation",
+   "target": "/account?portal=support",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1110",
+   "path": "/support",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1488",
+   "path": "/support/activity",
+   "check": "navigation",
+   "target": "/support",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0379",
+   "path": "/support/requests",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0375",
+   "path": "/support/requests",
+   "check": "staff filter, empty dataset, restore assigned ticket",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0376",
+   "path": "/support/requests",
+   "check": "staff filter, empty dataset, restore assigned ticket",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0377",
+   "path": "/support/requests",
+   "check": "staff filter, empty dataset, restore assigned ticket",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0104",
+   "path": "/account?portal=support",
+   "check": "navigation",
+   "target": "/support",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0125",
+   "path": "/account?portal=support",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1085",
+   "path": "/messages",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1088",
+   "path": "/messages",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1084",
+   "path": "/messages",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0079",
+   "path": "/reports?domain=operations",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0080",
+   "path": "/reports?domain=operations",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0081",
+   "path": "/reports?domain=operations",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0082",
+   "path": "/reports?domain=operations",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0083",
+   "path": "/reports?domain=operations",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0084",
+   "path": "/reports?domain=operations",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-0085",
+   "path": "/reports?domain=operations",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "support",
+   "key": "LSI-1207",
+   "path": "/reports?domain=operations",
+   "check": "browser beforeprint event",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1490",
+   "path": "/teacher",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1492",
+   "path": "/teacher",
+   "check": "mobile menu, scoped current link, close button, Escape and restored focus",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0433",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/sessions",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0434",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/assignments",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0435",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/attendance",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0436",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/progress",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0438",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/finance",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0473",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/progress",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0473",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/courses",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0473",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/groups",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0473",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/remedial-classes",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0473",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/sessions",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0473",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/attendance",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0473",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/assignments",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/courses",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/groups",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/remedial-classes",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/sessions",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/attendance",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/assignments",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/progress",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/finance",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/inbox",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/teacher/help",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher",
+   "check": "navigation",
+   "target": "/account?portal=teacher",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1110",
+   "path": "/teacher",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0474",
+   "path": "/teacher/assignments",
+   "check": "navigation",
+   "target": "/teacher",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0456",
+   "path": "/teacher/assignments",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0458",
+   "path": "/teacher/assignments",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0459",
+   "path": "/teacher/assignments",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0460",
+   "path": "/teacher/assignments",
+   "check": "checkbox inclusion or omission in FormData",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0461",
+   "path": "/teacher/assignments",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0464",
+   "path": "/teacher/attendance",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0465",
+   "path": "/teacher/attendance",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0466",
+   "path": "/teacher/attendance",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0585",
+   "path": "/teacher/courses",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0622",
+   "path": "/teacher/courses",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0448",
+   "path": "/teacher/courses",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0472",
+   "path": "/teacher/finance",
+   "check": "navigation",
+   "target": "/teacher/help",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1390",
+   "path": "/teacher/finance",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1394",
+   "path": "/teacher/finance",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1389",
+   "path": "/teacher/finance",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0449",
+   "path": "/teacher/groups",
+   "check": "navigation",
+   "target": "/teacher/sessions?group=20000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0450",
+   "path": "/teacher/groups",
+   "check": "navigation",
+   "target": "/teacher/attendance?group=20000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0451",
+   "path": "/teacher/groups",
+   "check": "navigation",
+   "target": "/teacher/assignments?group=20000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0452",
+   "path": "/teacher/groups",
+   "check": "navigation",
+   "target": "/teacher/progress?group=20000000-0000-4000-8000-000000000001",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1085",
+   "path": "/teacher/help",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1088",
+   "path": "/teacher/help",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1085",
+   "path": "/teacher/inbox",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1084",
+   "path": "/teacher/inbox",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1179",
+   "path": "/teacher/remedial-classes",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1180",
+   "path": "/teacher/remedial-classes",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1181",
+   "path": "/teacher/remedial-classes",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1182",
+   "path": "/teacher/remedial-classes",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1183",
+   "path": "/teacher/remedial-classes",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1184",
+   "path": "/teacher/remedial-classes",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1185",
+   "path": "/teacher/remedial-classes",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1186",
+   "path": "/teacher/remedial-classes",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1178",
+   "path": "/teacher/remedial-classes",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1136",
+   "path": "/teacher/remedial-classes",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0464",
+   "path": "/teacher/sessions",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0100",
+   "path": "/account?portal=teacher",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0101",
+   "path": "/account?portal=teacher",
+   "check": "checkbox inclusion or omission in FormData",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0125",
+   "path": "/account?portal=teacher",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1413",
+   "path": "/account?portal=teacher",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1415",
+   "path": "/account?portal=teacher",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1416",
+   "path": "/account?portal=teacher",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-1418",
+   "path": "/account?portal=teacher",
+   "check": "native field and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0118",
+   "path": "/account?portal=teacher",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0119",
+   "path": "/account?portal=teacher",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0428",
+   "path": "/account?portal=teacher",
+   "check": "native validation blocked",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0429",
+   "path": "/account?portal=teacher",
+   "check": "native selection and exact FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0430",
+   "path": "/account?portal=teacher",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0431",
+   "path": "/account?portal=teacher",
+   "check": "distinct constrained value and FormData entry",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0120",
+   "path": "/account?portal=teacher",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0121",
+   "path": "/account?portal=teacher",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0123",
+   "path": "/account?portal=teacher",
+   "check": "expand, inspect children and collapse",
+   "result": "verified"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0092",
+   "path": "/account/google",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0464",
+   "path": "/teacher/sessions?day=2026-12-31",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0464",
+   "path": "/teacher/sessions?day=2027-01-01",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0464",
+   "path": "/teacher/sessions?day=2027-01-02",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0464",
+   "path": "/teacher/sessions?day=2027-01-03",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0464",
+   "path": "/teacher/sessions?day=2027-01-04",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0464",
+   "path": "/teacher/sessions?day=2027-01-05",
+   "check": "native validation valid",
+   "result": "observed"
+  },
+  {
+   "role": "teacher",
+   "key": "LSI-0464",
+   "path": "/teacher/sessions?day=2027-01-06",
+   "check": "native validation valid",
+   "result": "observed"
+  }
+ ],
+ "workflowCandidates": {
+  "teacher": [
+   "LSI-0572",
+   "LSI-0573",
+   "LSI-0574",
+   "LSI-0577",
+   "LSI-0578",
+   "LSI-0579",
+   "LSI-0581"
+  ],
+  "correction": [],
+  "document": [
+   "LSI-0719",
+   "LSI-0724"
+  ],
+  "video": [],
+  "publication": [
+   "LSI-0015",
+   "LSI-0585",
+   "LSI-0586",
+   "LSI-0589",
+   "LSI-0594",
+   "LSI-0598",
+   "LSI-0599",
+   "LSI-0605",
+   "LSI-0606",
+   "LSI-0607",
+   "LSI-0608",
+   "LSI-0609",
+   "LSI-0610",
+   "LSI-0611",
+   "LSI-0614",
+   "LSI-0617",
+   "LSI-0622",
+   "LSI-0623",
+   "LSI-0624",
+   "LSI-0627",
+   "LSI-0628"
+  ],
+  "booking": [
+   "LSI-0719",
+   "LSI-0724",
+   "LSI-0726",
+   "LSI-0727",
+   "LSI-0728",
+   "LSI-0729",
+   "LSI-0742",
+   "LSI-0746",
+   "LSI-0749",
+   "LSI-0750",
+   "LSI-0757",
+   "LSI-0758",
+   "LSI-0759",
+   "LSI-0760",
+   "LSI-0767",
+   "LSI-0768",
+   "LSI-0770",
+   "LSI-0771",
+   "LSI-0773",
+   "LSI-0774",
+   "LSI-0776",
+   "LSI-0778",
+   "LSI-0779",
+   "LSI-0780",
+   "LSI-0826",
+   "LSI-0827",
+   "LSI-0829",
+   "LSI-0830",
+   "LSI-0833",
+   "LSI-0834"
+  ],
+  "allocation": [
+   "LSI-0746",
+   "LSI-0749",
+   "LSI-0750"
+  ],
+  "attendance": [
+   "LSI-0386",
+   "LSI-0387",
+   "LSI-0515",
+   "LSI-0516",
+   "LSI-0517",
+   "LSI-0544",
+   "LSI-0545",
+   "LSI-0549"
+  ],
+  "assessment": [
+   "LSI-0073",
+   "LSI-0074",
+   "LSI-0075",
+   "LSI-0076",
+   "LSI-0077",
+   "LSI-0489",
+   "LSI-0492",
+   "LSI-0493",
+   "LSI-0494",
+   "LSI-0504",
+   "LSI-0512",
+   "LSI-0770",
+   "LSI-0771",
+   "LSI-0773",
+   "LSI-0774",
+   "LSI-0868",
+   "LSI-0869",
+   "LSI-0871",
+   "LSI-0872",
+   "LSI-0873",
+   "LSI-0874",
+   "LSI-0875",
+   "LSI-0882",
+   "LSI-0883",
+   "LSI-0887",
+   "LSI-0888",
+   "LSI-0889",
+   "LSI-0895",
+   "LSI-0899",
+   "LSI-0903",
+   "LSI-0904",
+   "LSI-0907"
+  ],
+  "grading": [],
+  "family": [
+   "LSI-0316",
+   "LSI-0318",
+   "LSI-0319",
+   "LSI-0320",
+   "LSI-0321",
+   "LSI-0623",
+   "LSI-0624",
+   "LSI-0627",
+   "LSI-0628",
+   "LSI-0726",
+   "LSI-0727",
+   "LSI-0728",
+   "LSI-0729",
+   "LSI-0742",
+   "LSI-0757",
+   "LSI-0758",
+   "LSI-0759",
+   "LSI-0760",
+   "LSI-0767",
+   "LSI-0768",
+   "LSI-0770",
+   "LSI-0771",
+   "LSI-0773",
+   "LSI-0774",
+   "LSI-0776",
+   "LSI-0778",
+   "LSI-0779",
+   "LSI-0780",
+   "LSI-0964",
+   "LSI-0966",
+   "LSI-0967",
+   "LSI-0968",
+   "LSI-0969",
+   "LSI-1145",
+   "LSI-1146",
+   "LSI-1147"
+  ],
+  "cart": [
+   "LSI-0925",
+   "LSI-0927",
+   "LSI-0928",
+   "LSI-0931",
+   "LSI-0932",
+   "LSI-0933",
+   "LSI-0934",
+   "LSI-0935",
+   "LSI-0937",
+   "LSI-0939"
+  ],
+  "payer": [
+   "LSI-0972",
+   "LSI-0974",
+   "LSI-0976"
+  ],
+  "refund": [
+   "LSI-0988",
+   "LSI-0989",
+   "LSI-0990",
+   "LSI-0991"
+  ],
+  "messages": [
+   "LSI-1073",
+   "LSI-1074",
+   "LSI-1077",
+   "LSI-1082",
+   "LSI-1083",
+   "LSI-1084",
+   "LSI-1085",
+   "LSI-1087",
+   "LSI-1088",
+   "LSI-1089",
+   "LSI-1105",
+   "LSI-1106",
+   "LSI-1107",
+   "LSI-1109",
+   "LSI-1110",
+   "LSI-1113",
+   "LSI-1114",
+   "LSI-1115",
+   "LSI-1116",
+   "LSI-1117",
+   "LSI-1118",
+   "LSI-1124",
+   "LSI-1125",
+   "LSI-1126",
+   "LSI-1127"
+  ],
+  "service": [
+   "LSI-0375",
+   "LSI-0376",
+   "LSI-0377",
+   "LSI-0378",
+   "LSI-0379",
+   "LSI-0380",
+   "LSI-0381",
+   "LSI-0382",
+   "LSI-0383",
+   "LSI-0384",
+   "LSI-1233",
+   "LSI-1234",
+   "LSI-1235",
+   "LSI-1236",
+   "LSI-1238"
+  ]
+ }
+}

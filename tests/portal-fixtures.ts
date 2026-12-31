@@ -31,7 +31,7 @@ const applicant = {
 let portal: { displayName?: string; role: string; active: boolean; teacherParent?: boolean; parentPending?: boolean; proof?:boolean; handoff?:boolean } | undefined;
 async function mockPortalEvents(page: import("@playwright/test").Page, onJoin?: (refresh: () => void) => void) {
     const api="http://127.0.0.1:54321/rest/v1/";
-    for (const path of ["in_app_notifications**","rpc/messaging_thread_list","rpc/messaging_tickets","rpc/messaging_contact_list"]) {
+    for (const path of ["in_app_notifications**","rpc/messaging_thread_list","rpc/messaging_tickets","rpc/messaging_contact_list","rpc/my_thread_controls"]) {
       await page.route(api+path,route=>route.fulfill({
         json:[],
         headers:path.startsWith("in_app_notifications")
@@ -137,8 +137,35 @@ export async function openAttachmentThread(page: import("@playwright/test").Page
 }
 let sessionUser = applicant;
 let catalogFixture=false;
+// WebKit cannot fulfil an intercepted navigation with a 3xx response.
+// Keep the real redirect semantics using a single-use HTTP server on loopback.
+async function redirectFixture(route:import("@playwright/test").Route,location:string){
+  if(new URL(location).hostname!=="127.0.0.1")throw Error("Loopback callback required");
+  if(test.info().project.use.browserName!=="webkit")return route.fulfill({status:302,headers:{location}});
+  const server=createServer((_request,response)=>{
+    response.writeHead(302,{location,connection:"close"});
+    response.end();
+    server.close();
+  });
+  await new Promise<void>((resolve,reject)=>{
+    server.once("error",reject);
+    server.listen(0,"127.0.0.1",resolve);
+  });
+  const address=server.address();
+  if(!address||typeof address==="string")throw Error("Missing loopback address");
+  const timeout=setTimeout(()=>server.close(),10000);
+  timeout.unref();
+  server.once("close",()=>clearTimeout(timeout));
+  await route.continue({url:"http://127.0.0.1:"+address.port+"/callback"});
+}
+
 const fixtures = createServer((request, response) => {
   const { pathname: path, searchParams } = new URL(request.url ?? "/", "http://127.0.0.1");
+  if (process.env.INTERACTION_DB_RUN && portal?.role===process.env.INTERACTION_AGENT && sessionUser.id===applicant.id &&
+      ["/rest/v1/support_requests","/rest/v1/rpc/update_assigned_service_request","/rest/v1/rpc/service_escalation_targets"].includes(path)) {
+    void import("./interaction-service.mjs").then(({serviceBridge})=>serviceBridge(request,response));
+    return;
+  }
   if(path==="/auth/v1/authorize" && searchParams.get("provider")==="google"){
     const google=new URL("https://accounts.google.com/o/oauth2/v2/auth");
     google.searchParams.set("client_id","1234-loopback.apps.googleusercontent.com");
@@ -796,6 +823,15 @@ async function signInFixture(page: import("@playwright/test").Page, baseURL: str
 }
 
 // Streaming may briefly leave a hidden copy of the server markup before hydration.
+// WebKit reports aborted Next link prefetches as page errors if we navigate
+// immediately after opening the drawer. Wait for requests to settle before exiting.
+async function settleDrawer(page:import("@playwright/test").Page){
+  await page.evaluate(()=>new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  await page.waitForFunction(()=>performance.getEntriesByType("resource")
+    .every(r=>performance.now()-r.startTime-r.duration>450),null,{timeout:8000});
+  await page.waitForLoadState("networkidle");
+}
+
 async function waitForDashboard(page: import("@playwright/test").Page) {
   await expect(page.locator('button[aria-label="فتح القائمة"][aria-haspopup="dialog"]:enabled')).toHaveCount(1, {timeout: 30000});
 }
@@ -862,7 +898,7 @@ test("subject catalog admin filters and edits associations",async({page,baseURL}
     await expect(modal.getByLabel("الصف الدراسي",{exact:true})).toHaveCount(1);
   } finally { portal=undefined; catalogFixture=false; }
 });
-test.skip(({ baseURL }) => baseURL !== "http://127.0.0.1:3101", "Requires the dedicated loopback guest preview");
+test.skip(({ baseURL }) => baseURL !== "http://127.0.0.1:3101" && baseURL !== "https://127.0.0.1:3185", "Requires the dedicated loopback guest preview");
 
 // Don't race Google's external script or the 10s fallback against a 5s assertion.
 const identityScript="https://accounts.google.com/gsi/client";
@@ -910,7 +946,7 @@ test("Public policies open before Google registration", async ({page}) => {
 
 test("Google PKCE cancellation, missing state and external destination rejection",async({page,baseURL})=>{
   await page.route(identityScript,route=>route.abort("failed"));
-  await page.route("http://127.0.0.1:54321/auth/v1/authorize**",route=>route.fulfill({status:302,headers:{location:baseURL+"/account/google/callback?error=access_denied"}}));
+  await page.route("http://127.0.0.1:54321/auth/v1/authorize**",route=>redirectFixture(route,baseURL+"/account/google/callback?error=access_denied"));
   await page.goto("/login");
   await page.getByRole("button",{name:"المتابعة باستخدام Google"}).click();
   await expect(page.getByText("تم إلغاء تسجيل الدخول.")).toBeVisible();
@@ -928,7 +964,7 @@ test("Google local HTTP fixture exchanges a PKCE code, keeps teacher intent, per
       expect(url.searchParams.get("provider")).toBe("google");
       expect(url.searchParams.get("code_challenge")).toBeTruthy();
       expect(url.searchParams.get("redirect_to")).toBe(baseURL+"/account/google/callback");
-      return route.fulfill({status:302,headers:{location:baseURL+"/account/google/callback?code=local-fixture"}});
+      return redirectFixture(route,baseURL+"/account/google/callback?code=local-fixture");
     });
     await page.goto("/teachers/apply");
     // The public header disappears once the authenticated setup page opens.
@@ -2267,7 +2303,17 @@ test("PA-08-04 PA-08-05 corrected archive filters both exports and rechecks a re
     const tab=await opened;
     await expect(tab.locator("table")).toContainText("7 / 10");
     await expect(tab.locator("table")).not.toContainText("QA attendance");
-    expect((await tab.pdf()).length).toBeGreaterThan(1000);
+    // Native Playwright PDF emission exists only on Chromium. Preserve the
+    // actual engine's print document and render that HTML in an offline page.
+    const renderer=tab.context().browser()?.browserType().name()==="chromium"
+      ? null : await (await import("@playwright/test")).chromium.launch();
+    try {
+      const printable=renderer?await renderer.newPage({offline:true}):tab;
+      if(renderer)await printable.setContent(await tab.content());
+      const bytes=await printable.pdf();
+      expect(bytes.length).toBeGreaterThan(1000);
+      expect(bytes.subarray(0,5).toString()).toBe("%PDF-");
+    } finally {await renderer?.close()}
     await tab.close();
     linked=family.slice(1);
     let downloads=0;
@@ -3159,6 +3205,7 @@ for (const width of [375, 768, 1024, 1440, 1920]) {
       await expect(picker).toHaveCount(1);
       await expect(picker.locator("option")).toContainText(["Learner 1","Learner 2"]);
       const id=family[1].student_id;
+      if(test.info().project.use.browserName==="webkit")await page.waitForLoadState("networkidle");
       await picker.selectOption(id);
       await page.getByRole("button",{name:"عرض",exact:true}).click();
       await expect(page).toHaveURL("/parent?student="+id);
@@ -3169,6 +3216,7 @@ for (const width of [375, 768, 1024, 1440, 1920]) {
       for(const path of ["/parent","/parent/courses","/parent/progress","/parent/schedule","/parent/attendance","/parent/assignments"]){
         const href=path+"?student="+id;
         if(!await nav.isVisible()) await open();
+        if(test.info().project.use.browserName==="webkit")await page.waitForLoadState("networkidle");
         const link=nav.locator('a[href="'+href+'"]');
         await expect(link).toHaveCount(1);
         await link.click();
@@ -3193,6 +3241,7 @@ for (const width of [375, 768, 1024, 1440, 1920]) {
       await open();
       await nav.locator('a[href="/messages"]').click();
       await expect(page).toHaveURL("/messages");
+      if(test.info().project.use.browserName==="webkit")await page.waitForLoadState("networkidle");
       await page.goBack();
       await expect(page).toHaveURL("/parent/assignments?student="+id);
       expect(errors).toEqual([]);
@@ -3430,6 +3479,7 @@ test("parent navigation keeps explicit child context on scoped pages only", asyn
       await expect(nav.locator('a[href="/parent' + path + '?student=' + id + '"]')).toHaveCount(1);
     }
     await nav.locator('a[href^="/parent/progress"]').click();
+    await expect(page).toHaveURL('/parent/progress?student='+id);
     await expect(page.getByRole("combobox")).toHaveValue(id);
     await page.goto("/parent/assignments");
     await expect(page.getByText(/الطالب: Learner 1/)).toBeVisible();
@@ -3441,6 +3491,7 @@ test("parent navigation keeps explicit child context on scoped pages only", asyn
     await expect(page.getByText(/لا توجد مقررات نشطة/)).toHaveCount(0);
     await page.getByRole("button",{name:"فتح القائمة"}).click();
     await nav.locator('a[href="/parent/assignments?student="]').click();
+    await expect(page).toHaveURL('/parent/assignments?student=');
     await expect(page.getByText(/الطالب المحدد غير متاح/)).toBeVisible();
     await page.goto("/exams?student=");
     await expect(page.getByText(/الطالب المحدد غير متاح/)).toBeVisible();
@@ -3858,8 +3909,10 @@ for (const width of [375, 768, 1440]) {
     expect(teacherSections).toHaveLength(12);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    if(test.info().project.use.browserName==="webkit")await mockPortalEvents(page);
     for (const section of teacherSections) {
       expect((await page.goto(section.href))?.status()).toBe(200);
+      if(test.info().project.use.browserName==="webkit")await page.waitForLoadState("networkidle");
       const trigger = page.getByRole("button",{name:"فتح القائمة"});
       if(width<1024) await trigger.click();
       else await expect(trigger).toBeHidden();
@@ -3873,6 +3926,7 @@ for (const width of [375, 768, 1440]) {
         exact: true,
       });
       await expect(active).toHaveAttribute("aria-current", "page");
+      if(width<1024&&test.info().project.use.browserName==="webkit")await settleDrawer(page);
       await active.scrollIntoViewIfNeeded();
       await expect(active).toBeInViewport();
       const positions = await nav
@@ -3957,6 +4011,7 @@ for (const width of [375, 768, 1440]) {
       await signInFixture(page,baseURL!);
       const route=role.replace("_","-");
       expect((await page.goto(`/${route}`))?.status()).toBe(200);
+      if(test.info().project.use.browserName==="webkit")await page.waitForLoadState("networkidle");
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -3986,8 +4041,13 @@ for (const width of [375,768,1024,1440,1920]) {
     try {
       await signInFixture(page,baseURL!);
       await page.setViewportSize({width,height:1000});
+      if(test.info().project.use.browserName==="webkit"){
+        await mockPortalEvents(page);
+        await page.route("http://127.0.0.1:54321/rest/v1/rpc/student_help_articles",route=>route.fulfill({json:[]}));
+      }
       for(const path of sections){
         expect((await page.goto(path))?.status()).toBe(200);
+        if(test.info().project.use.browserName==="webkit")await page.waitForLoadState("networkidle");
         await expect(page).toHaveURL(path);
         if(path==="/student/attendance"){
           await expect(page.getByText("85.7%",{exact:true})).toBeVisible();
@@ -4008,6 +4068,7 @@ for (const width of [375,768,1024,1440,1920]) {
         await expect(links).toHaveCount(12);
         expect(await links.evaluateAll(items=>items.map(item=>item.getAttribute("href")))).toEqual(sections);
         await expect(nav.locator('[aria-current="page"]')).toHaveAttribute("href",path);
+        if(width<1024&&test.info().project.use.browserName==="webkit")await settleDrawer(page);
         if(width<1024) await page.keyboard.press("Escape");
         expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         if(width===375||width===1440) await page.screenshot({path:test.info().outputPath("student-"+width+"-"+sections.indexOf(path)+".png")});

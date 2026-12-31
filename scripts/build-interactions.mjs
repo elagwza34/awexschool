@@ -1,0 +1,12 @@
+import config from "../playwright.teacher-guest.config.ts";
+import {spawnSync} from "node:child_process";
+const env={...process.env,...config.webServer.env,LIVESCHOOL_INTERACTION_TEST:"1"};
+const check=spawnSync(process.execPath,["scripts/interaction-registry.mjs"],{stdio:"inherit"});
+if(check.status!==0)process.exit(1);
+import {readFileSync,writeFileSync} from "node:fs";
+const file="next-env.d.ts";
+const original=readFileSync(file,"utf8");
+const result=spawnSync(process.execPath,["node_modules/next/dist/bin/next","build","--webpack"],{env,stdio:"inherit"});
+const generated=readFileSync(file,"utf8");
+if(generated.includes("./test-results/registry-next/types/")&&generated.replaceAll("./test-results/registry-next/types/","./.next/types/").replaceAll("\r","")===original.replaceAll("\r",""))writeFileSync(file,original);
+process.exit(result.status??1);
