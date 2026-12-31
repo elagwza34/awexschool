@@ -18,6 +18,8 @@ select pg_temp.assert_applicant(
 do $$
 declare
   workflow boolean := to_regprocedure('public.review_teacher_file(uuid,text,bigint,text,text)') is not null;
+  staged boolean:=to_regprocedure('public.teacher_stage_state(uuid)') is not null;
+  token_before text;
   decision_id bigint;
   atomic_activation boolean := to_regprocedure('public.approve_teacher_documents(uuid,date,text[])') is not null;
   applicant_id uuid := gen_random_uuid();
@@ -75,7 +77,7 @@ begin
       and not has_function_privilege('anon','public.submit_extended_teacher_application(uuid,text,jsonb,jsonb,jsonb)','execute'),
       'intake records are server only');
     insert into public.teacher_intake_records(kind,reference,actor,details) values('draft',applicant_id,applicant_id,'{}');
-    application_id := public.submit_extended_teacher_application(applicant_id,'math',details,'{"additional":[{"subject":"science","grades":["primary-1"]}]}','{}');
+    application_id := public.submit_extended_teacher_application(applicant_id,'math',details,'{"birth":"1995-01-01","country":"Egypt","city":"Cairo","additional":[{"subject":"science","grades":["primary-1"]}]}','{}');
     perform pg_temp.assert_applicant(exists(select from public.teacher_intake_records where kind='application' and reference=application_id and actor=applicant_id)
       and not exists(select from public.teacher_intake_records where kind='draft' and actor=applicant_id),'draft converted atomically');
     begin
@@ -155,7 +157,31 @@ begin
     reset role;
     insert into public.teacher_intake_records(kind,reference,actor,details,files) values
       ('review',application_id,admin_id,'{"agreement":"fixture"}','{}'),
-      ('identity',application_id,applicant_id,jsonb_build_object('acceptedVersion',now()),'{"card":{"body":"fixture"},"degree":{"body":"fixture"}}');
+      ('identity',application_id,applicant_id,jsonb_build_object('name','QA Example Test Teacher','acceptedVersion',now()),'{"card":{"body":"fixture"},"degree":{"body":"fixture"}}');
+    if staged then
+      assert not has_function_privilege('authenticated','public.resubmit_teacher_changes(uuid,boolean,jsonb,uuid)','execute');
+      assert not has_function_privilege('anon','public.teacher_stage_state(uuid)','execute');
+      assert not has_function_privilege('authenticated','liveschool_internal.stage_revision(uuid)','execute');
+      begin
+        update public.teacher_intake_records set files=files-'degree' where reference=application_id and kind='identity';
+        perform public.approve_teacher_stage(application_id,2,public.teacher_stage_state(application_id)->>'revision','');
+        raise exception 'missing degree'; exception when raise_exception then assert sqlerrm='missing_evidence';
+      end;
+      begin
+        update public.teacher_intake_records set details=teacher_intake_records.details-'name' where reference=application_id and kind='identity';
+        perform public.approve_teacher_stage(application_id,1,public.teacher_stage_state(application_id)->>'revision','');
+        raise exception 'missing name'; exception when raise_exception then assert sqlerrm='missing_personal';
+      end;
+      begin
+        update public.teacher_intake_records set details=teacher_intake_records.details-'acceptedVersion' where reference=application_id and kind='identity';
+        perform public.approve_teacher_stage(application_id,4,public.teacher_stage_state(application_id)->>'revision','');
+        raise exception 'missing agreement'; exception when raise_exception then assert sqlerrm='agreement_pending';
+      end;
+      begin
+        perform public.save_teacher_review(application_id,1,'approved','',0);
+        raise exception 'bypass'; exception when raise_exception then assert sqlerrm='versioned_stage_required';
+      end;
+    end if;
     update auth.users set email_confirmed_at=null where id=applicant_id;
     set local role authenticated;
     begin
@@ -173,7 +199,53 @@ begin
       raise exception 'review grade allowed';
     exception when raise_exception then if sqlerrm <> 'grade_scope_changed' then raise; end if;
     end;
-    if workflow then
+    if staged then
+      begin perform public.approve_teacher_documents(application_id,current_date,array['primary-1']);
+        raise exception 'early activation'; exception when raise_exception then assert sqlerrm='stages_required'; end;
+      token_before:=public.teacher_stage_state(application_id)->>'revision';
+      perform public.approve_teacher_stage(application_id,1,token_before,'verified');
+      begin perform public.approve_teacher_stage(application_id,1,token_before,'duplicate');
+       raise exception 'duplicate'; exception when raise_exception then assert sqlerrm='stale_review'; end;
+      begin perform public.approve_teacher_stage(application_id,1,public.teacher_stage_state(application_id)->>'revision','duplicate');
+       raise exception 'duplicate'; exception when raise_exception then assert sqlerrm='duplicate_approval'; end;
+      perform public.request_teacher_changes(application_id,2,public.teacher_stage_state(application_id)->>'revision',array['experience','qualification','degree'],'Please correct');
+      begin perform public.approve_teacher_stage(application_id,2,public.teacher_stage_state(application_id)->>'revision','');
+       raise exception 'open'; exception when raise_exception then assert sqlerrm='unresolved_teacher_correction'; end;
+      reset role;
+      perform set_config('request.jwt.claim.sub',applicant_id::text,true);
+      begin perform public.approve_teacher_stage(application_id,2,token_before,'');
+       raise exception 'self'; exception when insufficient_privilege then null; end;
+      assert public.teacher_stage_state(application_id)->>'revision' is null;
+      perform public.resubmit_teacher_changes(application_id,false,(select jsonb_agg(jsonb_build_object('v',id,'k',target,'proposal',
+       case when target='experience' then '{"experience":6}'::jsonb else '{"qualification":"Math degree"}'::jsonb end))
+       from liveschool_internal.open_corrections(application_id,false)),applicant_id);
+      select max(id) into decision_id from liveschool_internal.evidence_events where application=application_id and item='degree';
+      decision_id:=public.replace_teacher_file(application_id,'degree',decision_id,applicant_id,'{"ext":"pdf","body":"updated"}');
+      assert public.open_teacher_file(application_id,'degree',0)->>'body'='fixture';
+      assert public.open_teacher_file(application_id,'degree',decision_id)->>'body'='updated';
+      assert liveschool_internal.correction_source(application_id,false)#>>'{values,experience}'='5';
+      perform set_config('request.jwt.claim.sub',admin_id::text,true);
+      set local role authenticated;
+      for i in 2..5 loop
+        perform public.approve_teacher_stage(application_id,i,public.teacher_stage_state(application_id)->>'revision','');
+      end loop;
+      assert public.teacher_stage_state(application_id)#>>'{scope,values,experience}'='6';
+      assert public.teacher_stage_state(application_id)->'approved'='[1,2,3,4,5]'::jsonb;
+      assert public.teacher_stage_state(application_id)->>'activated'='false';
+      reset role;
+      assert (select count(*)=5 from public.in_app_notifications where source_id=application_id and event_key like '%:section:%');
+      assert (select count(*)=1 from public.in_app_notifications where source_id=application_id and event_key like '%:file:%');
+      assert (select count(*)=2 from public.in_app_notifications where source_id=application_id and event_key like '%:target:%');
+      set local role authenticated;
+      perform public.request_teacher_changes(application_id,2,public.teacher_stage_state(application_id)->>'revision',array['degree'],'Second scan');
+      assert public.teacher_stage_state(application_id)->'approved'='[1,3,4]'::jsonb;
+      reset role;
+      select max(id) into decision_id from liveschool_internal.evidence_events where application=application_id and item='degree';
+      perform public.replace_teacher_file(application_id,'degree',decision_id,applicant_id,'{"ext":"pdf","body":"second"}');
+      set local role authenticated;
+      perform public.approve_teacher_stage(application_id,2,public.teacher_stage_state(application_id)->>'revision','');
+      perform public.approve_teacher_stage(application_id,5,public.teacher_stage_state(application_id)->>'revision','');
+    elsif workflow then
       decision_id:=public.review_teacher_file(application_id,'degree',0,'replace','New scan');
       begin
         perform public.approve_teacher_documents(application_id,current_date,array['primary-1']);
@@ -205,6 +277,10 @@ begin
     end;
     perform pg_temp.assert_applicant(public.approve_teacher_documents(application_id,current_date,array['primary-1'])=applicant_id,'activate existing account');
     reset role;
+    if staged then
+      assert public.teacher_stage_counts(array[application_id])->>application_id::text='5';
+      assert public.teacher_stage_state(application_id)->>'activated'='true';
+    end if;
     perform pg_temp.assert_applicant(exists(select from public.teacher_profiles where user_id=applicant_id and onboarding_details->'grades'='["primary-1"]'::jsonb),'only eligible grades activated');
     perform pg_temp.assert_applicant(exists(select from public.teacher_intake_records where kind='verified' and reference=application_id and actor=admin_id),'verification recorded');
     set local role authenticated;

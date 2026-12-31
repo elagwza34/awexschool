@@ -1,5 +1,4 @@
 import {myTeacherProfile} from "@/features/teachers/profile-status-data";
-import {reviewProgress} from "@/features/teachers/profile-status";
 import {ProfileBadge} from "@/features/teachers/profile-badge";
 import {VideoPanel} from "@/features/teachers/introduction/dashboard";
 import Link from "next/link";
@@ -204,7 +203,7 @@ export default async function AccountPage({
             <div className="ts-settings space-y-3"><VideoPanel/>
               <details className="soft-card p-4">
                 <summary>الملف التعليمي وطلبات التعديل</summary>
-                {teacherStatus&&<p>استكمال الملف · {reviewProgress([],teacherStatus).count} / 5 · {teacherStatus.missing.filter(Boolean).join(" · ")}</p>}
+                {teacherStatus&&<p>استكمال الملف · {teacherStatus.missing.filter(v=>!v).length} / 5 · مراحل معتمدة {teacherStatus.approved??"—"} / 5 · {teacherStatus.missing.filter(Boolean).join(" · ")}</p>}
                 <ProfileChangeForm userId={account.user.id} />
               </details>
               <details className="soft-card p-4">

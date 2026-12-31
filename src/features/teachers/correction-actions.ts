@@ -21,13 +21,22 @@ export async function decideTarget(r:string,p:boolean,k:string,v:number,op:strin
  return true;
 }
 
+type Submission={k:string;v:number;form:FormData};
 export async function submitTarget(r:string,p:boolean,k:string,v:number,form:FormData){
+ return submitChanges(r,p,[{k,v,form}]);
+}
+
+export async function submitChanges(r:string,p:boolean,entries:Submission[]){
+ if(!Array.isArray(entries)||!entries.length||entries.length>32)return false;
  const db=await sessionClient(true),service=ownerClient();
- if(!db||!service||typeof p!=="boolean"||typeof k!=="string"||!Number.isSafeInteger(v)||!(form instanceof FormData))return false;
+ if(!db||!service||typeof p!=="boolean")return false;
  const user=await readTeacherSessionAccount(db,true);
  if(!user||p&&!user.roles.includes("teacher"))return false;
  const state:ReviewState=(await db.rpc("teacher_correction_state",{r,p})).data;
  if(!state||state.closed)return false;
+ const items=[];
+ for(const {k,v,form} of entries){
+ if(typeof k!=="string"||!Number.isSafeInteger(v)||!(form instanceof FormData))return false;
  const fields=targetFields(state,k);
  if(!fields.length||Array.from(form.keys()).some(key=>!fields.includes(key)))return false;
  const proposal:Values={};
@@ -49,7 +58,10 @@ export async function submitTarget(r:string,p:boolean,k:string,v:number,form:For
  }
  if("country" in merged&&fields.some(f=>["country","city","governorate"].includes(f))
     &&!citiesFor(String(merged.country),String(merged.governorate)).length)return false;
- const result=await service.rpc("resubmit_teacher_target",{r,p,k,v,proposal,caller:user.user.id});
+ items.push({k,v,proposal});
+ }
+ const result=items.length===1?await service.rpc("resubmit_teacher_target",{r,p,...items[0],caller:user.user.id})
+ :await service.rpc("resubmit_teacher_changes",{r,p,items,caller:user.user.id});
  if(result.error||!result.data)return false;
  refresh();
  return true;

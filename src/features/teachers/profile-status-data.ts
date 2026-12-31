@@ -1,6 +1,6 @@
 import "server-only";
 import {cache} from "react";
-import {getAccount,ownerClient} from "@/lib/supabase/server";
+import {getAccount,ownerClient,sessionClient} from "@/lib/supabase/server";
 import {profileStatus,type ProfileStatus} from "./profile-status";
 
 // Only return derived flags. No file bodies, identity fields or agreement text leave the server.
@@ -22,17 +22,18 @@ export async function linkedProfiles(ids:string[]){
   .select("reference,kind,official:details->>name,version:details->>acceptedVersion,agreement:details->>agreement,card:files->card->>ext,degree:files->degree->>ext")
   .in("reference",refs).in("kind",["identity","review","verified"]);
  if(intake.error||!Array.isArray(intake.data))return result;
+ const counts=await (await sessionClient())?.rpc("teacher_stage_counts",{refs});
  for(const id of ids){
   const matches=apps.data.filter(a=>a.teacher_user_id===id&&a.status==="accepted");
   if(matches.length!==1)continue;
   const rows=intake.data.filter(r=>r.reference===matches[0].id);
   const identity=rows.find(r=>r.kind==="identity");
   const review=rows.find(r=>r.kind==="review");
-  result.set(id,profileStatus(profiles.data.find(p=>p.user_id===id),{
+  result.set(id,{approved:counts?.data?.[matches[0].id],...profileStatus(profiles.data.find(p=>p.user_id===id),{
     identity:!!(identity?.official?.trim()&&identity.card&&identity.degree),
     agreement:!!(identity?.version&&review?.agreement?.trim()),
     verified:rows.some(r=>r.kind==="verified")
-  },true));
+  },true)});
  }
  return result;
 }

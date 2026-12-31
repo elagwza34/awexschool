@@ -62,3 +62,5 @@ begin
  assert (select full_name='Published teacher' from public.teacher_profiles where user_id=owner_id);
 end $$;
 rollback;
+\ir ../../supabase/migrations/20261231030000_teacher_stage_review.sql
+\ir teacher-applicant-auth.sql
