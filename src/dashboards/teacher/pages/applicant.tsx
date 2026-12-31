@@ -49,17 +49,17 @@ export default async function ApplicantPage({searchParams}:{searchParams:Promise
     <p role="alert">تعذّر تحميل بيانات طلب التدريس.</p><Link className="underline" href="/account/teacher">إعادة المحاولة</Link>
     <form action={signOut}><button className="min-h-11">تسجيل الخروج</button></form>
   </main>;
-  const result=await (await sessionClient())?.rpc("teacher_onboarding_state",{ref:current.id});
+  const result=await (await sessionClient())?.rpc("teacher_stage_state",{ref:current.id});
   const state:Onboarding|undefined=result?.data?.files?result.data:undefined;
   const scope=await correctionState(current.id);
   const options=scope?await applicantOptions():undefined;
-  const labels:Record<string,string>={accepted:"قبول مبدئي",rejected:"رفض الطلب",section:"تحديث مراجعة البيانات",file:"قرار بشأن مستند",agreement:"اتفاقية التعاون متاحة",info:"مطلوب استكمال بيانات"};
+  const labels:Record<string,string>={accepted:"قبول مبدئي",rejected:"رفض الطلب",section:"تحديث مراجعة البيانات",file:"قرار بشأن مستند",agreement:"اتفاقية التعاون متاحة · أرفق الهوية والمؤهل",info:"مطلوب استكمال بيانات"};
   const statuses:Record<string,string>={approved:"معتمد",information:"مطلوب استكمال",reviewing:"قيد المراجعة"};
   const {title,description,Icon}=states[current.status];
   const overview=active.id==="overview";
   return <TeacherShell name={current.name} applicantSection={active.id} notifications={
     <NotificationMenu>
-      {state?.notifications.map(n=><Link key={n.id} className="block rounded-lg border-b p-2 hover:bg-secondary" href={scope?.noticeTargets[n.id]?"/account/teacher#"+targetId(current.id,scope.noticeTargets[n.id]):"/account/teacher"+(n.key==="file"||n.key==="agreement"?"#documents":"#application-status")}>
+      {state?.notifications.map(n=><Link key={n.id} className="block rounded-lg border-b p-2 hover:bg-secondary" href={scope?.noticeTargets[n.id]?"/account/teacher#"+targetId(current.id,scope.noticeTargets[n.id]):"/account/teacher"+(["section","file","agreement"].includes(n.key)?"#documents":"#application-status")}>
        <strong>{scope?.noticeTargets[n.id]?"تحديث المراجعة · "+(fieldNames[scope.noticeTargets[n.id]]??documentNames[scope.noticeTargets[n.id]]):labels[n.key]??title}</strong><time className="block text-xs">{new Date(n.date).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</time>
       </Link>)}
       <Link href="/account/teacher#application-status" className="block rounded-lg p-2 hover:bg-secondary">
@@ -88,8 +88,8 @@ export default async function ApplicantPage({searchParams}:{searchParams:Promise
         </section>
         <section id="documents" className="min-w-0 scroll-mt-24 space-y-3">
          {!!state&&<div className="grid gap-2 rounded-xl border bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
-         {["البيانات الشخصية","البيانات الأكاديمية","المستندات والمؤهلات","الاتفاقية"].map((label,i)=>
-          <p key={label} className="grid gap-1 text-sm"><strong>{label}</strong>{statuses[state.steps.find(s=>s.step===i+1)?.decision??""]??"بانتظار المراجعة"}</p>)}</div>}
+         {["البيانات الشخصية","البيانات الأكاديمية","المستندات والمؤهلات","الاتفاقية","الاعتماد النهائي"].map((label,i)=>
+          <p key={label} className="grid gap-1 text-sm"><strong>{label}</strong>{state.approved?.includes(i+1)?"معتمد":state.steps.some(x=>x.step===i+1&&x.decision==="approved")?"بانتظار مراجعة الإثباتات":statuses[state.steps.find(s=>s.step===i+1)?.decision??""]??"بانتظار المراجعة"}</p>)}</div>}
          {scope&&!scope.closed&&<CorrectionPanel id={current.id} state={scope} documents={state} options={options} sent={!!(state?.files.card&&state?.files.degree)}/>}
          {current.status==="accepted"?<IdentityRequests selected={current.id} state={state}/>:state&&Object.keys(state.files).length>0&&<EvidenceList id={current.id} state={state} closed={current.status==="rejected"}/>}
         </section>

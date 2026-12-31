@@ -9,14 +9,14 @@ const intake={identity:true,agreement:true,verified:true};
 test("legacy verified intake and actual activation count without inventing review decisions",()=>{
  const status=profileStatus(teacher,intake,true);
  assert.equal(status.complete,true);
- const progress=reviewProgress([],status);
- assert.equal(progress.count,5);
+ const progress=reviewProgress([]);
+ assert.equal(progress.count,0);
  assert.deepEqual(progress.decisions,Array(5).fill(undefined));
 });
 test("active account alone cannot replace missing documents or agreement",()=>{
  const state=profileStatus(teacher,{identity:false,agreement:false,verified:false},true);
  assert.equal(state.complete,false);
- assert.equal(reviewProgress([],state).count,3);
+ assert.equal(reviewProgress([]).count,0);
  assert.match(state.missing[2],/الهوية/);
  assert.match(state.missing[3],/الاتفاقية/);
 });
@@ -28,5 +28,5 @@ test("missing required evidence removes the badge independently of amendment rev
 test("pending application counts the newest decision per step and excludes preliminary acceptance",()=>{
  const events=[{step:1,event_id:1,decision:"approved"},{step:1,event_id:3,decision:"information"},{step:0,event_id:2,decision:"accepted"}];
  assert.equal(reviewProgress(events).count,0);
- assert.equal(reviewProgress(events,profileStatus(teacher,intake,true)).count,5);
+ assert.equal(reviewProgress(events,[2,4]).count,2);
 });

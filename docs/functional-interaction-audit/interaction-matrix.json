@@ -7745,7 +7745,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:63:7",
+   "id": "src/app/account/page.tsx:62:7",
    "baseline": "src/app/account/page.tsx:60:7",
    "component": "Credentials",
    "tag": "input",
@@ -7853,7 +7853,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:66:7",
+   "id": "src/app/account/page.tsx:65:7",
    "baseline": "src/app/account/page.tsx:63:7",
    "component": "Credentials",
    "tag": "input",
@@ -7961,7 +7961,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:94:11",
+   "id": "src/app/account/page.tsx:93:11",
    "baseline": "src/app/account/page.tsx:91:11",
    "component": "AccountPage",
    "tag": "form",
@@ -8033,7 +8033,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:94:34",
+   "id": "src/app/account/page.tsx:93:34",
    "baseline": "src/app/account/page.tsx:91:34",
    "component": "AccountPage",
    "tag": "Button",
@@ -8105,7 +8105,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:125:19",
+   "id": "src/app/account/page.tsx:124:19",
    "baseline": "src/app/account/page.tsx:121:19",
    "component": "AccountPage",
    "tag": "Button",
@@ -8176,7 +8176,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:125:53",
+   "id": "src/app/account/page.tsx:124:53",
    "baseline": "src/app/account/page.tsx:121:53",
    "component": "AccountPage",
    "tag": "Link",
@@ -8297,7 +8297,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:135:15",
+   "id": "src/app/account/page.tsx:134:15",
    "baseline": "src/app/account/page.tsx:131:15",
    "component": "AccountPage",
    "tag": "form",
@@ -8408,7 +8408,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:139:22",
+   "id": "src/app/account/page.tsx:138:22",
    "baseline": "src/app/account/page.tsx:135:22",
    "component": "AccountPage",
    "tag": "input",
@@ -8524,7 +8524,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:140:15",
+   "id": "src/app/account/page.tsx:139:15",
    "baseline": "src/app/account/page.tsx:136:15",
    "component": "AccountPage",
    "tag": "Button",
@@ -8623,7 +8623,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:144:15",
+   "id": "src/app/account/page.tsx:143:15",
    "baseline": "src/app/account/page.tsx:140:15",
    "component": "AccountPage",
    "tag": "Button",
@@ -8694,7 +8694,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:144:60",
+   "id": "src/app/account/page.tsx:143:60",
    "baseline": "src/app/account/page.tsx:140:60",
    "component": "AccountPage",
    "tag": "Link",
@@ -8937,7 +8937,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:149:15",
+   "id": "src/app/account/page.tsx:148:15",
    "baseline": "src/app/account/page.tsx:145:15",
    "component": "AccountPage",
    "tag": "form",
@@ -9054,7 +9054,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:151:81",
+   "id": "src/app/account/page.tsx:150:81",
    "baseline": "src/app/account/page.tsx:147:81",
    "component": "AccountPage",
    "tag": "input",
@@ -9175,7 +9175,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:154:19",
+   "id": "src/app/account/page.tsx:153:19",
    "baseline": "src/app/account/page.tsx:150:19",
    "component": "AccountPage",
    "tag": "select",
@@ -9285,7 +9285,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:156:17",
+   "id": "src/app/account/page.tsx:155:17",
    "baseline": "src/app/account/page.tsx:152:17",
    "component": "AccountPage",
    "tag": "Button",
@@ -9390,7 +9390,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:157:17",
+   "id": "src/app/account/page.tsx:156:17",
    "baseline": "src/app/account/page.tsx:153:17",
    "component": "AccountPage",
    "tag": "Link",
@@ -9510,7 +9510,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:165:17",
+   "id": "src/app/account/page.tsx:164:17",
    "baseline": "src/app/account/page.tsx:161:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -9581,7 +9581,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:175:27",
+   "id": "src/app/account/page.tsx:174:27",
    "baseline": "src/app/account/page.tsx:171:27",
    "component": "AccountPage",
    "tag": "form",
@@ -9653,7 +9653,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:177:89",
+   "id": "src/app/account/page.tsx:176:89",
    "baseline": "src/app/account/page.tsx:173:89",
    "component": "AccountPage",
    "tag": "input",
@@ -9725,7 +9725,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:178:29",
+   "id": "src/app/account/page.tsx:177:29",
    "baseline": "src/app/account/page.tsx:174:29",
    "component": "AccountPage",
    "tag": "Button",
@@ -9797,7 +9797,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:185:40",
+   "id": "src/app/account/page.tsx:184:40",
    "baseline": "src/app/account/page.tsx:181:40",
    "component": "AccountPage",
    "tag": "Link",
@@ -9868,7 +9868,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:186:60",
+   "id": "src/app/account/page.tsx:185:60",
    "baseline": "src/app/account/page.tsx:182:60",
    "component": "AccountPage",
    "tag": "Link",
@@ -9939,7 +9939,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:193:107",
+   "id": "src/app/account/page.tsx:192:107",
    "baseline": "src/app/account/page.tsx:189:107",
    "component": "AccountPage",
    "tag": "Link",
@@ -10145,7 +10145,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:200:38",
+   "id": "src/app/account/page.tsx:199:38",
    "baseline": "src/app/account/page.tsx:196:38",
    "component": "AccountPage",
    "tag": "Link",
@@ -10255,7 +10255,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:206:17",
+   "id": "src/app/account/page.tsx:205:17",
    "baseline": "src/app/account/page.tsx:202:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -10368,7 +10368,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:211:17",
+   "id": "src/app/account/page.tsx:210:17",
    "baseline": "src/app/account/page.tsx:206:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -10468,7 +10468,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:215:17",
+   "id": "src/app/account/page.tsx:214:17",
    "baseline": "src/app/account/page.tsx:210:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -10568,7 +10568,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:219:17",
+   "id": "src/app/account/page.tsx:218:17",
    "baseline": "src/app/account/page.tsx:214:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -10668,7 +10668,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:220:17",
+   "id": "src/app/account/page.tsx:219:17",
    "baseline": "src/app/account/page.tsx:215:17",
    "component": "AccountPage",
    "tag": "Link",
@@ -10739,7 +10739,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:224:17",
+   "id": "src/app/account/page.tsx:223:17",
    "baseline": "src/app/account/page.tsx:219:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -10839,7 +10839,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:231:149",
+   "id": "src/app/account/page.tsx:230:149",
    "baseline": "src/app/account/page.tsx:226:149",
    "component": "AccountPage",
    "tag": "Link",
@@ -10980,7 +10980,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:232:11",
+   "id": "src/app/account/page.tsx:231:11",
    "baseline": "src/app/account/page.tsx:227:11",
    "component": "AccountPage",
    "tag": "form",
@@ -11192,7 +11192,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:232:34",
+   "id": "src/app/account/page.tsx:231:34",
    "baseline": "src/app/account/page.tsx:227:34",
    "component": "AccountPage",
    "tag": "Button",
@@ -27062,7 +27062,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/teacher-applications.tsx:75:78",
+   "id": "src/dashboards/admin/pages/teacher-applications.tsx:85:78",
    "baseline": "src/dashboards/admin/pages/teacher-applications.tsx:71:78",
    "component": "TeacherApplications",
    "tag": "a",
@@ -27135,7 +27135,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/teacher-applications.tsx:85:47",
+   "id": "src/dashboards/admin/pages/teacher-applications.tsx:95:47",
    "baseline": "src/dashboards/admin/pages/teacher-applications.tsx:81:47",
    "component": "TeacherApplications",
    "tag": "Link",
@@ -39806,7 +39806,7 @@
    "group": "A",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "Link|||{scope?.noticeTargets[n.id]?\"/account/teacher#\"+targetId(current.id,scope.noticeTargets[n.id]):\"/account/teacher\"+(n.key===\"file\"||n.key===\"agreement\"?\"#documents\":\"#application-status\")}||||",
+    "signature": "Link|||{scope?.noticeTargets[n.id]?\"/account/teacher#\"+targetId(current.id,scope.noticeTargets[n.id]):\"/account/teacher\"+([\"section\",\"file\",\"agreement\"].includes(n.key)?\"#documents\":\"#application-status\")}||||",
     "locator": "[data-interaction=\"LSI-0419\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -117361,7 +117361,7 @@
    }
   },
   {
-   "id": "src/features/teachers/admin-teachers-roster.tsx:56:19",
+   "id": "src/features/teachers/admin-teachers-roster.tsx:55:19",
    "baseline": "src/features/teachers/admin-teachers-roster.tsx:51:19",
    "component": "AdminTeachersRoster",
    "tag": "a",
@@ -119047,7 +119047,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:77:13",
+   "id": "src/features/teachers/correction-panel.tsx:82:13",
    "baseline": "src/features/teachers/correction-panel.tsx:77:13",
    "component": "CorrectionPanel",
    "tag": "button",
@@ -119116,7 +119116,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:131:3",
+   "id": "src/features/teachers/correction-panel.tsx:153:3",
    "baseline": "src/features/teachers/correction-panel.tsx:131:3",
    "component": "Target",
    "tag": "summary",
@@ -119185,7 +119185,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:141:36",
+   "id": "src/features/teachers/correction-panel.tsx:163:36",
    "baseline": "src/features/teachers/correction-panel.tsx:141:36",
    "component": "Target",
    "tag": "input",
@@ -119254,7 +119254,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:142:43",
+   "id": "src/features/teachers/correction-panel.tsx:164:43",
    "baseline": "src/features/teachers/correction-panel.tsx:142:43",
    "component": "Target",
    "tag": "textarea",
@@ -119323,7 +119323,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:144:6",
+   "id": "src/features/teachers/correction-panel.tsx:166:6",
    "baseline": "src/features/teachers/correction-panel.tsx:144:6",
    "component": "Target",
    "tag": "button",
@@ -119392,12 +119392,12 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:145:6",
+   "id": "src/features/teachers/correction-panel.tsx:167:18",
    "baseline": "src/features/teachers/correction-panel.tsx:145:6",
    "component": "Target",
    "tag": "button",
    "kind": "button",
-   "label": "{submitted?\"اعتماد التعديل\":\"اعتماد العنصر\"}",
+   "label": "اعتماد التعديل",
    "visible": [],
    "routes": [
     "/account",
@@ -119462,7 +119462,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:146:6",
+   "id": "src/features/teachers/correction-panel.tsx:168:6",
    "baseline": "src/features/teachers/correction-panel.tsx:146:6",
    "component": "Target",
    "tag": "button",
@@ -119531,7 +119531,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:149:33",
+   "id": "src/features/teachers/correction-panel.tsx:171:33",
    "baseline": "src/features/teachers/correction-panel.tsx:149:33",
    "component": "Target",
    "tag": "form",
@@ -119601,12 +119601,12 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:155:5",
+   "id": "src/features/teachers/correction-panel.tsx:177:5",
    "baseline": "src/features/teachers/correction-panel.tsx:155:5",
    "component": "Target",
    "tag": "button",
    "kind": "form control",
-   "label": "تعديل وإعادة إرسال للمراجعة",
+   "label": "إعادة إرسال التعديل للمراجعة",
    "visible": [],
    "routes": [
     "/account",
@@ -119672,7 +119672,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:157:31",
+   "id": "src/features/teachers/correction-panel.tsx:179:31",
    "baseline": "src/features/teachers/correction-panel.tsx:157:31",
    "component": "Target",
    "tag": "summary",
@@ -119741,7 +119741,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:172:57",
+   "id": "src/features/teachers/correction-panel.tsx:194:57",
    "baseline": "src/features/teachers/correction-panel.tsx:172:57",
    "component": "Editor",
    "tag": "select",
@@ -119810,7 +119810,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:176:23",
+   "id": "src/features/teachers/correction-panel.tsx:198:23",
    "baseline": "src/features/teachers/correction-panel.tsx:176:23",
    "component": "Editor",
    "tag": "input",
@@ -119879,7 +119879,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:178:4",
+   "id": "src/features/teachers/correction-panel.tsx:200:4",
    "baseline": "src/features/teachers/correction-panel.tsx:178:4",
    "component": "Editor",
    "tag": "select",
@@ -119948,7 +119948,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:182:69",
+   "id": "src/features/teachers/correction-panel.tsx:204:69",
    "baseline": "src/features/teachers/correction-panel.tsx:182:69",
    "component": "Editor",
    "tag": "textarea",
@@ -120017,7 +120017,7 @@
    }
   },
   {
-   "id": "src/features/teachers/correction-panel.tsx:183:40",
+   "id": "src/features/teachers/correction-panel.tsx:205:40",
    "baseline": "src/features/teachers/correction-panel.tsx:183:40",
    "component": "Editor",
    "tag": "input",
@@ -121530,7 +121530,7 @@
    }
   },
   {
-   "id": "src/features/teachers/evidence-list.tsx:61:12",
+   "id": "src/features/teachers/evidence-list.tsx:69:12",
    "baseline": "src/features/teachers/evidence-list.tsx:61:12",
    "component": "EvidenceRow",
    "tag": "a",
@@ -121613,7 +121613,7 @@
    }
   },
   {
-   "id": "src/features/teachers/evidence-list.tsx:64:30",
+   "id": "src/features/teachers/evidence-list.tsx:73:30",
    "baseline": "src/features/teachers/evidence-list.tsx:64:30",
    "component": "EvidenceRow",
    "tag": "summary",
@@ -121696,7 +121696,7 @@
    }
   },
   {
-   "id": "src/features/teachers/evidence-list.tsx:66:52",
+   "id": "src/features/teachers/evidence-list.tsx:75:52",
    "baseline": "src/features/teachers/evidence-list.tsx:66:52",
    "component": "EvidenceRow",
    "tag": "input",
@@ -121779,7 +121779,7 @@
    }
   },
   {
-   "id": "src/features/teachers/evidence-list.tsx:68:5",
+   "id": "src/features/teachers/evidence-list.tsx:77:5",
    "baseline": "src/features/teachers/evidence-list.tsx:68:5",
    "component": "EvidenceRow",
    "tag": "button",
@@ -121863,12 +121863,12 @@
    }
   },
   {
-   "id": "src/features/teachers/evidence-list.tsx:70:70",
+   "id": "src/features/teachers/evidence-list.tsx:79:70",
    "baseline": "src/features/teachers/evidence-list.tsx:70:70",
    "component": "EvidenceRow",
    "tag": "form",
    "kind": "submit",
-   "label": "تعديل وإعادة إرسال للمراجعة",
+   "label": "إعادة إرسال التعديل للمراجعة",
    "visible": [],
    "routes": [
     "/account",
@@ -121947,12 +121947,12 @@
    }
   },
   {
-   "id": "src/features/teachers/evidence-list.tsx:81:4",
+   "id": "src/features/teachers/evidence-list.tsx:90:4",
    "baseline": "src/features/teachers/evidence-list.tsx:81:4",
    "component": "EvidenceRow",
    "tag": "button",
    "kind": "form control",
-   "label": "تعديل وإعادة إرسال للمراجعة",
+   "label": "إعادة إرسال التعديل للمراجعة",
    "visible": [],
    "routes": [
     "/account",
@@ -122201,7 +122201,7 @@
    }
   },
   {
-   "id": "src/features/teachers/intake-panels.tsx:38:75",
+   "id": "src/features/teachers/intake-panels.tsx:55:106",
    "baseline": "src/features/teachers/intake-panels.tsx:38:75",
    "component": "IdentityRequests",
    "tag": "input",
@@ -122288,7 +122288,7 @@
    }
   },
   {
-   "id": "src/features/teachers/intake-panels.tsx:44:52",
+   "id": "src/features/teachers/intake-panels.tsx:63:52",
    "baseline": "src/features/teachers/intake-panels.tsx:44:52",
    "component": "IdentityRequests",
    "tag": "input",
@@ -122375,7 +122375,7 @@
    }
   },
   {
-   "id": "src/features/teachers/intake-panels.tsx:44:138",
+   "id": "src/features/teachers/intake-panels.tsx:63:138",
    "baseline": "src/features/teachers/intake-panels.tsx:44:138",
    "component": "IdentityRequests",
    "tag": "a",
@@ -122462,7 +122462,7 @@
    }
   },
   {
-   "id": "src/features/teachers/intake-panels.tsx:44:205",
+   "id": "src/features/teachers/intake-panels.tsx:63:205",
    "baseline": "src/features/teachers/intake-panels.tsx:44:205",
    "component": "IdentityRequests",
    "tag": "a",
@@ -122549,7 +122549,7 @@
    }
   },
   {
-   "id": "src/features/teachers/intake-panels.tsx:51:10",
+   "id": "src/features/teachers/intake-panels.tsx:70:10",
    "baseline": "src/features/teachers/intake-panels.tsx:51:10",
    "component": "Evidence",
    "tag": "a",
@@ -122632,7 +122632,7 @@
    }
   },
   {
-   "id": "src/features/teachers/intake-panels.tsx:71:36",
+   "id": "src/features/teachers/intake-panels.tsx:91:36",
    "baseline": "src/features/teachers/intake-panels.tsx:71:36",
    "component": "IntakeSummary",
    "tag": "textarea",
@@ -122715,7 +122715,7 @@
    }
   },
   {
-   "id": "src/features/teachers/intake-panels.tsx:72:40",
+   "id": "src/features/teachers/intake-panels.tsx:92:40",
    "baseline": "src/features/teachers/intake-panels.tsx:72:40",
    "component": "IntakeSummary",
    "tag": "textarea",
@@ -122798,7 +122798,7 @@
    }
   },
   {
-   "id": "src/features/teachers/intake-panels.tsx:88:18",
+   "id": "src/features/teachers/intake-panels.tsx:108:18",
    "baseline": "src/features/teachers/intake-panels.tsx:88:18",
    "component": "IntakeSummary",
    "tag": "input",
@@ -122881,7 +122881,7 @@
    }
   },
   {
-   "id": "src/features/teachers/intake-panels.tsx:91:35",
+   "id": "src/features/teachers/intake-panels.tsx:111:35",
    "baseline": "src/features/teachers/intake-panels.tsx:91:35",
    "component": "IntakeSummary",
    "tag": "input",
@@ -122964,7 +122964,7 @@
    }
   },
   {
-   "id": "src/features/teachers/intake-panels.tsx:92:16",
+   "id": "src/features/teachers/intake-panels.tsx:112:16",
    "baseline": "src/features/teachers/intake-panels.tsx:92:16",
    "component": "IntakeSummary",
    "tag": "input",
@@ -129902,7 +129902,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:54:13",
+   "id": "src/features/teachers/review-steps.tsx:71:13",
    "baseline": "src/features/teachers/review-steps.tsx:52:13",
    "component": "ReviewSteps",
    "tag": "button",
@@ -129993,7 +129993,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:75:6",
+   "id": "src/features/teachers/review-steps.tsx:117:6",
    "baseline": "src/features/teachers/review-steps.tsx:73:6",
    "component": "ReviewSteps",
    "tag": "textarea",
@@ -130037,7 +130037,7 @@
    "group": "D",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "textarea|||||||{e=>setNotes({...notes,[step]:e.target.value})}",
+    "signature": "textarea|{\"note-\"+id}||||||{e=>setNotes({...notes,[step]:e.target.value})}",
     "locator": "[data-interaction=\"LSI-1443\"]",
     "fixture": "scoped review queue",
     "state": "Route policy plus server authorization. !closed",
@@ -130060,7 +130060,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:79:6",
+   "id": "src/features/teachers/review-steps.tsx:121:6",
    "baseline": "src/features/teachers/review-steps.tsx:77:6",
    "component": "ReviewSteps",
    "tag": "button",
@@ -130127,12 +130127,12 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:80:6",
+   "id": "src/features/teachers/review-steps.tsx:93:16",
    "baseline": "src/features/teachers/review-steps.tsx:78:6",
    "component": "ReviewSteps",
    "tag": "button",
    "kind": "button",
-   "label": "اعتماد الخطوة",
+   "label": "اعتماد المرحلة بالكامل",
    "visible": [],
    "routes": [
     "/admin/group-requests",
@@ -130195,7 +130195,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:81:19",
+   "id": "src/features/teachers/review-steps.tsx:122:19",
    "baseline": "src/features/teachers/review-steps.tsx:79:19",
    "component": "ReviewSteps",
    "tag": "button",
@@ -130262,7 +130262,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:85:6",
+   "id": "src/features/teachers/review-steps.tsx:126:6",
    "baseline": "src/features/teachers/review-steps.tsx:83:6",
    "component": "ReviewSteps",
    "tag": "button",
@@ -130329,7 +130329,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:86:6",
+   "id": "src/features/teachers/review-steps.tsx:127:6",
    "baseline": "src/features/teachers/review-steps.tsx:84:6",
    "component": "ReviewSteps",
    "tag": "button",
@@ -130396,7 +130396,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:91:5",
+   "id": "src/features/teachers/review-steps.tsx:131:5",
    "baseline": "src/features/teachers/review-steps.tsx:89:5",
    "component": "ReviewSteps",
    "tag": "summary",
@@ -130463,7 +130463,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:98:5",
+   "id": "src/features/teachers/review-steps.tsx:138:5",
    "baseline": "src/features/teachers/review-steps.tsx:96:5",
    "component": "ReviewSteps",
    "tag": "button",
@@ -130531,7 +130531,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:100:5",
+   "id": "src/features/teachers/review-steps.tsx:140:5",
    "baseline": "src/features/teachers/review-steps.tsx:98:5",
    "component": "ReviewSteps",
    "tag": "button",
@@ -143564,18 +143564,402 @@
     "deployment": "No authenticated live test",
     "status": "NOT_TESTED"
    }
+  },
+  {
+   "id": "src/features/teachers/correction-panel.tsx:93:38",
+   "baseline": "src/features/teachers/correction-panel.tsx:93:38",
+   "component": "CorrectionPanel",
+   "tag": "input",
+   "label": "تحديد تعديل",
+   "roles": [
+    "teacher"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "toggle",
+   "expected": "تحديد تعديل",
+   "permission": "Application scope",
+   "databaseEffect": "No mutation",
+   "handler": "submitChanges",
+   "key": "LSI-1540",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "input|{targetId(id,\"batch\"+e.id)}|\"checkbox\"|||||",
+    "locator": "[data-interaction=\"LSI-1540\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/features/teachers/correction-panel.tsx:94:4",
+   "baseline": "src/features/teachers/correction-panel.tsx:94:4",
+   "component": "CorrectionPanel",
+   "tag": "button",
+   "label": "إرسال التعديلات المحددة",
+   "roles": [
+    "teacher"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "submit",
+   "expected": "إرسال التعديلات المحددة",
+   "permission": "Application scope",
+   "databaseEffect": "Teacher correction events",
+   "handler": "submitChanges",
+   "key": "LSI-1541",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "button||\"button\"|||{()=>{ const entries:{k:string;v:number;form:FormData}[]=[]; for(const e of pending){ if(!(document.getElementById(targetId(id,\"batch\"+e.id)) as HTMLInputElement)?.checked)continue; const form=document.getElementById(targetId(id,e.target))?.querySelector(\"form\"); if(!form?.checkValidity()){jump(e.target);form?.reportValidity();return} entries.push({k:e.target,v:e.id,form:new FormData(form)}); } if(!entries.length)return report(\"حدد تعديلًا أولًا.\"); send(async()=>report(await submitChanges(id,profile,entries).catch(()=>false)?\"تم إرسال التعديلات.\":\"راجع القيم وحدّث الصفحة قبل إعادة المحاولة.\")); }}||",
+    "locator": "[data-interaction=\"LSI-1541\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/features/teachers/review-steps.tsx:94:33",
+   "baseline": "src/features/teachers/review-steps.tsx:92:33",
+   "component": "ReviewSteps",
+   "tag": "button",
+   "label": "طلب تعديلات محددة",
+   "roles": [
+    "admin"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "toggle",
+   "expected": "طلب تعديلات محددة",
+   "permission": "Application scope",
+   "databaseEffect": "No mutation",
+   "handler": "requestChanges",
+   "key": "LSI-1542",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "button|||||{()=>choose(!choosing)}||",
+    "locator": "[data-interaction=\"LSI-1542\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/features/teachers/review-steps.tsx:95:27",
+   "baseline": "src/features/teachers/review-steps.tsx:93:27",
+   "component": "ReviewSteps",
+   "tag": "button",
+   "label": "تحرير الملاحظة",
+   "roles": [
+    "admin"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "toggle",
+   "expected": "تحرير الملاحظة",
+   "permission": "Application scope",
+   "databaseEffect": "No mutation",
+   "handler": "requestChanges",
+   "key": "LSI-1543",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "button|||||{()=>document.getElementById(\"note-\"+id)?.focus()}||",
+    "locator": "[data-interaction=\"LSI-1543\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/features/teachers/review-steps.tsx:98:15",
+   "baseline": "src/features/teachers/review-steps.tsx:96:15",
+   "component": "ReviewSteps",
+   "tag": "form",
+   "label": "طلب تعديلات",
+   "roles": [
+    "admin"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "submit",
+   "expected": "طلب تعديلات",
+   "permission": "Application scope",
+   "databaseEffect": "Teacher correction events",
+   "handler": "requestChanges",
+   "key": "LSI-1544",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "form||||||{e=>{ e.preventDefault(); const form=new FormData(e.currentTarget); const targets=form.getAll(\"target\").map(String); if(!targets.length||!state?.revision)return setMessage(\"حدد العناصر المطلوبة أولًا.\"); start(async()=>{ const ok=await requestChanges(id,step,state.revision!,targets,String(form.get(\"memo\"))).catch(()=>false); if(ok)choose(false); setMessage(ok?\"أُرسلت طلبات التعديل.\":\"تعذر إرسال الطلبات. تحقق من عدم تداخل الأقسام والحقول وحدّث الصفحة.\"); }); }}|",
+    "locator": "[data-interaction=\"LSI-1544\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/features/teachers/review-steps.tsx:110:79",
+   "baseline": "src/features/teachers/review-steps.tsx:108:79",
+   "component": "ReviewSteps",
+   "tag": "input",
+   "label": "اختيار عنصر",
+   "roles": [
+    "admin"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "toggle",
+   "expected": "اختيار عنصر",
+   "permission": "Application scope",
+   "databaseEffect": "No mutation",
+   "handler": "requestChanges",
+   "key": "LSI-1545",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "input|\"target\"|\"checkbox\"|||||",
+    "locator": "[data-interaction=\"LSI-1545\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/features/teachers/review-steps.tsx:111:23",
+   "baseline": "src/features/teachers/review-steps.tsx:109:23",
+   "component": "ReviewSteps",
+   "tag": "input",
+   "label": "سبب التعديل",
+   "roles": [
+    "admin"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "input",
+   "expected": "سبب التعديل",
+   "permission": "Application scope",
+   "databaseEffect": "No mutation",
+   "handler": "requestChanges",
+   "key": "LSI-1546",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "input|\"memo\"||||||",
+    "locator": "[data-interaction=\"LSI-1546\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/features/teachers/review-steps.tsx:112:5",
+   "baseline": "src/features/teachers/review-steps.tsx:110:5",
+   "component": "ReviewSteps",
+   "tag": "button",
+   "label": "إرسال طلبات التعديل",
+   "roles": [
+    "admin"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "submit",
+   "expected": "إرسال طلبات التعديل",
+   "permission": "Application scope",
+   "databaseEffect": "Teacher correction events",
+   "handler": "requestChanges",
+   "key": "LSI-1547",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "button|||||||",
+    "locator": "[data-interaction=\"LSI-1547\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
   }
  ],
  "phase2": {
   "application": "809b7af507cd3844be6a8f95d2f87f8085a2deca",
   "summary": {
-   "total": 1528,
-   "applicable": 1523,
+   "total": 1536,
+   "applicable": 1531,
    "overall": {
     "PASS_LIVE": 0,
     "PASS_ISOLATED": 241,
     "PARTIAL": 230,
-    "NOT_TESTED": 1051,
+    "NOT_TESTED": 1059,
     "BLOCKED_EXTERNAL": 1,
     "NOT_APPLICABLE": 5,
     "FAIL": 0
@@ -143585,7 +143969,7 @@
      "PASS_LIVE": 0,
      "PASS_ISOLATED": 44,
      "PARTIAL": 10,
-     "NOT_TESTED": 102,
+     "NOT_TESTED": 110,
      "BLOCKED_EXTERNAL": 1,
      "NOT_APPLICABLE": 0,
      "FAIL": 0
@@ -143723,7 +144107,7 @@
     "PASS_LIVE": 0,
     "PASS_ISOLATED": 80,
     "PARTIAL": 362,
-    "NOT_TESTED": 1080,
+    "NOT_TESTED": 1088,
     "BLOCKED_EXTERNAL": 1,
     "NOT_APPLICABLE": 5,
     "FAIL": 0
@@ -143742,7 +144126,7 @@
      "PASS_LIVE": 0,
      "PASS_ISOLATED": 25,
      "PARTIAL": 4,
-     "NOT_TESTED": 1051,
+     "NOT_TESTED": 1059,
      "BLOCKED_EXTERNAL": 0,
      "NOT_APPLICABLE": 0,
      "FAIL": 0

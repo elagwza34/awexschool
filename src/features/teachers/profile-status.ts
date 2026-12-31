@@ -17,10 +17,10 @@ export function profileStatus(profile:Profile|undefined,evidence:Evidence,activa
  ].map(group=>group.filter(Boolean).join("، "));
  return {missing,complete:missing.every(value=>!value)};
 }
-export type ProfileStatus=ReturnType<typeof profileStatus>;
-export function reviewProgress(events:Review[],linked?:ProfileStatus){
+export type ProfileStatus=ReturnType<typeof profileStatus>&{approved?:number};
+export function reviewProgress(events:Review[],approved?:number[]){
  const decisions=stepTitles.map((_,index)=>events.filter(e=>e.step===index+1)
   .sort((a,b)=>b.event_id-a.event_id)[0]?.decision);
- const done=decisions.map((decision,index)=>linked?!linked.missing[index]:decision==="approved");
+ const done=decisions.map((decision,index)=>approved?approved.includes(index+1):decision==="approved");
  return {decisions,done,count:done.filter(Boolean).length};
 }
