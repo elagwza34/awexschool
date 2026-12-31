@@ -124,11 +124,12 @@ test(calendar,async ({page})=>{
   const date=page.getByLabel("انتقل إلى تاريخ",{exact:true});
   try {
     await page.goto("/student/schedule",{waitUntil:"commit"});
-    await expect(date).toBeVisible();
+    await expect(date).toBeAttached();
     await expect.soft(date).toBeDisabled({timeout:1000});
   } finally {
     release();
   }
+  await expect(date).toBeVisible();
   await expect(date).toBeEnabled();
   await date.fill("2027-03-17");
   await expect(date).toHaveValue("2027-03-17");
