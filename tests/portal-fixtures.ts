@@ -29,7 +29,7 @@ const applicant = {
   app_metadata: {}, user_metadata: {},
 };
 let portal: { role: string; active: boolean; teacherParent?: boolean; parentPending?: boolean; proof?:boolean; handoff?:boolean } | undefined;
-async function mockPortalEvents(page: import("@playwright/test").Page) {
+async function mockPortalEvents(page: import("@playwright/test").Page, onJoin?: (refresh: () => void) => void) {
     const api="http://127.0.0.1:54321/rest/v1/";
     for (const path of ["in_app_notifications**","rpc/messaging_thread_list","rpc/messaging_tickets","rpc/messaging_contact_list"]) {
       await page.route(api+path,route=>route.fulfill({
@@ -41,6 +41,9 @@ async function mockPortalEvents(page: import("@playwright/test").Page) {
     await page.routeWebSocket("ws://127.0.0.1:54321/realtime/v1/websocket**",socket=>{
       socket.onMessage(raw=>{
         const [joinRef,ref,topic,event,payload]=JSON.parse(raw.toString());
+        if (event === "phx_join" && topic === "realtime:liveschool:inbox:" + sessionUser.id) {
+          onJoin?.(() => socket.send(JSON.stringify([joinRef,null,topic,"broadcast",{type:"broadcast",event:"refresh",payload:{}}])));
+        }
         const changes = event==="phx_join" ? payload.config?.postgres_changes ?? [] : [];
         socket.send(JSON.stringify([joinRef,ref,topic,"phx_reply",{status:"ok",response:{
           postgres_changes:changes.map((change:object,id:number)=>({...change,id}))
@@ -1108,12 +1111,13 @@ for (const role of ["admin", "manager", "teacher", "student", "parent", "custome
     const denied = role === "admin" ? "/customer-service" : "/admin";
     portal = { role, active: true };
     try {
+      await mockPortalEvents(page);
       await signInFixture(page, baseURL!);
       await page.goto(own);
       await expect(page).toHaveURL(url => url.pathname === own);
       await waitForDashboard(page);
       await expect(page.locator("main")).toHaveCount(1);
-      await expect(page.locator("main")).toBeVisible();
+      await expect(page.getByRole("main")).toBeVisible();
       const navigation = page.getByRole("navigation", { name: role === "student" ? "أقسام لوحة الطالب" : role === "teacher" ? "أقسام لوحة المدرس" : /أقسام الإدارة|أقسام لوحة التحكم|أقسام لوحة ولي الأمر/ });
       await expect(navigation.first()).toBeVisible();
       if (role === "teacher") await expect(page.getByRole("heading", { name: "لوحة المدرس" })).toBeVisible();
@@ -2451,6 +2455,139 @@ for (const role of ["student","teacher"] as const) {
   });
 }
 
+for (const role of Object.keys(dashboardActors) as (keyof typeof dashboardActors)[]) {
+  test("header notification interactions for " + role, async ({ page, baseURL, browserName }) => {
+    test.setTimeout(240000);
+    const home = "/" + role.replace("_", "-");
+    portal = { role, active: true };
+    sessionUser = { ...applicant, id: dashboardActors[role], email: role + "@example.test" };
+    const now = "2026-12-18T12:00:00Z";
+    const thread = "70000000-0000-4000-8000-000000000001";
+    const rows = Array.from({length: 12}, (_, index) => ({
+      id: "80000000-0000-4000-8000-" + String(index + 1).padStart(12,"0"),
+      event_type: index === 0 ? "message" : index === 2 ? "information" : "announcement",
+      thread_id: index === 0 ? thread : null, source_id: null,
+      detail: index === 0 ? "رسالة جديدة بخصوص موعد الحصة القادمة." :
+        index === 1 ? "تم استلام طلبك وسنبلغك عند اكتمال المراجعة." :
+        index === 2 ? "تحديث للمعلومات فقط" : "تذكير بمتابعة التكليفات الدراسية والمواعيد المعلنة. ".repeat(4) + "A".repeat(72),
+      created_at: now, read_at: index === 1 ? now : null as string | null,
+    }));
+    let refresh: (() => void) | undefined;
+    const writes: (string | null)[] = [];
+    const scopes: (string | null)[] = [];
+    try {
+      await mockPortalEvents(page, callback => { refresh = callback; });
+      await signInFixture(page, baseURL!);
+      await page.route("**/rest/v1/in_app_notifications**", route => {
+        const query = new URL(route.request().url()).searchParams;
+        const recipient = query.get("recipient_id");
+        scopes.push(recipient);
+        if (recipient !== "eq." + sessionUser.id) return route.fulfill({status:403,json:[]});
+        const count = rows.filter(row => !row.read_at).length;
+        const limit = Number(query.get("limit") ?? 5);
+        return route.fulfill({json:rows.slice(0,limit), headers:{
+          "content-range":"*/" + count, "access-control-expose-headers":"content-range"
+        }});
+      });
+      await page.route("**/rpc/mark_notifications_read", route => {
+        const id = route.request().postDataJSON().p_id;
+        writes.push(id);
+        const changed = rows.filter(row => !row.read_at && (row.id === id || id === null));
+        for (const row of changed) row.read_at = now;
+        return route.fulfill({json:changed.length});
+      });
+      await page.goto(home);
+      await waitForDashboard(page);
+      const bell = page.locator('summary[aria-label^="الإشعارات"]');
+      const panel = page.getByRole("region", {name:"قائمة الإشعارات"});
+      const items = panel.locator("li");
+      await expect(bell).toHaveAttribute("aria-label", /11$/, {timeout:20000});
+      for (const width of [320,375,390,768,1024,1440,1920]) {
+        await page.setViewportSize({width,height:width===768?390:812});
+        await bell.click();
+        await expect(items).toHaveCount(5);
+        const box = (await panel.boundingBox())!;
+        expect(box.width).toBe(Math.min(464,width-24));
+        expect(box.x).toBeGreaterThanOrEqual(11);
+        expect(box.x+box.width).toBeLessThanOrEqual(width-11);
+        expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth && el.getAttribute("dir") === "rtl")).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        await expect(items.nth(0).locator("a")).toHaveCSS("background-color","rgb(243, 244, 246)");
+        await expect(items.nth(1).locator("a")).toHaveCSS("background-color","rgb(255, 255, 255)");
+        await expect(items.locator("a, button")).toHaveCount(5);
+        await expect(items.locator("time")).toHaveCount(5);
+        await expect(items.locator("svg")).toHaveCount(5);
+        if (process.env.BELL_CAPTURE === "1" && [375,1440].includes(width))
+          await page.screenshot({path:"docs/header-notifications/"+role+"-"+width+".png",animations:"disabled"});
+        await panel.getByText("الإشعارات",{exact:true}).click();
+        await expect(panel).toBeVisible();
+        if (width === 320) await bell.click();
+        else if (width === 390) await page.mouse.click(3,200);
+        else if (width === 1024) await page.evaluate(() => { location.hash = "notification-test"; });
+        else if (width === 1440) await page.evaluate(() => { location.hash = ""; });
+        else if (width === 375 && browserName === "chromium") {
+          const client = await page.context().newCDPSession(page);
+          await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:4,y:200}]});
+          await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+          await client.detach();
+        }
+        else await page.keyboard.press("Escape");
+        await expect(panel).toBeHidden();
+      }
+      expect(writes).toEqual([]);
+      await page.setViewportSize({width:375,height:812});
+      await bell.click();
+      await panel.getByRole("button",{name:"إشعارات أقدم"}).click();
+      await expect(items).toHaveCount(12);
+      await items.last().scrollIntoViewIfNeeded();
+      await expect(panel.getByText("الإشعارات",{exact:true})).toBeInViewport();
+      const trigger = page.getByRole("button",{name:"فتح القائمة"});
+      await trigger.click();
+      await expect(panel).toBeHidden();
+      const dialog = page.locator("dialog.dashboard-drawer");
+      await expect(dialog).toBeVisible();
+      if (browserName === "chromium") {
+        const client = await page.context().newCDPSession(page);
+        await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:3,y:200}]});
+        await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+        await client.detach();
+      } else await page.mouse.click(3,200);
+      await expect(dialog).toBeHidden();
+      await expect(trigger).toBeFocused();
+      await expect(page.locator("html")).not.toHaveCSS("overflow-y","hidden");
+      await bell.click();
+      await items.nth(2).locator("button").evaluate(button => {
+        if (!(button instanceof HTMLButtonElement)) throw Error("Expected an informational row");
+        button.click();
+        button.click();
+      });
+      await expect(panel).toBeHidden();
+      await expect(page).toHaveURL(url => url.pathname === home && !url.search && !url.hash);
+      await expect(bell).toHaveAttribute("aria-label", /10$/);
+      await bell.click();
+      await expect(items.nth(2).locator("button")).toHaveCSS("background-color","rgb(255, 255, 255)");
+      await items.nth(2).locator("button").press("Enter");
+      await expect(panel).toBeHidden();
+      expect(writes).toEqual([rows[2].id]);
+      await expect.poll(() => !!refresh).toBe(true);
+      rows[1].read_at = null;
+      refresh!();
+      await expect(bell).toHaveAttribute("aria-label", /11$/);
+      await bell.click();
+      await items.first().locator("a").click({position:{x:6,y:10}});
+      const target = (role === "teacher" ? "/teacher/inbox" : "/messages") + "?thread=" + thread;
+      await expect(page).toHaveURL(target,{timeout:30000});
+      await expect(panel).toBeHidden();
+      await expect(bell).toHaveAttribute("aria-label", /10$/);
+      expect(writes).toEqual([rows[2].id, rows[0].id]);
+      expect(scopes.every(scope => scope === "eq." + sessionUser.id)).toBe(true);
+    } finally {
+      portal = undefined;
+      sessionUser = applicant;
+    }
+  });
+}
+
 test("teacher bell opens scoped destinations and dismisses outside the menu", async ({page,baseURL}) => {
   portal = {role:"teacher",active:true};
   teachingFixture = true;
@@ -2466,6 +2603,11 @@ test("teacher bell opens scoped destinations and dismisses outside the menu", as
     await page.route("**/rest/v1/in_app_notifications**",route=>route.fulfill({
       json:notices,headers:{"content-range":"0-4/5","access-control-expose-headers":"content-range"}
     }));
+    const reads: string[] = [];
+    await page.route("**/rpc/mark_notifications_read",route=>{
+      reads.push(route.request().postDataJSON().p_id);
+      return route.fulfill({json:1});
+    });
     await page.goto("/teacher");
     const bar=page.locator(".ts-bar");
     await expect(bar.locator("strong").first()).toHaveText("لوحة المدرس");
@@ -2487,6 +2629,7 @@ test("teacher bell opens scoped destinations and dismisses outside the menu", as
     await expect(bar.locator("details section")).toBeHidden();
     await bell.click();
     await bar.getByText("Fixture 4").click();
+    await expect.poll(()=>reads).toEqual([notices[4].id]);
     await expect(page).toHaveURL(/\/teacher\/finance$/);
     await expect(bar.locator("details section")).toBeHidden();
     await page.getByRole("button",{name:"فتح القائمة"}).click();
@@ -2698,6 +2841,7 @@ test("admin overview uses scoped totals, Cairo days, RTL tabs and the review que
   try {
     await signInFixture(page, baseURL!);
     await page.setViewportSize({width: 320, height: 900});
+    await mockPortalEvents(page);
     await page.route("**/rest/v1/in_app_notifications**", async route => {
       const query = new URL(route.request().url()).searchParams;
       const scoped = query.get("recipient_id") === "eq." + applicant.id && query.get("read_at") === "is.null";

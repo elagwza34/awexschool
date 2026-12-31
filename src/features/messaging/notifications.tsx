@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { examDestination } from "@/features/exams/access";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Bell, BookOpen, CalendarDays, ClipboardCheck, Headphones, Megaphone, MessageSquare, Wallet } from "lucide-react";
 import { NotificationMenu } from "./notification-menu";
 import { dashboardFor } from "@/features/auth/dashboard-roles";
 import { createClient } from "@/lib/supabase/browser";
@@ -119,7 +120,27 @@ function destination(notice: Notice, roles: string[]) {
       ? `${route}?session=${encodeURIComponent(source)}` : route;
   }
   if (academicRole && notice.event_type.startsWith("enrollment_")) return `/${academicRole}/courses`;
-  return detail;
+  return labels[notice.event_type] && notice.detail ? detail : null;
+}
+
+function notificationTarget(notice: Notice, roles: string[]) {
+  const href = destination(notice, roles);
+  if (!href || !/^\/(?![\\/])/.test(href)) return null;
+  const area = href.split(/[/?#]/)[1];
+  if (["admin", "teacher", "student", "parent"].includes(area) && !roles.includes(area)) return null;
+  if (area === "exam-management" && !roles.some(role => role === "admin" || role === "manager")) return null;
+  return href;
+}
+
+function noticeIcon(event: string) {
+  if (event === "announcement") return Megaphone;
+  if (event === "message") return MessageSquare;
+  if (event === "support_reply") return Headphones;
+  if (event.startsWith("finance_")) return Wallet;
+  if (/^(session|schedule|attendance)_/.test(event)) return CalendarDays;
+  if (/^(exam|assignment|homework)_/.test(event)) return ClipboardCheck;
+  if (/^(course|remedial|academic|enrollment)_/.test(event)) return BookOpen;
+  return Bell;
 }
 
 export function Notifications() {
@@ -131,6 +152,9 @@ function AccountBell() {
   const inbox = useInbox();
   const accountId = inbox?.accountId;
   const [expanded, setExpanded] = useState(false);
+  const router = useRouter();
+  const menu = useRef<HTMLDetailsElement>(null);
+  const writing = useRef(false);
   const showHistory = expanded;
   const revision = inbox?.revision;
   const [notices, setNotices] = useState<Notice[] | null>(null);
@@ -138,10 +162,11 @@ function AccountBell() {
   const [limit, setLimit] = useState(5);
   const [error, setError] = useState(false);
   const [pending, setPending] = useState(false);
+  const [readError, setReadError] = useState(false);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
-    if (!accountId || revision === undefined) return;
+    if (!accountId || revision === undefined || pending) return;
     let ignore = false;
     const client = createClient();
     void Promise.all([
@@ -149,7 +174,7 @@ function AccountBell() {
         .eq("recipient_id", accountId).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(limit) : Promise.resolve(null),
       client.from("in_app_notifications").select("id", { head: true, count: "exact" }).eq("recipient_id", accountId).is("read_at", null),
     ]).then(([history, count]) => {
-      if (ignore) return;
+      if (ignore || writing.current) return;
       setError(Boolean(history?.error || count.error || count.count === null));
       if (history) setNotices(history.data ?? []);
       setUnread(count.error ? null : count.count);
@@ -160,40 +185,92 @@ function AccountBell() {
       setError(true);
     });
     return () => { ignore = true; };
-  }, [accountId, revision, limit, reload, showHistory]);
+  }, [accountId, revision, limit, reload, showHistory, pending]);
 
-  const markAsRead = useCallback(async (id?: string) => {
+  async function markAsRead(id: string | null) {
+    if (!accountId || writing.current || id === "") return false;
+    writing.current = true;
     setPending(true);
-    const { error: failure } = await createClient().rpc("mark_notifications_read", { p_id: id ?? null });
-    setPending(false);
-    setError(Boolean(failure));
-    if (!failure) setReload((value) => value + 1);
-  }, []);
+    setReadError(false);
+    try {
+      const client = createClient();
+      const { data: changed, error: failure } = await client.rpc("mark_notifications_read", { p_id: id });
+      if (failure || typeof changed !== "number") throw new Error("Read failed");
+      // A zero result may mean another session read it, or access has been revoked.
+      if (id !== null && changed === 0) {
+        const check = await client.from("in_app_notifications").select("read_at")
+          .eq("recipient_id", accountId).eq("id", id).maybeSingle();
+        if (check.error || !check.data?.read_at) throw new Error("Read unavailable");
+      }
+      const now = new Date().toISOString();
+      setNotices(rows => rows?.map(row =>
+        !row.read_at && (id === null || row.id === id) ? { ...row, read_at: now } : row
+      ) ?? null);
+      setUnread(count => count === null ? null : Math.max(0, count - changed));
+      return true;
+    } catch {
+      setReadError(true);
+      return false;
+    } finally {
+      writing.current = false;
+      setPending(false);
+      setReload(value => value + 1);
+    }
+  }
+
+  async function select(notice: Notice, href: string | null) {
+    if (writing.current || !notice.id) return;
+    const root = menu.current;
+    if (!root?.open) return;
+    const originalUrl = window.location.href;
+    if (!notice.read_at && !await markAsRead(notice.id)) return;
+    if (menu.current !== root || !root.open || window.location.href !== originalUrl) return;
+    root.open = false;
+    root.querySelector("summary")?.focus({ preventScroll: true });
+    if (href) router.push(href);
+  }
 
   if (!inbox) return null;
-  const content = <div className="space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <span aria-live="polite">{unread === null ? "عدد الإشعارات غير متاح" : `${unread} غير مقروء`}</span>
-      <button type="button" className="min-h-11 text-primary underline" disabled={pending || !unread}
-        onClick={() => void markAsRead()}>قراءة الكل</button>
-    </div>
-    {error && <p role="alert">تعذّر تحميل الإشعارات. <button type="button" onClick={() => setReload((value) => value + 1)}>حاول مرة أخرى</button></p>}
-    {notices === null ? <p role="status">جاري تحميل الإشعارات...</p> : !notices.length && !error ? <p>لا توجد إشعارات.</p> : (
-      <ul className="divide-y">{notices.map((notice) => {
-        const href = destination(notice, inbox.roles);
-        return <li key={notice.id} className="space-y-1 py-3">
-          <Link className="block min-h-11 space-y-1 break-words rounded-lg p-2 hover:bg-secondary" href={href} prefetch={false}>
-            <span className="block font-bold text-primary underline">{labels[notice.event_type] ?? "إشعار"}{notice.read_at ? "" : " •"}</span>
-            {notice.detail && <span className="block whitespace-pre-wrap break-words">{notice.detail}</span>}
-            <time className="block text-xs" dateTime={notice.created_at}>{new Date(notice.created_at).toLocaleString("ar-EG")}</time>
-          </Link>
-          {!notice.read_at && <button type="button" className="min-h-11 text-primary underline" disabled={pending}
-            onClick={() => void markAsRead(notice.id)}>تحديد كمقروء</button>}
+  const actions = <>
+    <span aria-live="polite" className="text-xs text-muted-foreground">
+      {unread === null ? "العدد غير متاح" : unread + " غير مقروء"}
+    </span>
+    <button type="button" className="min-h-11 text-xs font-semibold text-primary disabled:opacity-60"
+      disabled={pending || !unread} onClick={() => void markAsRead(null)}>قراءة الكل</button>
+  </>;
+
+  return <NotificationMenu menuRef={menu} unread={unread} onExpand={setExpanded} actions={actions}>
+    {readError && <p role="alert" className="p-3 text-destructive">تعذّر تسجيل القراءة. حاول مرة أخرى.</p>}
+    {error && <p role="alert" className="p-3">تعذّر تحميل الإشعارات. <button type="button" onClick={() => setReload(value => value + 1)}>حاول مرة أخرى</button></p>}
+    {notices === null ? <p className="p-4" role="status">جاري تحميل الإشعارات...</p> :
+      !notices.length && !error ? <p className="p-4">لا توجد إشعارات.</p> : (
+      <ul className="divide-y" aria-busy={pending}>{notices.map(notice => {
+        const href = notificationTarget(notice, inbox.roles);
+        const Icon = noticeIcon(notice.event_type);
+        const unread = !notice.read_at;
+        const style = "flex w-full min-w-0 items-start gap-3 px-3 py-3 text-start leading-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary hover:brightness-95 " +
+          (unread ? "bg-[#f3f4f6]" : "bg-white");
+        const content = <>
+          <Icon aria-hidden size={19} className="mt-1 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1">
+            <span className={unread ? "block font-bold" : "block font-medium"}>{labels[notice.event_type] ?? "إشعار"}</span>
+            {notice.detail && <span className="block whitespace-pre-wrap text-sm leading-6">{notice.detail}</span>}
+            <time className="mt-1 block text-xs text-muted-foreground" dateTime={notice.created_at}>
+              {new Date(notice.created_at).toLocaleString("ar-EG")}
+            </time>
+          </span>
+          {unread && <span className="mt-2 size-2 shrink-0 rounded-full bg-primary"><span className="sr-only">غير مقروء</span></span>}
+        </>;
+        return <li key={notice.id}>
+          {href ? <a href={href} className={style} aria-disabled={pending} onClick={event => {
+            event.preventDefault();
+            void select(notice, href);
+          }}>{content}</a> :
+            <button type="button" className={style} disabled={pending} onClick={() => void select(notice, null)}>{content}</button>}
         </li>;
       })}</ul>
     )}
-    {notices?.length === limit && <button type="button" className="min-h-11 text-primary underline" onClick={() => setLimit((value) => value + 25)}>إشعارات أقدم</button>}
-  </div>;
-
-  return <NotificationMenu unread={unread} onExpand={setExpanded}>{content}</NotificationMenu>;
+    {notices?.length === limit && <button type="button" className="min-h-11 w-full border-t text-primary underline"
+      onClick={() => setLimit(value => value + 25)}>إشعارات أقدم</button>}
+  </NotificationMenu>;
 }

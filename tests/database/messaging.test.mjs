@@ -176,6 +176,13 @@ test("production migration enforces eight-role isolation, retry safety, and noti
     assert.equal((await as(parent,"select event_type from public.in_app_notifications where source_id=$1",[assignment])).rowCount,1);
     assert.equal((await as(unrelatedParent,"select event_type from public.in_app_notifications where source_id=$1",[assignment])).rowCount,0);
     await assert.rejects(as(student,"update public.in_app_notifications set read_at=null"), denied);
+    const [first, second] = (await as(student,
+      "select id from public.in_app_notifications where read_at is null order by id limit 2")).rows;
+    const markOne = "select public.mark_notifications_read($1) as changed";
+    assert.equal((await as(unrelated, markOne, [first.id])).rows[0].changed, 0);
+    assert.equal((await as(student, markOne, [first.id])).rows[0].changed, 1);
+    assert.equal((await as(student, markOne, [first.id])).rows[0].changed, 0);
+    assert.equal((await as(student, "select id from public.in_app_notifications where id=$1 and read_at is null", [second.id])).rowCount, 1);
     assert.equal((await as(student,"select public.mark_notifications_read() as count")).rows[0].count > 0,true);
     assert.equal((await as(student,"select id from public.in_app_notifications where read_at is null and source_id=any($1::uuid[])",[[assignment,session]])).rowCount,0);
 

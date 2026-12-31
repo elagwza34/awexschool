@@ -13,6 +13,7 @@ export function MobileNavigationDrawer({ title, children, className = "" }: {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
+  const backdropPress = useRef(false);
   const interactive = useSyncExternalStore(() => () => {}, () => true, () => false);
   const path = usePathname();
   const query = useSearchParams().toString();
@@ -44,10 +45,16 @@ export function MobileNavigationDrawer({ title, children, className = "" }: {
     </button>
     <dialog id={id} dir="rtl" ref={panel} aria-label={"قائمة " + title}
       className={"dashboard-drawer " + className}
+      onPointerDown={event => {
+        backdropPress.current = event.target === event.currentTarget &&
+          event.clientX < event.currentTarget.getBoundingClientRect().left;
+      }}
+      onPointerCancel={() => { backdropPress.current = false; }}
       onClick={event => {
         const dialog = event.currentTarget;
         if ((event.target instanceof Element && event.target.closest("a[href]")) ||
-            (event.target === dialog && event.clientX < dialog.getBoundingClientRect().left)) dialog.close();
+            (backdropPress.current && event.target === dialog && event.clientX < dialog.getBoundingClientRect().left)) dialog.close();
+        backdropPress.current = false;
       }}>
       <div className="sticky top-0 z-10 flex min-h-16 items-center justify-between border-b bg-inherit px-2">
         <strong className="text-base">{title}</strong>
