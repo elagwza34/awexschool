@@ -3,7 +3,6 @@
   --line:var(--color-border,#dae6e1);
   --ts-rail:248px;
   --ts-width:92rem;
-  --ts-bar:4rem;
   --ts-target:2.75rem;
   --ts-gap:0.75rem;
   --ts-pad:var(--layout-panel-padding);
@@ -40,14 +39,12 @@ aside.ts-rail {position:sticky;top:0;flex:none}
 @media(prefers-reduced-motion:no-preference){
   .teacher-shell a {transition:color var(--ts-speed), background-color var(--ts-speed), box-shadow var(--ts-speed)}
 }
-.ts-brand,.ts-bar,.ts-rail nav a {display:flex;align-items:center;gap:var(--ts-gap)}
-.ts-brand {height:var(--ts-bar);padding-inline:8px;border-bottom:1px solid var(--line);font-size:var(--ts-heading)}
+.ts-brand,.ts-rail nav a {display:flex;align-items:center;gap:var(--ts-gap)}
+.ts-brand {height:4rem;padding-inline:8px;border-bottom:1px solid var(--line);font-size:var(--ts-heading)}
 .ts-rail section h2 {font-size:13px;font-weight:700;color:#587069;margin:17px 12px 5px}
 .ts-rail nav a {padding:8px 13px;min-height:var(--ts-target);border-radius:var(--ts-round);font-size:15px;font-weight:650;margin-block:2px}
 .ts-rail nav a:hover {background:var(--ts-soft)}
 .ts-rail nav a[aria-current] {background:var(--primary);color:white;box-shadow:0 3px 9px #0a45351c}
-.ts-bar {position:sticky;top:0;z-index:25;background:var(--card);min-height:var(--ts-bar);border-bottom:1px solid var(--line);padding:9px var(--ts-gutter);font-size:var(--ts-heading)}
-.teacher-shell :is(.ts-brand,.ts-bar)>button {width:var(--ts-target);height:var(--ts-target);flex:none;border-radius:var(--ts-round);background:#eff6f3;padding:10px}
 .teacher-shell :is(main,.ts-page).dashboard-width {width:100%;max-width:var(--ts-width);margin-inline:0 auto;padding:var(--ts-gutter);overflow-wrap:anywhere;min-width:0}
 .teacher-shell :is(button,summary,select) {cursor:pointer}
 .teacher-shell summary {min-height:var(--ts-target);align-content:center;color:var(--ink)}
@@ -104,14 +101,13 @@ button.ts-action:hover {background:var(--ts-deep)}
 @media(max-width:767px){
   .ts-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
   .ts-stats>.soft-card {grid-template-columns:1fr;padding:var(--ts-gap);gap:4px}
-  .ts-bar {min-height:var(--ts-bar);font-size:16px;gap:6px}
   .teacher-shell main .field {font-size:16px}
   .teacher-shell main form>label {width:100%}
   .teacher-shell main input[type=date] {width:100%;appearance:none}
 }
 @media print {
   .teacher-shell {display:block;background:var(--card)}
-  .teacher-shell .ts-bar,.teacher-shell .ts-rail {display:none}
+  .teacher-shell .ts-rail {display:none}
 }
 .ts-page,.ts-list,.ts-panel {display:grid;align-content:start;min-width:0;grid-template-columns:minmax(0,1fr);gap:var(--ts-gap)}
 .ts-page {gap:var(--ts-pad)}

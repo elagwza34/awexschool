@@ -28,7 +28,7 @@ const applicant = {
   email_confirmed_at: "2026-11-30T12:00:00Z", aud: "authenticated", role: "authenticated",
   app_metadata: {}, user_metadata: {},
 };
-let portal: { role: string; active: boolean; teacherParent?: boolean; parentPending?: boolean; proof?:boolean; handoff?:boolean } | undefined;
+let portal: { displayName?: string; role: string; active: boolean; teacherParent?: boolean; parentPending?: boolean; proof?:boolean; handoff?:boolean } | undefined;
 async function mockPortalEvents(page: import("@playwright/test").Page, onJoin?: (refresh: () => void) => void) {
     const api="http://127.0.0.1:54321/rest/v1/";
     for (const path of ["in_app_notifications**","rpc/messaging_thread_list","rpc/messaging_tickets","rpc/messaging_contact_list"]) {
@@ -218,7 +218,7 @@ const fixtures = createServer((request, response) => {
   const responses: Record<string, unknown> = {
     "/auth/v1/user": googleFixture?googleUser:sessionUser,
     "/rest/v1/account_roles": portal?.teacherParent ? [{role_code:"teacher"},{role_code:"parent"}] : portal ? [{ role_code: portal.role }] : [],
-    "/rest/v1/profiles": googleFixture&&googleSubmissions.includes("apply")?[{user_id:applicant.id,status:"active",display_name:"Test Applicant"}]:portal ? [{ user_id: sessionUser.id, created_at: "2026-12-01T08:00:00Z", display_name: "Fixture", status: portal.active ? "active" : "disabled" }] : [],
+    "/rest/v1/profiles": googleFixture&&googleSubmissions.includes("apply")?[{user_id:applicant.id,status:"active",display_name:"Test Applicant"}]:portal ? [{ user_id: sessionUser.id, created_at: "2026-12-01T08:00:00Z", display_name: portal.displayName ?? "Fixture", status: portal.active ? "active" : "disabled" }] : [],
     "/rest/v1/support_requests": [{
       id: examId, created_at: "2026-12-01T08:00:00Z", title: "طلب مسند للتجربة", details: "متابعة", status: "new", contact_name: "QA",
       contact_email: "staff@example.test", support_replies: [], escalated_manager_id: null,
@@ -767,6 +767,32 @@ async function waitForDashboard(page: import("@playwright/test").Page) {
   await expect(page.locator('button[aria-label="فتح القائمة"][aria-haspopup="dialog"]:enabled')).toHaveCount(1, {timeout: 30000});
 }
 
+async function verifyHeader(page: import("@playwright/test").Page, width: number) {
+  const failures = await page.evaluate(mobile => {
+    const header = document.querySelector<HTMLElement>("header.dashboard-header");
+    if (!header || document.querySelectorAll(".dashboard-header").length !== 1) return ["header count"];
+    const errors: string[] = [];
+    const box = header.getBoundingClientRect();
+    const account = header.querySelector("[data-dashboard-account]")!.getBoundingClientRect();
+    const trigger = header.querySelector("button[aria-haspopup=dialog]")!.getBoundingClientRect();
+    if (box.height !== (mobile ? 56 : 64) || Math.abs(box.top) > 1) errors.push("header bounds");
+    if (header.scrollWidth > header.clientWidth || document.documentElement.scrollWidth > innerWidth) errors.push("overflow");
+    if (header.querySelectorAll('summary[aria-label^="الإشعارات"]').length !== 1) errors.push("bell count");
+    if (account.height < 44 || account.width < 44 || account.left < 0) errors.push("account bounds");
+    if (mobile) {
+      if (trigger.width < 44 || box.right - trigger.right > 24) errors.push("RTL trigger");
+      if (header.querySelector(":scope > div > a > img")!.getBoundingClientRect().width < 60) errors.push("mobile logo");
+    } else {
+      const rail = document.querySelector("aside:has(nav)")?.getBoundingClientRect();
+      if (trigger.width || !rail || Math.abs(rail.left - box.right) > 1) errors.push("sidebar alignment");
+    }
+    const main = [...document.querySelectorAll("main")].find(node => node.getClientRects().length);
+    if (!scrollY && main && main.getBoundingClientRect().top < box.bottom) errors.push("content overlap");
+    return errors;
+  }, width < 1024);
+  expect.soft(failures, page.url() + " at " + width).toEqual([]);
+}
+
 export function registerGuestTests() {
 test("subject catalog filters grades and systems without publishing an extra course",async({page})=>{
   catalogFixture=true;
@@ -1073,15 +1099,15 @@ test("confirmed roleless applicants reach the application even when profile RLS 
     await page.setViewportSize({width,height:850});
     const offset = await page.evaluate(() => {
       const edge = (selector:string) => document.querySelector(selector)!.getBoundingClientRect().right;
-      return Math.abs(edge(".ts-bar > strong") - edge("main h1"));
+      return innerWidth < 1024 ? Math.abs(edge(".dashboard-header") - innerWidth) : Math.abs(edge(".dashboard-header > strong") - edge("main h1"));
     });
     expect(offset).toBeLessThan(1);
   }
-  const applicantBell = page.locator(".ts-bar summary");
+  const applicantBell = page.locator(".dashboard-header summary");
   await applicantBell.click();
-  await expect(page.locator(".ts-bar details a")).toHaveAttribute("href", "/teachers/apply");
-  await page.locator(".ts-bar strong").first().click();
-  await expect(page.locator(".ts-bar details")).not.toHaveAttribute("open", "");
+  await expect(page.locator(".dashboard-header details a")).toHaveAttribute("href", "/teachers/apply");
+  await page.locator(".dashboard-header > strong").click();
+  await expect(page.locator(".dashboard-header details")).not.toHaveAttribute("open", "");
   const logout = page.getByRole("button", {name:"تسجيل الخروج"});
   await expect(logout).toHaveCount(0);
   await page.goto("/account/teacher?section=account");
@@ -1136,6 +1162,11 @@ for (const role of ["admin", "manager", "teacher", "student", "parent", "custome
         await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
         await expect(page.locator("main")).toHaveCount(1);
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        await verifyHeader(page, width);
+        if (process.env.HEADER_CAPTURE && [375,1440].includes(width)) {
+          await page.evaluate(() => document.fonts.ready);
+          await page.screenshot({path: "docs/dashboard-header/"+process.env.HEADER_CAPTURE+"-"+role+"-"+width+".png", animations:"disabled"});
+        }
         const trigger = page.getByRole("button", { name: "فتح القائمة", exact: true });
         const drawer = page.locator("dialog.dashboard-drawer");
         if (width < 1024) {
@@ -1189,13 +1220,18 @@ for (const role of ["admin", "manager", "teacher", "student", "parent", "custome
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
       if (process.env.LIVESCHOOL_NAV_AUDIT === "1") {
         test.setTimeout(360_000);
+        // Audit full document loads separately from the drawer's client-side navigation.
+        const auditPage = await page.context().newPage();
+        await mockPortalEvents(auditPage);
         for (const destination of destinations) {
           if (!destination?.startsWith("/")) throw Error("Missing internal destination");
-          const response = await page.goto(destination);
+          const response = await auditPage.goto(destination);
           expect.soft(response?.status(), destination).toBe(200);
+          await waitForDashboard(auditPage);
           for (const width of [320,375,390,414,768,1024,1440,1920]) {
-            await page.setViewportSize({width, height:800});
-            const issues = await page.evaluate(() => {
+            await auditPage.setViewportSize({width, height:800});
+            await verifyHeader(auditPage, width);
+            const issues = await auditPage.evaluate(() => {
               const root = document.documentElement;
               const failures: string[] = [];
               if (root.scrollWidth > root.clientWidth) {
@@ -1214,6 +1250,7 @@ for (const role of ["admin", "manager", "teacher", "student", "parent", "custome
             expect.soft(issues, destination + " at " + width).toEqual([]);
           }
         }
+        await auditPage.close();
       }
       await page.goto(denied);
       await expect(page).toHaveURL(url => url.pathname === "/account" ||
@@ -2400,15 +2437,17 @@ test("all twelve teacher screens fit four widths and allow keyboard access",asyn
         expect(await years.evaluate(el=>(el as HTMLInputElement).validity.rangeUnderflow)).toBe(true);
         await years.fill("0");
         expect(await years.evaluate(el=>(el as HTMLInputElement).checkValidity())).toBe(true);
-        await page.getByRole("button",{name:"تحديث الصورة مباشرة"}).click();
-        expect(await page.locator('input[name="photo"]').evaluate(el=>(el as HTMLInputElement).validity.valueMissing)).toBe(true);
+        await expect(page.getByRole("button",{name:"تحديث الصورة مباشرة"})).toHaveCount(0);
+        const review = page.locator("form").filter({has:page.getByRole("button",{name:"إرسال التعديلات للإدارة"})});
+        await expect(review.getByLabel(/صورة الملف للمراجعة/)).toHaveAttribute("name","photo");
+        await expect(review.locator('input[name="photo"]')).toHaveJSProperty("required",false);
       }
       for(const width of [375,768,1024,1440]){
         await page.setViewportSize({width,height:900});
         const offset = await page.evaluate(() => {
           const main = document.querySelector("main.dashboard-width")!;
           const start = main.getBoundingClientRect().right - parseFloat(getComputedStyle(main).paddingRight);
-          return Math.abs(document.querySelector(".ts-bar > strong")!.getBoundingClientRect().right - start);
+          return innerWidth < 1024 ? Math.abs(document.querySelector(".dashboard-header")!.getBoundingClientRect().right - innerWidth) : Math.abs(document.querySelector(".dashboard-header > strong")!.getBoundingClientRect().right - start);
         });
         expect.soft(offset, path!).toBeLessThan(1);
         await expect.soft.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth),{timeout:2000,message:path!}).toBeLessThanOrEqual(width);
@@ -2459,7 +2498,7 @@ for (const role of Object.keys(dashboardActors) as (keyof typeof dashboardActors
   test("header notification interactions for " + role, async ({ page, baseURL, browserName }) => {
     test.setTimeout(240000);
     const home = "/" + role.replace("_", "-");
-    portal = { role, active: true };
+    portal = { role, active: true, displayName: "محمد عبدالرحمن عبدالعزيز أحمد مصطفى السيد علي" };
     sessionUser = { ...applicant, id: dashboardActors[role], email: role + "@example.test" };
     const now = "2026-12-18T12:00:00Z";
     const thread = "70000000-0000-4000-8000-000000000001";
@@ -2502,12 +2541,13 @@ for (const role of Object.keys(dashboardActors) as (keyof typeof dashboardActors
       const panel = page.getByRole("region", {name:"قائمة الإشعارات"});
       const items = panel.locator("li");
       await expect(bell).toHaveAttribute("aria-label", /11$/, {timeout:20000});
-      for (const width of [320,375,390,768,1024,1440,1920]) {
+      for (const width of [320,375,390,414,768,1024,1440,1920]) {
         await page.setViewportSize({width,height:width===768?390:812});
+        await verifyHeader(page, width);
         await bell.click();
         await expect(items).toHaveCount(5);
         const box = (await panel.boundingBox())!;
-        expect(box.width).toBe(Math.min(464,width-24));
+        expect(box.width).toBeCloseTo(Math.min(464,width-24), 2);
         expect(box.x).toBeGreaterThanOrEqual(11);
         expect(box.x+box.width).toBeLessThanOrEqual(width-11);
         expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth && el.getAttribute("dir") === "rtl")).toBe(true);
@@ -2533,6 +2573,39 @@ for (const role of Object.keys(dashboardActors) as (keyof typeof dashboardActors
         }
         else await page.keyboard.press("Escape");
         await expect(panel).toBeHidden();
+      }
+      const header = page.locator("header.dashboard-header");
+      const account = header.locator("[data-dashboard-account]");
+      const accountPath = ["student","teacher","parent"].includes(role) ? "/account?portal=" + role : "/account";
+      await expect(account).toHaveAttribute("href", accountPath);
+      await expect(account).toHaveAccessibleName(/حسابي.*محمد عبدالرحمن/);
+      await expect(header.locator('a[href="/messages"]:visible')).toHaveCount(role === "admin" ? 1 : 0);
+      await expect(header.locator('form[action="/admin/search"]:visible')).toHaveCount(role === "admin" ? 1 : 0);
+      await expect(header).not.toContainText("تسجيل الخروج");
+      const { default: AxeBuilder } = await import("@axe-core/playwright");
+      for (const width of [1440,375]) {
+        await page.setViewportSize({width,height:812});
+        const report = await new AxeBuilder({page}).include(".dashboard-header")
+          .withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
+        expect.soft(report.violations.map(v => [v.id,v.nodes.map(n => n.target)])).toEqual([]);
+      }
+      if (role === "admin") {
+        const search = header.getByRole("button", {name:"البحث في الإدارة"});
+        const field = header.getByRole("searchbox");
+        await search.press("Enter");
+        await expect(field).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(field).toBeHidden();
+        await expect(search).toBeFocused();
+        await search.click();
+        await bell.click();
+        await expect(field).toBeHidden();
+        await expect(panel).toBeVisible();
+        await search.click();
+        await expect(panel).toBeHidden();
+        await expect(field).toBeVisible();
+        await page.mouse.click(2,250);
+        await expect(field).toBeHidden();
       }
       expect(writes).toEqual([]);
       await page.setViewportSize({width:375,height:812});
@@ -2581,6 +2654,8 @@ for (const role of Object.keys(dashboardActors) as (keyof typeof dashboardActors
       await expect(bell).toHaveAttribute("aria-label", /10$/);
       expect(writes).toEqual([rows[2].id, rows[0].id]);
       expect(scopes.every(scope => scope === "eq." + sessionUser.id)).toBe(true);
+      await account.press("Enter");
+      await expect(page).toHaveURL(accountPath);
     } finally {
       portal = undefined;
       sessionUser = applicant;
@@ -2609,8 +2684,8 @@ test("teacher bell opens scoped destinations and dismisses outside the menu", as
       return route.fulfill({json:1});
     });
     await page.goto("/teacher");
-    const bar=page.locator(".ts-bar");
-    await expect(bar.locator("strong").first()).toHaveText("لوحة المدرس");
+    const bar=page.locator(".dashboard-header");
+    await expect(bar.locator(":scope > strong")).toHaveText("لوحة المدرس");
     const bell=bar.locator("summary");
     await expect(bell).toHaveAttribute("aria-label",/5/);
     for(const width of [1440,375]){
@@ -2851,7 +2926,9 @@ test("admin overview uses scoped totals, Cairo days, RTL tabs and the review que
     await page.getByRole("button", {name:"فتح القائمة"}).click();
     await expect(page.getByRole("navigation", {name:"أقسام لوحة التحكم"})).toBeVisible();
     await page.keyboard.press("Escape");
+    await page.getByRole("button",{name:"البحث في الإدارة"}).click();
     expect(await page.getByRole("searchbox").first().evaluate(el => el.clientWidth)).toBeGreaterThan(140);
+    await page.keyboard.press("Escape");
     const today = new Intl.DateTimeFormat("en-CA", {timeZone:"Africa/Cairo"}).format(new Date());
     expect(Date.parse(reportWindow!.p_until) - Date.parse(today)).toBe(86400000);
     expect(Date.parse(reportWindow!.p_until) - Date.parse(reportWindow!.p_from)).toBe(7 * 86400000);
@@ -3730,8 +3807,8 @@ for (const width of [375,768,1024,1440,1920]) {
           await page.getByText("روابط الأسرة",{exact:true}).click();
         }
         const nav=page.getByRole("navigation",{name:"أقسام لوحة الطالب"});
-        await expect(page.locator("header.ts-bar")).toHaveCount(1);
-        await expect(page.locator("header.ts-bar")).not.toContainText("تسجيل الخروج");
+        await expect(page.locator("header.dashboard-header")).toHaveCount(1);
+        await expect(page.locator("header.dashboard-header")).not.toContainText("تسجيل الخروج");
         if(width<1024) await page.getByRole("button",{name:"فتح القائمة",exact:true}).click();
         const links=nav.getByRole("link");
         await expect(links).toHaveCount(12);

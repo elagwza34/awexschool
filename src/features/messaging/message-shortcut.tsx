@@ -1,5 +1,6 @@
 "use client";
 
+import { MessagesSquare } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
@@ -29,9 +30,10 @@ export function MessageShortcut() {
     return () => { active = false; };
   }, [accountId, revision]);
   const unread = unreadFor?.accountId === accountId ? unreadFor?.count ?? 0 : 0;
-  return <Link href="/messages" className="inline-flex min-h-11 items-center gap-1 px-2">
-    المحادثات
-    {unread > 0 && <span className="rounded-full bg-accent px-2 text-sm">
+  return <Link href="/messages" className="relative grid size-11 shrink-0 place-items-center rounded-lg text-primary">
+    <MessagesSquare aria-hidden size={21} />
+    <span className="sr-only">المحادثات</span>
+    {unread > 0 && <span className="absolute end-0 top-0 rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
       <span className="sr-only">غير مقروءة </span>{unread > 99 ? "99+" : unread.toLocaleString("ar-EG")}
     </span>}
   </Link>;

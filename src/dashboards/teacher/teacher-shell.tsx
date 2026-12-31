@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
@@ -9,7 +8,7 @@ import { LayoutDashboard, LibraryBig, Users, GraduationCap, CalendarDays, Clipbo
 import { teacherNavigation } from "@/features/auth/teacher-sections";
 import { studentNavigation } from "@/features/auth/student-sections";
 import { parentNavigation } from "@/dashboards/parent/components/parent-navigation";
-import { MobileNavigationDrawer } from "@/shared/components/layout/mobile-navigation-drawer";
+import { DashboardBrand, DashboardHeader } from "@/shared/components/layout/dashboard-header";
 import "./teacher.css";
 
 const icons = { booking: CalendarPlus, overview: LayoutDashboard, courses: LibraryBig, groups: Users, remedial: GraduationCap,
@@ -30,11 +29,7 @@ export function AcademicShell({parent=false,teacherAccess,learner,student = fals
       ? item.href+"?student="+encodeURIComponent(learner) : item.href;
   const active = applicantSection?teacherNavigation.find(item=>item.id===applicantSection):navigation.findLast(item => path === item.href.split("?")[0] || path.startsWith(item.href+"/"));
   const menu = <>
-    <div className="ts-brand">
-      <Link href="/" aria-label="AWEX School، الصفحة الرئيسية" className="flex min-h-11 items-center">
-        <Image src="/awex-school-emerald.png" alt="AWEX School" width={2172} height={724} className="h-auto w-36" unoptimized/>
-      </Link>
-    </div>
+    <div className="ts-brand"><DashboardBrand /></div>
     <nav aria-label={"أقسام لوحة " + title}>
     {["المساحة الأكاديمية",parent||student?"الدراسة والمتابعة":"عمليات التدريس","التواصل والخدمات"].map((title,i)=>
       <section key={title}>
@@ -55,16 +50,10 @@ export function AcademicShell({parent=false,teacherAccess,learner,student = fals
   return <div className="teacher-shell" dir="rtl">
     <aside className="ts-rail hidden lg:block print:hidden">{menu}</aside>
     <div className="min-w-0 flex-1">
-      <header className="ts-bar print:hidden">
-        <strong className="me-auto">لوحة {title}</strong>
-        {notifications}
-        <Link href={parent?"/account?portal=parent":student?"/account?portal=student":applicantSection?"/account/teacher?section=account":"/account?portal=teacher"} className="flex items-center gap-2 sm:border-s sm:ps-4">
-          <span className="sr-only">حسابي، </span>
-          <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-emerald-50 font-bold text-primary"><UserRound size={22}/></span>
-          <span className="max-sm:sr-only max-w-44 truncate text-sm font-bold">{name}</span>
-        </Link>
-        <MobileNavigationDrawer title={title} className="ts-rail">{menu}</MobileNavigationDrawer>
-      </header>
+      <DashboardHeader title={"لوحة " + title} roleLabel={title} name={name}
+        accountHref={parent ? "/account?portal=parent" : student ? "/account?portal=student" :
+          applicantSection ? "/account/teacher?section=account" : "/account?portal=teacher"}
+        navigation={menu} drawerClassName="ts-rail" notifications={notifications} />
       {children}
     </div>
   </div>;

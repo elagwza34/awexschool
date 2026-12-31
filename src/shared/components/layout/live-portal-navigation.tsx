@@ -5,14 +5,13 @@ import "@/dashboards/admin/admin-system.css";
 import {AdminDialogScope} from "@/shared/components/ui/dialog";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
-import { MobileNavigationDrawer } from "./mobile-navigation-drawer";
-import { LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2 } from "lucide-react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { DashboardBrand, DashboardHeader } from "./dashboard-header";
+import { Search, LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2 } from "lucide-react";
 import { adminNavigationDomains, adminRelatedSections, dashboardLinks, dashboardRoles, isAdminWorkspace, messagesPath, type DashboardRole } from "@/features/auth/dashboard-roles";
 import { examDestination } from "@/features/exams/access";
 import { MessageShortcut } from "@/features/messaging/message-shortcut";
 import { reportingDashboardHref } from "@/features/reporting/activity";
-import { Brand } from "@/shared/components/shared";
 import { cn } from "@/shared/utils/class-names";
 
 type NavigationLink = { href: string; label: string };
@@ -35,6 +34,46 @@ function portalDomains(role: DashboardRole, links: NavigationLink[]) {
     else groups.set(label, [link]);
   }
   return Array.from(groups, ([label, links]) => ({ label, links }));
+}
+
+function AdminHeaderActions() {
+  const search = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const path = usePathname();
+  const query = useSearchParams().toString();
+
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 64rem)");
+    const close = () => search.current?.hidePopover?.();
+    close();
+    desktop.addEventListener("change", close);
+    window.addEventListener("hashchange", close);
+    return () => {
+      desktop.removeEventListener("change", close);
+      window.removeEventListener("hashchange", close);
+    };
+  }, [path, query]);
+
+  const form = <form action="/admin/search" className="flex min-w-0 gap-2">
+    <input type="search" name="q" aria-label="البحث في الإدارة" placeholder="البحث في الإدارة"
+      minLength={2} maxLength={80} required className="min-h-11 min-w-0 flex-1 rounded-md border px-3" />
+    <button className="min-h-11 rounded-md bg-primary px-3 text-primary-foreground">بحث</button>
+  </form>;
+  return <>
+    <div className="hidden min-w-0 max-w-md flex-1 lg:block">{form}</div>
+    <button type="button" aria-label="البحث في الإدارة" popoverTarget={id}
+      className="grid size-11 shrink-0 place-items-center rounded-lg text-primary lg:hidden">
+      <Search size={21} aria-hidden />
+    </button>
+    <div id={id} popover="auto" ref={search}
+      onToggle={event => {
+        if (event.currentTarget.matches(":popover-open")) event.currentTarget.querySelector("input")?.focus();
+      }}
+      className="fixed inset-x-3 bottom-auto top-[var(--dashboard-header-height)] mx-auto my-0 w-auto max-w-md rounded-xl border bg-card p-3 text-foreground shadow-lg">
+      {form}
+    </div>
+    <MessageShortcut />
+  </>;
 }
 
 export function LivePortalNavigation({ name, roles, accountRole, notifications, children }: {
@@ -97,48 +136,23 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
       </section>;
     })}
   </nav>;
-  const drawer = <MobileNavigationDrawer title={current.label} className="dark-rail">{sidebarNav(true)}</MobileNavigationDrawer>;
-  const sidebar = <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l border-[#0b3b2e] bg-gradient-to-b from-[#064e3b] to-[#053b2d] p-3 [direction:ltr] print:hidden lg:flex">
-    <div className="mb-3 border-b border-white/10 px-2 pb-3"><span className="inline-flex px-3 py-1"><Brand /></span></div>
+  const sidebar = <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l border-[#0b3b2e] bg-gradient-to-b from-[#064e3b] to-[#053b2d] px-3 pb-3 [direction:ltr] print:hidden lg:flex">
+    <div className="mb-3 flex h-16 shrink-0 items-center justify-center border-b border-white/10"><div className="rounded-lg bg-white px-3"><DashboardBrand /></div></div>
     <div dir="rtl">{sidebarNav()}</div>
   </aside>;
 
+  const header = <DashboardHeader title={current.label} name={name} accountHref="/account"
+    roleLabel={adminWorkspace ? "مدير النظام" : current.label.replace(/^لوحة /, "")}
+    navigation={sidebarNav(true)} drawerClassName="dark-rail" notifications={notifications}
+    actions={adminWorkspace ? <AdminHeaderActions /> : undefined} />;
+
   if (adminWorkspace) {
-    const adminInitials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
-    const searchBar = <div className="order-last flex min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-56 items-center gap-2">
-      <form action="/admin/search" className="flex min-w-0 flex-1 gap-2">
-        <input type="search" name="q" aria-label="البحث في الإدارة" placeholder="البحث في الإدارة"
-          minLength={2} maxLength={80} required className="min-h-11 min-w-0 flex-1 rounded-md border px-3" />
-        <button className="min-h-11 rounded-md bg-primary px-3 text-primary-foreground">بحث</button>
-      </form>
-    </div>;
     return <AdminDialogScope.Provider value={true}><div className="admin-workspace min-w-0">
       {/* Desktop: fixed sidebar on the far right (RTL) + content with right padding */}
       <div className="w-full lg:pr-60">
         {sidebar}
         <div className="admin-canvas min-w-0 flex-1 [&_.dashboard-width]:mx-0 [&_.dashboard-width]:max-w-none">
-          {/* Sticky search bar (stays at top on scroll) */}
-          <div className="sticky top-0 z-20 border-b bg-white print:hidden">
-            <div className="flex flex-wrap items-center justify-end gap-2 px-4 py-2 sm:px-6">
-              <div className="me-auto lg:hidden">{drawer}</div>
-              {searchBar}
-              <MessageShortcut />
-              {notifications}
-              <div className="flex items-center gap-2 border-s ps-2">
-                <Link href="/account" aria-label="حسابي"
-                  className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary"
-                >
-                  {adminInitials}
-                </Link>
-                <span className="hidden min-w-0 flex-col leading-tight sm:flex">
-                  <Link href="/account" className="max-w-32 truncate text-sm font-semibold hover:text-primary">
-                    {name}
-                  </Link>
-                  <span className="text-[11px] text-muted-foreground">مدير النظام</span>
-                </span>
-              </div>
-            </div>
-          </div>
+          {header}
           {pathname !== "/admin" && <nav aria-label="مسار الصفحة" className="flex flex-wrap gap-2 px-4 pt-4 text-sm sm:px-6 print:hidden">
             <Link href="/admin" className="underline">الإدارة</Link><span aria-hidden="true">/</span>
             <span aria-current="page">{pathname === "/admin/search" ? "البحث" : activeLink?.label ?? "الإدارة"}</span>
@@ -153,21 +167,9 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   if (current.role === "student") return <AcademicShell student name={name} notifications={notifications}>{children}</AcademicShell>;
   if (current.role === "teacher") return <TeacherShell parentAccess={teacherParent} name={name} notifications={notifications}>{children}</TeacherShell>;
 
-  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
   return <div className="staff-workspace min-w-0 lg:pr-60 [overflow-wrap:anywhere]">
     {sidebar}
-    <div className="sticky top-0 z-20 border-b bg-white">
-      <div className="dashboard-width flex min-h-16 flex-wrap items-center justify-between gap-3 py-2">
-        {drawer}
-        <p className="me-auto min-w-0 break-words text-base font-bold">{current.label}</p>
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary" aria-hidden="true">{initials}</span>
-          <Link href="/account" className="break-words text-sm font-semibold">{name}</Link>
-          {notifications}
-        </div>
-      </div>
-    </div>
-
+    {header}
     {children}
   </div>;
 }

@@ -54,3 +54,35 @@ body:has(.dashboard-drawer) [data-slot="dialog-content"]:not([data-admin-dialog]
   overflow: auto;
   overflow-wrap: anywhere;
 }
+
+html:has(.dashboard-header) {
+  --dashboard-header-height: 3.5rem;
+  scroll-padding-top: calc(var(--dashboard-header-height) + .5rem);
+}
+.dashboard-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 1vw, 10px);
+  height: var(--dashboard-header-height);
+  padding-inline: clamp(6px, 2vw, 28px);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 3px #123e3509;
+}
+.dashboard-header :is(a, button, summary, input):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.dashboard-header .dark-rail :focus-visible { outline-color: white }
+.dashboard-header > :is(button, a):hover { background-color: var(--color-accent) }
+@media (min-width: 64rem) {
+  html:has(.dashboard-header) { --dashboard-header-height: 4rem }
+  .dashboard-header { padding-inline: clamp(1rem, 2vw, 1.75rem) }
+}
+@media print {
+  .dashboard-header { display: none }
+}
