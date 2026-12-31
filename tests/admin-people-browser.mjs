@@ -11,7 +11,10 @@ const session={access_token:'fake',refresh_token:'fake',expires_at:Math.floor(Da
 
 const events=[];
 let applicant=false,pdf;
-const onboarding=process.env.ONBOARDING_CAPTURE==='1';
+const corrections=process.env.TARGET_REVIEW==='1';
+const onboarding=corrections||process.env.ONBOARDING_CAPTURE==='1';
+const scope={closed:false,values:{fullName:'سلمى علي',phone:'01000000000',country:'مصر',governorate:'القاهرة',city:'حلوان',birth:'1998-01-01',experience:3,qualification:'رياضيات',bio:'خبرة في تقديم دروس الرياضيات',approach:'تدريس تفاعلي',subject:'math',grades:['one']},groups:{personal:['fullName','phone'],teaching:['bio','approach'],academic:['qualification','experience']},history:[],noticeTargets:{}};
+const appRef=reference.slice(0,-1)+'1';
 const file={ext:'pdf',size:3000,name:'qualification.pdf'};
 const state={files:{cv:file,card:file,degree:file},events:[],steps:[],notifications:[]};
 const mock=http.createServer(async(req,res)=>{
@@ -20,6 +23,16 @@ const mock=http.createServer(async(req,res)=>{
  if(key==='profiles')data=[{user_id:actor,status:'active',display_name:'إدارة المدرسة'}];
  if(key==='account_roles')data=applicant?[]:[{role_code:'admin'}];
  if(key==='is_current_teacher_applicant')data=applicant;
+ if(corrections&&key==='teacher_correction_state')data=scope;
+ if(corrections&&['review_teacher_target','resubmit_teacher_target'].includes(key)){
+  let body='';for await(const part of req)body+=part;
+  const {k,op,memo,more,proposal}=JSON.parse(body);
+  const fields=scope.groups[k]??[k];
+  const proposed=proposal??scope.history.find(h=>h.target===k)?.proposed;
+  const prior=Object.fromEntries(fields.map(f=>[f,scope.values[f]]));
+  data=scope.history.unshift({target:k,fields,prior,proposed,id:scope.history.length+1,decision:op??'resubmitted',recorded_at:now,reason:memo??'',extra:more??''});
+  if(op==='approved')Object.assign(scope.values,proposed);
+ }
  if(key==='teacher_onboarding_state')data=state;
  if(key==='open_teacher_file')data={...file,body:pdf.toString("base64")};
  if(key==='review_teacher_file'){
@@ -90,7 +103,7 @@ for(const width of [1440,320,375,390,768,1024,1920]){
   await page.waitForURL('**filter=new**');
   await page.getByRole('button',{name:'قيد المراجعة',exact:true}).click();
   await page.waitForURL('**filter=review**');
-  if([375,1440].includes(width))await page.screenshot({path:'docs/teacher-onboarding/table-after-'+width+'.png'});
+  if(!corrections&&[375,1440].includes(width))await page.screenshot({path:'docs/teacher-onboarding/table-after-'+width+'.png'});
  }else await page.screenshot({path:'test-results/people-after-'+width+'.png'});
  const region=page.getByRole('region',{name:'نتائج البحث'});
  const bounds=await region.boundingBox(),action=await open.locator('..').boundingBox();
@@ -106,9 +119,21 @@ for(const width of [1440,320,375,390,768,1024,1920]){
  if(!onboarding)await page.screenshot({path:'docs/people-review/review-'+width+'.png'});
  const steps=modal.getByRole('navigation',{name:'خطوات المراجعة'}).getByRole('button');
  assert.equal(await steps.count(),5);
+ if(corrections&&width===1440){
+  await steps.nth(1).click();
+  for(const key of ['experience','teaching']){
+   const detail=modal.locator('#correction-'+appRef+'-'+key);
+   await detail.locator('summary').first().click();
+   await detail.getByRole('button',{name:'طلب تعديل',exact:true}).click();
+   await detail.getByText('اكتب سبب التعديل أو الرفض.').waitFor();
+   await detail.getByLabel('سبب طلب التعديل أو الرفض').fill(key==='experience'?'صحح السنوات':'وضّح طريقة التدريس');
+   await detail.getByRole('button',{name:'طلب تعديل',exact:true}).click();
+   await detail.getByText('تم الحفظ.').waitFor();
+  }
+ }
  if(onboarding){
   await steps.nth(2).click();
-  if([375,1440].includes(width))await page.screenshot({path:'docs/teacher-onboarding/modal-after-'+width+'.png'});
+  if(!corrections&&[375,1440].includes(width))await page.screenshot({path:'docs/teacher-onboarding/modal-after-'+width+'.png'});
   await modal.getByRole('button',{name:'معاينة الملف'}).first().click();
   const viewer=page.getByRole('dialog').last();
   await viewer.locator('canvas').waitFor();
@@ -117,12 +142,12 @@ for(const width of [1440,320,375,390,768,1024,1920]){
   await viewer.getByRole('button',{name:'تدوير'}).click();
   await viewer.locator('canvas').waitFor();
   assert.ok(await viewer.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
-  if([375,1440].includes(width))await page.screenshot({path:'docs/teacher-onboarding/viewer-'+width+'.png'});
+  if(!corrections&&[375,1440].includes(width))await page.screenshot({path:'docs/teacher-onboarding/viewer-'+width+'.png'});
   await page.keyboard.press('Escape');
   await steps.nth(2).waitFor();
   if(width===1440){
-   await modal.getByLabel('تعليق يظهر للمتقدم').first().fill('نسخة أوضح');
-   await modal.getByRole('button',{name:'طلب استبدال'}).first().click();
+   await modal.getByLabel(/تعليق يظهر للمتقدم/).first().fill('نسخة أوضح');
+   await modal.getByRole('button',{name:'طلب تعديل',exact:true}).first().click();
    await modal.getByText('تم تسجيل القرار.').first().waitFor();
   }
  }
@@ -147,13 +172,23 @@ if(onboarding){
  for(const width of [320,375,390,768,1024,1440,1920]){
   await page.setViewportSize({width,height:900});
   await page.goto(site+'/account/teacher');
+  if(corrections){
+   await page.getByRole('heading',{name:'البيانات والمستندات الناقصة'}).waitFor();
+   const detail=page.locator('#correction-'+appRef+'-experience');
+   await page.getByRole('button',{name:/صحح السنوات/}).click();
+   assert.equal(await detail.locator('input[name=experience]').count(),1);
+   assert.equal(await page.locator('[name=phone]').count(),0);
+   assert.equal(await detail.locator('[name=bio]').count(),0);
+   await page.getByRole('button',{name:/بطاقة الهوية.*استكمال التوثيق/}).click();
+   assert.equal(await page.evaluate(()=>document.activeElement.name),'card');
+  }
   await page.getByText('الاسم الرباعي الرسمي',{exact:true}).waitFor();
   await page.locator('input[name=official]').fill('مدرس اختبار بيانات اصطناعية');
   for(const name of ['card','degree'])await page.locator('input[name='+name+']').setInputFiles({name:name+'.pdf',mimeType:'application/pdf',buffer:pdf});
   await page.locator('[name=agree]').check();
   await page.getByText(/استكمال متطلبات التوثيق · 100%/).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  if([375,1440].includes(width))await page.screenshot({path:'docs/teacher-onboarding/applicant-'+width+'.png',fullPage:true});
+  if(!corrections&&[375,1440].includes(width))await page.screenshot({path:'docs/teacher-onboarding/applicant-'+width+'.png',fullPage:true});
   await page.getByRole('button',{name:'معاينة الملف'}).first().click();
   await page.locator('canvas').waitFor();
   await page.keyboard.press('Escape');
@@ -179,6 +214,24 @@ if(onboarding){
    await page.getByText(/تم استلام مستنداتك/).waitFor();
   }
   console.log('applicant',width);
+ }
+ if(corrections){
+  const detail=page.locator('#correction-'+appRef+'-experience');
+  await detail.locator('[name=experience]').fill('6');
+  await detail.getByRole('button',{name:'تعديل وإعادة إرسال للمراجعة'}).click();
+  await detail.getByText('القيمة المقترحة').waitFor();
+  assert.deepEqual(scope.history[0].proposed,{experience:6});
+  assert.equal(scope.values.experience,3);
+  applicant=false;
+  await page.goto(site+'/admin/people?tab=teacher&view=applications&filter=review#correction-'+appRef+'-experience');
+  await page.getByRole('button',{name:'عرض التفاصيل'}).first().click();
+  await detail.getByText('قبل التعديل').waitFor();
+  await detail.getByRole('button',{name:'اعتماد التعديل'}).click();
+  await detail.getByText('تم الحفظ.').waitFor();
+  assert.equal(scope.values.experience,6);
+  assert.equal(scope.history.filter(h=>h.target==='teaching').length,1);
+  applicant=true;
+  console.log('independent field and section corrections passed');
  }
  state.events=Array.from({length:35},(_,i)=>({item:'cv',id:35-i,action:'submitted',date:now,name:'history-'+i+'.pdf',ext:'pdf',size:500}));
  await page.goto(site+'/account/teacher');

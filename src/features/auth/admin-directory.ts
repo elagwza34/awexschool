@@ -20,7 +20,7 @@ export async function directoryPage(tab:string, query:DirectoryQuery) {
   const db=await sessionClient();
   if(!db||!(await getAccount())?.roles.includes("admin"))return fail;
   const academic=applications||tab==="teacher"||tab==="reviews";
-  const focus=applications&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(query.application??"");
+  const focus=(applications||tab==="reviews")&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(query.application??"");
   const str=(v?:string)=>typeof v==="string"?v.slice(0,120):"";
   const filter=query.filter==="pending"?"new":query.filter==="accepted"?"activated":str(query.filter);
   const queue=applications&&!focus&&["new","review","activated"].includes(filter);

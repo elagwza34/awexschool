@@ -1,6 +1,7 @@
 "use client";
 import {canTeachGrade,type SubjectScope} from "@/features/structure/subject-catalog";
-import {useEffect,useRef,useState} from "react";
+import {RequiredProgress} from "./required-progress";
+import {useState} from "react";
 import {locations,citiesFor} from "./teaching-locations";
 import {week,extraFields,teacherDates} from "./intake-values";
 import {DocumentField} from "./document-field";
@@ -23,25 +24,6 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
   const regions=Object.hasOwn(locations,country)?Object.keys(locations[country]):[];
   const cities=citiesFor(country,region);
   const [notice,setNotice]=useState("");
-  const progress=useRef<HTMLDivElement>(null);
-  const [completion,setCompletion]=useState(0);
-  useEffect(()=>{
-    const form=progress.current?.closest("form");
-    if(!form)return;
-    const measure=()=>{
-      const fields=Array.from(form.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>("input[required],textarea[required],select[required]"));
-      const valid=fields.filter(f=>!f.disabled&&f.validity.valid&&!!f.value.trim()&&
-        (f.type!=="checkbox"||(f as HTMLInputElement).checked)&&
-        (!("minLength" in f)||f.value.trim().length>=f.minLength)).length;
-      const grades=form.querySelectorAll("input[name=grades]:checked").length;
-      setCompletion(Math.round(100*(valid+Number(grades>0&&grades<=20))/(fields.length+1)));
-    };
-    const schedule=()=>requestAnimationFrame(measure);
-    measure();
-    form.addEventListener("input",schedule);
-    form.addEventListener("change",schedule);
-    return ()=>{form.removeEventListener("input",schedule);form.removeEventListener("change",schedule)};
-  },[]);
   const [busy,setBusy]=useState(false);
   async function draft(form:HTMLFormElement,save:boolean){
     setBusy(true);
@@ -97,11 +79,7 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
           </fieldset>;
   const title=(ar:string,english:string)=><h2 className="col-span-full border-t pt-4 text-lg font-bold text-primary">{en?english:ar}</h2>;
   return <>
-        <div ref={progress} className="col-span-full grid gap-2 rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-950">
-          <span>{en?"Required fields":"استكمال حقول الطلب المطلوبة"} · {completion}%</span>
-          <progress className="h-2 w-full accent-emerald-700" aria-label={en?"Required fields":"استكمال الحقول"} max={100} value={completion}/>
-          <p className="font-normal">{en?"Save a draft below to resume later.":"يمكن حفظ مسودة أسفل النموذج. تظل المستندات والتفعيل مرحلتين منفصلتين بعد القبول المبدئي."}</p>
-        </div>
+        <RequiredProgress en={en}/>
         <fieldset className={wide?"contents":"grid gap-4 sm:grid-cols-2"}>
           <legend className={wide?"sr-only":"mb-3 font-bold"}>{en?"Qualifications and experience":"المؤهل والخبرة"}</legend>
           <label className="grid gap-2 text-sm font-semibold">{en?"Date of birth":"تاريخ الميلاد"}

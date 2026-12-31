@@ -34,7 +34,7 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
  const [busy,transition]=useTransition();
  const [hidden,hide]=useState<string[]>(["id","last_seen","verified","qualification","experience"]);
  const [selection,select]=useState<string[]>([]);
- const [open,setOpen]=useState(params.get("application")&&apps?params.get("application"):null);
+ const [open,setOpen]=useState(params.get("application")&&(apps||reviews)?params.get("application"):null);
  const search=useRef<HTMLInputElement>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
  const columns=(Object.keys(labels) as Key[]).filter(k=>{
    if(k==="progress")return apps;

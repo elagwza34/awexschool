@@ -11,7 +11,7 @@ import { conversationHref, conversationSelection } from "./conversation-link";
 import { assignmentNoticeHref } from "@/features/assignments/assignment-selection";
 import { useInbox } from "./inbox-provider";
 
-type Notice = { id: string; event_type: string; source_id: string | null; thread_id: string | null; detail: string | null; created_at: string; read_at: string | null };
+type Notice = { event_key?:string; id: string; event_type: string; source_id: string | null; thread_id: string | null; detail: string | null; created_at: string; read_at: string | null };
 const labels: Record<string, string> = {
   intro_review:"مراجعة فيديو تعريفي",intro_decision:"قرار الفيديو التعريفي",
   homework_exception:"طلب تمديد واجب", homework_exception_reply:"قرار تمديد واجب",
@@ -43,6 +43,13 @@ const labels: Record<string, string> = {
   schedule_request:"طلب جديد بخصوص موعد حصة",schedule_reply:"رد الإدارة على طلب الجدول",schedule_cancelled:"ألغيت حصة مجدولة",
 };
 function destination(notice: Notice, roles: string[]) {
+  const match=notice.event_type==="teacher_application"&&notice.event_key?.match(/^[a-f0-9-]{36}:(target|profile|file):([a-zA-Z]+|[0-9]+)(?::|$)/);
+  if(match&&notice.source_id&&/^[a-f0-9-]{36}$/.test(notice.source_id)){
+    const profile=match[1]==="profile";
+    const hash="#correction-"+notice.source_id+"-"+(match[1]==="file"?"file"+match[2]:match[2]);
+    if(roles.includes("admin"))return "/admin/people?tab=teacher&view="+(profile?"reviews":"applications")+"&application="+notice.source_id+hash;
+    return (profile?"/account?portal=teacher":"/account/teacher")+hash;
+  }
   const detail = "/notifications?notice=" + encodeURIComponent(notice.id);
   if(notice.event_type==="intro_review"&&roles.includes("admin"))return "/admin/people?tab=teacher&view=reviews#videos";
   if(notice.event_type==="intro_decision"&&roles.includes("teacher"))return "/account?portal=teacher#intro-video";
@@ -170,7 +177,7 @@ function AccountBell() {
     let ignore = false;
     const client = createClient();
     void Promise.all([
-      showHistory ? client.from("in_app_notifications").select("id,event_type,source_id,thread_id,detail,created_at,read_at")
+      showHistory ? client.from("in_app_notifications").select("id,event_key,event_type,source_id,thread_id,detail,created_at,read_at")
         .eq("recipient_id", accountId).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(limit) : Promise.resolve(null),
       client.from("in_app_notifications").select("id", { head: true, count: "exact" }).eq("recipient_id", accountId).is("read_at", null),
     ]).then(([history, count]) => {

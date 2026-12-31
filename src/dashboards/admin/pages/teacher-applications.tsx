@@ -1,3 +1,6 @@
+import {CorrectionPanel} from "@/features/teachers/correction-panel";
+import {correctionOptions,correctionState} from "@/features/teachers/correction-data";
+import {openTargets,type ReviewState} from "@/features/teachers/correction-model";
 import {subjectFields} from "@/features/structure/subject-catalog";
 import {outstanding,type Onboarding} from "@/features/teachers/onboarding";
 import {IntakeSummary} from "@/features/teachers/intake-panels";
@@ -20,9 +23,12 @@ export async function TeacherApplications({searchParams}:{searchParams:Promise<D
   ids.length?client.from("teacher_intake_records").select("kind,reference,details,created_at,actor").in("reference",ids).in("kind",["application","identity","verified","review"]):null,
   client.from("subjects").select(subjectFields),client.from("grades").select("id,name")
  ]);
+ const targets=new Map<string,ReviewState>();
+ const options=correctionOptions(subjects.data??[],grades.data??[]);
  const states=new Map<string,Onboarding>();
  for(let index=0;index<ids.length;index+=6)await Promise.all(ids.slice(index,index+6).map(async ref=>{
-  const result=await db.rpc("teacher_onboarding_state",{ref});
+  const [result,scope]=await Promise.all([db.rpc("teacher_onboarding_state",{ref}),correctionState(ref)]);
+  if(scope)targets.set(ref,scope);
   if(result.data?.files)states.set(ref,result.data);
  }));
  const events:ReviewEvent[]=[];
@@ -46,11 +52,13 @@ export async function TeacherApplications({searchParams}:{searchParams:Promise<D
   const requested:string[]=Array.isArray(details.grades)?details.grades:[];
   const badge=row.state==="pending"?"طلب جديد":row.state!=="accepted"?undefined:app.teacher_user_id?"الحساب مفعّل":has("verified")?"تم التوثيق · بانتظار التفعيل":has("identity")?"المستندات قيد المراجعة":"قبول مبدئي";
   const state=states.get(row.id);
-  const updated=[row.registered,history[0]?.recorded_at,state?.events[0]?.date,...intake.map(r=>r.created_at)].filter(Boolean).sort().at(-1);
+  const scope=targets.get(row.id);
+  const changes=scope?openTargets(scope):[];
+  const updated=[row.registered,scope?.history[0]?.recorded_at,history[0]?.recorded_at,state?.events[0]?.date,...intake.map(r=>r.created_at)].filter(Boolean).sort().at(-1);
   const missing=outstanding(state);
   const stage=!has("application")?"طلب سابق":!has("review")?"بانتظار الاتفاقية":!has("identity")?"ينتظر الاسم والهوية والمؤهل والموافقة":missing.length?"مستندات تحتاج مراجعة":"الملف مكتمل · بانتظار القرار";
-  const progress=(accepted?stage+" · "+new Date(updated).toLocaleDateString("ar-EG")+" · ":"")+approved+" / 5"+(history.length?" · "+(history[0].reviewer_name||history[0].reviewer):"");
-  return {...row,badge,progress,details:<ReviewSteps id={row.id} events={history} pending={row.state==="pending"}
+  const progress=(changes.length?"تعديلات مفتوحة "+changes.length+" · ":"")+(accepted?stage+" · "+new Date(updated).toLocaleDateString("ar-EG")+" · ":"")+approved+" / 5"+(history.length?" · "+(history[0].reviewer_name||history[0].reviewer):"");
+  return {...row,badge,progress,details:<ReviewSteps blocked={!!(changes.length||missing.length)} id={row.id} events={history} pending={row.state==="pending"}
    closed={row.state==="rejected"||!!app.teacher_user_id} agreement={accepted&&(!has("application")||has("identity"))}
    canRequest={!!app.requester_id||has("application")}
    history={<>{intake.map(r=><div key={r.kind}>{({application:"التقديم",review:"إتاحة الاتفاقية",identity:"استلام المستندات",verified:"التوثيق"} as Record<string,string>)[r.kind]} · <bdi>{r.actor}</bdi> · <time dateTime={r.created_at}>{new Date(r.created_at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</time></div>)}</>}
@@ -67,8 +75,9 @@ export async function TeacherApplications({searchParams}:{searchParams:Promise<D
     {step===5&&<p>{badge??(row.state==="pending"?"بانتظار القبول المبدئي":"لم يُقبل الطلب")}</p>}
     {state?.answers?.filter(a=>history.some(h=>h.step===step&&h.event_id===a.id)).map(a=>
      <p key={a.id} className="whitespace-pre-wrap break-words rounded-xl bg-emerald-50 p-3">استكمال المتقدم · {new Date(a.date).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})} · {a.answer}</p>)}
-    <IntakeSummary state={state} closed={row.state==="rejected"||!!app.teacher_user_id} step={step} records={intake} id={row.id} labels={labels} subject={subjects.data?.find(s=>s.id===app.subject_id)}
-      requested={requested} applicant={!!details.verified_applicant} accepted={accepted}/>
+    {scope&&step<=3&&<CorrectionPanel admin id={row.id} state={scope} step={step} options={options} documents={state} sent={has("identity")}/>}
+    {step===5&&changes.length>0?<p role="alert">يلزم حسم التعديلات المفتوحة قبل التفعيل.</p>:<IntakeSummary state={state} closed={row.state==="rejected"||!!app.teacher_user_id} step={step} records={intake} id={row.id} labels={labels} subject={subjects.data?.find(s=>s.id===app.subject_id)}
+      requested={requested} applicant={!!details.verified_applicant} accepted={accepted}/>}
     {step===5&&accepted&&!has("application")&&<Link className="text-primary underline" href={"/admin/people?tab=teacher&application="+row.id}>استكمال إنشاء حساب المدرس</Link>}
    </div>)}/>};
  });

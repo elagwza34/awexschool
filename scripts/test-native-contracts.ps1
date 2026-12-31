@@ -83,6 +83,7 @@ function Invoke-TeacherIntakeContracts {
   Invoke-FixtureSql public_teacher_intake @('-f','tests/database/admin-people.sql')
   Invoke-FixtureSql public_teacher_intake @('-f','tests/database/teacher-onboarding.sql')
   Invoke-FixtureSql public_teacher_intake @('-f','tests/database/teacher-applicant-auth.sql')
+  Invoke-FixtureSql public_teacher_intake @('-f','tests/database/teacher-corrections.sql')
   & node tests/database/onboarding-race.mjs $FixturePort
   if ($LASTEXITCODE) { throw 'Concurrent onboarding failed' }
   Write-Output 'Onboarding queue, evidence history and authorization PASS'

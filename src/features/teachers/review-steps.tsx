@@ -1,5 +1,7 @@
 "use client";
 import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
+import {itemStep} from "./correction-panel";
+import {documentNames} from "./onboarding";
 import {useState,useTransition,type ReactNode} from "react";
 import {Check,ChevronDown,ChevronLeft,ChevronRight,CircleCheck,FileCheck2,FolderOpen,GraduationCap,History,Info,MessageSquarePlus,Save,UserRound,UserRoundCheck} from "lucide-react";
 import {saveReviewStep} from "./save-review-step";
@@ -9,10 +11,14 @@ const titles=["البيانات الشخصية","البيانات الأكادي
 const decisions:Record<string,string>={reviewing:"قيد المراجعة",approved:"معتمد",information:"مطلوب استكمال",accepted:"قبول مبدئي",rejected:"رفض الطلب"};
 const stepIcons=[UserRound,GraduationCap,FolderOpen,FileCheck2,UserRoundCheck];
 const btn="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border bg-white px-3 py-2 text-xs font-bold disabled:opacity-50 hover:border-primary";
-export function ReviewSteps({id,events,panels,pending,closed,canRequest,agreement,history}:{
- id:string;events:ReviewEvent[];panels:ReactNode[];pending:boolean;closed:boolean;canRequest:boolean;agreement:boolean;history:ReactNode;
+export function ReviewSteps({id,blocked,events,panels,pending,closed,canRequest,agreement,history}:{
+ id:string;blocked?:boolean;events:ReviewEvent[];panels:ReactNode[];pending:boolean;closed:boolean;canRequest:boolean;agreement:boolean;history:ReactNode;
 }){
- const [step,go]=useState(()=>events.find(e=>e.step>0&&e.decision!=="approved")?.step??1);
+ const [step,go]=useState(()=>{
+  const target=typeof window!=="undefined"&&location.hash.startsWith("#correction-"+id+"-")?location.hash.slice(("#correction-"+id+"-").length):"";
+  if(target)return Object.hasOwn(documentNames,target)?3:itemStep(target);
+  return events.find(e=>e.step>0&&e.decision!=="approved")?.step??1;
+ });
  const [notes,setNotes]=useState<Record<number,string>>({});
  const [busy,start]=useTransition();
  const [message,setMessage]=useState("");
@@ -69,7 +75,7 @@ export function ReviewSteps({id,events,panels,pending,closed,canRequest,agreemen
     <p className="flex items-start gap-1.5 text-xs leading-5 text-slate-600"><Info size={15} className="mt-0.5 shrink-0"/>تظهر الملاحظة للمتقدم عند طلب الاستكمال فقط. اعتماد الخطوة لا يفعّل الحساب.</p>
     <div className="flex flex-wrap gap-2">
      <button className={btn+" border-primary! bg-primary! text-white hover:brightness-110"} onClick={()=>save("reviewing")}><Save size={15}/>حفظ المراجعة</button>
-     <button className={btn+" text-primary"} disabled={current(step)?.decision==="approved"||(step>=4&&!agreement)} onClick={()=>save("approved")}><CircleCheck size={16}/>اعتماد الخطوة</button>
+     <button className={btn+" text-primary"} disabled={current(step)?.decision==="approved"||(step>=4&&!agreement)||(step===5&&blocked)} onClick={()=>save("approved")}><CircleCheck size={16}/>اعتماد الخطوة</button>
      {canRequest&&<button className={btn} onClick={()=>save("information")}><MessageSquarePlus size={15}/>طلب معلومات إضافية</button>}
     </div>
     {pending&&<div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3">

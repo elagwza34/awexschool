@@ -2,6 +2,7 @@ import { canTeachGrade, type SubjectScope } from "@/features/structure/subject-c
 import {ownerClient,sessionClient} from "@/lib/supabase/server";
 import {readTeacherSessionAccount} from "./teacher-session";
 import {IntakeForm} from "./intake-form";
+import {targetId} from "./correction-model";
 import {DocumentField} from "./document-field";
 import {EvidenceList} from "./evidence-list";
 import {Completion} from "./completion";
@@ -34,13 +35,13 @@ export async function IdentityRequests({selected,state:known}:{selected?:string;
       !review?<p>في انتظار إتاحة اتفاقية التعاون من الإدارة.</p>:
       <IntakeForm id={app.id} kind="identity" label="إرسال المستندات للمراجعة">
         <Completion id={app.id} editable/>
-        <label>الاسم الرباعي الرسمي<input className="field" name="official" autoComplete="off" maxLength={160} required/></label>
+        <label id={targetId(app.id,"uploadofficial")}>الاسم الرباعي الرسمي<input className="field" name="official" autoComplete="off" maxLength={160} required/></label>
         <p>صور JPEG أو PNG أو ملفات PDF، بحد إجمالي ٥ ميجابايت.</p>
-        {Object.entries(documents).map(([key,label])=><DocumentField key={key} name={key} label={label} required={["card","degree"].includes(key)}/> )}
+        {Object.entries(documents).map(([key,label])=><div key={key} id={targetId(app.id,"upload"+key)}><DocumentField name={key} label={label} required={["card","degree"].includes(key)}/></div> )}
         <h3 className="font-bold">اتفاقية التعاون</h3>
         <p className="whitespace-pre-wrap break-words">{review.details.agreement}</p>
         <input type="hidden" name="version" value={review.created_at}/>
-        <label><input type="checkbox" name="agree" value="yes" required/> أوافق على اتفاقية التعاون و<a href="/terms" target="_blank" className="underline">الشروط</a> و<a href="/privacy" target="_blank" className="underline">سياسة الخصوصية</a></label>
+        <label id={targetId(app.id,"uploadagree")}><input type="checkbox" name="agree" value="yes" required/> أوافق على اتفاقية التعاون و<a href="/terms" target="_blank" className="underline">الشروط</a> و<a href="/privacy" target="_blank" className="underline">سياسة الخصوصية</a></label>
       </IntakeForm>}
     </section>;
   }));
