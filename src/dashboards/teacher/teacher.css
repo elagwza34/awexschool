@@ -42,7 +42,7 @@ aside.ts-rail {position:sticky;top:0;flex:none}
 .ts-brand,.ts-rail nav a {display:flex;align-items:center;gap:var(--ts-gap)}
 .ts-brand {justify-content:center;height:4rem;padding-inline:8px;border-bottom:1px solid var(--line);font-size:var(--ts-heading)}
 .ts-rail section h2 {font-size:13px;font-weight:700;color:var(--color-muted-foreground);margin:17px 12px 5px}
-.ts-rail nav a {padding:8px 13px;min-height:var(--ts-target);border-radius:var(--ts-round);font-size:15px;font-weight:650;margin-block:2px}
+.ts-rail nav a {padding:8px 13px;min-height:var(--ts-target);border-radius:var(--ts-round);font-size:15px;margin-block:2px}
 .teacher-shell :is(main,.ts-page).dashboard-width {width:100%;max-width:var(--ts-width);margin-inline:0 auto;padding:var(--ts-gutter);overflow-wrap:anywhere;min-width:0}
 .teacher-shell :is(button,summary,select) {cursor:pointer}
 .teacher-shell summary {min-height:var(--ts-target);align-content:center;color:var(--ink)}
@@ -146,7 +146,7 @@ button.ts-action:hover {background:var(--ts-deep)}
 .teacher-shell main .soft-card .soft-card {box-shadow:none}
 .teacher-shell main :is(th,td) {vertical-align:middle;font-variant-numeric:tabular-nums}
 .teacher-shell main table tbody tr:hover {background:var(--ts-soft)}
-.teacher-shell :is(.ts-action,.ts-rail a):active {box-shadow:inset 0 0 0 2px currentColor}
+.teacher-shell .ts-action:active {box-shadow:inset 0 0 0 2px currentColor}
 .ts-skeleton {height:6rem;background:linear-gradient(95deg,var(--card),var(--ts-soft),var(--card));border-radius:var(--ts-panel)}
 @media(prefers-reduced-motion:no-preference){
   .ts-skeleton {animation:ts-pulse 1s alternate infinite}

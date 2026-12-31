@@ -83,12 +83,20 @@ html:has(.dashboard-header) {
   .dashboard-header { display: none }
 }
 
+:is(.dashboard-rail,.ts-rail) nav {
+  --nav-emerald:#047857;
+  color:var(--color-muted-foreground,#596761);
+}
+:is(.dashboard-rail,.ts-rail) nav :is(a,button,summary) {
+  color:inherit;
+  background:transparent;
+  font-weight:400;
+}
 .nav-line {
   display:flex;
   align-items:center;
   min-width:0;
-  border-radius:.6rem;
-  color:var(--foreground);
+  color:inherit;
 }
 .nav-line a {
   display:flex;
@@ -98,7 +106,6 @@ html:has(.dashboard-header) {
   min-height:44px;
   padding:.5rem .75rem;
   font-size:.9rem;
-  font-weight:600;
   overflow-wrap:anywhere;
   border-radius:.5rem;
 }
@@ -127,19 +134,26 @@ html:has(.dashboard-header) {
   background:#94a3b8;
 }
 .dashboard-rail details > div { padding-inline-start:.875rem }
-.nav-line[data-active] {
-  color:#047857;
-  background:#ecfdf5;
+.nav-line[data-active],
+:is(.dashboard-rail,.ts-rail) nav section:has(.nav-line[data-active]) > h2,
+.dashboard-rail nav details:has(.nav-line[data-active]) > summary {
+  color:var(--nav-emerald);
 }
-.nav-line[data-active] a { font-weight:700 }
+:is(.dashboard-rail,.ts-rail) nav .nav-line[data-active] a,
+.dashboard-rail nav details:has(.nav-line[data-active]) > summary {
+  font-weight:600;
+}
 :is(.nav-children, .dashboard-rail details) .nav-line[data-active] a::before {
   background:currentColor;
 }
-:is(.dashboard-rail,.ts-rail) nav :is(a,button,summary):hover {
-  color:#065f46;
-  background-color:#e8f5ee;
+:is(.dashboard-rail,.ts-rail) nav :is(a,summary):hover {
+  text-decoration:underline;
+  text-underline-offset:.25em;
+}
+.nav-line button:hover svg {
+  stroke-width:2.75;
 }
 :is(.dashboard-rail,.ts-rail) nav :is(a,button,summary):focus-visible {
-  outline:2px solid #047857;
+  outline:2px solid var(--nav-emerald);
   outline-offset:-3px;
 }
