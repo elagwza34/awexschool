@@ -78,7 +78,7 @@ export default async function AccountPage({
     if (account && client) {
       const { data, error } = await client.rpc("final_teacher_statement");
       if (!error && Array.isArray(data?.items)) {
-        return <main dir="rtl" className="mx-auto max-w-2xl space-y-6 p-6">
+        return <main id="main-content" tabIndex={-1} dir="rtl" className="mx-auto max-w-2xl space-y-6 p-6">
           <h1 className="text-2xl font-bold">كشف الحساب بعد انتهاء التعاون</h1>
           {!data.items.length && <p>لا توجد قيود مالية مسجلة.</p>}
           {data.items.map((item: {id:string;gross:string;paid:string|null;approved:string|null;replies:string[]}) =>

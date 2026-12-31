@@ -32,7 +32,7 @@ export default async function AdminPage({
 
   if (!client) {
     return (
-      <main className="dashboard-width py-10">
+      <main id="main-content" tabIndex={-1} className="dashboard-width py-10">
         <div className="soft-card p-6">تعذر الاتصال بقاعدة البيانات.</div>
       </main>
     );

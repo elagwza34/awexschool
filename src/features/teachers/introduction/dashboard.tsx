@@ -39,7 +39,7 @@ export async function VideoQueue({ query }: { query: object }) {
         .lt("submitted", new Date(from + 86400000).toISOString());
   }
   const result = await request;
-  if (!result?.data) return <p role="alert">تعذّر تحميل طلبات الفيديو.</p>;
+  if (!result?.data) return <p id="videos" className="scroll-mt-24" role="alert">تعذّر تحميل طلبات الفيديو. حدّث الصفحة لإعادة المحاولة.</p>;
   const { draft, ...filters } = states;
   return (
     <section id="videos" className="scroll-mt-24 grid min-w-0 gap-3">

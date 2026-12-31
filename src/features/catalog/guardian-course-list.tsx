@@ -58,12 +58,12 @@ export function GuardianCourseList({student,name,rows,communication,finance}:{
       <div className="soft-card overflow-x-auto p-3"><table className="w-full text-start">
         <caption>مقررات {name}</caption>
         <thead><tr><th>المقرر</th><th>الالتحاق</th><th>الخطة والمجموعة</th></tr></thead>
-        <tbody>{visible.map(row=><tr className="border-t align-top" key={row.id}>
+        <tbody>{visible.map(row=><tr id={"course-"+row.id} className="scroll-mt-24 border-t align-top" key={row.id}>
           <th scope="row" className="break-words p-2">{row.title}</th><td className="p-2">{row.status}</td>
           <td className="p-2">{details(row)}</td>
         </tr>)}</tbody>
       </table></div>:
-      <ul className="grid gap-3">{visible.map(row=><li key={row.id} className="soft-card space-y-2 break-words p-4">
+      <ul className="grid gap-3">{visible.map(row=><li id={"course-"+row.id} tabIndex={-1} key={row.id} className="scroll-mt-24 soft-card space-y-2 break-words p-4">
         <h2 className="font-bold">{row.title}</h2>
         <p>الطالب: {name} · {row.status}</p>
         {details(row)}

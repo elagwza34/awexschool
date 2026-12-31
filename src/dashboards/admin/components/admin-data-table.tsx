@@ -76,7 +76,10 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
    if(apps||reviews)query.set("view",tab);
    for(const key of ["application","message","created","page","status","blocked"])query.delete(key);
    if(reset&&search.current)search.current.value="";
-   if(!reset&&search.current?.value.trim())query.set("q",search.current.value.trim().slice(0,120));
+   if(!reset&&search.current){
+     const term=search.current.value.trim().slice(0,120);
+     if(term)query.set("q",term);else query.delete("q");
+   }
    for(const [key,value] of Object.entries(values))if(value)query.set(key,value);else query.delete(key);
    select([]);setOpen(null);
    transition(()=>router.replace("/admin/people?"+query,{scroll:false}));

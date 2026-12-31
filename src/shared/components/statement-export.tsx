@@ -11,15 +11,16 @@ function xml(text:string) {
 }
 
 export function StatementExport({title,columns,rows,check}:Props) {
-  const [denied,setDenied]=useState(false);
+  const [error,setError]=useState("");
   if(!rows.length||check===false)return null;
   async function allowed(){
     let ok=false;
     try {ok=typeof check==="function" && await check();} catch {ok=false;}
-    setDenied(!ok);
+    setError(ok?"":"تعذّر تأكيد صلاحية التصدير. حدّث الصفحة.");
     return ok;
   }
   async function download() {
+    setError("");
     if(check && !await allowed())return;
     const sheet=[columns,...rows].map(row=>"<Row>"+row.map(value=>
       '<Cell><Data ss:Type="String">'+xml(value)+'</Data></Cell>').join("")+"</Row>").join("");
@@ -34,11 +35,20 @@ export function StatementExport({title,columns,rows,check}:Props) {
     setTimeout(()=>URL.revokeObjectURL(href),0);
   }
   async function print() {
+    setError("");
+    const retry="تعذّر فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.";
     const tab=window.open("","_blank");
-    if(!tab)return;
+    if(!tab){setError(retry);return;}
     tab.opener=null;
     if(check && !await allowed()){tab.close();return;}
-    const doc=tab.document;
+    let doc: Document;
+    try {
+      if(tab.closed||tab.location.href!=="about:blank"){setError(retry);return;}
+      doc=tab.document;
+    } catch {
+      setError(retry);
+      return;
+    }
     doc.documentElement.dir="rtl";
     doc.documentElement.lang="ar";
     doc.title=title;
@@ -58,7 +68,7 @@ export function StatementExport({title,columns,rows,check}:Props) {
     tab.print();
   }
   return <div className="flex flex-wrap gap-3 print:hidden">
-    {denied&&<p role="alert">تعذّر تأكيد صلاحية التصدير. حدّث الصفحة.</p>}
+    {error&&<p role="alert">{error}</p>}
     <button type="button" className="min-h-11 underline" onClick={print}>طباعة أو حفظ PDF</button>
     <button type="button" className="min-h-11 underline" onClick={download}>تنزيل Excel ‏(XML)</button>
   </div>;

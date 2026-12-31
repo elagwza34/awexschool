@@ -95,9 +95,12 @@ export async function LiveProgress({ role, requestedLearner }: {
             return (
               <li key={`${row.course_id}:${row.student_id}`} className="soft-card space-y-2 p-4">
                 <h2 className="font-bold">
-                  <Link href={`/courses/${row.course_id}/lessons`} className="text-primary underline">
+                  {role === "parent" && learner?.guardian_access != null && !learner.guardian_access.includes("academic") ? row.course_title :
+                  <Link href={role === "parent"
+                    ? "/parent/courses?student=" + encodeURIComponent(row.student_id) + "#course-" + encodeURIComponent(row.course_id)
+                    : "/courses/" + encodeURIComponent(row.course_id) + "/lessons"} className="text-primary underline">
                     {row.course_title}
-                  </Link>
+                  </Link>}
                 </h2>
                 {role !== "student" && <p>{row.student_name}</p>}
                 <p>{percent === null ? "لا توجد دروس منشورة." : `تم إكمال ${row.completed_lessons} من ${row.total_lessons} دروس (${percent}٪).`}</p>

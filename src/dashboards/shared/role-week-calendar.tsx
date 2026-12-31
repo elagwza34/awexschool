@@ -1,7 +1,7 @@
 "use client";
 
 import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, GraduationCap } from "lucide-react";
 import { Badge } from "@/shared/components/shared";
@@ -34,6 +34,11 @@ export type WeekLesson = Omit<CalendarLesson, "provider" | "status"> & {
   status?: "scheduled" | "cancelled" | "completed";
 };
 
+// The server-rendered date must not accept an edit before React can apply it.
+const subscribeToHydration = () => () => {};
+const browserReady = () => true;
+const serverReady = () => false;
+
 export function RoleWeekCalendar({
   role = "student",
   lessons = [],
@@ -55,6 +60,7 @@ export function RoleWeekCalendar({
   today?: string;
   preFiltered?: boolean;
 }) {
+  const ready = useSyncExternalStore(subscribeToHydration, browserReady, serverReady);
   const [view, setView] = useState<"week" | "day">("week");
   const [localDate, setLocalDate] = useState(initialDate ?? today);
   const date = onDateChange ? initialDate ?? today : localDate;
@@ -149,7 +155,7 @@ export function RoleWeekCalendar({
         <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
           <div>
             <label htmlFor="schedule-calendar-date" className="mb-2 block text-xs font-bold">انتقل إلى تاريخ</label>
-            <input id="schedule-calendar-date" type="date" className="field text-sm" value={date} dir="ltr" onChange={(e) => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) setDate(e.target.value); }} />
+            <input id="schedule-calendar-date" disabled={!ready} type="date" className="field text-sm" value={date} dir="ltr" onChange={(e) => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) setDate(e.target.value); }} />
           </div>
           <div>
             <label htmlFor="schedule-calendar-course" className="mb-2 block text-xs font-bold">{onDateChange ? "تصفية حسب المجموعة أو الفصل" : "تصفية حسب المقرر"}</label>
