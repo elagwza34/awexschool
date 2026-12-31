@@ -1378,7 +1378,7 @@ for(const role of Object.keys(nestedDestinations) as (keyof typeof nestedDestina
       for(const width of tabWidths){
         await page.setViewportSize({width,height:820});
         const mobile=width<1024;
-        if(mobile){await trigger.click();await settleDrawer(page)}
+        if(mobile){await trigger.click();await expect(drawer).toBeVisible();await drawer.evaluate(async el=>{await Promise.all(el.getAnimations().map(animation=>animation.finished))})}
         await expect(selected).toHaveText(label);
         const nav=page.locator(mobile?"dialog.dashboard-drawer nav":"aside nav").first();
         const toggle=role==="support"?nav.locator("summary").first():nav.locator(".nav-line[data-active] button").last();
@@ -3798,9 +3798,10 @@ test("teacher group context stays selected across activities on mobile",async({p
     }
     await main.getByRole("link",{name:"تقدم الطلاب"}).click();
     await expect(main.getByText("Assigned learner")).toBeVisible();
+    await main.locator(".filter-trigger").click();
     await main.locator('input[name="from"]').fill("2024-02-29");
     await main.locator('input[name="to"]').fill("2024-03-01");
-    await main.getByRole("button",{name:"عرض التقرير"}).click();
+    await main.getByRole("button",{name:"عرض النتائج",exact:true}).click();
     await expect(main.getByRole("heading",{name:"مجموعة التجربة · 2024-02-29 — 2024-03-01"})).toBeVisible();
     await page.goto("/teacher/progress?group="+examId+"&from=2024-01-01&to=2024-04-03");
     await expect(main.getByRole("alert")).toContainText("٩٣ يومًا");
