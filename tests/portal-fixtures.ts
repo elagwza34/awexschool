@@ -344,6 +344,7 @@ const fixtures = createServer((request, response) => {
       responses[path] = Array.from({ length }, (_, i) =>
         ({ id: String(offset+i), title: "Review " + (offset+i+1), track: "languages" }));
     }
+    if (path.endsWith("/class_sessions")) responses[path] = [];
     if (path.endsWith("/in_app_notifications")) responses[path] = [];
     if (path.endsWith("/group_payments")) {
       responses[path] = [{ amount_minor: 9900 }];
@@ -706,6 +707,13 @@ const fixtures = createServer((request, response) => {
         responses[action]=examId;
       }
       if (action === "decide_course_edition" && args.p_action === "approve" && args.p_reason === "تمت المراجعة") responses[action] = true;
+      if (overviewFixture && portal?.role === "admin" && action === "admin_people_rows") {
+        const rows = args.p_tab === "applications" ? [{id:attemptId,name:"طلب تجريبي",state:"pending",
+          roles:"teacher",email:"fixture@example.test",registered:"2026-12-19T15:00:00Z",verified:true}] : [];
+        response.setHeader("content-range","*/"+rows.length);
+        responses[action] = rows;
+      }
+      if (overviewFixture && action === "admin_review_history") responses[action] = [];
       if (overviewFixture && action === "reporting_activity") {
         reportWindow = args;
         responses[action] = [
@@ -1265,6 +1273,136 @@ for (const role of ["admin", "manager", "teacher", "student", "parent", "custome
   });
 }
 
+const tabWidths = [320,375,390,768,1024,1440,1920];
+
+async function checkTabRows(page: import("@playwright/test").Page, route: string, labels: string[]) {
+  for (const label of labels) await expect.soft(page.locator(`[data-scroll-tabs][aria-label="${label}"]:visible`).first(),route+" "+label).toBeVisible({timeout:3000});
+  const rows = page.locator("[data-scroll-tabs]:visible");
+  const rowCount = await rows.count();
+  expect(rowCount,route).toBeGreaterThan(0);
+  for (const width of tabWidths) {
+    await page.setViewportSize({width, height:850});
+    await expect.soft(rows, route+" at "+width).toHaveCount(rowCount,{timeout:1800});
+    await expect.soft.poll(() => page.evaluate(() => {
+      const errors: string[] = [];
+      if (document.documentElement.scrollWidth > innerWidth) errors.push("page overflow");
+      for (const row of document.querySelectorAll<HTMLElement>("[data-scroll-tabs]")) {
+        if (!row.getClientRects().length) continue;
+        const name = row.ariaLabel ?? row.parentElement?.ariaLabel ?? "tabs";
+        const style = getComputedStyle(row);
+        const bounds = row.getBoundingClientRect();
+        const left = bounds.left + row.clientLeft;
+        const right = left + row.clientWidth;
+        if (style.flexWrap !== "nowrap" || style.flexDirection !== "row" || style.direction !== "rtl" ||
+            style.overflowX !== "auto" || bounds.left < -1 || bounds.right > innerWidth + 1) errors.push(name + " row");
+        let previous = Infinity;
+        for (const item of row.children) {
+          const box = item.getBoundingClientRect();
+          const css = getComputedStyle(item);
+          if (!box.width || box.right > previous + 1 || css.flexShrink !== "0" ||
+              css.whiteSpace !== "nowrap" || item.scrollWidth > item.clientWidth + 1) errors.push(name + " label " + item.textContent);
+          if (item.matches('[aria-current]:not([aria-current=false]),[aria-selected=true],[aria-pressed=true]') &&
+              (box.right > right + 1 || (box.width <= row.clientWidth && box.left < left - 1))) errors.push(name + " selection");
+          previous = box.left;
+        }
+      }
+      return errors;
+    }), {message:route+" at "+width,timeout:1800}).toEqual([]);
+  }
+}
+
+for (const role of ["admin","manager","teacher","student","parent","customer_service","support"]) {
+  test("global internal tabs for "+role, async ({page,baseURL}) => {
+    test.setTimeout(240000);
+    portal = {role,active:true};
+    overviewFixture = role === "admin";
+    teachingFixture = role === "teacher";
+    if (role === "student") calendarStart = "";
+    try {
+      await signInFixture(page,baseURL!);
+      await mockPortalEvents(page);
+      const visit = async (path: string, ...labels: string[]) => {
+        await page.setViewportSize({width:1440,height:850});
+        const response = await page.goto(path);
+        expect.soft(response?.status(),path).toBe(200);
+        await waitForDashboard(page);
+        await page.evaluate(() => document.fonts.ready);
+        await checkTabRows(page, path, labels);
+      };
+      if (role === "admin") {
+        await visit("/admin","مؤشرات الأداء");
+        await visit("/admin/structure?tab=subjects","روابط القسم");
+        await visit("/admin/groups?tab=allocation","روابط القسم");
+        await visit("/admin/people?tab=student","روابط القسم","أقسام الطلاب");
+        await visit("/admin/people?tab=teacher&view=applications","روابط القسم","أقسام إدارة المدرسين","حالة الطلب");
+        await page.getByRole("button",{name:"عرض التفاصيل"}).first().click({timeout:6000});
+        const steps=page.getByRole("navigation",{name:"خطوات المراجعة"}).locator("[data-scroll-tabs] button");
+        await expect(steps).toHaveCount(5);
+        await steps.last().press("Enter");
+        await expect(steps.last()).toHaveAttribute("aria-current","step");
+        await checkTabRows(page,"review dialog",[]);
+        await page.keyboard.press("Escape");
+        await visit("/admin/catalog?track=languages","أقسام المقررات","مسارات المقررات المنشورة");
+        await visit("/admin/attendance?tab=reports","أقسام الحضور","نطاق تاريخ الحضور");
+        await visit("/admin/schedule","أقسام الجدول","طريقة عرض الكالندر");
+        await visit("/admin/service","روابط القسم");
+        await visit("/admin/finance","أقسام إدارة المدرسين");
+        await visit("/admin/chat","تصفية المحادثات");
+        for (const preview of ["/admin/users","/admin/enrollments","/workspace/admin/group-chat"]) {
+          await page.goto(preview);
+          await expect(page).toHaveURL(url => url.pathname === "/account" && url.searchParams.get("message") === "section-unavailable");
+        }
+      }
+      if (role === "teacher") {
+        await visit("/teacher/help","تصفية المحادثات");
+        await visit("/teacher/assignments#exams","أقسام التكليفات");
+        await expect(page.locator('[href="#exams"]')).toHaveAttribute("aria-current","location");
+        await visit("/teacher/sessions","أيام الحصص");
+        const last = page.locator("[data-scroll-tabs] a").last();
+        await last.click();
+        await expect(last).toHaveAttribute("aria-current","date");
+        await checkTabRows(page,"selected day",["أيام الحصص"]);
+        await page.goto("/teacher/courses");
+        await waitForDashboard(page);
+        await page.getByRole("region",{name:"نسخ المقررات"}).getByText("إنشاء مقرر جديد",{exact:true}).click();
+        await checkTabRows(page,"course details",["خطوات إعداد المقرر"]);
+      }
+      if(role === "student") {
+        await visit("/student/support","تصفية المحادثات");
+        await visit("/student/courses?view=previous","فترة الدراسة");
+        await visit("/student/schedule","طريقة عرض الكالندر");
+        const longAttempt = {...fixtureAttempt, questions:Array.from({length:45}, (_,i) =>
+          ({...fixtureAttempt.questions[0],number:i+1,prompt:"سؤال "+(i+1)}))};
+        await page.route("**/rpc/exam_attempt_view",route => route.fulfill({json:longAttempt}));
+        await visit("/exams/"+attemptId,"أسئلة الاختبار");
+        const questions = page.getByRole("navigation",{name:"أسئلة الاختبار"}).getByRole("button");
+        await expect(questions).toHaveCount(45);
+        await questions.last().press("Enter");
+        await expect(questions.last()).toHaveAttribute("aria-current","step");
+        await checkTabRows(page,"last question",["أسئلة الاختبار"]);
+        await visit("/account?portal=student","أقسام التبويب");
+      }
+      if(role === "parent") {
+        await visit("/parent/help","تصفية المحادثات");
+        await visit("/parent","روابط Learner 1");
+        await visit("/parent/schedule?student="+family[0].student_id,"طريقة عرض الكالندر");
+      }
+      if (role === "manager" || role === "admin") await visit("/exam-management","أقسام إدارة الاختبارات");
+      if (["admin","manager","parent","customer_service"].includes(role)) await visit("/finance","أقسام التبويب");
+      await visit(role === "teacher" ? "/teacher/inbox" : "/messages","تصفية المحادثات");
+      const filters = page.getByRole("group",{name:"تصفية المحادثات"});
+      await filters.getByRole("button",{name:"طلبات الدعم"}).click();
+      await expect(filters.getByRole("button",{name:"طلبات الدعم"})).toHaveAttribute("aria-pressed","true");
+      await checkTabRows(page,role+" tickets",["تصفية المحادثات"]);
+    } finally {
+      overviewFixture=false;
+      teachingFixture=false;
+      calendarStart=undefined;
+      portal=undefined;
+    }
+  });
+}
+
 test("dashboard tabs keep RTL selection visible across history and resizing", async ({page, baseURL, browserName}) => {
   portal = {role:"admin", active:true};
   overviewFixture = true;
@@ -1646,10 +1784,13 @@ test("calendar lesson details, week controls, date picker, course filters and em
   portal={role:"student",active:true};
   calendarStart="";
   try {
+  await mockPortalEvents(page);
   await signInFixture(page,baseURL!);
   await page.goto("/student/schedule");
+  await waitForDashboard(page);
   const date=page.getByLabel("انتقل إلى تاريخ",{exact:true});
   await date.fill(calendarStart!);
+  await expect(date).toHaveValue(calendarStart!);
   await page.getByRole("button", { name: /^فكرة جديدة في الرياضيات/ }).click();
   await expect(page.getByRole("dialog")).toContainText("أ. أحمد حسن");
   const dialog=page.getByRole("dialog");
@@ -3632,7 +3773,7 @@ test("teacher drawer, group pagination, search and calendar preserve navigation"
     await page.setViewportSize({width:375,height:812});
     await page.goto("/teacher");
     await page.getByRole("button",{name:"فتح القائمة"}).click();
-    const drawer=page.getByRole("dialog",{name:"قائمة المدرس"});
+    const drawer=page.locator("dialog.dashboard-drawer");
     await drawer.getByRole("link",{name:"مجموعاتي"}).click();
     await expect(drawer).toBeHidden();
     const last=page.getByRole("heading",{name:"فصل تجريبي 9"});

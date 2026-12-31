@@ -489,7 +489,7 @@ export function AdminEnrollments() {
   const visible = groups.filter((group) => group.name.includes(query.trim()));
   return (
     <Tabs defaultValue="groups" dir="rtl">
-      <TabsList scrollable className="mb-4 w-full">
+      <TabsList aria-label="إدارة الارتباطات" className="mb-4 w-full">
         <TabsTrigger value="groups">المجموعات</TabsTrigger>
         <TabsTrigger value="assignments">إسناد المقررات</TabsTrigger>
         <TabsTrigger value="guardians">ربط أولياء الأمور</TabsTrigger>

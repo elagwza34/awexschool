@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
@@ -196,7 +197,7 @@ export function ExamAttempt({ initial }: { initial: Attempt }) {
     <p className="whitespace-pre-wrap">{attempt.instructions}</p>
     {attempt.submitted_at ? <p role="status">تم تسليم الاختبار.</p> : <>
       <p>الوقت المتبقي: <bdi>{Math.floor(remaining / 60000)}:{String(Math.floor(remaining / 1000) % 60).padStart(2, "0")}</bdi></p>
-      <nav aria-label="أسئلة الاختبار" className="flex flex-wrap gap-2">{attempt.questions.map((item, index) => <button type="button" key={item.number} aria-current={index === questionIndex ? "step" : undefined} className="min-h-11 min-w-11 rounded border" onClick={() => setQuestionIndex(index)}>{item.number}</button>)}</nav>
+      <ScrollableTabs aria-label="أسئلة الاختبار" className="gap-2">{attempt.questions.map((item, index) => <button type="button" key={item.number} aria-current={index === questionIndex ? "step" : undefined} className="min-h-11 min-w-11 rounded border aria-current:bg-primary aria-current:text-white" onClick={() => setQuestionIndex(index)}>{item.number}</button>)}</ScrollableTabs>
       {q && <fieldset className="grid gap-2" disabled={locked}>
         <legend className="mb-2 font-semibold">{q.prompt}</legend>
         {q.options.length ? q.options.map((option, index) => <label key={index} className="flex min-h-11 items-center gap-2">

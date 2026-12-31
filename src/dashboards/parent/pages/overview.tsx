@@ -1,3 +1,4 @@
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import {TransferTerms} from "@/features/enrollments/transfer-terms";
 import {GuardianExams} from "@/features/enrollments/guardian-exams";
 import {GuardianActions} from "@/features/enrollments/guardian-actions";
@@ -79,12 +80,12 @@ export async function ChildrenOverview({requested,compact=false}:{requested?:str
         <h2 className="text-xl font-bold">{profiles.display_name}</h2>
         {compact&&(rights==null||rights.includes("requests"))&&<Actions student={id}/>}
         {!compact && <Highlights id={id} rights={rights}/>}
-        <div className="flex flex-wrap gap-x-4 border-t pt-2">
+        <ScrollableTabs aria-label={"روابط " + profiles.display_name} className="gap-x-4 border-t pt-2">
           {Object.entries({"/parent/courses":"المقررات","/parent/attendance":"الحضور","/parent/schedule":"الجدول","/parent/progress":"التقارير","/exams":"النتائج"}).filter(([path])=>rights==null||rights.includes(path==="/parent/attendance"?"attendance":path==="/exams"?"assessments":path==="/parent/progress"?"reports":"academic")).map(([path,label])=>
             <Link className="inline-flex min-h-11 items-center font-bold text-primary underline" key={path} href={path+"?student="+id}>{label}</Link>)}
           {!compact&&(rights==null||rights.includes("communication"))&&<Link className="inline-flex min-h-11 items-center font-bold text-primary underline" href={"/messages?student="+id}>التواصل مع المدرس</Link>}
           {!compact&&(rights==null||rights.some(scope=>["finance","booking","payments"].includes(scope)))&&<Link className="inline-flex min-h-11 items-center font-bold text-primary underline" href={"/finance?tab=orders&student="+id}>الاشتراكات والمدفوعات</Link>}
-        </div>
+        </ScrollableTabs>
       </article>)}
   </div></>;
 }

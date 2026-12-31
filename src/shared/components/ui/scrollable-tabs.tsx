@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import { useSyncExternalStore, type ComponentProps } from "react";
 import "./scrollable-tabs.css";
 
 // Move only the row. scrollIntoView would also move the page or enclosing dialog.
@@ -8,12 +8,17 @@ export function observeTabRow(row: HTMLElement | null) {
   if (!row) return;
 
   const reveal = () => {
-    const selected = row.querySelector(':scope > :is([aria-current="page"],[aria-selected="true"],[aria-pressed="true"])');
+    const selected = row.querySelector(
+      ':scope > :is([aria-current]:not([aria-current="false"]),[aria-selected="true"],[aria-pressed="true"])',
+    );
     if (!selected || row.scrollWidth <= row.clientWidth) return;
     const bounds = row.getBoundingClientRect();
     const tab = selected.getBoundingClientRect();
-    const delta = tab.left < bounds.left ? tab.left - bounds.left :
-      tab.right > bounds.right ? tab.right - bounds.right : 0;
+    const left = bounds.left + row.clientLeft;
+    const right = left + row.clientWidth;
+    // Keep the RTL start visible even when a single label exceeds the viewport.
+    const delta = tab.right > right || tab.width > row.clientWidth ? tab.right - right :
+      tab.left < left ? tab.left - left : 0;
     if (delta) row.scrollBy({ left: delta });
   };
   const resize = new ResizeObserver(reveal);
@@ -28,12 +33,31 @@ export function observeTabRow(row: HTMLElement | null) {
   });
   changes.observe(row, { subtree: true, childList: true, attributeFilter: ["aria-current", "aria-selected", "aria-pressed"] });
   observeSize();
+  reveal();
   return () => {
     changes.disconnect();
     resize.disconnect();
   };
 }
 
-export function ScrollableTabs({ as: Tag = "nav", ...props }: Omit<ComponentProps<"nav">, "ref"> & { as?: "nav" | "div" }) {
-  return <Tag {...props} data-scroll-tabs="" ref={observeTabRow} />;
+export function ScrollableTabs({ as: Tag = "nav", ...props }: Omit<ComponentProps<"nav">, "ref"> & { as?: "nav" | "div" | "ol" }) {
+  return <Tag dir="rtl" {...props} data-scroll-tabs="" ref={observeTabRow} />;
+}
+
+function subscribeHash(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+}
+
+export function SectionTabs({ label, links, className }: {
+  label: string;
+  links: readonly { href: `#${string}`; label: string }[];
+  className?: string;
+}) {
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
+  const selected = links.find(link => link.href === hash) ?? links[0];
+  return <ScrollableTabs aria-label={label} className="gap-2 print:hidden">
+    {links.map(link => <a key={link.href} href={link.href} className={className}
+      aria-current={link === selected ? "location" : undefined}>{link.label}</a>)}
+  </ScrollableTabs>;
 }

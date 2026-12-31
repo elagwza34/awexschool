@@ -1,3 +1,4 @@
+import { ScrollableTabs, SectionTabs } from "@/shared/components/ui/scrollable-tabs";
 import {HomeworkReview} from "@/features/assignments/homework-review";
 import {ReviewQueue} from "@/features/exams/review-queue";
 import {Revisions} from "@/features/assignments/revisions";
@@ -186,9 +187,9 @@ async function Academic({section,data:workspace,query}:{section:Section;data:Tea
   const scope=query.group?"&group="+data.groups[0].id:"";
   if(section==="assignments") return <>
     {context}
-    <div className="ts-actions">
-      <a className={action} href="#homework">الواجبات</a><a className={action} href="#exams">الاختبارات</a>
-    </div>
+    <SectionTabs label="أقسام التكليفات" className={action} links={[
+      { href: "#homework", label: "الواجبات" }, { href: "#exams", label: "الاختبارات" },
+    ]} />
     <ReviewQueue role="teacher"/>
     {query.assess==="1"?<TeacherAssessments query={query}/>:<Link prefetch={false} className={action} href={"/teacher/assignments?assess=1"+scope}>بنك الأسئلة وإعداد الاختبارات وتصحيحها</Link>}
     {query.result==="saved"&&<p role="status">تم نشر الواجب.</p>}
@@ -234,17 +235,17 @@ async function Academic({section,data:workspace,query}:{section:Section;data:Tea
         <option value="">كل المجموعات</option>{allGroups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}
       <label>تاريخ الحصة<input type="date" className="field" name="day" defaultValue={query.day}/></label>
       <button className={action}>تصفية</button><Link className={action} href={(attendance?"/teacher/attendance":"/teacher/sessions")+scope.replace("&","?")}>كل التواريخ</Link></form>
-    {!attendance&&<div className="grid grid-cols-4 gap-2 sm:grid-cols-7">{Array.from({length:7},(_,i)=>{
+    {!attendance&&<ScrollableTabs aria-label="أيام الحصص" className="gap-2">{Array.from({length:7},(_,i)=>{
       const day=new Date(today()+"T12:00:00Z");
       day.setUTCDate(day.getUTCDate()+i);
       const date=localDate(day);
       return <Link key={date} href={"/teacher/sessions?day="+date+scope} aria-current={query.day===date?"date":undefined}
-        className="rounded-xl border bg-white p-2 text-center text-sm hover:bg-emerald-50 aria-current:border-primary aria-current:bg-emerald-100">
+        className="min-w-20 rounded-xl border bg-white p-2 text-center text-sm hover:bg-emerald-50 aria-current:border-primary aria-current:bg-emerald-100">
         {i?day.toLocaleDateString("ar-EG",{weekday:"short",timeZone:"Africa/Cairo"}):"اليوم"}
         <strong className="block text-lg">{day.getUTCDate()}</strong>
         {data.sessions.filter(s=>localDate(s.starts_at)===date&&s.status!=="cancelled").length} حصص
       </Link>;
-    })}</div>}
+    })}</ScrollableTabs>}
     <p className="text-sm text-muted-foreground">يعرض السجل آخر ٩٣ يومًا والحصص القادمة بتوقيت القاهرة.</p>
     {selected&&<TeacherReview session={selected.id} result={query.result} group={query.group} day={query.day}/>}
     {!attendance&&(query.group?<Link className={action} href="/teacher/sessions">متابعة طلبات الجدول لكل المجموعات</Link>:<SessionRequests message={query.result}/>)}

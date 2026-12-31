@@ -1,4 +1,5 @@
 "use client";
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { TeacherAvatar } from "@/shared/components/teacher-avatar";
 import { portalCourseHref } from "@/features/content/routes";
 
@@ -180,8 +181,8 @@ export function DashboardCalendar({
             >
               <ChevronLeft aria-hidden="true" />
             </Button>
-            <div
-              className="ms-1 flex rounded-xl border p-1"
+            <ScrollableTabs as="div"
+              className="w-fit rounded-xl border p-1"
               role="group"
               aria-label="طريقة عرض الكالندر"
             >
@@ -201,7 +202,7 @@ export function DashboardCalendar({
               >
                 يوم
               </Button>
-            </div>
+            </ScrollableTabs>
           </div>
         </div>
         <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">

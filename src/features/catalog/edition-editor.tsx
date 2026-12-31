@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { changeEdition } from "./edition-actions";
 import { LessonMaterial } from "./lesson-material";
@@ -127,13 +128,13 @@ export function EditionEditor({ edition, id, grades, course }: {
     <input type="hidden" name="edition" value={editionId} />
     <input type="hidden" name="course" value={courseId} />
     <input type="hidden" name="units" value={JSON.stringify(units.map((u,i)=>i?u:{...u,sequential}))} />
-    <ol aria-label="خطوات إعداد المقرر" className="grid grid-cols-3 gap-2">
+    <ScrollableTabs as="ol" aria-label="خطوات إعداد المقرر" className="gap-2">
       {steps.map((label,index)=><li key={label} aria-current={step===index?"step":undefined}
         className={`flex flex-col items-center gap-2 rounded-xl border p-2 text-center text-xs font-bold sm:flex-row sm:p-3 sm:text-sm ${step===index?"border-primary bg-secondary text-primary":"border-border text-muted-foreground"}`}>
         <span className={`grid size-7 shrink-0 place-items-center rounded-full ${index<=step?"bg-primary text-white":"bg-secondary"}`}>{index+1}</span>
         {label}
       </li>)}
-    </ol>
+    </ScrollableTabs>
     <h3 ref={heading} tabIndex={-1} className="scroll-mt-40 text-lg font-bold outline-none">{steps[step]}</h3>
     {issue&&<p role="alert" className="font-semibold text-destructive">{issue}</p>}
     <fieldset disabled={uploading||busy} className="grid min-w-0 gap-4">

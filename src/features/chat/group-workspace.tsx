@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/shared/components/ui/button";
@@ -32,19 +33,17 @@ export function GroupChatWorkspace({ role, groupId }: { role: DashboardRole; gro
       {groupId && !selected && (
         <p role="status" className="soft-card p-4 text-sm">المجموعة دي مش متاحة للدور الحالي.</p>
       )}
-      <div className="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-4">
         <nav aria-label="المجموعات المتاحة" className="soft-card p-3">
           {visible.length ? (
-            <ul className="grid gap-1">
+            <ScrollableTabs as="div" className="gap-1">
               {visible.map((group) => (
-                <li key={group.id}>
-                  <Link href={groupChatHref(role, group.id)} aria-current={groupId === group.id ? "page" : undefined}
-                    className="flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-semibold hover:bg-secondary aria-[current=page]:bg-secondary">
-                    {group.name}{!group.active && " · غير نشطة"}
-                  </Link>
-                </li>
+                <Link key={group.id} href={groupChatHref(role, group.id)} aria-current={groupId === group.id ? "page" : undefined}
+                  className="flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-semibold hover:bg-secondary aria-[current=page]:bg-secondary">
+                  {group.name}{!group.active && " · غير نشطة"}
+                </Link>
               ))}
-            </ul>
+            </ScrollableTabs>
           ) : <p className="p-2 text-sm text-muted-foreground">مفيش مجموعات متاحة.</p>}
         </nav>
         {selected ? <GroupConversation key={selected.id} group={selected} role={role} /> : (

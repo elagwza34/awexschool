@@ -37,7 +37,7 @@ export function AdminScheduleTabs({
   return (
     <section className="space-y-4" dir="rtl">
       <Tabs dir="rtl" defaultValue="calendar">
-        <TabsList scrollable className="w-fit gap-2 rounded-none border-b bg-transparent p-0">
+        <TabsList aria-label="أقسام الجدول" className="w-full gap-2 rounded-none border-b bg-transparent p-0">
           <TabsTrigger
             value="calendar"
             className="min-h-11 rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-semibold shadow-none hover:bg-accent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"

@@ -1,16 +1,25 @@
-[data-scroll-tabs]:not([data-orientation="vertical"]) {
+[data-scroll-tabs] {
   display: flex;
-  min-width: 0;
-  max-width: 100%;
-  flex-wrap: nowrap;
+  flex-flow: row nowrap;
+  align-items: stretch;
   justify-content: flex-start;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  direction: rtl;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--primary) var(--muted);
 }
-[data-scroll-tabs] > :is(a,button) {
+[data-scroll-tabs] > :is(a,button,li,[role="tab"]) {
   flex: none;
+  inline-size: max-content;
+  max-inline-size: none;
   white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+[data-scroll-tabs] > :is([aria-current]:not([aria-current="false"]),[aria-selected="true"],[aria-pressed="true"]) {
+  box-shadow: inset 0 -2px currentColor;
 }
 [data-scroll-tabs] > :focus-visible { outline-offset: -3px }

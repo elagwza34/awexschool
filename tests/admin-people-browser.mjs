@@ -56,7 +56,7 @@ page.on('pageerror',e=>console.log(e.message.slice(0,100)));
 page.on('response',r=>{if(r.request().method()==='POST')console.log('POST',r.status(),r.url())});
 page.setDefaultTimeout(12000);
 page.on('dialog',d=>d.accept());
-for(const width of [1440,375,768,1024,1920]){
+for(const width of [1440,320,375,390,768,1024,1920]){
  await page.setViewportSize({width,height:900});
  await page.goto(site+'/admin/people?tab=teacher&view=applications');
  await page.waitForTimeout(500);
@@ -75,11 +75,11 @@ for(const width of [1440,375,768,1024,1920]){
  await modal.waitFor();await page.waitForTimeout(350);
  await modal.getByRole('button',{name:'نسخ مرجع الطلب'}).waitFor();
  await page.screenshot({path:'docs/people-review/review-'+width+'.png'});
- if(width<768){
-   await modal.getByRole('combobox',{name:'خطوة المراجعة'}).selectOption('1');
- }else{
-   await modal.getByRole('navigation',{name:'خطوات المراجعة'}).getByRole('button').first().click();
- }
+ const steps=modal.getByRole('navigation',{name:'خطوات المراجعة'}).getByRole('button');
+ assert.equal(await steps.count(),5);
+ await steps.last().click();
+ assert.equal(await steps.last().getAttribute("aria-current"),"step");
+ await steps.first().click();
  console.log('modal',await modal.evaluate(e=>[e.scrollWidth,e.clientWidth]));
  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
  await modal.getByRole('button',{name:'التالي'}).click();

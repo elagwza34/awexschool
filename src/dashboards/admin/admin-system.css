@@ -360,7 +360,7 @@
   .admin-workspace .admin-canvas :where(.admin-actions button, .sticky.left-0 button) {
     min-height: 40px;
   }
-  .admin-workspace .admin-canvas :where(nav.flex:not(.overflow-x-auto), form.flex:not(.flex-nowrap)) {
+  .admin-workspace .admin-canvas :where(nav.flex:not(.overflow-x-auto, [data-scroll-tabs]), form.flex:not(.flex-nowrap)) {
     flex-wrap: wrap;
   }
   .admin-workspace .admin-canvas :where(.grid-cols-2, .grid-cols-3, .grid-cols-4) {

@@ -1,4 +1,5 @@
 "use client";
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import {useState,useTransition,type ReactNode} from "react";
 import {Check,ChevronDown,ChevronLeft,ChevronRight,CircleCheck,FileCheck2,FolderOpen,GraduationCap,History,Info,MessageSquarePlus,Save,UserRound,UserRoundCheck} from "lucide-react";
 import {saveReviewStep} from "./save-review-step";
@@ -33,20 +34,17 @@ export function ReviewSteps({id,events,panels,pending,closed,canRequest,agreemen
  const approved=latest.filter(e=>e?.decision==="approved").length;
  const Icon=stepIcons[step-1];
  const status=(i:number)=>decisions[latest[i]?.decision??""]??"بانتظار المراجعة";
- return <div className="grid min-w-0 md:grid-cols-[15.5rem_minmax(0,1fr)]">
-  <nav className="space-y-3 border-b bg-slate-50 px-4 py-4 md:border-b-0 md:border-e md:p-5" aria-label="خطوات المراجعة">
+ return <div className="grid min-w-0 grid-cols-1">
+  <nav className="min-w-0 space-y-3 border-b bg-slate-50 p-4" aria-label="خطوات المراجعة">
    <div className="flex items-center justify-between font-bold">
     <span>تقدم المراجعة</span><bdi className="text-primary">{approved} / 5</bdi>
    </div>
    <div aria-hidden className="flex gap-1">{latest.map((event,i)=><span key={i} className={"h-1.5 flex-1 rounded-full "+(event?.decision==="approved"?"bg-emerald-600":"bg-slate-200")}/>)}</div>
-   <select aria-label="خطوة المراجعة" className="field w-full min-w-0 bg-white md:hidden" value={step} disabled={busy} onChange={e=>navigate(Number(e.target.value))}>
-    {titles.map((title,i)=><option key={title} value={i+1}>{i+1}. {title}</option>)}
-   </select>
-   <div className="hidden space-y-1 md:block">
+   <ScrollableTabs as="div" className="gap-2">
     {titles.map((title,i)=>{
      const selected=step===i+1;
      return <button key={title} disabled={busy} aria-current={selected?"step":undefined} onClick={()=>navigate(i+1)}
-      className={"flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-3 text-start "+(selected?"border-emerald-200 bg-white shadow-sm":"border-transparent hover:bg-white")}>
+      className={"flex items-center gap-2.5 rounded-xl border px-2.5 py-3 text-start "+(selected?"border-emerald-200 bg-white shadow-sm":"border-transparent hover:bg-white")}>
       <span className={"grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold "+(selected?"bg-primary text-white":"bg-emerald-100/70 text-emerald-900")}>
        {latest[i]?.decision==="approved"?<Check size={16}/>:i+1}
       </span>
@@ -55,7 +53,7 @@ export function ReviewSteps({id,events,panels,pending,closed,canRequest,agreemen
       </span>
      </button>
     })}
-   </div>
+   </ScrollableTabs>
    {!!events.length&&<p className="text-xs leading-5 text-slate-600">آخر مراجعة · {events[0].reviewer_name||events[0].reviewer}</p>}
   </nav>
   <div className="min-w-0 space-y-4 p-4 sm:p-6">

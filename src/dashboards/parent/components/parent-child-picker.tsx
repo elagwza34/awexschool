@@ -1,4 +1,5 @@
 "use client";
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { tones } from "@/shared/components/shared";
 import { cn } from "@/shared/utils/class-names";
 import type { DemoChild } from "../../shared/types";
@@ -19,8 +20,8 @@ export function ParentChildPicker({
           أبناء افتراضيون لمعاينة شكل المتابعة.
         </p>
       </div>
-      <div
-        className="flex flex-wrap gap-2"
+      <ScrollableTabs as="div"
+        className="w-fit gap-2"
         role="group"
         aria-label="اختيار الابن"
       >
@@ -49,7 +50,7 @@ export function ParentChildPicker({
             {item.name}
           </button>
         ))}
-      </div>
+      </ScrollableTabs>
     </div>
   );
 }

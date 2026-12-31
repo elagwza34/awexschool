@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, GraduationCap } from "lucide-react";
@@ -139,10 +140,10 @@ export function RoleWeekCalendar({
             <Button variant="outline" size="icon" aria-label={view === "week" ? "الأسبوع السابق" : "اليوم السابق"} onClick={() => setDate(shiftCalendarDate(date, view === "week" ? -7 : -1))}>
               <ChevronLeft aria-hidden="true" />
             </Button>
-            <div className="ms-1 flex rounded-xl border p-1" role="group" aria-label="طريقة عرض الكالندر">
+            <ScrollableTabs as="div" className="w-fit rounded-xl border p-1" role="group" aria-label="طريقة عرض الكالندر">
               <Button variant={view === "week" ? "default" : "ghost"} size="sm" aria-pressed={view === "week"} onClick={() => setView("week")}>أسبوع</Button>
               <Button variant={view === "day" ? "default" : "ghost"} size="sm" aria-pressed={view === "day"} onClick={() => setView("day")}>يوم</Button>
-            </div>
+            </ScrollableTabs>
           </div>
         </div>
         <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">

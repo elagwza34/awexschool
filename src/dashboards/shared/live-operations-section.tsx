@@ -479,6 +479,7 @@ export async function LiveOperationsSection({
       className="dashboard-width space-y-4 py-5 lg:py-6"
     >
 
+      {children}
       <Title
         className={
           children
