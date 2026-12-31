@@ -1,3 +1,4 @@
+import { FilterForm } from "@/shared/components/ui/responsive-filters";
 import { Button } from "@/shared/components/ui/button";
 import type { ReactNode } from "react";
 import { dashboardLinks, dashboardRoles, type DashboardRole } from "@/features/auth/dashboard-roles";
@@ -29,7 +30,7 @@ export function AdminPermissions({ role, ownerWorkspace = false, children }: {
           اختر دورًا لعرض الأقسام والإجراءات المتاحة له.
         </p>
       </header>
-      <form action={ownerWorkspace ? "/owner" : "/admin/permissions"} method="get" className="soft-card flex flex-wrap items-end gap-4 p-4">
+      <FilterForm keys={["role"]} action={ownerWorkspace ? "/owner" : "/admin/permissions"} method="get" className="soft-card flex flex-wrap items-end gap-4 p-4">
         <label className="grid min-w-0 flex-1 gap-2 text-sm font-bold">
           الدور
           <select className="field max-w-xs" name="role" defaultValue={role} key={role}>
@@ -37,7 +38,7 @@ export function AdminPermissions({ role, ownerWorkspace = false, children }: {
           </select>
         </label>
         <Button type="submit">عرض الصلاحيات</Button>
-      </form>
+      </FilterForm>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <section className="soft-card space-y-3 p-4">
           <h2 className="text-lg font-bold">الوصول للأقسام</h2>

@@ -23,3 +23,32 @@
   box-shadow: inset 0 -2px currentColor;
 }
 [data-scroll-tabs] > :focus-visible { outline-offset: -3px }
+
+[data-scroll-tabs] {
+  background:transparent !important;
+  border:0 !important;
+  border-bottom:1px solid var(--border) !important;
+  border-radius:0 !important;
+  padding:0 !important;
+  gap:.25rem;
+}
+[data-scroll-tabs] > :is(a,button,li,[role=tab]),[data-scroll-tabs] > li > :is(a,button) {
+  background:transparent !important;
+  color:#475569 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  min-height:44px;
+  padding:.625rem .75rem;
+  text-decoration:none !important;
+  font-weight:600;
+}
+[data-scroll-tabs] > li:has(button,a) {padding:0}
+[data-scroll-tabs] :is(a,button,[role=tab]):hover {color:#047857 !important}
+[data-scroll-tabs] :focus-visible {outline:2px solid #047857 !important;outline-offset:-3px}
+[data-scroll-tabs] :is([aria-current]:not([aria-current=false]),[aria-selected=true],[aria-pressed=true],[data-state=active]) {
+  color:var(--primary) !important;
+  box-shadow:inset 0 -3px currentColor !important;
+  font-weight:700;
+}
+[data-scroll-tabs] [role=tab]::after {display:none}

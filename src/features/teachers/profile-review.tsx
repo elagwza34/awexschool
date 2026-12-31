@@ -1,3 +1,4 @@
+import {linkedProfiles} from "./profile-status-data";
 import {RequiredProgress} from "./required-progress";
 import {CorrectionPanel} from "./correction-panel";
 import {correctionState} from "./correction-data";
@@ -46,11 +47,14 @@ export async function ProfileReviewQueue({query}:{query:DirectoryQuery}) {
   const changes=rows.length?await db?.from("teacher_profile_changes")
     .select("id,bio,phone,qualification,teacher_id,educational_name,years,teaching_method")
     .is("reviewed_at",null).in("id",rows.map(row=>row.id)):null;
+  const teacherIds=changes?.data?.map(c=>c.teacher_id)??[];
+  const [profiles,accounts]=await Promise.all([linkedProfiles(teacherIds),teacherIds.length?db?.from("profiles").select("user_id,status").in("user_id",teacherIds):null]);
   const entries=await Promise.all(rows.map(async person=>{
     const row=changes?.data?.find(item=>item.id===person.id);
     if(!row){data.error=true;return {...person,details:null}}
     const scope=await correctionState(row.id,true);
-    return {...person,details:<>
+    const status=accounts?.data?.find(account=>account.user_id===row.teacher_id)?.status;
+    return {...person,complete:profiles.get(row.teacher_id)?.complete,badge:(status==="active"?"حساب نشط · ":status==="disabled"?"حساب موقوف · ":"")+"تعديل الملف قيد المراجعة",details:<>
      {scope&&<CorrectionPanel state={scope} id={row.id} admin profile/>}
      <ProfileDecisionForm action={decideProfileChange.bind(null,row.id)}>
       <p>معرف المدرس · <bdi>{row.teacher_id}</bdi></p>

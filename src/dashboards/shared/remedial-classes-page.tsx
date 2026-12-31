@@ -1,3 +1,4 @@
+import { FilterForm } from "@/shared/components/ui/responsive-filters";
 import {AdminToolbar} from "@/dashboards/admin/components/admin-records";
 import {listWindow} from "@/dashboards/admin/components/admin-list-query";
 import { OperationHistory } from "@/features/teachers/operation-history";
@@ -119,13 +120,13 @@ export async function RemedialClassesPage({ path, searchParams }: { path: string
     {[permissions, listing, record, grades, subjects, members, audit, students].some((result) => result?.error) &&
       <p role="alert">تعذّر تحميل بعض بيانات فصول التقوية.</p>}
     {listing?.data && <>
-      <form action={path} className="flex flex-wrap items-end gap-2">
+      <FilterForm keys={["name","status"]} action={path} className="flex flex-wrap items-end gap-2">
         <label className={labelStyle}>اسم الفصل<input type="search" name="name" defaultValue={name} maxLength={80} className="field" /></label>
         <label className={labelStyle}>الحالة<select name="status" defaultValue={statusFilter} className="field">
           <option value="">كل الحالات</option>{Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>
         <button className={button}>تصفية</button>
-      </form>
+      </FilterForm>
       {adminList&&<AdminToolbar total={listing.count??null} clear={["name","status"]}/>}
       <ul className="grid gap-2">
       {listing.data.slice(0,size).map((row) => <li key={row.id} className="soft-card p-3">

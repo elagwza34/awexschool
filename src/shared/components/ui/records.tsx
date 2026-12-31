@@ -1,4 +1,5 @@
 "use client";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 
 import { Children, useRef, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
@@ -35,11 +36,11 @@ export function Records({labels, categories, children, label, layout="grid", alw
         <input ref={input} type="search" className="field" aria-label={label} placeholder={label} value={term}
           onChange={e=>{setTerm(e.target.value);setPage(0);}}/>
       </label>
-      {options.length>1&&<select aria-label={"فلتر "+label} className="field" value={selected}
-        onChange={e=>{setCategory(e.target.value);setPage(0);}}>
+      {options.length>1&&<ResponsiveFilters values={{category:selected}} apply={v=>{setCategory(v.category);setPage(0)}}>{(draft,change)=><select aria-label={"فلتر "+label} className="field" value={draft.category}
+        onChange={e=>change({category:e.target.value})}>
         <option value="">كل الحالات</option>
         {options.map(option=><option key={option}>{option}</option>)}
-      </select>}
+      </select>}</ResponsiveFilters>}
       <span className="text-sm" aria-live="polite">النتائج {matches.length}</span>
       {(term||selected)&&<button type="button" className="min-h-11 px-2 text-sm font-bold text-primary underline"
         onClick={()=>{setTerm("");setCategory("");setPage(0);input.current?.focus();}}>مسح عوامل التصفية</button>}

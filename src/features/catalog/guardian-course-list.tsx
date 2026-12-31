@@ -1,4 +1,5 @@
 "use client";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -43,12 +44,12 @@ export function GuardianCourseList({student,name,rows,communication,finance}:{
   };
   return <section className="space-y-3">
     <div className="flex flex-wrap items-center gap-3">
-      <label>عرض المقررات
-        <select className="field" value={filter} onChange={event=>setFilter(event.target.value)}>
+      <ResponsiveFilters values={{filter}} defaults={{filter:"all"}} apply={next=>setFilter(next.filter)}>{(draft,change)=><label>عرض المقررات
+        <select className="field" value={draft.filter} onChange={event=>change({filter:event.target.value})}>
           <option value="all">الكل</option><option value="current">الحالية</option>
           <option value="past">غير النشطة</option><option value="requests">طلبات الالتحاق</option>
         </select>
-      </label>
+      </label>}</ResponsiveFilters>
       <button type="button" className="min-h-11 rounded-lg border px-4" onClick={()=>setTable(!table)}>
         {table?"عرض كبطاقات":"عرض كجدول"}
       </button>

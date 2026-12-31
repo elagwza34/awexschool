@@ -1,4 +1,5 @@
 "use client";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 import { TeacherAvatar } from "@/shared/components/teacher-avatar";
 import { useState } from "react";
 import { Badge, EmptyState } from "@/shared/components/shared";
@@ -290,17 +291,6 @@ export function ContentWorkspace({
         <div className={curriculum
           ? "mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
           : "mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(0,1fr))]"}>
-          {curriculum && (
-            <ContentField label="المرحلة الدراسية">
-              <select className="field" value={stage} onChange={(e) => {
-                setStage(e.target.value);
-                setGrade("");
-              }}>
-                <option value="">كل المراحل</option>
-                {stages.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-              </select>
-            </ContentField>
-          )}
           <ContentField label="بحث المحتوى">
             <input
               className="field"
@@ -310,11 +300,21 @@ export function ContentWorkspace({
               onChange={(e) => setQuery(e.target.value)}
             />
           </ContentField>
+          <ResponsiveFilters values={{stage,status,grade,subject,track,teacher}} apply={v=>{if(v.stage!==undefined)setStage(v.stage);if(v.status!==undefined)setStatus(v.status);if(v.grade!==undefined)setGrade(v.grade);if(v.subject!==undefined)setSubject(v.subject);if(v.track!==undefined)setTrack(v.track);if(v.teacher!==undefined)setTeacher(v.teacher);}}>{(draft,update)=><>{curriculum && (
+            <ContentField label="المرحلة الدراسية">
+              <select className="field" value={draft.stage} onChange={(e) => {
+                update({stage:e.target.value,grade:""});
+              }}>
+                <option value="">كل المراحل</option>
+                {stages.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select>
+            </ContentField>
+          )}
           <ContentField label="حالة المحتوى">
             <select
               className="field"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              value={draft.status}
+              onChange={(e) => update({status:e.target.value})}
             >
               <option value="">كل الحالات</option>
               {Object.entries(contentStatuses).map(([id, name]) => (
@@ -327,11 +327,11 @@ export function ContentWorkspace({
           <ContentField label="تصفية صف المحتوى">
             <select
               className="field"
-              value={grade}
-              onChange={(e) => setGrade(e.target.value)}
+              value={draft.grade}
+              onChange={(e) => update({grade:e.target.value})}
             >
               <option value="">كل الصفوف</option>
-              {stageGrades.map((g) => (
+              {(draft.stage?grades.filter(g=>g.stageId===draft.stage):grades).map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.name}
                 </option>
@@ -340,14 +340,14 @@ export function ContentWorkspace({
           </ContentField>
           {curriculum && (
             <ContentField label="مادة المنهج">
-              <select className="field" value={subject} onChange={(e) => setSubject(e.target.value)}>
+              <select className="field" value={draft.subject} onChange={(e) => update({subject:e.target.value})}>
                 <option value="">كل المواد</option>
                 {subjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
               </select>
             </ContentField>
           )}
           <ContentField label="تصفية مسار المحتوى">
-            <select className="field" value={track} onChange={(e) => setTrack(e.target.value)}>
+            <select className="field" value={draft.track} onChange={(e) => update({track:e.target.value})}>
               <option value="">كل المسارات</option>
               {Object.entries(courseTrackLabels).map(([id, label]) => (
                 <option key={id} value={id}>{label}</option>
@@ -358,8 +358,8 @@ export function ContentWorkspace({
             <ContentField label="تصفية مدرس المحتوى">
               <select
                 className="field"
-                value={teacher}
-                onChange={(e) => setTeacher(e.target.value)}
+                value={draft.teacher}
+                onChange={(e) => update({teacher:e.target.value})}
               >
                 <option value="">كل المدرسين</option>
                 {accounts
@@ -372,7 +372,7 @@ export function ContentWorkspace({
               </select>
             </ContentField>
           )}
-        </div>
+        </>}</ResponsiveFilters></div>
         <div className="grid gap-3">
           {visible.map((record) => (
             <ContentCard key={record.working.id} record={record} role={role} />

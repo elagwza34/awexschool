@@ -32,6 +32,10 @@ registerHooks({
   },
 
   resolve(specifier, context, nextResolve) {
+    if(specifier==="@/shared/components/ui/responsive-filters")return {
+      url:new URL("../../src/shared/components/ui/responsive-filters.tsx",import.meta.url).href,shortCircuit:true,
+    };
+    if(specifier==="./responsive-filters.css")return {url:"data:text/javascript,export {}",shortCircuit:true};
     if (specifier === "@/features/teachers/operation-form") {
       return {url:"data:text/javascript,export function OperationForm(){return 'excuse form'}",shortCircuit:true};
     }
@@ -62,7 +66,7 @@ registerHooks({
 
     if (specifier === "next/navigation") {
       return {
-        url: "data:text/javascript,export function redirect(url) { throw new Error(`redirect:${url}`); }",
+        url: "data:text/javascript,export function useSearchParams(){return new URLSearchParams()} export function redirect(url) { throw new Error(`redirect:${url}`); }",
         shortCircuit: true,
       };
     }

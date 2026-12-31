@@ -1,3 +1,4 @@
+import { FilterForm } from "@/shared/components/ui/responsive-filters";
 import { CalendarRange } from "lucide-react";
 import type { RangeKey } from "./types";
 
@@ -9,7 +10,7 @@ const options: { value: RangeKey; label: string }[] = [
 
 export function DashboardDateFilter({ range }: { range: RangeKey }) {
   return (
-    <form
+    <FilterForm keys={["range"]}
       action="/admin"
       method="get"
       className="flex items-center gap-2 print:hidden"
@@ -37,6 +38,6 @@ export function DashboardDateFilter({ range }: { range: RangeKey }) {
       >
         تطبيق
       </button>
-    </form>
+    </FilterForm>
   );
 }

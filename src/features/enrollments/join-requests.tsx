@@ -1,4 +1,5 @@
 "use client";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
@@ -29,13 +30,13 @@ export function GroupRequestsWorkspace({ role }: { role: DashboardRole }) {
       </header>
       {admin ? (
         <>
-          <label className="grid max-w-xs gap-2 text-sm font-semibold">
+          <ResponsiveFilters values={{filter}} defaults={{filter:"all"}} apply={next=>setFilter(next.filter)}>{(draft,change)=><label className="grid max-w-xs gap-2 text-sm font-semibold">
             حالة الطلب
-            <select className="field" value={filter} onChange={(event) => setFilter(event.target.value)}>
+            <select className="field" value={draft.filter} onChange={(event) => change({filter:event.target.value})}>
               <option value="all">الكل</option>
               {Object.entries(statuses).map(([id, label]) => <option value={id} key={id}>{label}</option>)}
             </select>
-          </label>
+          </label>}</ResponsiveFilters>
           {feedback && <p role={feedback.error ? "alert" : "status"} className="soft-card p-3 text-sm">{feedback.text}</p>}
           {visible.length ? <ul className="grid gap-3">
             {visible.map((request) => {

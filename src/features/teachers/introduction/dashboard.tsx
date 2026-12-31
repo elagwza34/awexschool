@@ -52,9 +52,9 @@ export async function VideoQueue({ query }: { query: object }) {
         total={result.count}
         filters={[
           { key: "state", label: "كل الحالات", values: filters },
+          { key:"day", label:"تاريخ التقديم UTC",date:true,values:{} },
           { key: "source", label: "كل المصادر", values: { upload: "رفع مباشر", ...providers } },
         ]}
-        clear={["day"]}
         columns={[
           { label: "المدرّس", sort: "name" },
           { label: "التخصص" },
@@ -126,7 +126,7 @@ export async function VideoQueue({ query }: { query: object }) {
             ),
           }))}
       >
-        <form action="/admin/people#videos" className="flex items-center gap-2">
+        <form action="/admin/people#videos" className="hidden lg:flex items-center gap-2">
           <input type="hidden" name="tab" value="teacher" />
           <input type="hidden" name="view" value="reviews" />
           {Object.entries(q)

@@ -1,3 +1,4 @@
+import { FilterForm } from "@/shared/components/ui/responsive-filters";
 import {AdminToolbar} from "@/dashboards/admin/components/admin-records";
 import {listWindow} from "@/dashboards/admin/components/admin-list-query";
 import { activityAttendance, formatRate } from "@/features/attendance/lib/attendance-metrics";
@@ -137,7 +138,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   return <main id="main-content" className="dashboard-width space-y-5 py-6" dir="rtl">
     <h1 className="text-2xl font-bold">تقارير النشاط</h1>
-    <form className="soft-card flex flex-wrap items-end gap-3 p-4 print:hidden">
+    <FilterForm keys={["domain","from","until","course","group","teacher","grade","subject","stage"]} className="soft-card flex flex-wrap items-end gap-3 p-4 print:hidden">
       <label>مجال التقرير <select name="domain" defaultValue={query.domain ?? ""} className="field">
         <option value="">جميع المجالات</option>
         {Object.entries(domains).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
@@ -153,7 +154,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         ["stage", "المرحلة", stage],
       ].map(([name, label, value]) => <label key={name}>{label} <input name={name} dir="ltr" defaultValue={value} className="field" /></label>)}
       <button className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">عرض التقرير</button>
-    </form>
+    </FilterForm>
     {failed ? <p role="alert">{!period || !validFilters ? "تحقق من المقرر والفترة. الحد الأقصى ٩٣ يوماً." : "تعذر تحميل التقرير. تحقق من صلاحياتك وحاول مرة أخرى."}</p> :
       <>
         <div className="flex items-center justify-between gap-3">

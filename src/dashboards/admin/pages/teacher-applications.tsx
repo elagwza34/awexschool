@@ -1,3 +1,5 @@
+import {linkedProfiles} from "@/features/teachers/profile-status-data";
+import {reviewProgress} from "@/features/teachers/profile-status";
 import {CorrectionPanel} from "@/features/teachers/correction-panel";
 import {correctionOptions,correctionState} from "@/features/teachers/correction-data";
 import {openTargets,type ReviewState} from "@/features/teachers/correction-model";
@@ -23,6 +25,7 @@ export async function TeacherApplications({searchParams}:{searchParams:Promise<D
   ids.length?client.from("teacher_intake_records").select("kind,reference,details,created_at,actor").in("reference",ids).in("kind",["application","identity","verified","review"]):null,
   client.from("subjects").select(subjectFields),client.from("grades").select("id,name")
  ]);
+ const profiles=await linkedProfiles(apps?.data?.flatMap(a=>a.teacher_user_id?[a.teacher_user_id]:[])??[]);
  const targets=new Map<string,ReviewState>();
  const options=correctionOptions(subjects.data??[],grades.data??[]);
  const states=new Map<string,Onboarding>();
@@ -47,7 +50,8 @@ export async function TeacherApplications({searchParams}:{searchParams:Promise<D
   const has=(kind:string)=>intake.some(r=>r.kind===kind);
   const accepted=row.state==="accepted"&&!app.teacher_user_id;
   const history=events.filter(e=>e.application===row.id);
-  const approved=[1,2,3,4,5].filter(step=>history.find(e=>e.step===step)?.decision==="approved").length;
+  const linked=profiles.get(app.teacher_user_id);
+  const {count:approved}=reviewProgress(history,linked);
   const details=app.details??{};
   const requested:string[]=Array.isArray(details.grades)?details.grades:[];
   const badge=row.state==="pending"?"طلب جديد":row.state!=="accepted"?undefined:app.teacher_user_id?"الحساب مفعّل":has("verified")?"تم التوثيق · بانتظار التفعيل":has("identity")?"المستندات قيد المراجعة":"قبول مبدئي";
@@ -57,8 +61,8 @@ export async function TeacherApplications({searchParams}:{searchParams:Promise<D
   const updated=[row.registered,scope?.history[0]?.recorded_at,history[0]?.recorded_at,state?.events[0]?.date,...intake.map(r=>r.created_at)].filter(Boolean).sort().at(-1);
   const missing=outstanding(state);
   const stage=!has("application")?"طلب سابق":!has("review")?"بانتظار الاتفاقية":!has("identity")?"ينتظر الاسم والهوية والمؤهل والموافقة":missing.length?"مستندات تحتاج مراجعة":"الملف مكتمل · بانتظار القرار";
-  const progress=(changes.length?"تعديلات مفتوحة "+changes.length+" · ":"")+(accepted?stage+" · "+new Date(updated).toLocaleDateString("ar-EG")+" · ":"")+approved+" / 5"+(history.length?" · "+(history[0].reviewer_name||history[0].reviewer):"");
-  return {...row,badge,progress,details:<ReviewSteps blocked={!!(changes.length||missing.length)} id={row.id} events={history} pending={row.state==="pending"}
+  const progress=(linked?"استكمال الملف · ":"مراجعة · ")+(changes.length?"تعديلات مفتوحة "+changes.length+" · ":"")+(accepted?stage+" · "+new Date(updated).toLocaleDateString("ar-EG")+" · ":"")+approved+" / 5"+(history.length?" · "+(history[0].reviewer_name||history[0].reviewer):"");
+  return {...row,badge,complete:linked?.complete,progress,details:<ReviewSteps linked={linked} blocked={!!(changes.length||missing.length)} id={row.id} events={history} pending={row.state==="pending"}
    closed={row.state==="rejected"||!!app.teacher_user_id} agreement={accepted&&(!has("application")||has("identity"))}
    canRequest={!!app.requester_id||has("application")}
    history={<>{intake.map(r=><div key={r.kind}>{({application:"التقديم",review:"إتاحة الاتفاقية",identity:"استلام المستندات",verified:"التوثيق"} as Record<string,string>)[r.kind]} · <bdi>{r.actor}</bdi> · <time dateTime={r.created_at}>{new Date(r.created_at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</time></div>)}</>}
@@ -71,7 +75,7 @@ export async function TeacherApplications({searchParams}:{searchParams:Promise<D
      {typeof details.video==="string"&&details.video.startsWith("https://")&&<a className="text-primary underline" href={details.video} target="_blank" rel="noopener noreferrer">فيديو الشرح</a>}
     </>}
     {step===3&&<p>{details.qualification} · {has("identity")?"تم استلام المستندات":"لم تُستلم مستندات الهوية بعد"}</p>}
-    {step===4&&!has("review")&&!accepted&&<p>إتاحة الاتفاقية بعد القبول المبدئي.</p>}
+    {step===4&&!app.teacher_user_id&&!has("review")&&!accepted&&<p>إتاحة الاتفاقية بعد القبول المبدئي.</p>}
     {step===5&&<p>{badge??(row.state==="pending"?"بانتظار القبول المبدئي":"لم يُقبل الطلب")}</p>}
     {state?.answers?.filter(a=>history.some(h=>h.step===step&&h.event_id===a.id)).map(a=>
      <p key={a.id} className="whitespace-pre-wrap break-words rounded-xl bg-emerald-50 p-3">استكمال المتقدم · {new Date(a.date).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})} · {a.answer}</p>)}

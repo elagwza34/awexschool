@@ -10,7 +10,7 @@ const sourcePaths=new Set(readdirSync("src",{recursive:true,encoding:"utf8"}).ma
 const routes=[...sourcePaths].filter(k=>/\/(page\.tsx|route\.ts)$/.test(k)&&k.startsWith("src/app/"));
 const toRoute=k=>"/"+k.slice(8).replace(/\([^)]+\)\//g,"").replace(/\/?(page\.tsx|route\.ts)$/,"");
 const literalRoutes=routes.map(k=>new RegExp("^"+toRoute(k).replace(/\[\[?\.\.\..+?\]\]?/g,".*").replace(/\[.+?\]/g,"[^/]+")+"/?$"));
-const native=/^(a|button|form|input|textarea|select|summary|video|audio|Button|Link|TabsTrigger|Input|Textarea|Select|SelectTrigger|Checkbox|Switch|RadioGroupItem|DropdownMenuItem|DialogTrigger|DialogClose|IconButton)$/;
+const native=/^(a|button|form|FilterForm|input|textarea|select|summary|video|audio|Button|Link|TabsTrigger|Input|Textarea|Select|SelectTrigger|Checkbox|Switch|RadioGroupItem|DropdownMenuItem|DialogTrigger|DialogClose|IconButton)$/;
 const behavior=/^(onClick|onSubmit|onSelect|onValueChange|onCheckedChange|onChange|href)$/;
 
 function resolve(file,ref){

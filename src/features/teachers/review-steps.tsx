@@ -7,17 +7,19 @@ import {Check,ChevronDown,ChevronLeft,ChevronRight,CircleCheck,FileCheck2,Folder
 import {saveReviewStep} from "./save-review-step";
 
 export type ReviewEvent={application:string;step:number;event_id:number;reviewer:string;reviewer_name:string|null;recorded_at:string;decision:string;note:string};
-const titles=["البيانات الشخصية","البيانات الأكاديمية","المستندات والمؤهلات","اتفاقية التعاون والمقابل المالي","الاعتماد النهائي وتفعيل الحساب"];
+import {stepTitles as titles,reviewProgress,type ProfileStatus} from "./profile-status";
 const decisions:Record<string,string>={reviewing:"قيد المراجعة",approved:"معتمد",information:"مطلوب استكمال",accepted:"قبول مبدئي",rejected:"رفض الطلب"};
 const stepIcons=[UserRound,GraduationCap,FolderOpen,FileCheck2,UserRoundCheck];
 const btn="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border bg-white px-3 py-2 text-xs font-bold disabled:opacity-50 hover:border-primary";
-export function ReviewSteps({id,blocked,events,panels,pending,closed,canRequest,agreement,history}:{
- id:string;blocked?:boolean;events:ReviewEvent[];panels:ReactNode[];pending:boolean;closed:boolean;canRequest:boolean;agreement:boolean;history:ReactNode;
+export function ReviewSteps({id,linked,blocked,events,panels,pending,closed,canRequest,agreement,history}:{
+ linked?:ProfileStatus;id:string;blocked?:boolean;events:ReviewEvent[];panels:ReactNode[];pending:boolean;closed:boolean;canRequest:boolean;agreement:boolean;history:ReactNode;
 }){
  const [step,go]=useState(()=>{
   const target=typeof window!=="undefined"&&location.hash.startsWith("#correction-"+id+"-")?location.hash.slice(("#correction-"+id+"-").length):"";
   if(target)return Object.hasOwn(documentNames,target)?3:itemStep(target);
-  return events.find(e=>e.step>0&&e.decision!=="approved")?.step??1;
+  if(linked)return Math.max(1,linked.missing.findIndex(Boolean)+1);
+  const {decisions}=reviewProgress(events);
+  return Math.max(1,decisions.findIndex(value=>value==="reviewing"||value==="information")+1);
  });
  const [notes,setNotes]=useState<Record<number,string>>({});
  const [busy,start]=useTransition();
@@ -37,25 +39,25 @@ export function ReviewSteps({id,blocked,events,panels,pending,closed,canRequest,
   });
  }
  const latest=titles.map((_,i)=>current(i+1));
- const approved=latest.filter(e=>e?.decision==="approved").length;
+ const {count:approved,done}=reviewProgress(events,linked);
  const Icon=stepIcons[step-1];
- const status=(i:number)=>decisions[latest[i]?.decision??""]??"بانتظار المراجعة";
+ const status=(i:number)=>linked?(linked.missing[i]|| (i===4?"تم التفعيل":i===2?"تم التوثيق":"مكتمل")):decisions[latest[i]?.decision??""]??"بانتظار المراجعة";
  return <div className="grid min-w-0 grid-cols-1">
   <nav className="min-w-0 space-y-3 border-b bg-slate-50 p-4" aria-label="خطوات المراجعة">
    <div className="flex items-center justify-between font-bold">
-    <span>تقدم المراجعة</span><bdi className="text-primary">{approved} / 5</bdi>
+    <span>{linked?"استكمال الملف":"تقدم المراجعة"}</span><bdi className="text-primary">{approved} / 5</bdi>
    </div>
-   <div aria-hidden className="flex gap-1">{latest.map((event,i)=><span key={i} className={"h-1.5 flex-1 rounded-full "+(event?.decision==="approved"?"bg-emerald-600":"bg-slate-200")}/>)}</div>
+   <div aria-hidden className="flex gap-1">{done.map((complete,i)=><span key={i} className={"h-1.5 flex-1 rounded-full "+(complete?"bg-emerald-600":"bg-slate-200")}/>)}</div>
    <ScrollableTabs as="div" className="gap-2">
     {titles.map((title,i)=>{
      const selected=step===i+1;
      return <button key={title} disabled={busy} aria-current={selected?"step":undefined} onClick={()=>navigate(i+1)}
       className={"flex items-center gap-2.5 rounded-xl border px-2.5 py-3 text-start "+(selected?"border-emerald-200 bg-white shadow-sm":"border-transparent hover:bg-white")}>
-      <span className={"grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold "+(selected?"bg-primary text-white":"bg-emerald-100/70 text-emerald-900")}>
-       {latest[i]?.decision==="approved"?<Check size={16}/>:i+1}
+      <span className={"grid size-7 shrink-0 place-items-center text-xs font-bold "+(selected?"text-primary":"text-slate-600")}>
+       {done[i]?<Check size={16}/>:i+1}
       </span>
       <span className="text-[13px] font-bold leading-5">{title}
-       <span className={"mt-1 block text-xs font-normal "+(latest[i]?.decision==="information"?"text-amber-800":"text-slate-600")}>{status(i)}</span>
+       <span className={"mt-1 block text-xs font-normal "+(latest[i]?.decision==="information"?"text-amber-800":"text-slate-600")}>{linked&&!done[i]?"إثبات غير مكتمل":status(i)}</span>
       </span>
      </button>
     })}

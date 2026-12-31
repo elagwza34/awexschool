@@ -1,3 +1,4 @@
+import { FilterForm } from "@/shared/components/ui/responsive-filters";
 import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import {AdminRecords} from "@/dashboards/admin/components/admin-records";
 import {listWindow,anyText,isReference,type ListQuery} from "@/dashboards/admin/components/admin-list-query";
@@ -387,7 +388,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
           <div className="soft-card space-y-3 p-4">
             <h2 className="font-bold">تحصيلات ومستحقات مالية حسب الفترة</h2>
             <p className="text-sm text-muted-foreground">يتم عرض البيانات المالية والإيرادات المعترف بها.</p>
-            <form className="flex flex-wrap gap-2">
+            <FilterForm keys={["from","until"]} className="flex flex-wrap gap-2">
               <input type="hidden" name="tab" value="reports" />
               <label className="grid gap-1">
                 <span className="text-sm font-semibold">من</span>
@@ -398,7 +399,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
                 <input type="date" name="until" className="field" defaultValue={range?.until.slice(0, 10) ?? query.until} />
               </label>
               <button className={button}>تطبيق الفترة</button>
-            </form>
+            </FilterForm>
             {range && !reportResult?.error && !totals.length && <p className="text-sm text-muted-foreground">لا توجد نتائج في الفترة المحددة.</p>}
             {totals.map((total) => (
               <article key={`${total.course}:${total.group_id}`} className="border-b border-border pb-4 last:border-0">

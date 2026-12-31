@@ -1,4 +1,5 @@
 "use client";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -25,7 +26,7 @@ import {
 } from "@/shared/components/ui/dialog";
 import { listWindow, pageSizes } from "./admin-list-query";
 
-type Filter = { reset?: string; key: string; label: string; values: Record<string, string> };
+type Filter = { date?:boolean;reset?: string; key: string; label: string; values: Record<string, string> };
 export type Column = { label: string; sort?: string; numeric?: boolean };
 export type RecordRow = {
   id: string;
@@ -130,17 +131,19 @@ export function AdminToolbar({ scope, search, filters = [], total, clear = [], d
           </button>
         </div>
       )}
-      {filters.map((f) => (
+      <ResponsiveFilters values={Object.fromEntries(filters.map(f=>[f.key,params.get(f.key)??""]))}
+        apply={patch=>change({...patch,...(input.current?{q:input.current.value.trim()}:{})})}>
+        {(draft,update,compact)=><>{filters.map((f) => f.date ? compact&&<label key={f.key} className="grid gap-1 text-xs">{f.label}<input type="date" className="admin-control" value={draft[f.key]} onChange={event=>update({[f.key]:event.target.value})}/></label> : (
         <select
-          className="admin-control max-w-52"
+          className={compact?"admin-control":"admin-control max-w-52"}
           aria-label={f.label}
           key={f.key}
-          value={params.get(f.key) ?? ""}
+          value={draft[f.key]}
           onChange={(e) =>
-            change({
+            update({
               [f.key]: e.target.value,
               ...(f.reset ? { [f.reset]: "" } : {}),
-              ...(input.current ? { q: input.current.value.trim() } : {}),
+
             })
           }
         >
@@ -152,6 +155,8 @@ export function AdminToolbar({ scope, search, filters = [], total, clear = [], d
           ))}
         </select>
       ))}
+</>}
+      </ResponsiveFilters>
       {children}
       {active.length > 0 && (
         <button

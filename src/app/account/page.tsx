@@ -1,3 +1,6 @@
+import {myTeacherProfile} from "@/features/teachers/profile-status-data";
+import {reviewProgress} from "@/features/teachers/profile-status";
+import {ProfileBadge} from "@/features/teachers/profile-badge";
 import {VideoPanel} from "@/features/teachers/introduction/dashboard";
 import Link from "next/link";
 import { Availability } from "@/dashboards/teacher/pages/availability";
@@ -103,6 +106,7 @@ export default async function AccountPage({
   const accountRole = (isOwner ? "admin" : dashboardRoles.find(({ role }) => role === portal &&
     account.roles.includes(role))?.role) ??
     dashboardRoles.find(({ role }) => account.roles.includes(role) && dashboardFor([role]) === dashboard)?.role;
+  const teacherStatus=accountRole==="teacher"?await myTeacherProfile():undefined;
   const parentStatus=accountRole==="teacher" && account?.roles.length===1
     ? (await (await sessionClient())?.rpc("teacher_parent_status"))?.data : null;
   const policy=isOwner?await (await sessionClient())?.rpc("teacher_mfa_policy"):null;
@@ -117,7 +121,7 @@ export default async function AccountPage({
   })??[];
   const content = (
     <main id="main-content" tabIndex={-1} className={`dashboard-width space-y-5 pb-8 ${accountRole ? "pt-5" : "pt-28"}`}>
-      <h1 className="text-2xl font-bold sm:text-3xl">{account ? `حساب ${account.name}` : "حساب LiveSchool"}</h1>
+      <h1 className="text-2xl font-bold sm:text-3xl">{account ? `حساب ${account.name}` : "حساب LiveSchool"} {teacherStatus?.complete&&<ProfileBadge/>}</h1>
       {isOwner && <Button variant="outline" asChild><Link href="/admin">لوحة الإدارة</Link></Button>}
       {message && Object.hasOwn(messages, message) && <p role="status" className="soft-card p-4 text-sm">{messages[message]}</p>}
           <dl className="soft-card grid gap-4 p-5 sm:grid-cols-3">
@@ -200,6 +204,7 @@ export default async function AccountPage({
             <div className="ts-settings space-y-3"><VideoPanel/>
               <details className="soft-card p-4">
                 <summary>الملف التعليمي وطلبات التعديل</summary>
+                {teacherStatus&&<p>استكمال الملف · {reviewProgress([],teacherStatus).count} / 5 · {teacherStatus.missing.filter(Boolean).join(" · ")}</p>}
                 <ProfileChangeForm userId={account.user.id} />
               </details>
               <details className="soft-card p-4">

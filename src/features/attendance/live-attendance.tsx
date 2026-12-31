@@ -1,3 +1,4 @@
+import { FilterForm } from "@/shared/components/ui/responsive-filters";
 import Link from "next/link";
 import { OperationForm } from "@/features/teachers/operation-form";
 import { redirect } from "next/navigation";
@@ -139,13 +140,13 @@ export async function LiveAttendance({
       )}
       {typeof params.student==="string"&&"records" in data&&
         <Link className="inline-flex min-h-11 items-center text-primary underline" href={"/parent/progress?student="+encodeURIComponent(params.student)}>تقارير الحضور والتصدير</Link>}
-      <form method="get" className="soft-card flex flex-wrap items-end gap-3 p-4">
+      <FilterForm keys={["from","until"]} method="get" className="soft-card flex flex-wrap items-end gap-3 p-4">
         {typeof params.student==="string"&&<input type="hidden" name="student" value={params.student}/>}
         {params.session&&<input type="hidden" name="session" value={params.session}/>}
         <label>من تاريخ<input type="date" className="field" name="from" defaultValue={params.from}/></label>
         <label>حتى تاريخ<input type="date" className="field" name="until" defaultValue={params.until}/></label>
         <button className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">عرض الفترة</button>
-      </form>
+      </FilterForm>
       {summary.map(row=>{
         const attended=row.present+row.late;
         const denominator=attended+row.absent;

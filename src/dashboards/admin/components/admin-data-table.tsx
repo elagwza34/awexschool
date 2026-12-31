@@ -1,4 +1,6 @@
 "use client";
+import {ProfileBadge} from "@/features/teachers/profile-badge";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { WhatsAppPhone } from "@/shared/components/whatsapp-phone";
 
@@ -12,7 +14,7 @@ import {DirectoryDetails} from "./directory-details";
 import {directoryExport} from "./directory-export";
 
 type Page=Awaited<ReturnType<typeof directoryPage>>;
-export type Entry=Person & {details:ReactNode;progress?:string;badge?:string;photo?:ReactNode;qualification?:string;experience?:string};
+export type Entry=Person & {details:ReactNode;progress?:string;complete?:boolean;badge?:string;photo?:ReactNode;qualification?:string;experience?:string};
 const roles:Record<string,string>={student:"طالب",parent:"ولي أمر",teacher:"مدرس",admin:"مشرف",manager:"مدير",customer_service:"خدمة العملاء",support:"الدعم"};
 const states:Record<string,string>={active:"نشط",disabled:"موقوف",pending:"طلب جديد",accepted:"مقبول",rejected:"مرفوض"};
 const filters={all:"كل الطلبات",new:"الطلبات الجديدة",review:"قيد المراجعة",activated:"المقبولة",rejected:"المرفوضة"};
@@ -22,7 +24,7 @@ const date=(value:string)=>new Date(value).toLocaleDateString("ar-EG",{timeZone:
 function display(row:Entry,k:Key):string{
  if(k==="roles")return row.roles?.split(",").map(r=>roles[r]??r).join("، ")||"—";
  if(k==="state")return row.badge??states[row.state]??row.state;
- if(k==="profile")return row.profile==="complete"?"متاح":"غير مكتمل";
+ if(k==="profile")return row.complete?"الملف مكتمل":row.profile==="complete"?"ملف مسجل":"غير متاح";
  if(k==="verified")return row.verified?"مؤكد":"غير مؤكد";
  if(k==="registered"||k==="last_seen")return row[k]?date(row[k]):"—";
  return String(row[k]??"—");
@@ -84,10 +86,8 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
    select([]);setOpen(null);
    transition(()=>router.replace("/admin/people?"+query,{scroll:false}));
  };
- const pick=(key:string,title:string,options:Record<string,string>)=>
-   <select aria-label={title} className="max-w-48 rounded-lg border bg-white px-2 py-2 text-xs" value={params.get(key)??""} onChange={e=>change({[key]:e.target.value})}>
-    <option value="">{title}</option>{Object.entries(options).map(([value,text])=><option key={value} value={value}>{text}</option>)}
-   </select>;
+ const filterKeys=[...(apps?["filter"]:reviews?[]:tab==="archived"?["role"]:["state"]),...(academic?["subject","stage"]:[]),...(teacher?["profile"]:[]),"verified","from","until"];
+ const values=Object.fromEntries(filterKeys.map(key=>[key,params.get(key)??""]));
  function download(excel:boolean){
    const keys=columns.filter(k=>["name","state","roles","stages","subject","registered"].includes(k));
    const output=directoryExport([keys.map(label),...selected.map(row=>keys.map(k=>display(row,k)))],excel);
@@ -118,16 +118,25 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
    <span className="text-xs text-muted-foreground">{selected.length} محدد</span>
   </div>
   <div className="flex flex-wrap items-center gap-2 border-b p-3">
-   {apps?<ScrollableTabs aria-label="حالة الطلب" className="flex gap-1">{Object.entries(filters).map(([key,text])=>
-    <button key={key} aria-current={(params.get("filter")==="pending"?"new":params.get("filter")==="accepted"?"activated":params.get("filter")||"all")===key?"page":undefined} className={button+" aria-[current=page]:bg-primary aria-[current=page]:text-white"} onClick={()=>change({filter:key})}>{text}</button>)}</ScrollableTabs>
+   <ResponsiveFilters values={values} apply={patch=>change(patch)}>
+   {(draft,update,compact)=>{
+ const pick=(key:string,title:string,options:Record<string,string>)=>
+   <select aria-label={title} className="max-w-48 rounded-lg border bg-white px-2 py-2 text-xs" value={draft[key]??""} onChange={e=>update({[key]:e.target.value})}>
+    <option value="">{title}</option>{Object.entries(options).map(([value,text])=><option key={value} value={value}>{text}</option>)}
+   </select>;
+ return <>
+{apps?<ScrollableTabs aria-label="حالة الطلب" className="flex gap-1">{Object.entries(filters).map(([key,text])=>
+    <button key={key} aria-current={(draft.filter==="pending"?"new":draft.filter==="accepted"?"activated":draft.filter||"all")===key?"page":undefined} className={button+" aria-[current=page]:bg-primary aria-[current=page]:text-white"} onClick={()=>update({filter:key==="all"?"":key})}>{text}</button>)}</ScrollableTabs>
     :reviews?null:tab==="archived"?pick("role","كل الأدوار",roles):pick("state","حالة الحساب",teacher?{active:"نشط",disabled:"موقوف",pending:"معلّق"}:{active:"نشط",pending:"معلّق"})}
    {academic&&pick("subject","كل التخصصات",Object.fromEntries(data.subjects.map(s=>[s.id,s.name])))}
    {academic&&pick("stage","كل المراحل",Object.fromEntries(data.stages.map(s=>[s.id,s.name])))}
-   {teacher&&pick("profile","حالة الملف",{complete:"متاح",missing:"غير مكتمل"})}
+   {teacher&&pick("profile","حالة الملف",{complete:"ملف مسجل",missing:"غير متاح"})}
    {pick("verified","تأكيد البريد",{yes:"مؤكد",no:"غير مؤكد"})}
    {["from","until"].map((k,i)=><label key={k} className="flex items-center gap-1 text-xs">{i?"إلى":"من"}
-    <input className="min-w-0 rounded-lg border px-1 py-2" type="date" value={params.get(k)??""} onChange={e=>change({[k]:e.target.value})}/></label>)}
-   {!!active.length&&<button className="text-xs font-bold text-primary underline" onClick={()=>change({},true)}>مسح الفلاتر ({active.length})</button>}
+    <input className="min-w-0 rounded-lg border px-1 py-2" type="date" value={draft[k]??""} onChange={e=>update({[k]:e.target.value})}/></label>)}
+{!compact&&!!active.length&&<button className="text-xs font-bold text-primary underline" onClick={()=>change({},true)}>مسح الفلاتر ({active.length})</button>}
+   </>}}
+   </ResponsiveFilters>
   </div>
   {busy&&<div role="status" className="p-2 text-center text-primary">جارٍ تحميل النتائج…</div>}
   {data.error?<p role="alert" className="p-5 text-destructive">تعذر تحميل البيانات. <button onClick={()=>router.refresh()}>إعادة المحاولة</button></p>:
@@ -146,14 +155,14 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
     <tbody>{entries.map(row=><tr key={row.id} className="group hover:bg-emerald-50/60 [&>td]:border-b [&>td]:px-3 [&>td]:py-1.5">
      <td><input type="checkbox" aria-label={"تحديد "+row.name} checked={selection.includes(row.id)} onChange={e=>select(e.target.checked?[...selection,row.id]:selection.filter(id=>id!==row.id))}/></td>
      {visible.map(k=><td key={k} title={display(row,k)}>
-      {k==="name"?<div className="flex items-center gap-2 font-bold">{row.photo??<span className="grid size-7 place-items-center rounded-full bg-emerald-100 text-emerald-900">{row.name?.[0]}</span>}<span className="max-w-52 truncate">{row.name}</span></div>:
+      {k==="name"?<div className="flex items-center gap-2 font-bold">{row.photo??<span className="grid size-7 place-items-center rounded-full bg-emerald-100 text-emerald-900">{row.name?.[0]}</span>}<span className="max-w-52 truncate">{row.name}</span>{row.complete&&<ProfileBadge/>}</div>:
        k==="phone"?<WhatsAppPhone phone={display(row,k)}/>:k==="state"?<AdminStatus tone={["disabled","rejected"].includes(row.state)?"error":row.state==="pending"?"pending":"success"}>{display(row,k)}</AdminStatus>:
        <bdi className="block max-w-60 truncate">{display(row,k)}</bdi>}
      </td>)}
      <td className="sticky left-0 w-px border-r bg-white group-hover:bg-emerald-50">
       <Dialog open={open===row.id} onOpenChange={value=>setOpen(value?row.id:null)}>
        <DialogTrigger asChild><button className="min-h-8 rounded-md border border-primary/30 px-2 text-xs font-bold text-primary hover:bg-primary hover:text-white">عرض التفاصيل</button></DialogTrigger>
-       <DirectoryDetails name={row.name} id={row.id} status={display(row,"state")} state={row.state}
+       <DirectoryDetails complete={row.complete} name={row.name} id={row.id} status={display(row,"state")} state={row.state}
         photo={row.photo} tab={tab} date={date(row.registered)}
         fields={columns.flatMap(k=>k==="name"||k==="state"||k==="registered"||k==="id"||k==="progress"
           ?[]:[{key:k,label:label(k),value:display(row,k)}])}>

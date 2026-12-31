@@ -1,3 +1,5 @@
+import {linkedProfiles} from "./profile-status-data";
+import {reviewProgress} from "./profile-status";
 import { StudentDisplayName } from "@/features/enrollments/student-display-name";
 import {directoryPage,type DirectoryQuery} from "@/features/auth/admin-directory";
 import {AdminDataTable} from "@/dashboards/admin/components/admin-data-table";
@@ -34,11 +36,14 @@ export async function AdminTeachersRoster({tab,query,grades=[]}:{
  const teachers=tab==="teacher"&&rows.length?await ownerClient()?.from("profiles").select(teacherAccountSelect)
   .eq("account_roles.role_code","teacher").in("user_id",rows.map(r=>r.id))
   .overrideTypes<TeacherAccount[],{merge:false}>():null;
+ const profiles=await linkedProfiles(tab==="teacher"?rows.map(row=>row.id):[]);
  const entries=rows.map(row=>{
   const teacher_profiles=teachers?.data?.find(t=>t.user_id===row.id)?.teacher_profiles;
-  return {...row,qualification:teacher_profiles?.qualification??undefined,experience:teacher_profiles?.experience_years?.toString(),
+  const linked=profiles.get(row.id);
+  return {...row,complete:linked?.complete,qualification:teacher_profiles?.qualification??undefined,experience:teacher_profiles?.experience_years?.toString(),
    photo:teacher_profiles?<span className="[&>*]:size-8! [&>*]:text-xs!"><LiveTeacherPhoto name={row.name} path={teacher_profiles.portrait_path}/></span>:null,
    details:<>
+    {linked&&<p>استكمال الملف · {reviewProgress([],linked).count} / 5 · {linked.missing.filter(Boolean).join(" · ")}</p>}
     {tab==="student"&&row.state==="active"&&row.roles==="student"&&<StudentDisplayName id={row.id} name={row.name}/>}
     {teacher_profiles&&<section className="space-y-2 rounded-xl bg-slate-50 p-4 leading-7 empty:hidden">
                 {teacher_profiles.onboarding_details?.governorate && <p>المحافظة: {teacher_profiles.onboarding_details?.governorate}</p>}

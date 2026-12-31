@@ -1,4 +1,5 @@
 "use client";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { TeacherAvatar } from "@/shared/components/teacher-avatar";
 import { portalCourseHref } from "@/features/content/routes";
@@ -206,7 +207,7 @@ export function DashboardCalendar({
           </div>
         </div>
         <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-          <div>
+          <ResponsiveFilters values={{courseId,teacherFilter,groupFilter,statusFilter}} apply={v=>{if(v.courseId!==undefined)setCourseId(v.courseId);if(v.teacherFilter!==undefined)setTeacherFilter(v.teacherFilter);if(v.groupFilter!==undefined)setGroupFilter(v.groupFilter);if(v.statusFilter!==undefined)setStatusFilter(v.statusFilter);}}>{(draft,update)=><><div>
             <label
               htmlFor="calendar-course"
               className="mb-2 block text-xs font-bold"
@@ -216,8 +217,8 @@ export function DashboardCalendar({
             <select
               id="calendar-course"
               className="field text-sm"
-              value={courseId}
-              onChange={(e) => setCourseId(e.target.value)}
+              value={draft.courseId}
+              onChange={(e) => update({courseId:e.target.value})}
             >
               <option value="">كل المقررات</option>
               {calendarCourses.map((entry) => (
@@ -226,7 +227,85 @@ export function DashboardCalendar({
                 </option>
               ))}
             </select>
-          </div>
+          </div>{role !== "student" && (
+          <>
+            {role === "admin" && (
+              <div>
+                <label
+                  htmlFor="calendar-teacher"
+                  className="mb-2 block text-xs font-bold"
+                >
+                  تصفية المدرس
+                </label>
+                <select
+                  id="calendar-teacher"
+                  className="field"
+                  value={draft.teacherFilter}
+                  onChange={(e) => update({teacherFilter:e.target.value})}
+                >
+                  <option value="">كل المدرسين</option>
+                  {[
+                    ...new Map(
+                      eligible.map((lesson) => [
+                        lesson.teacherId,
+                        lesson.teacherName,
+                      ]),
+                    ).entries(),
+                  ].map(([value, name]) => (
+                    <option key={value} value={value}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div>
+              <label
+                htmlFor="calendar-group"
+                className="mb-2 block text-xs font-bold"
+              >
+                تصفية المجموعة
+              </label>
+              <select
+                id="calendar-group"
+                className="field"
+                value={draft.groupFilter}
+                onChange={(e) => update({groupFilter:e.target.value})}
+              >
+                <option value="">كل المجموعات</option>
+                {[
+                  ...new Map(
+                    temporary.map((lesson) => [
+                      lesson.groupId!,
+                      lesson.groupName!,
+                    ]),
+                  ).entries(),
+                ].map(([value, name]) => (
+                  <option key={value} value={value}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="calendar-status"
+                className="mb-2 block text-xs font-bold"
+              >
+                حالة الحصة
+              </label>
+              <select
+                id="calendar-status"
+                className="field"
+                value={draft.statusFilter}
+                onChange={(e) => update({statusFilter:e.target.value})}
+              >
+                <option value="">كل الحالات</option>
+                <option value="scheduled">مجدولة</option>
+                <option value="cancelled">ملغاة</option>
+              </select>
+            </div>
+          </>)}</>}</ResponsiveFilters>
           <div>
             <label
               htmlFor="calendar-date"
@@ -258,86 +337,7 @@ export function DashboardCalendar({
             اسحب الكالندر أفقيًا، أو اختار عرض اليوم.
           </span>
         </div>
-        {role !== "student" && (
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            {role === "admin" && (
-              <div>
-                <label
-                  htmlFor="calendar-teacher"
-                  className="mb-2 block text-xs font-bold"
-                >
-                  تصفية المدرس
-                </label>
-                <select
-                  id="calendar-teacher"
-                  className="field"
-                  value={teacherFilter}
-                  onChange={(e) => setTeacherFilter(e.target.value)}
-                >
-                  <option value="">كل المدرسين</option>
-                  {[
-                    ...new Map(
-                      eligible.map((lesson) => [
-                        lesson.teacherId,
-                        lesson.teacherName,
-                      ]),
-                    ).entries(),
-                  ].map(([value, name]) => (
-                    <option key={value} value={value}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-            <div>
-              <label
-                htmlFor="calendar-group"
-                className="mb-2 block text-xs font-bold"
-              >
-                تصفية المجموعة
-              </label>
-              <select
-                id="calendar-group"
-                className="field"
-                value={groupFilter}
-                onChange={(e) => setGroupFilter(e.target.value)}
-              >
-                <option value="">كل المجموعات</option>
-                {[
-                  ...new Map(
-                    temporary.map((lesson) => [
-                      lesson.groupId!,
-                      lesson.groupName!,
-                    ]),
-                  ).entries(),
-                ].map(([value, name]) => (
-                  <option key={value} value={value}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label
-                htmlFor="calendar-status"
-                className="mb-2 block text-xs font-bold"
-              >
-                حالة الحصة
-              </label>
-              <select
-                id="calendar-status"
-                className="field"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="">كل الحالات</option>
-                <option value="scheduled">مجدولة</option>
-                <option value="cancelled">ملغاة</option>
-              </select>
-            </div>
-          </div>
-        )}
+
       </div>
       {!visible.length && (
         <p

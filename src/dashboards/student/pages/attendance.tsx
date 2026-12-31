@@ -1,3 +1,4 @@
+import { FilterForm } from "@/shared/components/ui/responsive-filters";
 import {AcademicRequest} from "@/features/teachers/academic-request";
 import {OperationHistory} from "@/features/teachers/operation-history";
 import {parseCairoSessionStart} from "@/features/sessions/session-time";
@@ -32,11 +33,11 @@ export default async function StudentAttendance({searchParams}:{searchParams:Pro
   const rows=result?.error?null:result?.data as unknown as RecordRow[]|undefined;
   const summary=officialAttendance(totals?.data);
   return <StudyPage title="الحضور والغياب">
-    <form className="soft-card grid gap-3 p-4 sm:grid-cols-3">
+    <FilterForm keys={["from","until"]} className="soft-card grid gap-3 p-4 sm:grid-cols-3">
       <label>من تاريخ<input className="field" type="date" name="from" defaultValue={valid?from:""}/></label>
       <label>حتى تاريخ<input className="field" type="date" name="until" defaultValue={valid?until:""}/></label>
       <button className="min-h-11 underline">تصفية السجلات</button>
-    </form>
+    </FilterForm>
     {!valid&&<p role="alert">راجع التاريخ أو رابط الحصة.</p>}
     <OperationHistory view="self" kind="attendance_review"/>
     {valid&&!summary&&<p role="alert">تعذر حساب الحضور.</p>}

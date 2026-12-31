@@ -6902,10 +6902,10 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:140:5",
+   "id": "src/app/(portals)/reports/page.tsx:141:5",
    "baseline": "src/app/(portals)/reports/page.tsx:140:5",
    "component": "ReportsPage",
-   "tag": "form",
+   "tag": "FilterForm",
    "kind": "submit",
    "label": "مجال التقرير جميع المجالات {Object.entries(domains).map(([key, { label }]) => {label})} من إلى (غير شامل) معرف",
    "visible": [
@@ -7001,7 +7001,7 @@
    "group": "C",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "form|||||||",
+    "signature": "FilterForm|||||||",
     "locator": "[data-interaction=\"LSI-0079\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -7040,7 +7040,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:141:27",
+   "id": "src/app/(portals)/reports/page.tsx:142:27",
    "baseline": "src/app/(portals)/reports/page.tsx:141:27",
    "component": "ReportsPage",
    "tag": "select",
@@ -7192,7 +7192,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:145:17",
+   "id": "src/app/(portals)/reports/page.tsx:146:17",
    "baseline": "src/app/(portals)/reports/page.tsx:145:17",
    "component": "ReportsPage",
    "tag": "input",
@@ -7344,7 +7344,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:146:29",
+   "id": "src/app/(portals)/reports/page.tsx:147:29",
    "baseline": "src/app/(portals)/reports/page.tsx:146:29",
    "component": "ReportsPage",
    "tag": "input",
@@ -7496,7 +7496,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:147:26",
+   "id": "src/app/(portals)/reports/page.tsx:148:26",
    "baseline": "src/app/(portals)/reports/page.tsx:147:26",
    "component": "ReportsPage",
    "tag": "input",
@@ -7648,7 +7648,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:148:28",
+   "id": "src/app/(portals)/reports/page.tsx:149:28",
    "baseline": "src/app/(portals)/reports/page.tsx:148:28",
    "component": "ReportsPage",
    "tag": "input",
@@ -7800,7 +7800,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:154:65",
+   "id": "src/app/(portals)/reports/page.tsx:155:65",
    "baseline": "src/app/(portals)/reports/page.tsx:154:65",
    "component": "ReportsPage",
    "tag": "input",
@@ -8117,7 +8117,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:155:7",
+   "id": "src/app/(portals)/reports/page.tsx:156:7",
    "baseline": "src/app/(portals)/reports/page.tsx:155:7",
    "component": "ReportsPage",
    "tag": "button",
@@ -8204,7 +8204,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:174:45",
+   "id": "src/app/(portals)/reports/page.tsx:175:45",
    "baseline": "src/app/(portals)/reports/page.tsx:174:45",
    "component": "ReportsPage",
    "tag": "Link",
@@ -8267,7 +8267,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:181:26",
+   "id": "src/app/(portals)/reports/page.tsx:182:26",
    "baseline": "src/app/(portals)/reports/page.tsx:181:26",
    "component": "ReportsPage",
    "tag": "Link",
@@ -8330,7 +8330,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:200:11",
+   "id": "src/app/(portals)/reports/page.tsx:201:11",
    "baseline": "src/app/(portals)/reports/page.tsx:200:11",
    "component": "ReportsPage",
    "tag": "a",
@@ -8393,7 +8393,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:203:26",
+   "id": "src/app/(portals)/reports/page.tsx:204:26",
    "baseline": "src/app/(portals)/reports/page.tsx:203:26",
    "component": "ReportsPage",
    "tag": "Link",
@@ -8456,7 +8456,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/reports/page.tsx:205:30",
+   "id": "src/app/(portals)/reports/page.tsx:206:30",
    "baseline": "src/app/(portals)/reports/page.tsx:205:30",
    "component": "ReportsPage",
    "tag": "Link",
@@ -8698,7 +8698,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:60:7",
+   "id": "src/app/account/page.tsx:63:7",
    "baseline": "src/app/account/page.tsx:60:7",
    "component": "Credentials",
    "tag": "input",
@@ -8806,7 +8806,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:63:7",
+   "id": "src/app/account/page.tsx:66:7",
    "baseline": "src/app/account/page.tsx:63:7",
    "component": "Credentials",
    "tag": "input",
@@ -8914,7 +8914,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:91:11",
+   "id": "src/app/account/page.tsx:94:11",
    "baseline": "src/app/account/page.tsx:91:11",
    "component": "AccountPage",
    "tag": "form",
@@ -8986,7 +8986,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:91:34",
+   "id": "src/app/account/page.tsx:94:34",
    "baseline": "src/app/account/page.tsx:91:34",
    "component": "AccountPage",
    "tag": "Button",
@@ -9058,7 +9058,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:121:19",
+   "id": "src/app/account/page.tsx:125:19",
    "baseline": "src/app/account/page.tsx:121:19",
    "component": "AccountPage",
    "tag": "Button",
@@ -9129,7 +9129,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:121:53",
+   "id": "src/app/account/page.tsx:125:53",
    "baseline": "src/app/account/page.tsx:121:53",
    "component": "AccountPage",
    "tag": "Link",
@@ -9250,7 +9250,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:131:15",
+   "id": "src/app/account/page.tsx:135:15",
    "baseline": "src/app/account/page.tsx:131:15",
    "component": "AccountPage",
    "tag": "form",
@@ -9361,7 +9361,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:135:22",
+   "id": "src/app/account/page.tsx:139:22",
    "baseline": "src/app/account/page.tsx:135:22",
    "component": "AccountPage",
    "tag": "input",
@@ -9477,7 +9477,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:136:15",
+   "id": "src/app/account/page.tsx:140:15",
    "baseline": "src/app/account/page.tsx:136:15",
    "component": "AccountPage",
    "tag": "Button",
@@ -9576,7 +9576,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:140:15",
+   "id": "src/app/account/page.tsx:144:15",
    "baseline": "src/app/account/page.tsx:140:15",
    "component": "AccountPage",
    "tag": "Button",
@@ -9647,7 +9647,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:140:60",
+   "id": "src/app/account/page.tsx:144:60",
    "baseline": "src/app/account/page.tsx:140:60",
    "component": "AccountPage",
    "tag": "Link",
@@ -9890,7 +9890,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:145:15",
+   "id": "src/app/account/page.tsx:149:15",
    "baseline": "src/app/account/page.tsx:145:15",
    "component": "AccountPage",
    "tag": "form",
@@ -10007,7 +10007,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:147:81",
+   "id": "src/app/account/page.tsx:151:81",
    "baseline": "src/app/account/page.tsx:147:81",
    "component": "AccountPage",
    "tag": "input",
@@ -10128,7 +10128,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:150:19",
+   "id": "src/app/account/page.tsx:154:19",
    "baseline": "src/app/account/page.tsx:150:19",
    "component": "AccountPage",
    "tag": "select",
@@ -10238,7 +10238,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:152:17",
+   "id": "src/app/account/page.tsx:156:17",
    "baseline": "src/app/account/page.tsx:152:17",
    "component": "AccountPage",
    "tag": "Button",
@@ -10343,7 +10343,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:153:17",
+   "id": "src/app/account/page.tsx:157:17",
    "baseline": "src/app/account/page.tsx:153:17",
    "component": "AccountPage",
    "tag": "Link",
@@ -10463,7 +10463,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:161:17",
+   "id": "src/app/account/page.tsx:165:17",
    "baseline": "src/app/account/page.tsx:161:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -10534,7 +10534,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:171:27",
+   "id": "src/app/account/page.tsx:175:27",
    "baseline": "src/app/account/page.tsx:171:27",
    "component": "AccountPage",
    "tag": "form",
@@ -10606,7 +10606,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:173:89",
+   "id": "src/app/account/page.tsx:177:89",
    "baseline": "src/app/account/page.tsx:173:89",
    "component": "AccountPage",
    "tag": "input",
@@ -10678,7 +10678,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:174:29",
+   "id": "src/app/account/page.tsx:178:29",
    "baseline": "src/app/account/page.tsx:174:29",
    "component": "AccountPage",
    "tag": "Button",
@@ -10750,7 +10750,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:181:40",
+   "id": "src/app/account/page.tsx:185:40",
    "baseline": "src/app/account/page.tsx:181:40",
    "component": "AccountPage",
    "tag": "Link",
@@ -10821,7 +10821,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:182:60",
+   "id": "src/app/account/page.tsx:186:60",
    "baseline": "src/app/account/page.tsx:182:60",
    "component": "AccountPage",
    "tag": "Link",
@@ -10892,7 +10892,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:189:107",
+   "id": "src/app/account/page.tsx:193:107",
    "baseline": "src/app/account/page.tsx:189:107",
    "component": "AccountPage",
    "tag": "Link",
@@ -11098,7 +11098,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:196:38",
+   "id": "src/app/account/page.tsx:200:38",
    "baseline": "src/app/account/page.tsx:196:38",
    "component": "AccountPage",
    "tag": "Link",
@@ -11208,7 +11208,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:202:17",
+   "id": "src/app/account/page.tsx:206:17",
    "baseline": "src/app/account/page.tsx:202:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -11321,7 +11321,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:206:17",
+   "id": "src/app/account/page.tsx:211:17",
    "baseline": "src/app/account/page.tsx:206:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -11421,7 +11421,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:210:17",
+   "id": "src/app/account/page.tsx:215:17",
    "baseline": "src/app/account/page.tsx:210:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -11521,7 +11521,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:214:17",
+   "id": "src/app/account/page.tsx:219:17",
    "baseline": "src/app/account/page.tsx:214:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -11621,7 +11621,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:215:17",
+   "id": "src/app/account/page.tsx:220:17",
    "baseline": "src/app/account/page.tsx:215:17",
    "component": "AccountPage",
    "tag": "Link",
@@ -11692,7 +11692,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:219:17",
+   "id": "src/app/account/page.tsx:224:17",
    "baseline": "src/app/account/page.tsx:219:17",
    "component": "AccountPage",
    "tag": "summary",
@@ -11792,7 +11792,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:226:149",
+   "id": "src/app/account/page.tsx:231:149",
    "baseline": "src/app/account/page.tsx:226:149",
    "component": "AccountPage",
    "tag": "Link",
@@ -11933,7 +11933,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:227:11",
+   "id": "src/app/account/page.tsx:232:11",
    "baseline": "src/app/account/page.tsx:227:11",
    "component": "AccountPage",
    "tag": "form",
@@ -12145,7 +12145,7 @@
    }
   },
   {
-   "id": "src/app/account/page.tsx:227:34",
+   "id": "src/app/account/page.tsx:232:34",
    "baseline": "src/app/account/page.tsx:227:34",
    "component": "AccountPage",
    "tag": "Button",
@@ -15685,7 +15685,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:88:4",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:124:4",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:85:4",
    "component": "pick",
    "tag": "select",
@@ -15729,7 +15729,7 @@
     "admin"
    ],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{e=>change({[key]:e.target.value})}",
+   "handler": "{e=>update({[key]:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -15959,7 +15959,7 @@
    "group": "D",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "select|{title}||||||{e=>change({[key]:e.target.value})}",
+    "signature": "select|{title}||||||{e=>update({[key]:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0144\"]",
     "fixture": "scoped review queue",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -17303,7 +17303,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:122:5",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:129:5",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:119:5",
    "component": "AdminDataTable",
    "tag": "button",
@@ -17366,7 +17366,7 @@
    "group": "D",
    "phase1": "PASS_ISOLATED",
    "contract": {
-    "signature": "button|||||{()=>change({filter:key})}||",
+    "signature": "button|||||{()=>update({filter:key===\"all\"?\"\":key})}||",
     "locator": "[data-interaction=\"LSI-0151\"]",
     "fixture": "scoped review queue",
     "state": "Route policy plus server authorization. apps",
@@ -17395,7 +17395,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:129:5",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:136:5",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:126:5",
    "component": "AdminDataTable",
    "tag": "input",
@@ -17432,7 +17432,7 @@
     "admin"
    ],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{e=>change({[k]:e.target.value})}",
+   "handler": "{e=>update({[k]:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -17617,7 +17617,7 @@
    "group": "D",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "input||\"date\"|||||{e=>change({[k]:e.target.value})}",
+    "signature": "input||\"date\"|||||{e=>update({[k]:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0152\"]",
     "fixture": "scoped review queue",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -17642,7 +17642,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:130:22",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:137:29",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:127:22",
    "component": "AdminDataTable",
    "tag": "button",
@@ -17710,7 +17710,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:133:85",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:142:85",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:130:85",
    "component": "AdminDataTable",
    "tag": "button",
@@ -17778,7 +17778,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:138:22",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:147:22",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:135:22",
    "component": "AdminDataTable",
    "tag": "input",
@@ -17878,7 +17878,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:143:73",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:152:73",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:140:73",
    "component": "AdminDataTable",
    "tag": "button",
@@ -17966,7 +17966,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:147:10",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:156:10",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:144:10",
    "component": "AdminDataTable",
    "tag": "input",
@@ -18087,7 +18087,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:155:8",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:164:8",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:152:8",
    "component": "AdminDataTable",
    "tag": "DialogTrigger",
@@ -18157,7 +18157,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:155:31",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:164:31",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:152:31",
    "component": "AdminDataTable",
    "tag": "button",
@@ -18265,7 +18265,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:169:4",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:178:4",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:166:4",
    "component": "AdminDataTable",
    "tag": "AdminPageSize",
@@ -18333,7 +18333,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:170:45",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:179:45",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:167:45",
    "component": "AdminDataTable",
    "tag": "button",
@@ -18420,7 +18420,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-data-table.tsx:172:4",
+   "id": "src/dashboards/admin/components/admin-data-table.tsx:181:4",
    "baseline": "src/dashboards/admin/components/admin-data-table.tsx:169:4",
    "component": "AdminDataTable",
    "tag": "button",
@@ -18563,10 +18563,10 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-permissions.tsx:32:7",
+   "id": "src/dashboards/admin/components/admin-permissions.tsx:33:7",
    "baseline": "src/dashboards/admin/components/admin-permissions.tsx:32:7",
    "component": "AdminPermissions",
-   "tag": "form",
+   "tag": "FilterForm",
    "kind": "submit",
    "label": "الدور {dashboardRoles.map(({ role, label }) => {label})} عرض الصلاحيات",
    "visible": [
@@ -18616,7 +18616,7 @@
    "group": "H",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "form||||{ownerWorkspace ? \"/owner\" : \"/admin/permissions\"}|||",
+    "signature": "FilterForm||||{ownerWorkspace ? \"/owner\" : \"/admin/permissions\"}|||",
     "locator": "[data-interaction=\"LSI-0164\"]",
     "fixture": "restricted identity",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -18645,7 +18645,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-permissions.tsx:35:11",
+   "id": "src/dashboards/admin/components/admin-permissions.tsx:36:11",
    "baseline": "src/dashboards/admin/components/admin-permissions.tsx:35:11",
    "component": "AdminPermissions",
    "tag": "select",
@@ -18731,7 +18731,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-permissions.tsx:39:9",
+   "id": "src/dashboards/admin/components/admin-permissions.tsx:40:9",
    "baseline": "src/dashboards/admin/components/admin-permissions.tsx:39:9",
    "component": "AdminPermissions",
    "tag": "Button",
@@ -18801,7 +18801,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:80:7",
+   "id": "src/dashboards/admin/components/admin-records.tsx:81:7",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:80:7",
    "component": "AdminPageSize",
    "tag": "select",
@@ -19232,7 +19232,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:103:11",
+   "id": "src/dashboards/admin/components/admin-records.tsx:104:11",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:103:11",
    "component": "AdminToolbar",
    "tag": "input",
@@ -19592,7 +19592,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:120:11",
+   "id": "src/dashboards/admin/components/admin-records.tsx:121:11",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:120:11",
    "component": "AdminToolbar",
    "tag": "button",
@@ -19715,7 +19715,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:134:9",
+   "id": "src/dashboards/admin/components/admin-records.tsx:137:9",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:134:9",
    "component": "AdminToolbar",
    "tag": "select",
@@ -19784,7 +19784,7 @@
     "admin"
    ],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{(e) => change({ [f.key]: e.target.value, ...(f.reset ? { [f.reset]: \"\" } : {}), ...(input.current ? { q: input.current.value.trim() } : {}), }) }",
+   "handler": "{(e) =>\n            update({\n              [f.key]: e.target.value,\n              ...(f.reset ? { [f.reset]: \"\" } : {}),\n\n            })\n          }",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -19915,7 +19915,7 @@
    "group": "D",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "select|{f.label}||||||{(e) => change({ [f.key]: e.target.value, ...(f.reset ? { [f.reset]: \"\" } : {}), ...(input.current ? { q: input.current.value.trim() } : {}), }) }",
+    "signature": "select|{f.label}||||||{(e) => update({ [f.key]: e.target.value, ...(f.reset ? { [f.reset]: \"\" } : {}), }) }",
     "locator": "[data-interaction=\"LSI-0170\"]",
     "fixture": "scoped review queue",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -19940,7 +19940,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:157:9",
+   "id": "src/dashboards/admin/components/admin-records.tsx:162:9",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:157:9",
    "component": "AdminToolbar",
    "tag": "button",
@@ -20034,7 +20034,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:173:11",
+   "id": "src/dashboards/admin/components/admin-records.tsx:178:11",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:173:11",
    "component": "AdminToolbar",
    "tag": "AdminPageSize",
@@ -20128,7 +20128,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:195:7",
+   "id": "src/dashboards/admin/components/admin-records.tsx:200:7",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:195:7",
    "component": "AdminPagination",
    "tag": "button",
@@ -20223,7 +20223,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:206:7",
+   "id": "src/dashboards/admin/components/admin-records.tsx:211:7",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:206:7",
    "component": "AdminPagination",
    "tag": "button",
@@ -20336,7 +20336,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:249:11",
+   "id": "src/dashboards/admin/components/admin-records.tsx:254:11",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:249:11",
    "component": "AdminRecords",
    "tag": "summary",
@@ -20465,7 +20465,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:256:17",
+   "id": "src/dashboards/admin/components/admin-records.tsx:261:17",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:256:17",
    "component": "AdminRecords",
    "tag": "input",
@@ -20533,7 +20533,7 @@
    ],
    "permission": "Route policy plus server authorization. No inline condition identified",
    "disabled": "{!i}",
-   "handler": "{() => hide(hidden.includes(c.label) ? hidden.filter((k) => k !== c.label) : [...hidden, c.label]) }",
+   "handler": "{() =>\n                    hide(hidden.includes(c.label) ? hidden.filter((k) => k !== c.label) : [...hidden, c.label])\n                  }",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -20968,7 +20968,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:292:25",
+   "id": "src/dashboards/admin/components/admin-records.tsx:297:25",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:292:25",
    "component": "AdminRecords",
    "tag": "button",
@@ -21082,7 +21082,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:320:23",
+   "id": "src/dashboards/admin/components/admin-records.tsx:325:23",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:320:23",
    "component": "AdminRecords",
    "tag": "DialogTrigger",
@@ -21176,7 +21176,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:321:25",
+   "id": "src/dashboards/admin/components/admin-records.tsx:326:25",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:321:25",
    "component": "AdminRecords",
    "tag": "button",
@@ -21327,7 +21327,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-records.tsx:344:29",
+   "id": "src/dashboards/admin/components/admin-records.tsx:349:29",
    "baseline": "src/dashboards/admin/components/admin-records.tsx:344:29",
    "component": "AdminRecords",
    "tag": "DialogClose",
@@ -23269,7 +23269,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/directory-details.tsx:32:5",
+   "id": "src/dashboards/admin/components/directory-details.tsx:33:5",
    "baseline": "src/dashboards/admin/components/directory-details.tsx:32:5",
    "component": "Reference",
    "tag": "button",
@@ -23350,7 +23350,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/directory-details.tsx:63:7",
+   "id": "src/dashboards/admin/components/directory-details.tsx:64:7",
    "baseline": "src/dashboards/admin/components/directory-details.tsx:63:7",
    "component": "DirectoryDetails",
    "tag": "DialogClose",
@@ -23431,10 +23431,10 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/overview/dashboard-date-filter.tsx:12:5",
+   "id": "src/dashboards/admin/components/overview/dashboard-date-filter.tsx:13:5",
    "baseline": "src/dashboards/admin/components/overview/dashboard-date-filter.tsx:12:5",
    "component": "DashboardDateFilter",
-   "tag": "form",
+   "tag": "FilterForm",
    "kind": "submit",
    "label": "\"تصفية الفترة الزمنية\"",
    "visible": [
@@ -23486,7 +23486,7 @@
    "group": "D",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "form|\"تصفية الفترة الزمنية\"|||\"/admin\"|||",
+    "signature": "FilterForm|\"تصفية الفترة الزمنية\"|||\"/admin\"|||",
     "locator": "[data-interaction=\"LSI-0205\"]",
     "fixture": "scoped review queue",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -23515,7 +23515,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/overview/dashboard-date-filter.tsx:22:9",
+   "id": "src/dashboards/admin/components/overview/dashboard-date-filter.tsx:23:9",
    "baseline": "src/dashboards/admin/components/overview/dashboard-date-filter.tsx:22:9",
    "component": "DashboardDateFilter",
    "tag": "select",
@@ -23603,7 +23603,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/overview/dashboard-date-filter.tsx:34:7",
+   "id": "src/dashboards/admin/components/overview/dashboard-date-filter.tsx:35:7",
    "baseline": "src/dashboards/admin/components/overview/dashboard-date-filter.tsx:34:7",
    "component": "DashboardDateFilter",
    "tag": "button",
@@ -27043,7 +27043,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/team-management.tsx:45:13",
+   "id": "src/dashboards/admin/components/team-management.tsx:46:13",
    "baseline": "src/dashboards/admin/components/team-management.tsx:45:13",
    "component": "TeamManagement",
    "tag": "DialogTrigger",
@@ -27118,7 +27118,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/team-management.tsx:46:15",
+   "id": "src/dashboards/admin/components/team-management.tsx:47:15",
    "baseline": "src/dashboards/admin/components/team-management.tsx:46:15",
    "component": "TeamManagement",
    "tag": "Button",
@@ -27193,7 +27193,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/team-management.tsx:55:15",
+   "id": "src/dashboards/admin/components/team-management.tsx:56:15",
    "baseline": "src/dashboards/admin/components/team-management.tsx:55:15",
    "component": "TeamManagement",
    "tag": "form",
@@ -27269,7 +27269,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/team-management.tsx:80:19",
+   "id": "src/dashboards/admin/components/team-management.tsx:81:19",
    "baseline": "src/dashboards/admin/components/team-management.tsx:80:19",
    "component": "TeamManagement",
    "tag": "input",
@@ -27345,7 +27345,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/team-management.tsx:96:19",
+   "id": "src/dashboards/admin/components/team-management.tsx:97:19",
    "baseline": "src/dashboards/admin/components/team-management.tsx:96:19",
    "component": "TeamManagement",
    "tag": "input",
@@ -27421,7 +27421,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/team-management.tsx:113:19",
+   "id": "src/dashboards/admin/components/team-management.tsx:114:19",
    "baseline": "src/dashboards/admin/components/team-management.tsx:113:19",
    "component": "TeamManagement",
    "tag": "select",
@@ -27497,7 +27497,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/team-management.tsx:126:17",
+   "id": "src/dashboards/admin/components/team-management.tsx:127:17",
    "baseline": "src/dashboards/admin/components/team-management.tsx:126:17",
    "component": "TeamManagement",
    "tag": "Button",
@@ -27573,7 +27573,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/team-management.tsx:138:11",
+   "id": "src/dashboards/admin/components/team-management.tsx:139:11",
    "baseline": "src/dashboards/admin/components/team-management.tsx:138:11",
    "component": "TeamManagement",
    "tag": "input",
@@ -27648,7 +27648,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/team-management.tsx:150:11",
+   "id": "src/dashboards/admin/components/team-management.tsx:151:11",
    "baseline": "src/dashboards/admin/components/team-management.tsx:150:11",
    "component": "TeamManagement",
    "tag": "select",
@@ -27678,7 +27678,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{(event) => setRole(event.target.value)}",
+   "handler": "{(event) => change({role:event.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -27700,7 +27700,7 @@
    "group": "D",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|\"team-filter\"||||||{(event) => setRole(event.target.value)}",
+    "signature": "select|\"team-filter\"||||||{(event) => change({role:event.target.value})}",
     "locator": "[data-interaction=\"LSI-0253\"]",
     "fixture": "scoped review queue",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -27723,7 +27723,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/team-management.tsx:183:13",
+   "id": "src/dashboards/admin/components/team-management.tsx:184:13",
    "baseline": "src/dashboards/admin/components/team-management.tsx:183:13",
    "component": "TeamManagement",
    "tag": "Link",
@@ -28807,7 +28807,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/teacher-applications.tsx:71:78",
+   "id": "src/dashboards/admin/pages/teacher-applications.tsx:75:78",
    "baseline": "src/dashboards/admin/pages/teacher-applications.tsx:71:78",
    "component": "TeacherApplications",
    "tag": "a",
@@ -28880,7 +28880,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/teacher-applications.tsx:81:47",
+   "id": "src/dashboards/admin/pages/teacher-applications.tsx:85:47",
    "baseline": "src/dashboards/admin/pages/teacher-applications.tsx:81:47",
    "component": "TeacherApplications",
    "tag": "Link",
@@ -30673,7 +30673,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-calendar.tsx:158:13",
+   "id": "src/dashboards/shared/dashboard-calendar.tsx:159:13",
    "baseline": "src/dashboards/shared/dashboard-calendar.tsx:158:13",
    "component": "DashboardCalendar",
    "tag": "Button",
@@ -30745,7 +30745,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-calendar.tsx:168:13",
+   "id": "src/dashboards/shared/dashboard-calendar.tsx:169:13",
    "baseline": "src/dashboards/shared/dashboard-calendar.tsx:168:13",
    "component": "DashboardCalendar",
    "tag": "Button",
@@ -30817,7 +30817,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-calendar.tsx:174:13",
+   "id": "src/dashboards/shared/dashboard-calendar.tsx:175:13",
    "baseline": "src/dashboards/shared/dashboard-calendar.tsx:174:13",
    "component": "DashboardCalendar",
    "tag": "Button",
@@ -30889,7 +30889,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-calendar.tsx:189:15",
+   "id": "src/dashboards/shared/dashboard-calendar.tsx:190:15",
    "baseline": "src/dashboards/shared/dashboard-calendar.tsx:189:15",
    "component": "DashboardCalendar",
    "tag": "Button",
@@ -30961,7 +30961,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-calendar.tsx:197:15",
+   "id": "src/dashboards/shared/dashboard-calendar.tsx:198:15",
    "baseline": "src/dashboards/shared/dashboard-calendar.tsx:197:15",
    "component": "DashboardCalendar",
    "tag": "Button",
@@ -31033,7 +31033,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-calendar.tsx:216:13",
+   "id": "src/dashboards/shared/dashboard-calendar.tsx:217:13",
    "baseline": "src/dashboards/shared/dashboard-calendar.tsx:216:13",
    "component": "DashboardCalendar",
    "tag": "select",
@@ -31060,7 +31060,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{(e) => setCourseId(e.target.value)}",
+   "handler": "{(e) => update({courseId:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -31082,7 +31082,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|\"calendar-course\"||||||{(e) => setCourseId(e.target.value)}",
+    "signature": "select|\"calendar-course\"||||||{(e) => update({courseId:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0294\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -31105,7 +31105,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-calendar.tsx:237:13",
+   "id": "src/dashboards/shared/dashboard-calendar.tsx:316:13",
    "baseline": "src/dashboards/shared/dashboard-calendar.tsx:237:13",
    "component": "DashboardCalendar",
    "tag": "input",
@@ -31132,7 +31132,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{(e) => { if (/^\\d{4}-\\d{2}-\\d{2}$/.test(e.target.value)) setDate(e.target.value); }}",
+   "handler": "{(e) => {\n                if (/^\\d{4}-\\d{2}-\\d{2}$/.test(e.target.value))\n                  setDate(e.target.value);\n              }}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -31177,7 +31177,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-calendar.tsx:271:17",
+   "id": "src/dashboards/shared/dashboard-calendar.tsx:240:17",
    "baseline": "src/dashboards/shared/dashboard-calendar.tsx:271:17",
    "component": "DashboardCalendar",
    "tag": "select",
@@ -31204,7 +31204,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. role === \"admin\"",
-   "handler": "{(e) => setTeacherFilter(e.target.value)}",
+   "handler": "{(e) => update({teacherFilter:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -31226,7 +31226,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|\"calendar-teacher\"||||||{(e) => setTeacherFilter(e.target.value)}",
+    "signature": "select|\"calendar-teacher\"||||||{(e) => update({teacherFilter:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0296\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. role === \"admin\"",
@@ -31249,7 +31249,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-calendar.tsx:300:15",
+   "id": "src/dashboards/shared/dashboard-calendar.tsx:269:15",
    "baseline": "src/dashboards/shared/dashboard-calendar.tsx:300:15",
    "component": "DashboardCalendar",
    "tag": "select",
@@ -31276,7 +31276,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. role !== \"student\"",
-   "handler": "{(e) => setGroupFilter(e.target.value)}",
+   "handler": "{(e) => update({groupFilter:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -31298,7 +31298,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|\"calendar-group\"||||||{(e) => setGroupFilter(e.target.value)}",
+    "signature": "select|\"calendar-group\"||||||{(e) => update({groupFilter:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0297\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. role !== \"student\"",
@@ -31321,7 +31321,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-calendar.tsx:328:15",
+   "id": "src/dashboards/shared/dashboard-calendar.tsx:297:15",
    "baseline": "src/dashboards/shared/dashboard-calendar.tsx:328:15",
    "component": "DashboardCalendar",
    "tag": "select",
@@ -31348,7 +31348,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. role !== \"student\"",
-   "handler": "{(e) => setStatusFilter(e.target.value)}",
+   "handler": "{(e) => update({statusFilter:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -31370,7 +31370,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|\"calendar-status\"||||||{(e) => setStatusFilter(e.target.value)}",
+    "signature": "select|\"calendar-status\"||||||{(e) => update({statusFilter:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0298\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. role !== \"student\"",
@@ -31609,7 +31609,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-panels.tsx:188:17",
+   "id": "src/dashboards/shared/dashboard-panels.tsx:189:17",
    "baseline": "src/dashboards/shared/dashboard-panels.tsx:188:17",
    "component": "LearningCards",
    "tag": "Link",
@@ -31701,7 +31701,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-panels.tsx:210:15",
+   "id": "src/dashboards/shared/dashboard-panels.tsx:211:15",
    "baseline": "src/dashboards/shared/dashboard-panels.tsx:210:15",
    "component": "LearningCards",
    "tag": "Link",
@@ -31793,7 +31793,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-panels.tsx:256:9",
+   "id": "src/dashboards/shared/dashboard-panels.tsx:257:9",
    "baseline": "src/dashboards/shared/dashboard-panels.tsx:256:9",
    "component": "WeeklyChart",
    "tag": "select",
@@ -31885,7 +31885,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-panels.tsx:414:9",
+   "id": "src/dashboards/shared/dashboard-panels.tsx:415:149",
    "baseline": "src/dashboards/shared/dashboard-panels.tsx:414:9",
    "component": "ReviewTable",
    "tag": "select",
@@ -31932,7 +31932,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{(e) => setStatus(e.target.value)}",
+   "handler": "{(e) => update({status:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -31954,7 +31954,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|\"حالة المراجعة\"||||||{(e) => setStatus(e.target.value)}",
+    "signature": "select|\"حالة المراجعة\"||||||{(e) => update({status:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0305\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -31977,7 +31977,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-panels.tsx:486:9",
+   "id": "src/dashboards/shared/dashboard-panels.tsx:487:9",
    "baseline": "src/dashboards/shared/dashboard-panels.tsx:486:9",
    "component": "ReviewTable",
    "tag": "EmptyState",
@@ -32069,7 +32069,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-panels.tsx:515:7",
+   "id": "src/dashboards/shared/dashboard-panels.tsx:516:7",
    "baseline": "src/dashboards/shared/dashboard-panels.tsx:515:7",
    "component": "UsersTable",
    "tag": "input",
@@ -32161,7 +32161,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-panels.tsx:582:25",
+   "id": "src/dashboards/shared/dashboard-panels.tsx:583:25",
    "baseline": "src/dashboards/shared/dashboard-panels.tsx:582:25",
    "component": "UsersTable",
    "tag": "summary",
@@ -32253,7 +32253,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-panels.tsx:596:13",
+   "id": "src/dashboards/shared/dashboard-panels.tsx:597:13",
    "baseline": "src/dashboards/shared/dashboard-panels.tsx:596:13",
    "component": "UsersTable",
    "tag": "Button",
@@ -32345,7 +32345,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-panels.tsx:619:9",
+   "id": "src/dashboards/shared/dashboard-panels.tsx:620:9",
    "baseline": "src/dashboards/shared/dashboard-panels.tsx:619:9",
    "component": "ContinueLearning",
    "tag": "Button",
@@ -32437,7 +32437,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/dashboard-panels.tsx:620:11",
+   "id": "src/dashboards/shared/dashboard-panels.tsx:621:11",
    "baseline": "src/dashboards/shared/dashboard-panels.tsx:620:11",
    "component": "ContinueLearning",
    "tag": "Link",
@@ -33651,10 +33651,10 @@
    }
   },
   {
-   "id": "src/dashboards/shared/live-operations-section.tsx:498:9",
+   "id": "src/dashboards/shared/live-operations-section.tsx:499:11",
    "baseline": "src/dashboards/shared/live-operations-section.tsx:498:9",
    "component": "LiveOperationsSection",
-   "tag": "form",
+   "tag": "FilterForm",
    "kind": "submit",
    "label": "تصفية الجدول حسب الأبناء {options.map(row=> {row.name} )} عرض المحددجدول كل الأبناء{overlap && تتزامن حصص لأبن",
    "visible": [
@@ -33723,7 +33723,7 @@
    "group": "C",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "form||||\"/parent/schedule\"|||",
+    "signature": "FilterForm||||\"/parent/schedule\"|||",
     "locator": "[data-interaction=\"LSI-0322\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. role===\"parent\" && section===\"schedule\" && !error && !!options.length",
@@ -33752,7 +33752,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/live-operations-section.tsx:502:15",
+   "id": "src/dashboards/shared/live-operations-section.tsx:503:15",
    "baseline": "src/dashboards/shared/live-operations-section.tsx:502:15",
    "component": "LiveOperationsSection",
    "tag": "input",
@@ -33882,7 +33882,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/live-operations-section.tsx:505:11",
+   "id": "src/dashboards/shared/live-operations-section.tsx:506:11",
    "baseline": "src/dashboards/shared/live-operations-section.tsx:505:11",
    "component": "LiveOperationsSection",
    "tag": "button",
@@ -33957,7 +33957,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/live-operations-section.tsx:506:11",
+   "id": "src/dashboards/shared/live-operations-section.tsx:507:11",
    "baseline": "src/dashboards/shared/live-operations-section.tsx:506:11",
    "component": "LiveOperationsSection",
    "tag": "Link",
@@ -34934,7 +34934,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:113:33",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:114:33",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:113:33",
    "component": "RemedialClassesPage",
    "tag": "Link",
@@ -35007,10 +35007,10 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:122:7",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:123:7",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:122:7",
    "component": "RemedialClassesPage",
-   "tag": "form",
+   "tag": "FilterForm",
    "kind": "submit",
    "label": "اسم الفصلالحالة كل الحالات{Object.entries(labels).map(([key, label]) => {label})} تصفية",
    "visible": [],
@@ -35056,7 +35056,7 @@
    "group": "G",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "form||||{path}|||",
+    "signature": "FilterForm||||{path}|||",
     "locator": "[data-interaction=\"LSI-0338\"]",
     "fixture": "private synthetic media",
     "state": "Route policy plus server authorization. listing?.data",
@@ -35081,7 +35081,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:123:48",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:124:48",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:123:48",
    "component": "RemedialClassesPage",
    "tag": "input",
@@ -35155,7 +35155,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:124:45",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:125:45",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:124:45",
    "component": "RemedialClassesPage",
    "tag": "select",
@@ -35229,7 +35229,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:127:9",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:128:9",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:127:9",
    "component": "RemedialClassesPage",
    "tag": "button",
@@ -35303,7 +35303,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:132:9",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:133:9",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:132:9",
    "component": "RemedialClassesPage",
    "tag": "Link",
@@ -35376,7 +35376,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:138:22",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:139:22",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:138:22",
    "component": "RemedialClassesPage",
    "tag": "Link",
@@ -35449,7 +35449,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:139:54",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:140:54",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:139:54",
    "component": "RemedialClassesPage",
    "tag": "Link",
@@ -35522,7 +35522,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:147:60",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:148:60",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:147:60",
    "component": "RemedialClassesPage",
    "tag": "Link",
@@ -35595,7 +35595,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:149:11",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:150:11",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:149:11",
    "component": "RemedialClassesPage",
    "tag": "form",
@@ -35669,7 +35669,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:151:13",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:152:13",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:151:13",
    "component": "RemedialClassesPage",
    "tag": "button",
@@ -35743,7 +35743,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:169:41",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:170:41",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:169:41",
    "component": "RemedialClassesPage",
    "tag": "form",
@@ -35817,7 +35817,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:171:37",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:172:37",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:171:37",
    "component": "RemedialClassesPage",
    "tag": "input",
@@ -35891,7 +35891,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:172:9",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:173:9",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:172:9",
    "component": "RemedialClassesPage",
    "tag": "button",
@@ -35965,7 +35965,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:176:9",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:177:9",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:176:9",
    "component": "RemedialClassesPage",
    "tag": "form",
@@ -36039,7 +36039,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:178:27",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:179:27",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:178:27",
    "component": "RemedialClassesPage",
    "tag": "select",
@@ -36113,7 +36113,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:182:11",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:183:11",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:182:11",
    "component": "RemedialClassesPage",
    "tag": "button",
@@ -36187,7 +36187,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:185:9",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:186:9",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:185:9",
    "component": "RemedialClassesPage",
    "tag": "form",
@@ -36261,7 +36261,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:187:11",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:188:11",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:187:11",
    "component": "RemedialClassesPage",
    "tag": "button",
@@ -36335,7 +36335,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:193:67",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:194:67",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:193:67",
    "component": "RemedialClassesPage",
    "tag": "form",
@@ -36409,7 +36409,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:195:13",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:196:13",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:195:13",
    "component": "RemedialClassesPage",
    "tag": "button",
@@ -36483,7 +36483,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:213:7",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:214:7",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:213:7",
    "component": "RemedialClassesPage",
    "tag": "summary",
@@ -36556,7 +36556,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:214:7",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:215:7",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:214:7",
    "component": "RemedialClassesPage",
    "tag": "form",
@@ -36630,7 +36630,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:216:28",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:217:28",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:216:28",
    "component": "RemedialClassesPage",
    "tag": "input",
@@ -36704,7 +36704,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:217:24",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:218:24",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:217:24",
    "component": "RemedialClassesPage",
    "tag": "select",
@@ -36778,7 +36778,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:218:9",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:219:9",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:218:9",
    "component": "RemedialClassesPage",
    "tag": "button",
@@ -36852,7 +36852,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/remedial-classes-page.tsx:218:73",
+   "id": "src/dashboards/shared/remedial-classes-page.tsx:219:73",
    "baseline": "src/dashboards/shared/remedial-classes-page.tsx:218:73",
    "component": "RemedialClassesPage",
    "tag": "button",
@@ -36926,7 +36926,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/role-week-calendar.tsx:142:13",
+   "id": "src/dashboards/shared/role-week-calendar.tsx:143:13",
    "baseline": "src/dashboards/shared/role-week-calendar.tsx:136:13",
    "component": "RoleWeekCalendar",
    "tag": "Button",
@@ -37019,7 +37019,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/role-week-calendar.tsx:145:13",
+   "id": "src/dashboards/shared/role-week-calendar.tsx:146:13",
    "baseline": "src/dashboards/shared/role-week-calendar.tsx:139:13",
    "component": "RoleWeekCalendar",
    "tag": "Button",
@@ -37111,7 +37111,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/role-week-calendar.tsx:146:13",
+   "id": "src/dashboards/shared/role-week-calendar.tsx:147:13",
    "baseline": "src/dashboards/shared/role-week-calendar.tsx:140:13",
    "component": "RoleWeekCalendar",
    "tag": "Button",
@@ -37193,7 +37193,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/role-week-calendar.tsx:150:15",
+   "id": "src/dashboards/shared/role-week-calendar.tsx:151:15",
    "baseline": "src/dashboards/shared/role-week-calendar.tsx:144:15",
    "component": "RoleWeekCalendar",
    "tag": "Button",
@@ -37275,7 +37275,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/role-week-calendar.tsx:151:15",
+   "id": "src/dashboards/shared/role-week-calendar.tsx:152:15",
    "baseline": "src/dashboards/shared/role-week-calendar.tsx:145:15",
    "component": "RoleWeekCalendar",
    "tag": "Button",
@@ -37373,7 +37373,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/role-week-calendar.tsx:158:13",
+   "id": "src/dashboards/shared/role-week-calendar.tsx:159:13",
    "baseline": "src/dashboards/shared/role-week-calendar.tsx:152:13",
    "component": "RoleWeekCalendar",
    "tag": "input",
@@ -37493,7 +37493,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/role-week-calendar.tsx:162:13",
+   "id": "src/dashboards/shared/role-week-calendar.tsx:163:13",
    "baseline": "src/dashboards/shared/role-week-calendar.tsx:156:13",
    "component": "RoleWeekCalendar",
    "tag": "select",
@@ -37528,7 +37528,7 @@
     "parent"
    ],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{(e) => setCourseId(e.target.value)}",
+   "handler": "{(e) => update({courseId:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -37587,7 +37587,7 @@
    "group": "B",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "select|\"schedule-calendar-course\"||||||{(e) => setCourseId(e.target.value)}",
+    "signature": "select|\"schedule-calendar-course\"||||||{(e) => update({courseId:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0370\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -37613,7 +37613,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/role-week-calendar.tsx:172:15",
+   "id": "src/dashboards/shared/role-week-calendar.tsx:173:15",
    "baseline": "src/dashboards/shared/role-week-calendar.tsx:166:15",
    "component": "RoleWeekCalendar",
    "tag": "select",
@@ -37637,7 +37637,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. !isLearner",
-   "handler": "{(e) => setStatusFilter(e.target.value)}",
+   "handler": "{(e) => update({statusFilter:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -37659,7 +37659,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|\"schedule-calendar-status\"||||||{(e) => setStatusFilter(e.target.value)}",
+    "signature": "select|\"schedule-calendar-status\"||||||{(e) => update({statusFilter:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0371\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. !isLearner",
@@ -37682,7 +37682,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/role-week-calendar.tsx:216:19",
+   "id": "src/dashboards/shared/role-week-calendar.tsx:217:19",
    "baseline": "src/dashboards/shared/role-week-calendar.tsx:210:19",
    "component": "RoleWeekCalendar",
    "tag": "button",
@@ -37779,7 +37779,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/role-week-calendar.tsx:264:21",
+   "id": "src/dashboards/shared/role-week-calendar.tsx:265:21",
    "baseline": "src/dashboards/shared/role-week-calendar.tsx:258:21",
    "component": "RoleWeekCalendar",
    "tag": "Link",
@@ -37848,7 +37848,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/staff-workspace.tsx:134:17",
+   "id": "src/dashboards/shared/staff-workspace.tsx:135:17",
    "baseline": "src/dashboards/shared/staff-workspace.tsx:134:17",
    "component": "StaffWorkspaceView",
    "tag": "Link",
@@ -38016,7 +38016,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/staff-workspace.tsx:165:15",
+   "id": "src/dashboards/shared/staff-workspace.tsx:166:15",
    "baseline": "src/dashboards/shared/staff-workspace.tsx:165:15",
    "component": "StaffWorkspaceView",
    "tag": "input",
@@ -38145,7 +38145,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/staff-workspace.tsx:179:15",
+   "id": "src/dashboards/shared/staff-workspace.tsx:180:15",
    "baseline": "src/dashboards/shared/staff-workspace.tsx:179:15",
    "component": "StaffWorkspaceView",
    "tag": "select",
@@ -38182,7 +38182,7 @@
     "manager"
    ],
    "permission": "Route policy plus server authorization. section === \"requests\"",
-   "handler": "{(event) => setFilter(event.target.value)}",
+   "handler": "{(event) => change({filter:event.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -38241,7 +38241,7 @@
    "group": "B",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "select|\"staff-status\"||||||{(event) => setFilter(event.target.value)}",
+    "signature": "select|\"staff-status\"||||||{(event) => change({filter:event.target.value})}",
     "locator": "[data-interaction=\"LSI-0376\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. section === \"requests\"",
@@ -38276,7 +38276,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/staff-workspace.tsx:196:45",
+   "id": "src/dashboards/shared/staff-workspace.tsx:197:45",
    "baseline": "src/dashboards/shared/staff-workspace.tsx:196:45",
    "component": "StaffWorkspaceView",
    "tag": "button",
@@ -38365,7 +38365,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/staff-workspace.tsx:224:21",
+   "id": "src/dashboards/shared/staff-workspace.tsx:225:21",
    "baseline": "src/dashboards/shared/staff-workspace.tsx:224:21",
    "component": "StaffWorkspaceView",
    "tag": "select",
@@ -38400,7 +38400,7 @@
    ],
    "permission": "Route policy plus server authorization. role === \"manager\"",
    "disabled": "{feedback[item.id]?.pending || !updateRequest}",
-   "handler": "{event => { const status = event.target.value as RequestStatus; if (updateRequest) void save(item.id, () => updateRequest(item.id, status)); }}",
+   "handler": "{event => {\n                        const status = event.target.value as RequestStatus;\n                        if (updateRequest) void save(item.id, () => updateRequest(item.id, status));\n                      }}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "new -> in-progress -> resolved, two status events",
@@ -38475,7 +38475,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/staff-workspace.tsx:248:19",
+   "id": "src/dashboards/shared/staff-workspace.tsx:249:19",
    "baseline": "src/dashboards/shared/staff-workspace.tsx:248:19",
    "component": "StaffWorkspaceView",
    "tag": "form",
@@ -38582,7 +38582,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/staff-workspace.tsx:254:23",
+   "id": "src/dashboards/shared/staff-workspace.tsx:255:23",
    "baseline": "src/dashboards/shared/staff-workspace.tsx:254:23",
    "component": "StaffWorkspaceView",
    "tag": "textarea",
@@ -38693,7 +38693,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/staff-workspace.tsx:257:21",
+   "id": "src/dashboards/shared/staff-workspace.tsx:258:21",
    "baseline": "src/dashboards/shared/staff-workspace.tsx:257:21",
    "component": "StaffWorkspaceView",
    "tag": "Button",
@@ -38785,7 +38785,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/staff-workspace.tsx:261:19",
+   "id": "src/dashboards/shared/staff-workspace.tsx:262:19",
    "baseline": "src/dashboards/shared/staff-workspace.tsx:261:19",
    "component": "StaffWorkspaceView",
    "tag": "form",
@@ -38869,7 +38869,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/staff-workspace.tsx:267:23",
+   "id": "src/dashboards/shared/staff-workspace.tsx:268:23",
    "baseline": "src/dashboards/shared/staff-workspace.tsx:267:23",
    "component": "StaffWorkspaceView",
    "tag": "select",
@@ -38954,7 +38954,7 @@
    }
   },
   {
-   "id": "src/dashboards/shared/staff-workspace.tsx:272:21",
+   "id": "src/dashboards/shared/staff-workspace.tsx:273:21",
    "baseline": "src/dashboards/shared/staff-workspace.tsx:272:21",
    "component": "StaffWorkspaceView",
    "tag": "Button",
@@ -39039,10 +39039,10 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/attendance.tsx:35:5",
+   "id": "src/dashboards/student/pages/attendance.tsx:36:5",
    "baseline": "src/dashboards/student/pages/attendance.tsx:35:5",
    "component": "StudentAttendance",
-   "tag": "form",
+   "tag": "FilterForm",
    "kind": "submit",
    "label": "من تاريخحتى تاريختصفية السجلات",
    "visible": [
@@ -39093,7 +39093,7 @@
    "group": "E",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "form|||||||",
+    "signature": "FilterForm|||||||",
     "locator": "[data-interaction=\"LSI-0385\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -39124,7 +39124,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/attendance.tsx:36:22",
+   "id": "src/dashboards/student/pages/attendance.tsx:37:22",
    "baseline": "src/dashboards/student/pages/attendance.tsx:36:22",
    "component": "StudentAttendance",
    "tag": "input",
@@ -39213,7 +39213,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/attendance.tsx:37:23",
+   "id": "src/dashboards/student/pages/attendance.tsx:38:23",
    "baseline": "src/dashboards/student/pages/attendance.tsx:37:23",
    "component": "StudentAttendance",
    "tag": "input",
@@ -39302,7 +39302,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/attendance.tsx:38:7",
+   "id": "src/dashboards/student/pages/attendance.tsx:39:7",
    "baseline": "src/dashboards/student/pages/attendance.tsx:38:7",
    "component": "StudentAttendance",
    "tag": "button",
@@ -39375,7 +39375,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/attendance.tsx:51:15",
+   "id": "src/dashboards/student/pages/attendance.tsx:52:15",
    "baseline": "src/dashboards/student/pages/attendance.tsx:51:15",
    "component": "StudentAttendance",
    "tag": "Link",
@@ -42698,7 +42698,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:66:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:67:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:66:7",
    "component": "Overview",
    "tag": "Link",
@@ -42806,7 +42806,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:75:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:76:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:75:7",
    "component": "Overview",
    "tag": "Link",
@@ -42914,7 +42914,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:76:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:77:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:76:7",
    "component": "Overview",
    "tag": "Link",
@@ -43022,7 +43022,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:77:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:78:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:77:7",
    "component": "Overview",
    "tag": "Link",
@@ -43130,7 +43130,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:80:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:81:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:80:7",
    "component": "Overview",
    "tag": "Indicator",
@@ -43201,7 +43201,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:89:9",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:90:9",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:89:9",
    "component": "Overview",
    "tag": "Link",
@@ -43309,7 +43309,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:99:46",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:100:46",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:99:46",
    "component": "Report",
    "tag": "Link",
@@ -43418,10 +43418,10 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:103:16",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:104:16",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:103:16",
    "component": "Report",
-   "tag": "form",
+   "tag": "FilterForm",
    "kind": "submit",
    "label": "من تاريخإلى تاريخعرض التقريرآخر ٣٠ يومًا",
    "visible": [
@@ -43481,7 +43481,7 @@
    "group": "C",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "form|||||||",
+    "signature": "FilterForm|||||||",
     "locator": "[data-interaction=\"LSI-0440\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -43513,7 +43513,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:105:20",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:106:20",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:105:20",
    "component": "Report",
    "tag": "input",
@@ -43590,7 +43590,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:106:21",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:107:21",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:106:21",
    "component": "Report",
    "tag": "input",
@@ -43667,7 +43667,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:107:5",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:108:5",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:107:5",
    "component": "Report",
    "tag": "button",
@@ -43762,7 +43762,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:108:5",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:109:5",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:108:5",
    "component": "Report",
    "tag": "Link",
@@ -43839,7 +43839,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:138:46",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:139:46",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:138:46",
    "component": "Reviews",
    "tag": "form",
@@ -43915,7 +43915,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:144:27",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:145:27",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:144:27",
    "component": "Reviews",
    "tag": "textarea",
@@ -43991,7 +43991,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:145:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:146:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:145:7",
    "component": "Reviews",
    "tag": "button",
@@ -44067,7 +44067,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:153:38",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:154:38",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:153:38",
    "component": "Academic",
    "tag": "summary",
@@ -44163,7 +44163,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:165:11",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:166:11",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:165:11",
    "component": "Academic",
    "tag": "Link",
@@ -44286,7 +44286,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:166:11",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:167:11",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:166:11",
    "component": "Academic",
    "tag": "Link",
@@ -44406,7 +44406,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:167:11",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:168:11",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:167:11",
    "component": "Academic",
    "tag": "Link",
@@ -44526,7 +44526,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:170:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:171:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:170:7",
    "component": "Academic",
    "tag": "Link",
@@ -44646,7 +44646,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:175:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:176:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:175:7",
    "component": "Academic",
    "tag": "Link",
@@ -44721,7 +44721,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:185:5",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:186:5",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:185:5",
    "component": "Academic",
    "tag": "Link",
@@ -44816,7 +44816,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:194:61",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:195:61",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:194:61",
    "component": "Academic",
    "tag": "Link",
@@ -44923,7 +44923,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:200:28",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:201:28",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:200:28",
    "component": "Academic",
    "tag": "form",
@@ -45019,7 +45019,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:204:24",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:205:24",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:204:24",
    "component": "Academic",
    "tag": "select",
@@ -45113,7 +45113,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:205:23",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:206:23",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:205:23",
    "component": "Academic",
    "tag": "input",
@@ -45213,7 +45213,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:206:28",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:207:28",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:206:28",
    "component": "Academic",
    "tag": "input",
@@ -45313,7 +45313,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:207:16",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:208:16",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:207:16",
    "component": "Academic",
    "tag": "input",
@@ -45413,7 +45413,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:209:41",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:210:41",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:209:41",
    "component": "Academic",
    "tag": "textarea",
@@ -45513,7 +45513,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:210:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:211:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:210:7",
    "component": "Academic",
    "tag": "button",
@@ -45597,7 +45597,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:216:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:217:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:216:7",
    "component": "Academic",
    "tag": "Link",
@@ -45672,10 +45672,10 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:233:5",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:234:5",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:233:5",
    "component": "Academic",
-   "tag": "form",
+   "tag": "FilterForm",
    "kind": "submit",
    "label": "{!!allGroups.length&&المجموعة كل المجموعات{allGroups.map(g=>{g.name})}}تاريخ الحصةتصفيةكل التواريخ",
    "visible": [
@@ -45807,7 +45807,7 @@
    "group": "C",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "form|||||||",
+    "signature": "FilterForm|||||||",
     "locator": "[data-interaction=\"LSI-0464\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -45843,7 +45843,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:234:43",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:235:43",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:234:43",
    "component": "Academic",
    "tag": "select",
@@ -46022,7 +46022,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:236:25",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:237:25",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:236:25",
    "component": "Academic",
    "tag": "input",
@@ -46201,7 +46201,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:237:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:238:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:237:7",
    "component": "Academic",
    "tag": "button",
@@ -46306,7 +46306,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:237:48",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:238:48",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:237:48",
    "component": "Academic",
    "tag": "Link",
@@ -46431,7 +46431,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:242:14",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:243:14",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:242:14",
    "component": "Academic",
    "tag": "Link",
@@ -46679,7 +46679,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:251:32",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:252:32",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:251:32",
    "component": "Academic",
    "tag": "Link",
@@ -46754,7 +46754,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:264:32",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:265:32",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:264:32",
    "component": "Academic",
    "tag": "Link",
@@ -46829,7 +46829,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:299:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:300:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:299:7",
    "component": "TeacherWorkspace",
    "tag": "Link",
@@ -53564,7 +53564,7 @@
    }
   },
   {
-   "id": "src/features/attendance/live-attendance.tsx:138:9",
+   "id": "src/features/attendance/live-attendance.tsx:139:9",
    "baseline": "src/features/attendance/live-attendance.tsx:138:9",
    "component": "LiveAttendance",
    "tag": "Link",
@@ -53658,7 +53658,7 @@
    }
   },
   {
-   "id": "src/features/attendance/live-attendance.tsx:141:9",
+   "id": "src/features/attendance/live-attendance.tsx:142:9",
    "baseline": "src/features/attendance/live-attendance.tsx:141:9",
    "component": "LiveAttendance",
    "tag": "Link",
@@ -53751,10 +53751,10 @@
    }
   },
   {
-   "id": "src/features/attendance/live-attendance.tsx:142:7",
+   "id": "src/features/attendance/live-attendance.tsx:143:7",
    "baseline": "src/features/attendance/live-attendance.tsx:142:7",
    "component": "LiveAttendance",
-   "tag": "form",
+   "tag": "FilterForm",
    "kind": "submit",
    "label": "{typeof params.student===\"string\"&&}{params.session&&}من تاريخحتى تاريخعرض الفترة",
    "visible": [
@@ -53819,7 +53819,7 @@
    "group": "E",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "form|||||||",
+    "signature": "FilterForm|||||||",
     "locator": "[data-interaction=\"LSI-0543\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -53848,7 +53848,7 @@
    }
   },
   {
-   "id": "src/features/attendance/live-attendance.tsx:145:24",
+   "id": "src/features/attendance/live-attendance.tsx:146:24",
    "baseline": "src/features/attendance/live-attendance.tsx:145:24",
    "component": "LiveAttendance",
    "tag": "input",
@@ -53953,7 +53953,7 @@
    }
   },
   {
-   "id": "src/features/attendance/live-attendance.tsx:146:25",
+   "id": "src/features/attendance/live-attendance.tsx:147:25",
    "baseline": "src/features/attendance/live-attendance.tsx:146:25",
    "component": "LiveAttendance",
    "tag": "input",
@@ -54058,7 +54058,7 @@
    }
   },
   {
-   "id": "src/features/attendance/live-attendance.tsx:147:9",
+   "id": "src/features/attendance/live-attendance.tsx:148:9",
    "baseline": "src/features/attendance/live-attendance.tsx:147:9",
    "component": "LiveAttendance",
    "tag": "button",
@@ -54129,7 +54129,7 @@
    }
   },
   {
-   "id": "src/features/attendance/live-attendance.tsx:154:11",
+   "id": "src/features/attendance/live-attendance.tsx:155:11",
    "baseline": "src/features/attendance/live-attendance.tsx:154:11",
    "component": "LiveAttendance",
    "tag": "Link",
@@ -54222,7 +54222,7 @@
    }
   },
   {
-   "id": "src/features/attendance/live-attendance.tsx:163:18",
+   "id": "src/features/attendance/live-attendance.tsx:164:18",
    "baseline": "src/features/attendance/live-attendance.tsx:163:18",
    "component": "LiveAttendance",
    "tag": "Link",
@@ -54283,7 +54283,7 @@
    }
   },
   {
-   "id": "src/features/attendance/live-attendance.tsx:165:25",
+   "id": "src/features/attendance/live-attendance.tsx:166:25",
    "baseline": "src/features/attendance/live-attendance.tsx:165:25",
    "component": "LiveAttendance",
    "tag": "Link",
@@ -60440,7 +60440,7 @@
    }
   },
   {
-   "id": "src/features/catalog/guardian-course-list.tsx:30:33",
+   "id": "src/features/catalog/guardian-course-list.tsx:31:33",
    "baseline": "src/features/catalog/guardian-course-list.tsx:30:33",
    "component": "details",
    "tag": "Link",
@@ -60519,7 +60519,7 @@
    }
   },
   {
-   "id": "src/features/catalog/guardian-course-list.tsx:33:9",
+   "id": "src/features/catalog/guardian-course-list.tsx:34:9",
    "baseline": "src/features/catalog/guardian-course-list.tsx:33:9",
    "component": "details",
    "tag": "summary",
@@ -60602,7 +60602,7 @@
    }
   },
   {
-   "id": "src/features/catalog/guardian-course-list.tsx:41:17",
+   "id": "src/features/catalog/guardian-course-list.tsx:42:17",
    "baseline": "src/features/catalog/guardian-course-list.tsx:41:17",
    "component": "details",
    "tag": "Link",
@@ -60663,7 +60663,7 @@
    }
   },
   {
-   "id": "src/features/catalog/guardian-course-list.tsx:47:9",
+   "id": "src/features/catalog/guardian-course-list.tsx:48:9",
    "baseline": "src/features/catalog/guardian-course-list.tsx:47:9",
    "component": "GuardianCourseList",
    "tag": "select",
@@ -60688,7 +60688,7 @@
     "parent"
    ],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{event=>setFilter(event.target.value)}",
+   "handler": "{event=>change({filter:event.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -60738,7 +60738,7 @@
    "group": "E",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "select|||||||{event=>setFilter(event.target.value)}",
+    "signature": "select|||||||{event=>change({filter:event.target.value})}",
     "locator": "[data-interaction=\"LSI-0626\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -60771,7 +60771,7 @@
    }
   },
   {
-   "id": "src/features/catalog/guardian-course-list.tsx:52:7",
+   "id": "src/features/catalog/guardian-course-list.tsx:53:7",
    "baseline": "src/features/catalog/guardian-course-list.tsx:52:7",
    "component": "GuardianCourseList",
    "tag": "button",
@@ -60857,7 +60857,7 @@
    }
   },
   {
-   "id": "src/features/catalog/guardian-course-list.tsx:55:17",
+   "id": "src/features/catalog/guardian-course-list.tsx:56:17",
    "baseline": "src/features/catalog/guardian-course-list.tsx:55:17",
    "component": "GuardianCourseList",
    "tag": "Link",
@@ -64562,7 +64562,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:37:7",
+   "id": "src/features/content/workspace.tsx:38:7",
    "baseline": "src/features/content/workspace.tsx:37:7",
    "component": "PreviewDialog",
    "tag": "DialogTrigger",
@@ -64625,7 +64625,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:38:9",
+   "id": "src/features/content/workspace.tsx:39:9",
    "baseline": "src/features/content/workspace.tsx:38:9",
    "component": "PreviewDialog",
    "tag": "Button",
@@ -64688,7 +64688,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:85:7",
+   "id": "src/features/content/workspace.tsx:86:7",
    "baseline": "src/features/content/workspace.tsx:85:7",
    "component": "ReasonAction",
    "tag": "DialogTrigger",
@@ -64751,7 +64751,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:86:9",
+   "id": "src/features/content/workspace.tsx:87:9",
    "baseline": "src/features/content/workspace.tsx:86:9",
    "component": "ReasonAction",
    "tag": "Button",
@@ -64815,7 +64815,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:99:9",
+   "id": "src/features/content/workspace.tsx:100:9",
    "baseline": "src/features/content/workspace.tsx:99:9",
    "component": "ReasonAction",
    "tag": "form",
@@ -64879,7 +64879,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:112:13",
+   "id": "src/features/content/workspace.tsx:113:13",
    "baseline": "src/features/content/workspace.tsx:112:13",
    "component": "ReasonAction",
    "tag": "textarea",
@@ -64943,7 +64943,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:126:11",
+   "id": "src/features/content/workspace.tsx:127:11",
    "baseline": "src/features/content/workspace.tsx:126:11",
    "component": "ReasonAction",
    "tag": "Button",
@@ -65007,7 +65007,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:186:11",
+   "id": "src/features/content/workspace.tsx:187:11",
    "baseline": "src/features/content/workspace.tsx:186:11",
    "component": "ContentCard",
    "tag": "Button",
@@ -65071,7 +65071,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:194:11",
+   "id": "src/features/content/workspace.tsx:195:11",
    "baseline": "src/features/content/workspace.tsx:194:11",
    "component": "ContentCard",
    "tag": "Button",
@@ -65135,7 +65135,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:203:13",
+   "id": "src/features/content/workspace.tsx:204:13",
    "baseline": "src/features/content/workspace.tsx:203:13",
    "component": "ContentCard",
    "tag": "Button",
@@ -65199,7 +65199,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:295:15",
+   "id": "src/features/content/workspace.tsx:305:15",
    "baseline": "src/features/content/workspace.tsx:295:15",
    "component": "ContentWorkspace",
    "tag": "select",
@@ -65217,7 +65217,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. curriculum",
-   "handler": "{(e) => { setStage(e.target.value); setGrade(\"\"); }}",
+   "handler": "{(e) => {\n                update({stage:e.target.value,grade:\"\"});\n              }}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -65239,7 +65239,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|||||||{(e) => { setStage(e.target.value); setGrade(\"\"); }}",
+    "signature": "select|||||||{(e) => { update({stage:e.target.value,grade:\"\"}); }}",
     "locator": "[data-interaction=\"LSI-0688\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. curriculum",
@@ -65262,7 +65262,7 @@
    }
   },
   {
-   "id": "src/features/content/workspace.tsx:305:13",
+   "id": "src/features/content/workspace.tsx:295:13",
    "baseline": "src/features/content/workspace.tsx:305:13",
    "component": "ContentWorkspace",
    "tag": "input",
@@ -65343,7 +65343,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{(e) => setStatus(e.target.value)}",
+   "handler": "{(e) => update({status:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -65365,7 +65365,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|||||||{(e) => setStatus(e.target.value)}",
+    "signature": "select|||||||{(e) => update({status:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0690\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -65406,7 +65406,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{(e) => setGrade(e.target.value)}",
+   "handler": "{(e) => update({grade:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -65428,7 +65428,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|||||||{(e) => setGrade(e.target.value)}",
+    "signature": "select|||||||{(e) => update({grade:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0691\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -65469,7 +65469,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. curriculum",
-   "handler": "{(e) => setSubject(e.target.value)}",
+   "handler": "{(e) => update({subject:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -65491,7 +65491,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|||||||{(e) => setSubject(e.target.value)}",
+    "signature": "select|||||||{(e) => update({subject:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0692\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. curriculum",
@@ -65532,7 +65532,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{(e) => setTrack(e.target.value)}",
+   "handler": "{(e) => update({track:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -65554,7 +65554,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|||||||{(e) => setTrack(e.target.value)}",
+    "signature": "select|||||||{(e) => update({track:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0693\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -65595,7 +65595,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. role !== \"teacher\"",
-   "handler": "{(e) => setTeacher(e.target.value)}",
+   "handler": "{(e) => update({teacher:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -65617,7 +65617,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|||||||{(e) => setTeacher(e.target.value)}",
+    "signature": "select|||||||{(e) => update({teacher:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0694\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. role !== \"teacher\"",
@@ -73701,7 +73701,7 @@
    }
   },
   {
-   "id": "src/features/enrollments/join-requests.tsx:34:13",
+   "id": "src/features/enrollments/join-requests.tsx:35:13",
    "baseline": "src/features/enrollments/join-requests.tsx:34:13",
    "component": "GroupRequestsWorkspace",
    "tag": "select",
@@ -73715,7 +73715,7 @@
    "roles": [],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. admin",
-   "handler": "{(event) => setFilter(event.target.value)}",
+   "handler": "{(event) => change({filter:event.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -73737,7 +73737,7 @@
    "group": "E",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|||||||{(event) => setFilter(event.target.value)}",
+    "signature": "select|||||||{(event) => change({filter:event.target.value})}",
     "locator": "[data-interaction=\"LSI-0787\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. admin",
@@ -73760,7 +73760,7 @@
    }
   },
   {
-   "id": "src/features/enrollments/join-requests.tsx:51:23",
+   "id": "src/features/enrollments/join-requests.tsx:52:23",
    "baseline": "src/features/enrollments/join-requests.tsx:51:23",
    "component": "GroupRequestsWorkspace",
    "tag": "Button",
@@ -73819,7 +73819,7 @@
    }
   },
   {
-   "id": "src/features/enrollments/join-requests.tsx:55:23",
+   "id": "src/features/enrollments/join-requests.tsx:56:23",
    "baseline": "src/features/enrollments/join-requests.tsx:55:23",
    "component": "GroupRequestsWorkspace",
    "tag": "Button",
@@ -85069,7 +85069,7 @@
    }
   },
   {
-   "id": "src/features/finance/family-balances.tsx:31:29",
+   "id": "src/features/finance/family-balances.tsx:32:117",
    "baseline": "src/features/finance/family-balances.tsx:31:29",
    "component": "FamilyBalances",
    "tag": "select",
@@ -85084,7 +85084,7 @@
    "roles": [],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{e=>setStudent(e.target.value)}",
+   "handler": "{e=>change({student:e.target.value})}",
    "backendCandidates": [
     "family_balances"
    ],
@@ -85108,7 +85108,7 @@
    "group": "F",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|||||||{e=>setStudent(e.target.value)}",
+    "signature": "select|||||||{e=>change({student:e.target.value})}",
     "locator": "[data-interaction=\"LSI-0923\"]",
     "fixture": "synthetic ledger and payer",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -85133,7 +85133,7 @@
    }
   },
   {
-   "id": "src/features/finance/family-balances.tsx:37:6",
+   "id": "src/features/finance/family-balances.tsx:38:6",
    "baseline": "src/features/finance/family-balances.tsx:37:6",
    "component": "FamilyBalances",
    "tag": "summary",
@@ -86700,7 +86700,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:128:7",
+   "id": "src/features/finance/finance-workspace.tsx:129:7",
    "baseline": "src/features/finance/finance-workspace.tsx:128:7",
    "component": "FinanceWorkspace",
    "tag": "Link",
@@ -86827,7 +86827,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:170:42",
+   "id": "src/features/finance/finance-workspace.tsx:171:42",
    "baseline": "src/features/finance/finance-workspace.tsx:170:42",
    "component": "renderClaim",
    "tag": "select",
@@ -86887,7 +86887,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:174:56",
+   "id": "src/features/finance/finance-workspace.tsx:175:56",
    "baseline": "src/features/finance/finance-workspace.tsx:174:56",
    "component": "renderClaim",
    "tag": "input",
@@ -86962,7 +86962,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:176:55",
+   "id": "src/features/finance/finance-workspace.tsx:177:55",
    "baseline": "src/features/finance/finance-workspace.tsx:176:55",
    "component": "renderClaim",
    "tag": "input",
@@ -87037,7 +87037,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:177:21",
+   "id": "src/features/finance/finance-workspace.tsx:178:21",
    "baseline": "src/features/finance/finance-workspace.tsx:177:21",
    "component": "renderClaim",
    "tag": "button",
@@ -87111,7 +87111,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:218:11",
+   "id": "src/features/finance/finance-workspace.tsx:219:11",
    "baseline": "src/features/finance/finance-workspace.tsx:218:11",
    "component": "FinanceWorkspace",
    "tag": "Link",
@@ -87515,7 +87515,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:268:24",
+   "id": "src/features/finance/finance-workspace.tsx:269:24",
    "baseline": "src/features/finance/finance-workspace.tsx:268:24",
    "component": "FinanceWorkspace",
    "tag": "Link",
@@ -87652,7 +87652,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:297:21",
+   "id": "src/features/finance/finance-workspace.tsx:298:21",
    "baseline": "src/features/finance/finance-workspace.tsx:297:21",
    "component": "FinanceWorkspace",
    "tag": "select",
@@ -87764,7 +87764,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:306:21",
+   "id": "src/features/finance/finance-workspace.tsx:307:21",
    "baseline": "src/features/finance/finance-workspace.tsx:306:21",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -87893,7 +87893,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:310:21",
+   "id": "src/features/finance/finance-workspace.tsx:311:21",
    "baseline": "src/features/finance/finance-workspace.tsx:310:21",
    "component": "FinanceWorkspace",
    "tag": "select",
@@ -88011,7 +88011,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:317:19",
+   "id": "src/features/finance/finance-workspace.tsx:318:19",
    "baseline": "src/features/finance/finance-workspace.tsx:317:19",
    "component": "FinanceWorkspace",
    "tag": "button",
@@ -88125,7 +88125,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:351:39",
+   "id": "src/features/finance/finance-workspace.tsx:352:39",
    "baseline": "src/features/finance/finance-workspace.tsx:351:39",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -88250,7 +88250,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:352:28",
+   "id": "src/features/finance/finance-workspace.tsx:353:28",
    "baseline": "src/features/finance/finance-workspace.tsx:352:28",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -88367,7 +88367,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:353:21",
+   "id": "src/features/finance/finance-workspace.tsx:354:21",
    "baseline": "src/features/finance/finance-workspace.tsx:353:21",
    "component": "FinanceWorkspace",
    "tag": "button",
@@ -88476,10 +88476,10 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:390:13",
+   "id": "src/features/finance/finance-workspace.tsx:391:13",
    "baseline": "src/features/finance/finance-workspace.tsx:390:13",
    "component": "FinanceWorkspace",
-   "tag": "form",
+   "tag": "FilterForm",
    "kind": "submit",
    "label": "من إلى (اختياري) تطبيق الفترة",
    "visible": [
@@ -88545,7 +88545,7 @@
    "group": "F",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "form|||||||",
+    "signature": "FilterForm|||||||",
     "locator": "[data-interaction=\"LSI-0955\"]",
     "fixture": "synthetic ledger and payer",
     "state": "Route policy plus server authorization. activeTab === \"reports\" && report",
@@ -88590,7 +88590,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:394:17",
+   "id": "src/features/finance/finance-workspace.tsx:395:17",
    "baseline": "src/features/finance/finance-workspace.tsx:394:17",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -88708,7 +88708,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:398:17",
+   "id": "src/features/finance/finance-workspace.tsx:399:17",
    "baseline": "src/features/finance/finance-workspace.tsx:398:17",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -88826,7 +88826,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:400:15",
+   "id": "src/features/finance/finance-workspace.tsx:401:15",
    "baseline": "src/features/finance/finance-workspace.tsx:400:15",
    "component": "FinanceWorkspace",
    "tag": "button",
@@ -88928,7 +88928,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:422:15",
+   "id": "src/features/finance/finance-workspace.tsx:423:15",
    "baseline": "src/features/finance/finance-workspace.tsx:422:15",
    "component": "FinanceWorkspace",
    "tag": "a",
@@ -89020,7 +89020,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:443:19",
+   "id": "src/features/finance/finance-workspace.tsx:444:19",
    "baseline": "src/features/finance/finance-workspace.tsx:443:19",
    "component": "FinanceWorkspace",
    "tag": "summary",
@@ -89144,7 +89144,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:453:29",
+   "id": "src/features/finance/finance-workspace.tsx:454:29",
    "baseline": "src/features/finance/finance-workspace.tsx:453:29",
    "component": "FinanceWorkspace",
    "tag": "select",
@@ -89299,7 +89299,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:459:29",
+   "id": "src/features/finance/finance-workspace.tsx:460:29",
    "baseline": "src/features/finance/finance-workspace.tsx:459:29",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -90216,7 +90216,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:470:21",
+   "id": "src/features/finance/finance-workspace.tsx:471:21",
    "baseline": "src/features/finance/finance-workspace.tsx:470:21",
    "component": "FinanceWorkspace",
    "tag": "button",
@@ -112904,7 +112904,7 @@
    }
   },
   {
-   "id": "src/features/reporting/family-report.tsx:29:4",
+   "id": "src/features/reporting/family-report.tsx:30:4",
    "baseline": "src/features/reporting/family-report.tsx:29:4",
    "component": "FamilyReport",
    "tag": "select",
@@ -112922,7 +112922,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{e=>setFilter(e.target.value)}",
+   "handler": "{e=>change({filter:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -112944,7 +112944,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|||||||{e=>setFilter(e.target.value)}",
+    "signature": "select|||||||{e=>change({filter:e.target.value})}",
     "locator": "[data-interaction=\"LSI-1195\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -119712,7 +119712,7 @@
    }
   },
   {
-   "id": "src/features/teachers/admin-teachers-roster.tsx:51:19",
+   "id": "src/features/teachers/admin-teachers-roster.tsx:56:19",
    "baseline": "src/features/teachers/admin-teachers-roster.tsx:51:19",
    "component": "AdminTeachersRoster",
    "tag": "a",
@@ -129869,7 +129869,7 @@
    }
   },
   {
-   "id": "src/features/teachers/profile-review.tsx:27:3",
+   "id": "src/features/teachers/profile-review.tsx:28:3",
    "baseline": "src/features/teachers/profile-review.tsx:27:3",
    "component": "ProfileChangeForm",
    "tag": "form",
@@ -129957,7 +129957,7 @@
    }
   },
   {
-   "id": "src/features/teachers/profile-review.tsx:32:50",
+   "id": "src/features/teachers/profile-review.tsx:33:50",
    "baseline": "src/features/teachers/profile-review.tsx:32:50",
    "component": "ProfileChangeForm",
    "tag": "input",
@@ -130043,7 +130043,7 @@
    }
   },
   {
-   "id": "src/features/teachers/profile-review.tsx:33:36",
+   "id": "src/features/teachers/profile-review.tsx:34:36",
    "baseline": "src/features/teachers/profile-review.tsx:33:36",
    "component": "ProfileChangeForm",
    "tag": "textarea",
@@ -130135,7 +130135,7 @@
    }
   },
   {
-   "id": "src/features/teachers/profile-review.tsx:34:42",
+   "id": "src/features/teachers/profile-review.tsx:35:42",
    "baseline": "src/features/teachers/profile-review.tsx:34:42",
    "component": "ProfileChangeForm",
    "tag": "input",
@@ -130240,7 +130240,7 @@
    }
   },
   {
-   "id": "src/features/teachers/profile-review.tsx:35:23",
+   "id": "src/features/teachers/profile-review.tsx:36:23",
    "baseline": "src/features/teachers/profile-review.tsx:35:23",
    "component": "ProfileChangeForm",
    "tag": "input",
@@ -130340,7 +130340,7 @@
    }
   },
   {
-   "id": "src/features/teachers/profile-review.tsx:36:18",
+   "id": "src/features/teachers/profile-review.tsx:37:18",
    "baseline": "src/features/teachers/profile-review.tsx:36:18",
    "component": "ProfileChangeForm",
    "tag": "input",
@@ -130445,7 +130445,7 @@
    }
   },
   {
-   "id": "src/features/teachers/profile-review.tsx:37:26",
+   "id": "src/features/teachers/profile-review.tsx:38:26",
    "baseline": "src/features/teachers/profile-review.tsx:37:26",
    "component": "ProfileChangeForm",
    "tag": "textarea",
@@ -130545,7 +130545,7 @@
    }
   },
   {
-   "id": "src/features/teachers/profile-review.tsx:38:5",
+   "id": "src/features/teachers/profile-review.tsx:39:5",
    "baseline": "src/features/teachers/profile-review.tsx:38:5",
    "component": "ProfileChangeForm",
    "tag": "button",
@@ -130628,7 +130628,7 @@
    }
   },
   {
-   "id": "src/features/teachers/profile-review.tsx:61:39",
+   "id": "src/features/teachers/profile-review.tsx:65:39",
    "baseline": "src/features/teachers/profile-review.tsx:61:39",
    "component": "ProfileReviewQueue",
    "tag": "input",
@@ -130696,7 +130696,7 @@
    }
   },
   {
-   "id": "src/features/teachers/profile-review.tsx:63:9",
+   "id": "src/features/teachers/profile-review.tsx:67:9",
    "baseline": "src/features/teachers/profile-review.tsx:63:9",
    "component": "ProfileReviewQueue",
    "tag": "button",
@@ -130765,7 +130765,7 @@
    }
   },
   {
-   "id": "src/features/teachers/profile-review.tsx:64:9",
+   "id": "src/features/teachers/profile-review.tsx:68:9",
    "baseline": "src/features/teachers/profile-review.tsx:64:9",
    "component": "ProfileReviewQueue",
    "tag": "button",
@@ -132253,7 +132253,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:52:13",
+   "id": "src/features/teachers/review-steps.tsx:54:13",
    "baseline": "src/features/teachers/review-steps.tsx:52:13",
    "component": "ReviewSteps",
    "tag": "button",
@@ -132344,7 +132344,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:73:6",
+   "id": "src/features/teachers/review-steps.tsx:75:6",
    "baseline": "src/features/teachers/review-steps.tsx:73:6",
    "component": "ReviewSteps",
    "tag": "textarea",
@@ -132411,7 +132411,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:77:6",
+   "id": "src/features/teachers/review-steps.tsx:79:6",
    "baseline": "src/features/teachers/review-steps.tsx:77:6",
    "component": "ReviewSteps",
    "tag": "button",
@@ -132478,7 +132478,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:78:6",
+   "id": "src/features/teachers/review-steps.tsx:80:6",
    "baseline": "src/features/teachers/review-steps.tsx:78:6",
    "component": "ReviewSteps",
    "tag": "button",
@@ -132546,7 +132546,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:79:19",
+   "id": "src/features/teachers/review-steps.tsx:81:19",
    "baseline": "src/features/teachers/review-steps.tsx:79:19",
    "component": "ReviewSteps",
    "tag": "button",
@@ -132613,7 +132613,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:83:6",
+   "id": "src/features/teachers/review-steps.tsx:85:6",
    "baseline": "src/features/teachers/review-steps.tsx:83:6",
    "component": "ReviewSteps",
    "tag": "button",
@@ -132680,7 +132680,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:84:6",
+   "id": "src/features/teachers/review-steps.tsx:86:6",
    "baseline": "src/features/teachers/review-steps.tsx:84:6",
    "component": "ReviewSteps",
    "tag": "button",
@@ -132747,7 +132747,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:89:5",
+   "id": "src/features/teachers/review-steps.tsx:91:5",
    "baseline": "src/features/teachers/review-steps.tsx:89:5",
    "component": "ReviewSteps",
    "tag": "summary",
@@ -132814,7 +132814,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:96:5",
+   "id": "src/features/teachers/review-steps.tsx:98:5",
    "baseline": "src/features/teachers/review-steps.tsx:96:5",
    "component": "ReviewSteps",
    "tag": "button",
@@ -132882,7 +132882,7 @@
    }
   },
   {
-   "id": "src/features/teachers/review-steps.tsx:98:5",
+   "id": "src/features/teachers/review-steps.tsx:100:5",
    "baseline": "src/features/teachers/review-steps.tsx:98:5",
    "component": "ReviewSteps",
    "tag": "button",
@@ -144493,7 +144493,7 @@
    }
   },
   {
-   "id": "src/shared/components/ui/records.tsx:35:9",
+   "id": "src/shared/components/ui/records.tsx:36:9",
    "baseline": "src/shared/components/ui/records.tsx:35:9",
    "component": "Records",
    "tag": "input",
@@ -144599,7 +144599,7 @@
    }
   },
   {
-   "id": "src/shared/components/ui/records.tsx:38:26",
+   "id": "src/shared/components/ui/records.tsx:39:139",
    "baseline": "src/shared/components/ui/records.tsx:38:26",
    "component": "Records",
    "tag": "select",
@@ -144627,7 +144627,7 @@
    ],
    "observedRoles": [],
    "permission": "Route policy plus server authorization. options.length>1",
-   "handler": "{e=>{setCategory(e.target.value);setPage(0);}}",
+   "handler": "{e=>change({category:e.target.value})}",
    "backendCandidates": [],
    "expected": "Accept valid field value, enforce constraints",
    "databaseEffect": "No database effect inferred.",
@@ -144649,7 +144649,7 @@
    "group": "B",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "select|{\"فلتر \"+label}||||||{e=>{setCategory(e.target.value);setPage(0);}}",
+    "signature": "select|{\"فلتر \"+label}||||||{e=>change({category:e.target.value})}",
     "locator": "[data-interaction=\"LSI-1520\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. options.length>1",
@@ -144672,7 +144672,7 @@
    }
   },
   {
-   "id": "src/shared/components/ui/records.tsx:44:26",
+   "id": "src/shared/components/ui/records.tsx:45:26",
    "baseline": "src/shared/components/ui/records.tsx:44:26",
    "component": "Records",
    "tag": "button",
@@ -144745,7 +144745,7 @@
    }
   },
   {
-   "id": "src/shared/components/ui/records.tsx:52:7",
+   "id": "src/shared/components/ui/records.tsx:53:7",
    "baseline": "src/shared/components/ui/records.tsx:52:7",
    "component": "Records",
    "tag": "button",
@@ -144819,7 +144819,7 @@
    }
   },
   {
-   "id": "src/shared/components/ui/records.tsx:54:7",
+   "id": "src/shared/components/ui/records.tsx:55:7",
    "baseline": "src/shared/components/ui/records.tsx:54:7",
    "component": "Records",
    "tag": "button",
@@ -145181,18 +145181,446 @@
     "deployment": "No authenticated live test",
     "status": "BLOCKED_EXTERNAL"
    }
+  },
+  {
+   "id": "src/shared/components/ui/responsive-filters.tsx:25:3",
+   "baseline": "src/shared/components/ui/responsive-filters.tsx:25:3",
+   "component": "Sheet",
+   "tag": "button",
+   "label": "فلترة",
+   "roles": [
+    "admin",
+    "manager",
+    "teacher",
+    "student",
+    "parent",
+    "support",
+    "customer_service"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "filter",
+   "expected": "فلترة",
+   "permission": "Inherited from enclosing dashboard",
+   "databaseEffect": "No mutation",
+   "handler": "ResponsiveFilters",
+   "key": "LSI-1526",
+   "group": "B",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting element-level evidence",
+   "contract": {
+    "signature": "button||\"button\"|||{()=>{open();dialog.current?.showModal();dialog.current?.querySelector(\"section\")?.scrollTo(0,0)}}||",
+    "locator": "[data-interaction=\"LSI-1526\"]",
+    "reference": null,
+    "fixture": "loopback per role"
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting element-level evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/shared/components/ui/responsive-filters.tsx:30:3",
+   "baseline": "src/shared/components/ui/responsive-filters.tsx:30:3",
+   "component": "Sheet",
+   "tag": "dialog",
+   "label": "لوحة الفلاتر",
+   "roles": [
+    "admin",
+    "manager",
+    "teacher",
+    "student",
+    "parent",
+    "support",
+    "customer_service"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "filter",
+   "expected": "لوحة الفلاتر",
+   "permission": "Inherited from enclosing dashboard",
+   "databaseEffect": "No mutation",
+   "handler": "ResponsiveFilters",
+   "key": "LSI-1527",
+   "group": "B",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting element-level evidence",
+   "contract": {
+    "signature": "dialog|||||{e=>{if(e.target===e.currentTarget)dialog.current?.close()}}||",
+    "locator": "[data-interaction=\"LSI-1527\"]",
+    "reference": null,
+    "fixture": "loopback per role"
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting element-level evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/shared/components/ui/responsive-filters.tsx:35:6",
+   "baseline": "src/shared/components/ui/responsive-filters.tsx:35:6",
+   "component": "Sheet",
+   "tag": "button",
+   "label": "إغلاق الفلاتر",
+   "roles": [
+    "admin",
+    "manager",
+    "teacher",
+    "student",
+    "parent",
+    "support",
+    "customer_service"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "filter",
+   "expected": "إغلاق الفلاتر",
+   "permission": "Inherited from enclosing dashboard",
+   "databaseEffect": "No mutation",
+   "handler": "ResponsiveFilters",
+   "key": "LSI-1528",
+   "group": "B",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting element-level evidence",
+   "contract": {
+    "signature": "button|\"إغلاق الفلاتر\"|\"button\"|||{()=>dialog.current?.close()}||",
+    "locator": "[data-interaction=\"LSI-1528\"]",
+    "reference": null,
+    "fixture": "loopback per role"
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting element-level evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/shared/components/ui/responsive-filters.tsx:39:6",
+   "baseline": "src/shared/components/ui/responsive-filters.tsx:39:6",
+   "component": "Sheet",
+   "tag": "button",
+   "label": "عرض النتائج",
+   "roles": [
+    "admin",
+    "manager",
+    "teacher",
+    "student",
+    "parent",
+    "support",
+    "customer_service"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "filter",
+   "expected": "عرض النتائج",
+   "permission": "Inherited from enclosing dashboard",
+   "databaseEffect": "No mutation",
+   "handler": "ResponsiveFilters",
+   "key": "LSI-1529",
+   "group": "B",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting element-level evidence",
+   "contract": {
+    "signature": "button||{form?\"submit\":\"button\"}|||{apply?()=>{apply();dialog.current?.close()}:undefined}||",
+    "locator": "[data-interaction=\"LSI-1529\"]",
+    "reference": null,
+    "fixture": "loopback per role"
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting element-level evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/shared/components/ui/responsive-filters.tsx:40:6",
+   "baseline": "src/shared/components/ui/responsive-filters.tsx:40:6",
+   "component": "Sheet",
+   "tag": "button",
+   "label": "إعادة ضبط",
+   "roles": [
+    "admin",
+    "manager",
+    "teacher",
+    "student",
+    "parent",
+    "support",
+    "customer_service"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "filter",
+   "expected": "إعادة ضبط",
+   "permission": "Inherited from enclosing dashboard",
+   "databaseEffect": "No mutation",
+   "handler": "ResponsiveFilters",
+   "key": "LSI-1530",
+   "group": "B",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting element-level evidence",
+   "contract": {
+    "signature": "button||\"button\"|||{reset}||",
+    "locator": "[data-interaction=\"LSI-1530\"]",
+    "reference": null,
+    "fixture": "loopback per role"
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting element-level evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/shared/components/ui/responsive-filters.tsx:71:26",
+   "baseline": "src/shared/components/ui/responsive-filters.tsx:71:26",
+   "component": "FilterForm",
+   "tag": "form",
+   "label": "نموذج سطح المكتب",
+   "roles": [
+    "admin",
+    "manager",
+    "teacher",
+    "student",
+    "parent",
+    "support",
+    "customer_service"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "filter",
+   "expected": "نموذج سطح المكتب",
+   "permission": "Inherited from enclosing dashboard",
+   "databaseEffect": "No mutation",
+   "handler": "ResponsiveFilters",
+   "key": "LSI-1531",
+   "group": "B",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting element-level evidence",
+   "contract": {
+    "signature": "form|||||||",
+    "locator": "[data-interaction=\"LSI-1531\"]",
+    "reference": null,
+    "fixture": "loopback per role"
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting element-level evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/shared/components/ui/responsive-filters.tsx:82:4",
+   "baseline": "src/shared/components/ui/responsive-filters.tsx:81:4",
+   "component": "FilterForm",
+   "tag": "form",
+   "label": "نموذج الفلاتر",
+   "roles": [
+    "admin",
+    "manager",
+    "teacher",
+    "student",
+    "parent",
+    "support",
+    "customer_service"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "filter",
+   "expected": "نموذج الفلاتر",
+   "permission": "Inherited from enclosing dashboard",
+   "databaseEffect": "No mutation",
+   "handler": "ResponsiveFilters",
+   "key": "LSI-1532",
+   "group": "B",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting element-level evidence",
+   "contract": {
+    "signature": "form|{id}|||||{event=>{ const form=event.currentTarget; if(cleared){ for(const field of Array.from(form.elements)){ if(field instanceof HTMLInputElement&&field.value) { if(!field.reportValidity()){event.preventDefault();return} } } for(const key of keys){ const field=form.elements.namedItem(key); if(field instanceof HTMLInputElement&&!field.value)field.disabled=true; } } form.closest(\"dialog\")?.close(); }}|",
+    "locator": "[data-interaction=\"LSI-1532\"]",
+    "reference": null,
+    "fixture": "loopback per role"
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting element-level evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/dashboards/admin/components/admin-records.tsx:136:133",
+   "baseline": "src/dashboards/admin/components/admin-records.tsx:136:133",
+   "component": "AdminToolbar",
+   "tag": "input",
+   "label": "تاريخ التقديم UTC",
+   "roles": [
+    "admin"
+   ],
+   "routes": [
+    "/admin/people?tab=teacher&view=reviews"
+   ],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "filter",
+   "expected": "Filter video queue by submission date",
+   "permission": "Inherited from enclosing dashboard",
+   "databaseEffect": "No mutation",
+   "handler": "ResponsiveFilters",
+   "key": "LSI-1533",
+   "group": "B",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting element-level evidence",
+   "contract": {
+    "signature": "input||\"date\"|||||{event=>update({[f.key]:event.target.value})}",
+    "locator": "[data-interaction=\"LSI-1533\"]",
+    "fixture": "Admin video queue",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting element-level evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
   }
  ],
  "phase2": {
   "application": "809b7af507cd3844be6a8f95d2f87f8085a2deca",
   "summary": {
-   "total": 1525,
-   "applicable": 1520,
+   "total": 1533,
+   "applicable": 1528,
    "overall": {
     "PASS_LIVE": 0,
     "PASS_ISOLATED": 250,
     "PARTIAL": 230,
-    "NOT_TESTED": 1039,
+    "NOT_TESTED": 1047,
     "BLOCKED_EXTERNAL": 1,
     "NOT_APPLICABLE": 5,
     "FAIL": 0
@@ -145211,7 +145639,7 @@
      "PASS_LIVE": 0,
      "PASS_ISOLATED": 19,
      "PARTIAL": 29,
-     "NOT_TESTED": 97,
+     "NOT_TESTED": 105,
      "BLOCKED_EXTERNAL": 0,
      "NOT_APPLICABLE": 0,
      "FAIL": 0
@@ -145340,7 +145768,7 @@
     "PASS_LIVE": 0,
     "PASS_ISOLATED": 88,
     "PARTIAL": 363,
-    "NOT_TESTED": 1068,
+    "NOT_TESTED": 1076,
     "BLOCKED_EXTERNAL": 1,
     "NOT_APPLICABLE": 5,
     "FAIL": 0
@@ -145359,7 +145787,7 @@
      "PASS_LIVE": 0,
      "PASS_ISOLATED": 25,
      "PARTIAL": 4,
-     "NOT_TESTED": 1039,
+     "NOT_TESTED": 1047,
      "BLOCKED_EXTERNAL": 0,
      "NOT_APPLICABLE": 0,
      "FAIL": 0
