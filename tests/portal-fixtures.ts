@@ -1364,7 +1364,31 @@ for(const role of Object.keys(nestedDestinations) as (keyof typeof nestedDestina
         await expect(panel).toHaveCSS("background-image","none");
         await expect(panel.locator('img[src="/awex-school-emerald.png"]')).toBeVisible();
         await expect(panel.locator('a[href*="track="]')).toHaveCount(0);
-        await expect(selected.locator("..")).toHaveCSS("background-color","rgb(236, 253, 245)");
+        const colors=await nav.evaluate(root=>{
+          const errors:string[]=[];
+          const emerald="rgb(4, 120, 87)";
+          const gray="rgb(89, 103, 97)";
+          const inspect=(el:Element,active:boolean)=>{
+            const css=getComputedStyle(el);
+            if(css.color!==(active?emerald:gray))errors.push(el.tagName+" color "+css.color);
+            if(!["rgba(0, 0, 0, 0)","rgb(255, 255, 255)"].includes(css.backgroundColor)||
+               css.backgroundImage!=="none"||css.boxShadow!=="none"||css.borderWidth!=="0px")
+              errors.push(el.tagName+" decoration");
+            if(el.matches("a,summary")&&css.fontWeight!==(active?"600":"400"))errors.push(el.textContent+" weight "+css.fontWeight);
+          };
+          for(const row of root.querySelectorAll(".nav-line,details > summary")){
+            if(!row.getClientRects().length)continue;
+            const active=row.matches("summary")?!!row.parentElement?.querySelector("[aria-current=page]"):row.hasAttribute("data-active");
+            inspect(row,active);
+            for(const child of row.querySelectorAll("a,button,svg"))inspect(child,active);
+          }
+          return errors;
+        });
+        expect(colors).toEqual([]);
+        for(const parent of await selected.locator("xpath=ancestor::div[@data-branch]/div[contains(@class,'nav-line')]").all()){
+          await expect(parent).toHaveAttribute("data-active","true");
+          for(const button of await parent.locator("button").all())await expect(button).toHaveAttribute("aria-expanded","true");
+        }
         const dots=await nav.evaluate(root=>Array.from(root.querySelectorAll<HTMLElement>(".nav-children .nav-line a,details .nav-line a"))
           .filter(a=>a.getClientRects().length).map(a=>{
             const dot=getComputedStyle(a,"::before");
@@ -1386,6 +1410,11 @@ for(const role of Object.keys(nestedDestinations) as (keyof typeof nestedDestina
           await page.evaluate(()=>document.fonts.ready);
           await page.screenshot({path:"docs/nested-navigation/"+role+"-"+width+".png",animations:"disabled"});
         }
+        await page.keyboard.press("Tab");
+        await selected.focus();
+        await expect(selected).toBeFocused();
+        await expect(selected).toHaveCSS("outline-style","solid");
+        await expect(selected).toHaveCSS("outline-width","2px");
         if(mobile){
           if(width===390)await page.mouse.click(2,100);
           else await page.keyboard.press("Escape");
