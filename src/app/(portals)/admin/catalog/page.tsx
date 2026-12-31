@@ -1,3 +1,4 @@
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import {AdminRecords} from "@/dashboards/admin/components/admin-records";
 import {listWindow,anyText,type ListQuery} from "@/dashboards/admin/components/admin-list-query";
 import { TeacherReviews } from "@/features/teachers/teacher-reviews";
@@ -107,7 +108,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
           )}
         </div>
       </div>
-      <nav aria-label="أقسام المقررات" className="flex gap-2 overflow-x-auto border-b">
+      <ScrollableTabs aria-label="أقسام المقررات" className="flex gap-2 overflow-x-auto border-b">
         {[
           { href: "/admin/catalog", label: "المقررات", active: showCourses },
           { href: "/admin/catalog?tab=review", label: "مقررات قيد المراجعة", active: showReview },
@@ -120,7 +121,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
             {label}
           </Link>
         ))}
-      </nav>
+      </ScrollableTabs>
       {notice && notice !== "publish-failed" && <p role="status" className="rounded-lg bg-accent p-3">
         {notice === "reviewed" ? "تمت مراجعة الطلب." :
           notice === "identity-unresolved" ? "هوية الطالب في طلب الالتحاق القديم غير محسومة، ولا يمكن قبوله." :
@@ -136,7 +137,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
       {showCourses &&
         <section className="space-y-3" aria-labelledby="published-courses-title">
           <h2 id="published-courses-title" className="text-lg font-bold">المقررات المنشورة</h2>
-          <nav aria-label="مسارات المقررات المنشورة" className="flex gap-2 border-b">
+          <ScrollableTabs aria-label="مسارات المقررات المنشورة" className="flex gap-2 border-b">
             {([{ value: "arabic", label: "عربي" }, { value: "languages", label: "لغات" }] as const).map(({ value, label }) => (
               <Link key={value} href={`/admin/catalog?track=${value}`} aria-current={activeTrack === value ? "page" : undefined}
                 className={cn("inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold",
@@ -144,7 +145,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
                 {label}
               </Link>
             ))}
-          </nav>
+          </ScrollableTabs>
           {courses?.error ? <p role="alert">تعذّر تحميل المقررات المنشورة.</p> : <AdminRecords label="المقررات المنشورة" search="عنوان المقرر أو المدرس أو المادة" filters={stageFilters} clear={["course"]} total={courses?.count??null}
               columns={[{label:"المقرر",sort:"title"},{label:"الصف"},{label:"المسار"}]}
               rows={pageCourses.map(course=>({id:course.id,title:course.title,cells:[course.title,grades?.data?.find(g=>g.id===course.grade_id)?.name,course.track==="languages"?"لغات":"عربي"],

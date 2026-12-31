@@ -1,3 +1,4 @@
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { WhatsAppPhone } from "@/shared/components/whatsapp-phone";
 import { redirect } from "next/navigation";
 import Image from "next/image";
@@ -187,7 +188,7 @@ export async function StudentAccounts({ query }: { query: AdminModuleQuery }) {
   const rows = failed ? [] : result.rows;
   return (
     <div className="min-w-0 space-y-4">
-      <nav aria-label="أقسام الطلاب" className="flex flex-wrap gap-2">
+      <ScrollableTabs aria-label="أقسام الطلاب" className="flex gap-2">
         {(Object.keys(tabs) as View[]).map((key) => (
           <Link
             key={key}
@@ -206,7 +207,7 @@ export async function StudentAccounts({ query }: { query: AdminModuleQuery }) {
             )}
           </Link>
         ))}
-      </nav>
+      </ScrollableTabs>
       {failed && <p role="alert">تعذّر تحميل طلبات الطلاب. أعد المحاولة.</p>}
       {view === "accounts" ? (
         <AdminTeachersRoster tab="student" query={query} />

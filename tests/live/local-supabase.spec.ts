@@ -147,6 +147,8 @@ test("local role gates protect administration and inbox attachment controls", as
       await expect(adminPage).toHaveURL(/\/admin$/);
       for (const width of [375, 768, 1440]) {
         await adminPage.setViewportSize({ width, height: 1000 });
+        const menu = adminPage.getByRole("button", {name:"فتح القائمة"});
+        if (width < 1024) await menu.click();
         const nav = adminPage.getByRole("navigation", { name: width < 1024 ? "أقسام لوحة التحكم" : "أقسام الإدارة", exact: true });
         await expect(nav).toHaveCount(1);
         await expect(nav.locator('a[href="/admin/settings"]')).toHaveCount(1);
@@ -156,12 +158,17 @@ test("local role gates protect administration and inbox attachment controls", as
           await link.scrollIntoViewIfNeeded();
           await link.click();
           await expect(adminPage).toHaveURL((url) => url.pathname === destination.href);
+          if (width < 1024) {
+            await expect(adminPage.locator("dialog.dashboard-drawer")).toBeHidden();
+            await menu.click();
+          }
           await expect(link).toHaveAttribute("aria-current", "page");
           await expect(link).toBeInViewport();
           await expect(adminPage.getByRole("heading", { level: 1 })).toBeVisible();
           await expect(adminPage.locator("html")).toHaveAttribute("dir", "rtl");
           expect(await adminPage.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         }
+        if (width < 1024) await adminPage.keyboard.press("Escape");
       }
       await adminPage.goto("/admin/settings");
       await expect(adminPage).toHaveURL(/\/admin\/settings$/);

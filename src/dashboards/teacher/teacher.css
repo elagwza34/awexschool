@@ -37,12 +37,7 @@
   padding:0 14px 18px;
 }
 aside.ts-rail {position:sticky;top:0;flex:none}
-dialog.ts-rail {margin:0;inset:0 0 auto auto}
-dialog.ts-rail::backdrop {background:#092b28a6}
-body:has(dialog.ts-rail[open]) {overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
-  dialog.ts-rail[open]{animation:ts-in var(--ts-speed) ease-out}
-  @keyframes ts-in {from{transform:translateX(100%)}}
   .teacher-shell a {transition:color var(--ts-speed), background-color var(--ts-speed), box-shadow var(--ts-speed)}
 }
 .ts-brand,.ts-bar,.ts-rail nav a {display:flex;align-items:center;gap:var(--ts-gap)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { useState } from "react";
 import { cn } from "@/shared/utils/class-names";
 import { AreaChart } from "./area-chart";
@@ -27,10 +28,10 @@ export function PlatformPerformancePanel({ series }: { series: ChartSeries[] }) 
         <h2 id="performance-title" className="text-[17px] font-bold sm:text-lg">
           أداء المنصة
         </h2>
-        <div
+        <ScrollableTabs as="div"
           role="tablist"
           aria-label="مؤشرات الأداء"
-          className="flex flex-wrap gap-1 rounded-lg bg-[#f1f6f3] p-1"
+          className="flex gap-1 rounded-lg bg-[#f1f6f3] p-1"
         >
           {series.map((item) => (
             <button
@@ -62,7 +63,7 @@ export function PlatformPerformancePanel({ series }: { series: ChartSeries[] }) 
               {item.label}
             </button>
           ))}
-        </div>
+        </ScrollableTabs>
       </div>
 
       <div id="performance-panel" role="tabpanel" aria-labelledby={`tab-${current?.key}`} className="min-w-0">

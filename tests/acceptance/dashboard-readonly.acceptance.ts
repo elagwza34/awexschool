@@ -117,8 +117,13 @@ for (const [role, dashboard] of Object.entries(acceptanceRoutes)) {
               await expect(trigger).toBeFocused();
             }
           } else if (width < 1024) {
-            const nav = page.getByRole("navigation", { name: "أقسام لوحة التحكم", exact: true });
-            await expect(nav).toHaveCSS("white-space", "nowrap");
+            const trigger = page.getByRole("button", {name:"فتح القائمة"});
+            await trigger.click();
+            const nav = page.locator("dialog.dashboard-drawer nav");
+            await expect(nav).toBeVisible();
+            await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+            await page.keyboard.press("Escape");
+            await expect(trigger).toBeFocused();
           }
         }
         await expect(page.getByRole("link", { name: "الإشعارات", exact: true })).toHaveCount(0);

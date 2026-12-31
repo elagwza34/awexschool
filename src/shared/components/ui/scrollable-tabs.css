@@ -1,0 +1,16 @@
+[data-scroll-tabs]:not([data-orientation="vertical"]) {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) var(--muted);
+}
+[data-scroll-tabs] > :is(a,button) {
+  flex: none;
+  white-space: nowrap;
+}
+[data-scroll-tabs] > :focus-visible { outline-offset: -3px }

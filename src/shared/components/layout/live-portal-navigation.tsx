@@ -5,7 +5,8 @@ import "@/dashboards/admin/admin-system.css";
 import {AdminDialogScope} from "@/shared/components/ui/dialog";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { MobileNavigationDrawer } from "./mobile-navigation-drawer";
 import { LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2 } from "lucide-react";
 import { adminNavigationDomains, adminRelatedSections, dashboardLinks, dashboardRoles, isAdminWorkspace, messagesPath, type DashboardRole } from "@/features/auth/dashboard-roles";
 import { examDestination } from "@/features/exams/access";
@@ -34,23 +35,6 @@ function portalDomains(role: DashboardRole, links: NavigationLink[]) {
     else groups.set(label, [link]);
   }
   return Array.from(groups, ([label, links]) => ({ label, links }));
-}
-
-function MobileDashboardNavigation({ links, active, allWidths }: { links: NavigationLink[]; active?: string; allWidths?: boolean }) {
-  const nav = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (nav.current?.getClientRects().length) {
-      nav.current.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-  }, [active]);
-  return <nav ref={nav} aria-label="أقسام لوحة التحكم"
-    className={cn("flex min-w-0 max-w-full gap-3 overflow-x-auto whitespace-nowrap px-3 py-2 [scrollbar-width:none]",
-      allWidths ? "dashboard-width" : "lg:hidden")}>
-    {links.map(({ href, label }) => <Link key={href} href={href}
-      aria-current={href === active ? "page" : undefined}
-      className={cn("inline-flex min-h-11 shrink-0 items-center rounded-md px-3 text-sm font-semibold focus-visible:outline-2",
-        href === active && "bg-accent text-primary")}>{label}</Link>)}
-  </nav>;
 }
 
 export function LivePortalNavigation({ name, roles, accountRole, notifications, children }: {
@@ -96,26 +80,30 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
     return (matchingPath === path || (path !== "/admin" && matchingPath.startsWith(path + "/")))
       && path.length > (best?.href.split("?")[0].length ?? 0) ? link : best;
   }, undefined);
-  const activeDomain = domains.find(({ links }) => links.some((link) => link === activeLink)) ?? domains[0];
+  const icons = [LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2];
+  const sidebarNav = (mobile = false) => <nav aria-label={adminWorkspace && !mobile ? "أقسام الإدارة" : "أقسام لوحة التحكم"} className="space-y-4">
+    {domains.map(({ label, links }, index) => {
+      const Icon = adminWorkspace ? icons[index] : undefined;
+      return <section key={label} className="space-y-1.5">
+        {(adminWorkspace || links.length > 1) && <h2 className="flex items-center gap-2 border-b border-white/10 px-2 pb-2 text-sm font-bold text-[#a7d8c4]">
+          {Icon && <Icon size={17} aria-hidden="true" />}{label}
+        </h2>}
+        <div className="mr-3 space-y-0.5 pr-2">
+          {links.map(({ href, label }) => <Link key={href} href={href}
+            aria-current={activeLink?.href === href ? "page" : undefined}
+            className={cn("flex min-h-11 items-center rounded-md px-3 text-sm text-[#d7efe6] hover:bg-white/10 hover:text-white",
+              activeLink?.href === href && "bg-[#047857] font-bold text-white hover:bg-[#047857]")}>{label}</Link>)}
+        </div>
+      </section>;
+    })}
+  </nav>;
+  const drawer = <MobileNavigationDrawer title={current.label} className="dark-rail">{sidebarNav(true)}</MobileNavigationDrawer>;
+  const sidebar = <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l border-[#0b3b2e] bg-gradient-to-b from-[#064e3b] to-[#053b2d] p-3 [direction:ltr] print:hidden lg:flex">
+    <div className="mb-3 border-b border-white/10 px-2 pb-3"><span className="inline-flex px-3 py-1"><Brand /></span></div>
+    <div dir="rtl">{sidebarNav()}</div>
+  </aside>;
 
   if (adminWorkspace) {
-    const icons = [LayoutDashboard, BookOpen, Wallet, MessagesSquare, Settings2];
-    const sidebarNav = <nav aria-label="أقسام الإدارة" className="space-y-4">
-      {domains.map(({ label, links }, index) => {
-        const Icon = icons[index];
-        return <section key={label} className="space-y-1.5">
-          <h2 className="flex items-center gap-2 border-b border-white/10 px-2 pb-2 text-sm font-bold text-[#a7d8c4]">
-            <Icon size={17} aria-hidden="true" />{label}
-          </h2>
-          <div className="mr-3 space-y-0.5 pr-2">
-            {links.map(({ href, label }) => <Link key={href} href={href}
-              aria-current={activeLink?.href === href ? "page" : undefined}
-              className={cn("flex min-h-11 items-center rounded-md px-3 text-sm text-[#d7efe6] hover:bg-white/10 hover:text-white",
-                activeLink?.href === href && "bg-[#047857] font-bold text-white hover:bg-[#047857]")}>{label}</Link>)}
-          </div>
-        </section>;
-      })}
-    </nav>;
     const adminInitials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
     const searchBar = <div className="order-last flex min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-56 items-center gap-2">
       <form action="/admin/search" className="flex min-w-0 flex-1 gap-2">
@@ -127,14 +115,12 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
     return <AdminDialogScope.Provider value={true}><div className="admin-workspace min-w-0">
       {/* Desktop: fixed sidebar on the far right (RTL) + content with right padding */}
       <div className="w-full lg:pr-60">
-        <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l border-[#0b3b2e] bg-gradient-to-b from-[#064e3b] to-[#053b2d] p-3 [direction:ltr] print:hidden lg:flex">
-          <div className="mb-3 border-b border-white/10 px-2 pb-3"><span className="inline-flex px-3 py-1"><Brand /></span></div>
-          <div dir="rtl">{sidebarNav}</div>
-        </aside>
+        {sidebar}
         <div className="admin-canvas min-w-0 flex-1 [&_.dashboard-width]:mx-0 [&_.dashboard-width]:max-w-none">
           {/* Sticky search bar (stays at top on scroll) */}
           <div className="sticky top-0 z-20 border-b bg-white print:hidden">
             <div className="flex flex-wrap items-center justify-end gap-2 px-4 py-2 sm:px-6">
+              <div className="me-auto lg:hidden">{drawer}</div>
               {searchBar}
               <MessageShortcut />
               {notifications}
@@ -153,7 +139,6 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
               </div>
             </div>
           </div>
-          <MobileDashboardNavigation links={domains.flatMap(domain => domain.links)} active={activeLink?.href} />
           {pathname !== "/admin" && <nav aria-label="مسار الصفحة" className="flex flex-wrap gap-2 px-4 pt-4 text-sm sm:px-6 print:hidden">
             <Link href="/admin" className="underline">الإدارة</Link><span aria-hidden="true">/</span>
             <span aria-current="page">{pathname === "/admin/search" ? "البحث" : activeLink?.label ?? "الإدارة"}</span>
@@ -169,10 +154,12 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   if (current.role === "teacher") return <TeacherShell parentAccess={teacherParent} name={name} notifications={notifications}>{children}</TeacherShell>;
 
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join(" ");
-  return <div className="min-w-0">
-    <div className="border-b bg-white">
+  return <div className="staff-workspace min-w-0 lg:pr-60 [overflow-wrap:anywhere]">
+    {sidebar}
+    <div className="sticky top-0 z-20 border-b bg-white">
       <div className="dashboard-width flex min-h-16 flex-wrap items-center justify-between gap-3 py-2">
-        <p className="min-w-0 break-words text-base font-bold">{current.label}</p>
+        {drawer}
+        <p className="me-auto min-w-0 break-words text-base font-bold">{current.label}</p>
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary" aria-hidden="true">{initials}</span>
           <Link href="/account" className="break-words text-sm font-semibold">{name}</Link>
@@ -181,29 +168,6 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
       </div>
     </div>
 
-    <MobileDashboardNavigation links={links} active={activeLink?.href} />
-    <div className="hidden border-b bg-white lg:block">
-      <nav aria-label="أقسام لوحة التحكم" className="dashboard-width flex flex-wrap items-start gap-4 py-3">
-        {domains.map((domain) => (
-          <Link key={domain.label} href={domain.links[0].href}
-            aria-current={domain === activeDomain ? "location" : undefined}
-            className={cn("inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold hover:bg-secondary focus-visible:outline-2",
-              domain === activeDomain && "bg-accent text-primary")}>{domain.label}</Link>
-        ))}
-      </nav>
-    </div>
-    {activeDomain && activeDomain.links.length > 1 && (
-      <div className="hidden border-b bg-white lg:block">
-        <nav aria-label={activeDomain.label} className="dashboard-width flex flex-wrap gap-x-4">
-          {activeDomain.links.map(({ href, label }) => {
-            const active = activeLink?.href === href;
-            return <Link key={href} href={href} aria-current={active ? "page" : undefined}
-              className={cn("inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
-                active ? "border-primary text-primary" : "border-transparent text-muted-foreground")}>{label}</Link>;
-          })}
-        </nav>
-      </div>
-    )}
     {children}
   </div>;
 }

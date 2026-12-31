@@ -1,5 +1,6 @@
 "use client";
 
+import { observeTabRow } from "./scrollable-tabs";
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/shared/utils/class-names";
@@ -42,12 +43,15 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "line",
+  scrollable = false,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
-  VariantProps<typeof tabsListVariants>) {
+  VariantProps<typeof tabsListVariants> & { scrollable?: boolean }) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
+      ref={scrollable ? observeTabRow : undefined}
+      data-scroll-tabs={scrollable ? "" : undefined}
       data-variant={variant}
       className={cn(tabsListVariants({ variant }), className)}
       {...props}

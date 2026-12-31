@@ -1,3 +1,4 @@
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { BankForm } from "@/features/exams/bank-form";
 import Link from "next/link";
 import {GradingOptions} from "@/features/exams/grading-options";
@@ -89,7 +90,7 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
         <p role="status" className="rounded-lg border border-success/50 bg-success/10 p-3 text-sm text-success">تم الحفظ.</p>
       )}
 
-      <nav aria-label="أقسام إدارة الاختبارات" className="flex gap-2 overflow-x-auto border-b border-border">
+      <ScrollableTabs aria-label="أقسام إدارة الاختبارات" className="flex gap-2 overflow-x-auto border-b border-border">
         {allTabs.map((t) => (
           <Link
             key={t.key}
@@ -105,7 +106,7 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
             {t.label}
           </Link>
         ))}
-      </nav>
+      </ScrollableTabs>
       {/* Overview Tab */}
       {activeTab === "overview" && (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

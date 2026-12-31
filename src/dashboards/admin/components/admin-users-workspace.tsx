@@ -88,7 +88,7 @@ export function AdminUsersWorkspace({ actor = "admin" }: { actor?: DashboardRole
     >
       <p role="status" className={message ? "mb-3 text-sm text-primary" : "sr-only"}>{message}</p>
       <Tabs value={tab} onValueChange={(value) => setTab(value as PreviewAccount["kind"])} dir="rtl">
-        <TabsList className="mb-4 grid w-full grid-cols-4 sm:max-w-xl">
+        <TabsList scrollable className="mb-4 w-full sm:max-w-xl">
           {userTabs.map((role) => (
             <TabsTrigger
               key={role.id}

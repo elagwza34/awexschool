@@ -1,3 +1,4 @@
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import Link from "next/link";
 
 export interface AdminTabItem {
@@ -17,7 +18,7 @@ export function AdminTabNav({
   active?: string;
 }) {
   return (
-    <nav aria-label={label} className="flex gap-2 overflow-x-auto border-b">
+    <ScrollableTabs aria-label={label} className="flex gap-2 overflow-x-auto border-b">
       {items.map(({ id, href, label: text }) => (
         <Link
           key={id}
@@ -28,6 +29,6 @@ export function AdminTabNav({
           {text}
         </Link>
       ))}
-    </nav>
+    </ScrollableTabs>
   );
 }

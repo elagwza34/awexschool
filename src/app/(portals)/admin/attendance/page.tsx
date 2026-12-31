@@ -1,3 +1,4 @@
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { TeacherFamilyOverlaps } from "@/features/enrollments/family-panel";
 import {AdminToolbar} from "@/dashboards/admin/components/admin-records";
 import {listWindow,type ListQuery} from "@/dashboards/admin/components/admin-list-query";
@@ -113,7 +114,7 @@ export default async function AttendancePage({
         unmarkedRecords={kpisResult.error ? 0 : kpisResult.kpis.unmarkedRecords}
       />}
 
-      <div className="mb-4 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-border">
+      <ScrollableTabs aria-label="أقسام الحضور" className="mb-4 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-border">
         {tabs.map((t) => (
           <Link
             key={t.key} aria-current={tab===t.key?"page":undefined}
@@ -128,8 +129,8 @@ export default async function AttendancePage({
             {t.label}
           </Link>
         ))}
-      </div>
-      <nav aria-label="نطاق تاريخ الحضور" className="flex flex-wrap gap-2">
+      </ScrollableTabs>
+      <ScrollableTabs aria-label="نطاق تاريخ الحضور" className="flex gap-2">
         {periods.map(({ value, label }) => {
           const query = new URLSearchParams(filters);
           query.set("period", value);
@@ -139,7 +140,7 @@ export default async function AttendancePage({
             {label}
           </Link>;
         })}
-      </nav>
+      </ScrollableTabs>
       {[sessionsResult,studentsResult,teachersResult].map((result,i)=>result&&
         <AdminToolbar key={i} search={tab==="sessions"?"ابحث عن حصة":tab==="students"?"ابحث عن طالب":undefined} total={result.error?null:result.total} clear={["group"]}/>)}
 

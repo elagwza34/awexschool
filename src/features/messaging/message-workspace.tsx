@@ -1,4 +1,5 @@
 "use client";
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import {MessageReport} from "./message-report";
 import {HelpArticles,TicketActions} from "@/features/support/help-articles";
 
@@ -290,7 +291,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportPortal, gua
             <span className="text-sm font-semibold">بحث</span>
             <input type="search" className="field" aria-label={supportOnly?"بحث في الطلبات":"بحث في المحادثات"} placeholder={supportOnly?"ابحث بعنوان الطلب...":"ابحث باسم المحادثة..."} value={filter} onChange={(event) => { setFilter(event.target.value); setVisibleCount(conversationPageSize); }} />
           </label>
-          <div className="flex flex-wrap gap-2">
+          <ScrollableTabs as="div" role="group" aria-label="تصفية المحادثات" className="flex gap-2">
             {filters.map((item) => (
               <button
                 key={item.key}
@@ -302,7 +303,7 @@ export function MessageWorkspace({ threadId, ticketId, roles, supportPortal, gua
                 {item.label}
               </button>
             ))}
-          </div>
+          </ScrollableTabs>
         </div>
 
         <div className="min-h-0 flex-1 overflow-auto">

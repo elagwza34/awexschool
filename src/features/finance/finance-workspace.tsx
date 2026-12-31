@@ -1,3 +1,4 @@
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import {AdminRecords} from "@/dashboards/admin/components/admin-records";
 import {listWindow,anyText,isReference,type ListQuery} from "@/dashboards/admin/components/admin-list-query";
 import {PublishPlan,SubjectPlan,type Plan} from "./subject-plan";
@@ -212,7 +213,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       )}
       {showReports && !range && <p role="alert">تعذر تحديد فترة التقرير. اختر تاريخ بداية ونهاية صحيحة.</p>}
 
-      <nav aria-label="أقسام التبويب" className="flex gap-2 overflow-x-auto border-b border-border">
+      <ScrollableTabs aria-label="أقسام التبويب" className="flex gap-2 overflow-x-auto border-b border-border">
         {allTabs.map((t) => (
           <Link
             key={t.key}
@@ -228,7 +229,7 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
             {t.label}
           </Link>
         ))}
-      </nav>
+      </ScrollableTabs>
       {/* Overview Tab */}
       {(activeTab === "overview" || (!activeTab || allTabs.length === 0)) && (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

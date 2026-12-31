@@ -1,4 +1,5 @@
 "use client";
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { WhatsAppPhone } from "@/shared/components/whatsapp-phone";
 
 import {useRef,useState,useTransition,type ReactNode} from "react";
@@ -91,8 +92,8 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
    <span className="text-xs text-muted-foreground">{selected.length} محدد</span>
   </div>
   <div className="flex flex-wrap items-center gap-2 border-b p-3">
-   {apps?<nav aria-label="حالة الطلب" className="flex flex-wrap gap-1">{Object.entries(filters).map(([key,text])=>
-    <button key={key} aria-current={(params.get("filter")||"all")===key?"page":undefined} className={button+" aria-[current=page]:bg-primary aria-[current=page]:text-white"} onClick={()=>change({filter:key})}>{text}</button>)}</nav>
+   {apps?<ScrollableTabs aria-label="حالة الطلب" className="flex gap-1">{Object.entries(filters).map(([key,text])=>
+    <button key={key} aria-current={(params.get("filter")||"all")===key?"page":undefined} className={button+" aria-[current=page]:bg-primary aria-[current=page]:text-white"} onClick={()=>change({filter:key})}>{text}</button>)}</ScrollableTabs>
     :reviews?null:tab==="archived"?pick("role","كل الأدوار",roles):pick("state","حالة الحساب",teacher?{active:"نشط",disabled:"موقوف",pending:"معلّق"}:{active:"نشط",pending:"معلّق"})}
    {academic&&pick("subject","كل التخصصات",Object.fromEntries(data.subjects.map(s=>[s.id,s.name])))}
    {academic&&pick("stage","كل المراحل",Object.fromEntries(data.stages.map(s=>[s.id,s.name])))}
