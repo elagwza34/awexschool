@@ -17,13 +17,7 @@ import { loadTeacherList } from "@/features/attendance/lib/student-teacher-data"
 import { loadReports } from "@/features/attendance/lib/reports-data";
 import Link from "next/link";
 
-const tabs = [
-  { key: "rules", label: "قواعد الحضور والأعذار" },
-  { key: "sessions", label: "الحصص" },
-  { key: "students", label: "الطلاب" },
-  { key: "teachers", label: "المدرسون" },
-  { key: "reports", label: "التقارير" },
-];
+import { attendanceSections as tabs } from "@/features/auth/dashboard-sections";
 const periods = [
   { value: "today", label: "اليوم" },
   { value: "last7", label: "آخر 7 أيام" },
@@ -114,22 +108,7 @@ export default async function AttendancePage({
         unmarkedRecords={kpisResult.error ? 0 : kpisResult.kpis.unmarkedRecords}
       />}
 
-      <ScrollableTabs aria-label="أقسام الحضور" className="mb-4 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-border">
-        {tabs.map((t) => (
-          <Link
-            key={t.key} aria-current={tab===t.key?"page":undefined}
-            href={`/admin/attendance?tab=${t.key}&period=${period}&page=1`}
-            className={cn(
-              "min-h-11 px-3 text-sm font-medium border-b-2 transition-colors",
-              tab === t.key
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-primary hover:bg-muted/50"
-            )}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </ScrollableTabs>
+      <h2 className="font-bold">{tabs.find(t=>t.key===tab)?.label}</h2>
       <ScrollableTabs aria-label="نطاق تاريخ الحضور" className="flex gap-2">
         {periods.map(({ value, label }) => {
           const query = new URLSearchParams(filters);
@@ -194,8 +173,4 @@ export default async function AttendancePage({
       )}
     </main>
   );
-}
-
-function cn(...classes: (string | undefined | null | boolean)[]): string {
-  return classes.filter(Boolean).join(" ");
 }

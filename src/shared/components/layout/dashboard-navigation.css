@@ -86,3 +86,18 @@ html:has(.dashboard-header) {
 @media print {
   .dashboard-header { display: none }
 }
+
+.nav-line {display:flex;align-items:center;min-width:0;border-radius:.6rem;color:#d7efe6}
+.nav-line a {display:flex;align-items:center;flex:1;min-width:0;min-height:44px;padding:.5rem;font-size:.9rem;overflow-wrap:anywhere;border-radius:.5rem}
+.nav-line svg {flex:none}
+.nav-line button {display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:.5rem}
+.nav-line button[aria-expanded=false] svg {transform:rotate(90deg)}
+.nav-line :is(a,button):hover {background-color:#ffffff18}
+.nav-line :focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+.nav-line[data-active] {color:white;background:#ffffff12;font-weight:700}
+.nav-line a[aria-current] {background:#047857;color:white;font-weight:700}
+.nav-children {border-inline-start:1px solid #ffffff42;margin-inline-start:.65rem;padding-inline-start:.35rem}
+.nav-children .nav-line a {font-size:.85rem;padding-inline:.5rem;line-height:1.55}
+.ts-rail .nav-line {color:inherit}
+.ts-rail .nav-line[data-active],.ts-rail .nav-line button:hover {background:var(--ts-soft);color:var(--primary)}
+.ts-rail .nav-children {border-color:var(--border)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/components/ui/tabs";
+import {useSearchParams} from "next/navigation";
 import { RoleWeekCalendar } from "../../shared/role-week-calendar";
 import { SessionManagementView } from "../../../features/sessions/session-management";
 import type { WeekLesson } from "../../shared/role-week-calendar";
@@ -34,24 +34,11 @@ export function AdminScheduleTabs({
   sessions: AdminSessionRow[];
   today?: string;
 }) {
+  const manage=useSearchParams().get("tab")==="sessions";
   return (
     <section className="space-y-4" dir="rtl">
-      <Tabs dir="rtl" defaultValue="calendar">
-        <TabsList aria-label="أقسام الجدول" className="w-full gap-2 rounded-none border-b bg-transparent p-0">
-          <TabsTrigger
-            value="calendar"
-            className="min-h-11 rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-semibold shadow-none hover:bg-accent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
-          >
-            الجدول الأسبوعي
-          </TabsTrigger>
-          <TabsTrigger
-            value="sessions"
-            className="min-h-11 rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-semibold shadow-none hover:bg-accent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
-          >
-            إدارة الحصص
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="calendar" className="mt-4">
+      <h2 className="font-bold">{manage?"إدارة الحصص":"الجدول الأسبوعي"}</h2>
+      {!manage?
           <RoleWeekCalendar
             role="admin"
             lessons={lessons}
@@ -60,11 +47,9 @@ export function AdminScheduleTabs({
             studentId=""
             teacherId=""
           />
-        </TabsContent>
-        <TabsContent value="sessions" className="mt-4">
+      :
           <SessionManagementView groups={groups} sessions={sessions} />
-        </TabsContent>
-      </Tabs>
+      }
     </section>
   );
 }

@@ -19,13 +19,14 @@ if(process.argv.includes("--compare-run")){
   });
   const key=o=>JSON.stringify([o.key,o.role,o.check,o.path,o.target]);
   const current=new Set(fresh.filter(o=>o.result==="verified").map(key));
-  const lost=data.checks.filter(o=>o.result==="verified"&&!current.has(key(o)));
+  const lost=data.checks.filter(o=>!matrix.navigationMigration?.retired.some(row=>row.key===o.key)&&o.result==="verified"&&!current.has(key(o)));
   assert.deepEqual(lost,[],"Some previously verified role and path assertions were lost: "+JSON.stringify(lost.slice(0,5)));
   console.log("Verified role and path assertions:",current.size);
 }
 const entries=new Map(matrix.rows.map(r=>[r.key,r]));
 const checks=new Map();
 for(const item of data.checks){
+  if(matrix.navigationMigration?.retired.some(row=>row.key===item.key))continue;
   assert(entries.has(item.key)&&roles.includes(item.role));
   if(!checks.has(item.key))checks.set(item.key,[]);
   checks.get(item.key).push(item);

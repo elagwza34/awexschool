@@ -3,7 +3,7 @@
  "unit": "One JSX source site. Roles and routes overlap. Repeated instances and pre-fix fixture observations in evidence. Success limited to assertions.",
  "rows": [
   {
-   "id": "src/app/(portals)/admin/attendance/page.tsx:96:11",
+   "id": "src/app/(portals)/admin/attendance/page.tsx:90:11",
    "baseline": "src/app/(portals)/admin/attendance/page.tsx:96:11",
    "component": "AttendancePage",
    "tag": "Link",
@@ -104,392 +104,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-   "baseline": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-   "component": "AttendancePage",
-   "tag": "Link",
-   "kind": "navigate",
-   "label": "{t.label}",
-   "visible": [
-    "قواعد الحضور والأعذار",
-    "الحصص",
-    "الطلاب",
-    "المدرسون",
-    "التقارير"
-   ],
-   "routes": [
-    "/admin/attendance"
-   ],
-   "observed": [
-    "/admin/attendance",
-    "/admin/attendance?tab=rules&period=last30&page=1",
-    "/admin/attendance?tab=sessions&period=last30&page=1",
-    "/admin/attendance?tab=students&period=last30&page=1",
-    "/admin/attendance?tab=teachers&period=last30&page=1",
-    "/admin/attendance?tab=reports&period=last30&page=1",
-    "/admin/attendance?tab=sessions&period=today&size=25",
-    "/admin/attendance?tab=sessions&period=last7&size=25",
-    "/admin/attendance?tab=sessions&period=last30&size=25"
-   ],
-   "roles": [
-    "admin"
-   ],
-   "observedRoles": [
-    "admin"
-   ],
-   "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{`/admin/attendance?tab=${t.key}&period=${period}&page=1`}",
-   "backendCandidates": [],
-   "expected": "Open {`/admin/attendance?tab=${t.key}&period=${period}&page=1`}",
-   "databaseEffect": "No persistent mutation expected",
-   "status": "PASS_ISOLATED",
-   "observedResult": "15/15 matched link, rendered main and returned",
-   "environment": "loopback synthetic",
-   "evidence": {
-    "events": [],
-    "actions": [],
-    "passedCases": [],
-    "navigation": [
-     {
-      "role": "admin",
-      "path": "/admin/attendance",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=rules&period=last30&page=1",
-      "label": "قواعد الحضور والأعذار",
-      "actual": "/admin/attendance?tab=rules&period=last30&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=sessions&period=last30&page=1",
-      "label": "الحصص",
-      "actual": "/admin/attendance?tab=sessions&period=last30&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=students&period=last30&page=1",
-      "label": "الطلاب",
-      "actual": "/admin/attendance?tab=students&period=last30&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=teachers&period=last30&page=1",
-      "label": "المدرسون",
-      "actual": "/admin/attendance?tab=teachers&period=last30&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=reports&period=last30&page=1",
-      "label": "التقارير",
-      "actual": "/admin/attendance?tab=reports&period=last30&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=today&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=rules&period=today&page=1",
-      "label": "قواعد الحضور والأعذار",
-      "actual": "/admin/attendance?tab=rules&period=today&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=today&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=sessions&period=today&page=1",
-      "label": "الحصص",
-      "actual": "/admin/attendance?tab=sessions&period=today&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=today&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=students&period=today&page=1",
-      "label": "الطلاب",
-      "actual": "/admin/attendance?tab=students&period=today&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=today&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=teachers&period=today&page=1",
-      "label": "المدرسون",
-      "actual": "/admin/attendance?tab=teachers&period=today&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=today&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=reports&period=today&page=1",
-      "label": "التقارير",
-      "actual": "/admin/attendance?tab=reports&period=today&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=last7&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=rules&period=last7&page=1",
-      "label": "قواعد الحضور والأعذار",
-      "actual": "/admin/attendance?tab=rules&period=last7&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=last7&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=sessions&period=last7&page=1",
-      "label": "الحصص",
-      "actual": "/admin/attendance?tab=sessions&period=last7&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=last7&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=students&period=last7&page=1",
-      "label": "الطلاب",
-      "actual": "/admin/attendance?tab=students&period=last7&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=last7&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=teachers&period=last7&page=1",
-      "label": "المدرسون",
-      "actual": "/admin/attendance?tab=teachers&period=last7&page=1",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=last7&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "href": "/admin/attendance?tab=reports&period=last7&page=1",
-      "label": "التقارير",
-      "actual": "/admin/attendance?tab=reports&period=last7&page=1",
-      "ok": true,
-      "back": true
-     }
-    ],
-    "checks": [],
-    "responses": [
-     {
-      "role": "admin",
-      "path": "/admin/attendance",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "قواعد الحضور والأعذار",
-      "href": "/admin/attendance?tab=rules&period=last30&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "الحصص",
-      "href": "/admin/attendance?tab=sessions&period=last30&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "الطلاب",
-      "href": "/admin/attendance?tab=students&period=last30&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "المدرسون",
-      "href": "/admin/attendance?tab=teachers&period=last30&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "التقارير",
-      "href": "/admin/attendance?tab=reports&period=last30&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=today&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "قواعد الحضور والأعذار",
-      "href": "/admin/attendance?tab=rules&period=today&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=today&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "الحصص",
-      "href": "/admin/attendance?tab=sessions&period=today&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=today&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "الطلاب",
-      "href": "/admin/attendance?tab=students&period=today&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=today&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "المدرسون",
-      "href": "/admin/attendance?tab=teachers&period=today&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=today&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "التقارير",
-      "href": "/admin/attendance?tab=reports&period=today&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=last7&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "قواعد الحضور والأعذار",
-      "href": "/admin/attendance?tab=rules&period=last7&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=last7&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "الحصص",
-      "href": "/admin/attendance?tab=sessions&period=last7&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=last7&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "الطلاب",
-      "href": "/admin/attendance?tab=students&period=last7&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=last7&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "المدرسون",
-      "href": "/admin/attendance?tab=teachers&period=last7&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/attendance?tab=sessions&period=last7&size=25",
-      "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
-      "label": "التقارير",
-      "href": "/admin/attendance?tab=reports&period=last7&page=1",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     }
-    ]
-   },
-   "correction": null,
-   "regression": null,
-   "deployment": "unchanged or shared component",
-   "key": "LSI-0002",
-   "group": "D",
-   "phase1": "PASS_ISOLATED",
-   "contract": {
-    "signature": "Link|||{`/admin/attendance?tab=${t.key}&period=${period}&page=1`}||||",
-    "locator": "[data-interaction=\"LSI-0002\"]",
-    "fixture": "scoped review queue",
-    "state": "Route policy plus server authorization. No inline condition identified",
-    "expectedAction": "Open {`/admin/attendance?tab=${t.key}&period=${period}&page=1`}",
-    "expectedRoute": "{`/admin/attendance?tab=${t.key}&period=${period}&page=1`}",
-    "persistence": "No persistent mutation expected",
-    "reference": [
-     "tests/functional-interactions.ts"
-    ],
-    "backend": []
-   },
-   "phase1Result": "15/15 matched link, rendered main and returned",
-   "phase2": {
-    "roles": [],
-    "verifiedRoles": [],
-    "missingObservedRoles": [
-     "admin"
-    ],
-    "cases": [],
-    "checks": [],
-    "source": null,
-    "deployment": "No authenticated live test",
-    "status": "PASS_ISOLATED"
-   }
-  },
-  {
-   "id": "src/app/(portals)/admin/attendance/page.tsx:137:18",
+   "id": "src/app/(portals)/admin/attendance/page.tsx:116:18",
    "baseline": "src/app/(portals)/admin/attendance/page.tsx:137:18",
    "component": "AttendancePage",
    "tag": "Link",
@@ -1013,7 +628,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:74:17",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:73:17",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:74:17",
    "component": "CatalogAdmin",
    "tag": "form",
@@ -1075,7 +690,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:76:81",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:75:81",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:76:81",
    "component": "CatalogAdmin",
    "tag": "input",
@@ -1137,7 +752,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:77:76",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:76:76",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:77:76",
    "component": "CatalogAdmin",
    "tag": "textarea",
@@ -1199,7 +814,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:78:92",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:77:92",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:78:92",
    "component": "CatalogAdmin",
    "tag": "input",
@@ -1261,7 +876,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:82:21",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:81:21",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:82:21",
    "component": "CatalogAdmin",
    "tag": "select",
@@ -1323,7 +938,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:89:21",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:88:21",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:89:21",
    "component": "CatalogAdmin",
    "tag": "select",
@@ -1385,7 +1000,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:96:21",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:95:21",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:96:21",
    "component": "CatalogAdmin",
    "tag": "select",
@@ -1447,7 +1062,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:103:21",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:102:21",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:103:21",
    "component": "CatalogAdmin",
    "tag": "DialogClose",
@@ -1509,7 +1124,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:103:42",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:102:42",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:103:42",
    "component": "CatalogAdmin",
    "tag": "Button",
@@ -1571,292 +1186,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
-   "baseline": "src/app/(portals)/admin/catalog/page.tsx:118:11",
-   "component": "CatalogAdmin",
-   "tag": "Link",
-   "kind": "navigate",
-   "label": "{label}",
-   "visible": [
-    "المقررات",
-    "مقررات قيد المراجعة",
-    "مقررات مؤرشفة",
-    "طلبات الالتحاق"
-   ],
-   "routes": [
-    "/admin/catalog"
-   ],
-   "observed": [
-    "/admin/catalog",
-    "/admin/catalog?tab=review",
-    "/admin/catalog?tab=archived",
-    "/admin/catalog?tab=enrollments",
-    "/admin/catalog?track=arabic",
-    "/admin/catalog?track=languages"
-   ],
-   "roles": [
-    "admin"
-   ],
-   "observedRoles": [
-    "admin"
-   ],
-   "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{href}",
-   "backendCandidates": [],
-   "expected": "Open {href}",
-   "databaseEffect": "No persistent mutation expected",
-   "status": "PASS_ISOLATED",
-   "observedResult": "4/4 matched link, rendered main and returned",
-   "environment": "loopback synthetic",
-   "evidence": {
-    "events": [
-     "click"
-    ],
-    "actions": [
-     "dashboard tabs keep RTL selection visible across history and resizing"
-    ],
-    "passedCases": [
-     "dashboard tabs keep RTL selection visible across history and resizing"
-    ],
-    "navigation": [
-     {
-      "role": "admin",
-      "path": "/admin/catalog",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
-      "href": "/admin/catalog?tab=review",
-      "label": "مقررات قيد المراجعة",
-      "actual": "/admin/catalog?tab=review",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/catalog",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
-      "href": "/admin/catalog?tab=archived",
-      "label": "مقررات مؤرشفة",
-      "actual": "/admin/catalog?tab=archived",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/catalog",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
-      "href": "/admin/catalog?tab=enrollments",
-      "label": "طلبات الالتحاق",
-      "actual": "/admin/catalog?tab=enrollments",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/catalog?tab=review",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
-      "href": "/admin/catalog",
-      "label": "المقررات",
-      "actual": "/admin/catalog",
-      "ok": true,
-      "back": true
-     }
-    ],
-    "checks": [],
-    "responses": [
-     {
-      "role": "admin",
-      "path": "/admin/catalog",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
-      "label": "المقررات",
-      "href": "/admin/catalog",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/catalog",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
-      "label": "مقررات قيد المراجعة",
-      "href": "/admin/catalog?tab=review",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/catalog",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
-      "label": "مقررات مؤرشفة",
-      "href": "/admin/catalog?tab=archived",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/catalog",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
-      "label": "طلبات الالتحاق",
-      "href": "/admin/catalog?tab=enrollments",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     }
-    ]
-   },
-   "correction": null,
-   "regression": null,
-   "deployment": "unchanged or shared component",
-   "key": "LSI-0015",
-   "group": "D",
-   "phase1": "PASS_ISOLATED",
-   "contract": {
-    "signature": "Link|||{href}||||",
-    "locator": "[data-interaction=\"LSI-0015\"]",
-    "fixture": "scoped review queue",
-    "state": "Route policy plus server authorization. No inline condition identified",
-    "expectedAction": "Open {href}",
-    "expectedRoute": "{href}",
-    "persistence": "No persistent mutation expected",
-    "reference": [
-     "tests/portal-fixtures.ts"
-    ],
-    "backend": []
-   },
-   "phase1Result": "4/4 matched link, rendered main and returned",
-   "phase2": {
-    "roles": [],
-    "verifiedRoles": [],
-    "missingObservedRoles": [
-     "admin"
-    ],
-    "cases": [
-     "dashboard tabs keep RTL selection visible across history and resizing"
-    ],
-    "checks": [],
-    "source": "phase2-evidence.json",
-    "deployment": "No authenticated live test",
-    "status": "PASS_ISOLATED"
-   }
-  },
-  {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:142:15",
-   "baseline": "src/app/(portals)/admin/catalog/page.tsx:142:15",
-   "component": "CatalogAdmin",
-   "tag": "Link",
-   "kind": "navigate",
-   "label": "{label}",
-   "visible": [
-    "عربي",
-    "لغات"
-   ],
-   "routes": [
-    "/admin/catalog"
-   ],
-   "observed": [
-    "/admin/catalog",
-    "/admin/catalog?track=arabic",
-    "/admin/catalog?track=languages"
-   ],
-   "roles": [
-    "admin"
-   ],
-   "observedRoles": [
-    "admin"
-   ],
-   "permission": "Route policy plus server authorization. showCourses",
-   "handler": "{`/admin/catalog?track=${value}`}",
-   "backendCandidates": [],
-   "expected": "Open {`/admin/catalog?track=${value}`}",
-   "databaseEffect": "No persistent mutation expected",
-   "status": "PASS_ISOLATED",
-   "observedResult": "2/2 matched link, rendered main and returned",
-   "environment": "loopback synthetic",
-   "evidence": {
-    "events": [],
-    "actions": [],
-    "passedCases": [],
-    "navigation": [
-     {
-      "role": "admin",
-      "path": "/admin/catalog",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:142:15",
-      "href": "/admin/catalog?track=arabic",
-      "label": "عربي",
-      "actual": "/admin/catalog?track=arabic",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/catalog",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:142:15",
-      "href": "/admin/catalog?track=languages",
-      "label": "لغات",
-      "actual": "/admin/catalog?track=languages",
-      "ok": true,
-      "back": true
-     }
-    ],
-    "checks": [],
-    "responses": [
-     {
-      "role": "admin",
-      "path": "/admin/catalog",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:142:15",
-      "label": "عربي",
-      "href": "/admin/catalog?track=arabic",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/catalog",
-      "id": "src/app/(portals)/admin/catalog/page.tsx:142:15",
-      "label": "لغات",
-      "href": "/admin/catalog?track=languages",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     }
-    ]
-   },
-   "correction": null,
-   "regression": null,
-   "deployment": "unchanged or shared component",
-   "key": "LSI-0016",
-   "group": "D",
-   "phase1": "PASS_ISOLATED",
-   "contract": {
-    "signature": "Link|||{`/admin/catalog?track=${value}`}||||",
-    "locator": "[data-interaction=\"LSI-0016\"]",
-    "fixture": "scoped review queue",
-    "state": "Route policy plus server authorization. showCourses",
-    "expectedAction": "Open {`/admin/catalog?track=${value}`}",
-    "expectedRoute": "{`/admin/catalog?track=${value}`}",
-    "persistence": "No persistent mutation expected",
-    "reference": [
-     "tests/functional-interactions.ts"
-    ],
-    "backend": []
-   },
-   "phase1Result": "2/2 matched link, rendered main and returned",
-   "phase2": {
-    "roles": [],
-    "verifiedRoles": [],
-    "missingObservedRoles": [
-     "admin"
-    ],
-    "cases": [],
-    "checks": [],
-    "source": null,
-    "deployment": "No authenticated live test",
-    "status": "PASS_ISOLATED"
-   }
-  },
-  {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:155:27",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:133:27",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:155:27",
    "component": "CatalogAdmin",
    "tag": "Link",
@@ -1930,7 +1260,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:159:29",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:137:29",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:159:29",
    "component": "CatalogAdmin",
    "tag": "DialogTrigger",
@@ -1991,7 +1321,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:160:31",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:138:31",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:160:31",
    "component": "CatalogAdmin",
    "tag": "Button",
@@ -2065,7 +1395,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:167:31",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:145:31",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:167:31",
    "component": "CatalogAdmin",
    "tag": "form",
@@ -2127,7 +1457,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:169:33",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:147:33",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:169:33",
    "component": "CatalogAdmin",
    "tag": "DialogClose",
@@ -2189,7 +1519,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:169:54",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:147:54",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:169:54",
    "component": "CatalogAdmin",
    "tag": "Button",
@@ -2251,7 +1581,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:174:29",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:152:29",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:174:29",
    "component": "CatalogAdmin",
    "tag": "DialogTrigger",
@@ -2312,7 +1642,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:175:31",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:153:31",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:175:31",
    "component": "CatalogAdmin",
    "tag": "Button",
@@ -2386,7 +1716,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:182:31",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:160:31",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:182:31",
    "component": "CatalogAdmin",
    "tag": "form",
@@ -2448,7 +1778,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:184:33",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:162:33",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:184:33",
    "component": "CatalogAdmin",
    "tag": "DialogClose",
@@ -2510,7 +1840,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:184:54",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:162:54",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:184:54",
    "component": "CatalogAdmin",
    "tag": "Button",
@@ -2572,7 +1902,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:216:38",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:194:38",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:216:38",
    "component": "CatalogAdmin",
    "tag": "Link",
@@ -2633,7 +1963,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:219:17",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:197:17",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:219:17",
    "component": "CatalogAdmin",
    "tag": "form",
@@ -2695,7 +2025,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:220:19",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:198:19",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:220:19",
    "component": "CatalogAdmin",
    "tag": "button",
@@ -2758,7 +2088,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:223:19",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:201:19",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:223:19",
    "component": "CatalogAdmin",
    "tag": "button",
@@ -3126,7 +2456,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:78:11",
+   "id": "src/app/(portals)/exam-management/page.tsx:71:11",
    "baseline": "src/app/(portals)/exam-management/page.tsx:78:11",
    "component": "ExamManagementPage",
    "tag": "Link",
@@ -3265,290 +2595,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-   "baseline": "src/app/(portals)/exam-management/page.tsx:95:11",
-   "component": "ExamManagementPage",
-   "tag": "Link",
-   "kind": "navigate",
-   "label": "{t.label}",
-   "visible": [
-    "نظرة عامة",
-    "إدارة الاختبارات",
-    "التصحيح والنتائج",
-    "التقارير",
-    "تفويض الصلاحيات"
-   ],
-   "routes": [
-    "/exam-management"
-   ],
-   "observed": [
-    "/exam-management",
-    "/exam-management?tab=overview",
-    "/exam-management?tab=exams",
-    "/exam-management?tab=grading",
-    "/exam-management?tab=reports",
-    "/exam-management?tab=permissions"
-   ],
-   "roles": [
-    "admin",
-    "manager"
-   ],
-   "observedRoles": [
-    "admin",
-    "manager"
-   ],
-   "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{`/exam-management?tab=${t.key}${version ? `&version=${version}` : \"\"}${attempt ? `&attempt=${attempt}` : \"\"}${query.bank ? `&bank=${query.bank}` : \"\"}`}",
-   "backendCandidates": [
-    "exam_author_scopes",
-    "exam_staff_versions",
-    "exam_staff_preview",
-    "exam_grade_queue",
-    "exam_grade_view",
-    "exam_reports",
-    "exam_item_report",
-    "exam_bank"
-   ],
-   "expected": "Open {`/exam-management?tab=${t.key}${version ? `&version=${version}` : \"\"}${attempt ? `&attempt=${attempt}` : \"\"}${query.bank ? `&bank=${query.bank}` : \"\"}`}",
-   "databaseEffect": "No persistent mutation expected",
-   "status": "PASS_ISOLATED",
-   "observedResult": "9/9 matched link, rendered main and returned",
-   "environment": "loopback synthetic",
-   "evidence": {
-    "events": [],
-    "actions": [],
-    "passedCases": [],
-    "navigation": [
-     {
-      "role": "manager",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "href": "/exam-management?tab=overview",
-      "label": "نظرة عامة",
-      "actual": "/exam-management?tab=overview",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "manager",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "href": "/exam-management?tab=exams",
-      "label": "إدارة الاختبارات",
-      "actual": "/exam-management?tab=exams",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "manager",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "href": "/exam-management?tab=grading",
-      "label": "التصحيح والنتائج",
-      "actual": "/exam-management?tab=grading",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "manager",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "href": "/exam-management?tab=reports",
-      "label": "التقارير",
-      "actual": "/exam-management?tab=reports",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "href": "/exam-management?tab=overview",
-      "label": "نظرة عامة",
-      "actual": "/exam-management?tab=overview",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "href": "/exam-management?tab=exams",
-      "label": "إدارة الاختبارات",
-      "actual": "/exam-management?tab=exams",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "href": "/exam-management?tab=grading",
-      "label": "التصحيح والنتائج",
-      "actual": "/exam-management?tab=grading",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "href": "/exam-management?tab=reports",
-      "label": "التقارير",
-      "actual": "/exam-management?tab=reports",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "href": "/exam-management?tab=permissions",
-      "label": "تفويض الصلاحيات",
-      "actual": "/exam-management?tab=permissions",
-      "ok": true,
-      "back": true
-     }
-    ],
-    "checks": [],
-    "responses": [
-     {
-      "role": "admin",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "label": "نظرة عامة",
-      "href": "/exam-management?tab=overview",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "label": "إدارة الاختبارات",
-      "href": "/exam-management?tab=exams",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "label": "التصحيح والنتائج",
-      "href": "/exam-management?tab=grading",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "label": "التقارير",
-      "href": "/exam-management?tab=reports",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "label": "تفويض الصلاحيات",
-      "href": "/exam-management?tab=permissions",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "manager",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "label": "نظرة عامة",
-      "href": "/exam-management?tab=overview",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "manager",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "label": "إدارة الاختبارات",
-      "href": "/exam-management?tab=exams",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "manager",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "label": "التصحيح والنتائج",
-      "href": "/exam-management?tab=grading",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "manager",
-      "path": "/exam-management",
-      "id": "src/app/(portals)/exam-management/page.tsx:95:11",
-      "label": "التقارير",
-      "href": "/exam-management?tab=reports",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     }
-    ]
-   },
-   "correction": null,
-   "regression": null,
-   "deployment": "unchanged or shared component",
-   "key": "LSI-0037",
-   "group": "E",
-   "phase1": "PASS_ISOLATED",
-   "contract": {
-    "signature": "Link|||{`/exam-management?tab=${t.key}${version ? `&version=${version}` : \"\"}${attempt ? `&attempt=${attempt}` : \"\"}${query.bank ? `&bank=${query.bank}` : \"\"}`}||||",
-    "locator": "[data-interaction=\"LSI-0037\"]",
-    "fixture": "loopback role fixture",
-    "state": "Route policy plus server authorization. No inline condition identified",
-    "expectedAction": "Open {`/exam-management?tab=${t.key}${version ? `&version=${version}` : \"\"}${attempt ? `&attempt=${attempt}` : \"\"}${query.bank ? `&bank=${query.bank}` : \"\"}`}",
-    "expectedRoute": "{`/exam-management?tab=${t.key}${version ? `&version=${version}` : \"\"}${attempt ? `&attempt=${attempt}` : \"\"}${query.bank ? `&bank=${query.bank}` : \"\"}`}",
-    "persistence": "No persistent mutation expected",
-    "reference": [
-     "tests/functional-interactions.ts"
-    ],
-    "backend": [
-     "exam_author_scopes",
-     "exam_staff_versions",
-     "exam_staff_preview",
-     "exam_grade_queue",
-     "exam_grade_view",
-     "exam_reports",
-     "exam_item_report",
-     "exam_bank"
-    ]
-   },
-   "phase1Result": "9/9 matched link, rendered main and returned",
-   "phase2": {
-    "roles": [],
-    "verifiedRoles": [],
-    "missingObservedRoles": [
-     "admin",
-     "manager"
-    ],
-    "cases": [],
-    "checks": [],
-    "source": null,
-    "deployment": "No authenticated live test",
-    "status": "PASS_ISOLATED"
-   }
-  },
-  {
-   "id": "src/app/(portals)/exam-management/page.tsx:140:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:117:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:140:19",
    "component": "ExamManagementPage",
    "tag": "Link",
@@ -3625,7 +2672,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:159:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:136:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:159:19",
    "component": "ExamManagementPage",
    "tag": "form",
@@ -3703,7 +2750,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:161:21",
+   "id": "src/app/(portals)/exam-management/page.tsx:138:21",
    "baseline": "src/app/(portals)/exam-management/page.tsx:161:21",
    "component": "ExamManagementPage",
    "tag": "button",
@@ -3781,7 +2828,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:176:15",
+   "id": "src/app/(portals)/exam-management/page.tsx:153:15",
    "baseline": "src/app/(portals)/exam-management/page.tsx:176:15",
    "component": "ExamManagementPage",
    "tag": "summary",
@@ -3858,7 +2905,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:179:15",
+   "id": "src/app/(portals)/exam-management/page.tsx:156:15",
    "baseline": "src/app/(portals)/exam-management/page.tsx:179:15",
    "component": "ExamManagementPage",
    "tag": "form",
@@ -3936,7 +2983,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:184:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:161:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:184:19",
    "component": "ExamManagementPage",
    "tag": "select",
@@ -4014,7 +3061,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:195:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:172:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:195:19",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -4092,7 +3139,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:199:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:176:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:199:19",
    "component": "ExamManagementPage",
    "tag": "textarea",
@@ -4170,7 +3217,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:203:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:180:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:203:19",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -4248,7 +3295,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:207:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:184:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:207:19",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -4326,7 +3373,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:217:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:194:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:217:19",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -4404,7 +3451,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:221:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:198:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:221:19",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -4482,7 +3529,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:225:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:202:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:225:19",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -4560,7 +3607,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:234:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:211:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:234:17",
    "component": "ExamManagementPage",
    "tag": "button",
@@ -4638,7 +3685,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:238:15",
+   "id": "src/app/(portals)/exam-management/page.tsx:215:15",
    "baseline": "src/app/(portals)/exam-management/page.tsx:238:15",
    "component": "ExamManagementPage",
    "tag": "summary",
@@ -4715,7 +3762,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:242:21",
+   "id": "src/app/(portals)/exam-management/page.tsx:219:21",
    "baseline": "src/app/(portals)/exam-management/page.tsx:242:21",
    "component": "ExamManagementPage",
    "tag": "Link",
@@ -4792,7 +3839,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:262:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:239:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:262:19",
    "component": "ExamManagementPage",
    "tag": "Link",
@@ -4869,7 +3916,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:276:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:253:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:276:17",
    "component": "ExamManagementPage",
    "tag": "form",
@@ -4947,7 +3994,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:287:21",
+   "id": "src/app/(portals)/exam-management/page.tsx:264:21",
    "baseline": "src/app/(portals)/exam-management/page.tsx:287:21",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -5025,7 +4072,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:291:21",
+   "id": "src/app/(portals)/exam-management/page.tsx:268:21",
    "baseline": "src/app/(portals)/exam-management/page.tsx:291:21",
    "component": "ExamManagementPage",
    "tag": "textarea",
@@ -5103,7 +4150,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:295:21",
+   "id": "src/app/(portals)/exam-management/page.tsx:272:21",
    "baseline": "src/app/(portals)/exam-management/page.tsx:295:21",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -5181,7 +4228,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:298:21",
+   "id": "src/app/(portals)/exam-management/page.tsx:275:21",
    "baseline": "src/app/(portals)/exam-management/page.tsx:298:21",
    "component": "ExamManagementPage",
    "tag": "button",
@@ -5259,7 +4306,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:303:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:280:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:303:17",
    "component": "ExamManagementPage",
    "tag": "form",
@@ -5337,7 +4384,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:305:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:282:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:305:19",
    "component": "ExamManagementPage",
    "tag": "button",
@@ -5415,7 +4462,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:311:13",
+   "id": "src/app/(portals)/exam-management/page.tsx:288:13",
    "baseline": "src/app/(portals)/exam-management/page.tsx:311:13",
    "component": "ExamManagementPage",
    "tag": "summary",
@@ -5492,7 +4539,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:312:13",
+   "id": "src/app/(portals)/exam-management/page.tsx:289:13",
    "baseline": "src/app/(portals)/exam-management/page.tsx:312:13",
    "component": "ExamManagementPage",
    "tag": "form",
@@ -5570,7 +4617,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:317:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:294:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:317:17",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -5648,7 +4695,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:321:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:298:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:321:17",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -5726,7 +4773,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:326:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:303:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:326:19",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -5804,7 +4851,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:331:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:308:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:331:17",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -5882,7 +4929,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:334:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:311:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:334:17",
    "component": "ExamManagementPage",
    "tag": "button",
@@ -5960,7 +5007,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:342:15",
+   "id": "src/app/(portals)/exam-management/page.tsx:319:15",
    "baseline": "src/app/(portals)/exam-management/page.tsx:342:15",
    "component": "ExamManagementPage",
    "tag": "form",
@@ -6038,7 +5085,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:347:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:324:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:347:19",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -6116,7 +5163,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:350:19",
+   "id": "src/app/(portals)/exam-management/page.tsx:327:19",
    "baseline": "src/app/(portals)/exam-management/page.tsx:350:19",
    "component": "ExamManagementPage",
    "tag": "button",
@@ -6194,7 +5241,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:405:13",
+   "id": "src/app/(portals)/exam-management/page.tsx:382:13",
    "baseline": "src/app/(portals)/exam-management/page.tsx:405:13",
    "component": "ExamManagementPage",
    "tag": "form",
@@ -6294,7 +5341,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:409:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:386:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:409:17",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -6398,7 +5445,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:413:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:390:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:413:17",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -6502,7 +5549,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:417:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:394:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:417:17",
    "component": "ExamManagementPage",
    "tag": "select",
@@ -6606,7 +5653,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:424:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:401:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:424:17",
    "component": "ExamManagementPage",
    "tag": "select",
@@ -6710,7 +5757,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:431:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:408:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:431:17",
    "component": "ExamManagementPage",
    "tag": "input",
@@ -6814,7 +5861,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/exam-management/page.tsx:434:17",
+   "id": "src/app/(portals)/exam-management/page.tsx:411:17",
    "baseline": "src/app/(portals)/exam-management/page.tsx:434:17",
    "component": "ExamManagementPage",
    "tag": "button",
@@ -21434,601 +20481,6 @@
    }
   },
   {
-   "id": "src/dashboards/admin/components/admin-schedule-tabs.tsx:41:11",
-   "baseline": "src/dashboards/admin/components/admin-schedule-tabs.tsx:41:11",
-   "component": "AdminScheduleTabs",
-   "tag": "TabsTrigger",
-   "kind": "TabsTrigger",
-   "label": "الجدول الأسبوعي",
-   "visible": [],
-   "routes": [
-    "/admin/finance",
-    "/admin/schedule",
-    "/parent/schedule"
-   ],
-   "observed": [],
-   "roles": [
-    "admin",
-    "parent"
-   ],
-   "observedRoles": [],
-   "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "TabsTrigger",
-   "backendCandidates": [],
-   "expected": "Execute الجدول الأسبوعي via TabsTrigger",
-   "databaseEffect": "No database effect inferred.",
-   "status": "NOT_TESTED",
-   "observedResult": "No runtime assertion",
-   "environment": "source",
-   "evidence": {
-    "events": [],
-    "actions": [],
-    "passedCases": [],
-    "navigation": [],
-    "checks": [],
-    "responses": []
-   },
-   "correction": null,
-   "regression": null,
-   "deployment": "unchanged or shared component",
-   "key": "LSI-0181",
-   "group": "D",
-   "phase1": "NOT_TESTED",
-   "contract": {
-    "signature": "TabsTrigger|||||||",
-    "locator": "[data-interaction=\"LSI-0181\"]",
-    "fixture": "scoped review queue",
-    "state": "Route policy plus server authorization. No inline condition identified",
-    "expectedAction": "Execute الجدول الأسبوعي via TabsTrigger",
-    "expectedRoute": null,
-    "persistence": "No database effect inferred.",
-    "reference": null,
-    "backend": []
-   },
-   "phase1Result": "No runtime assertion",
-   "phase2": {
-    "roles": [],
-    "verifiedRoles": [],
-    "missingObservedRoles": [],
-    "cases": [],
-    "checks": [],
-    "source": null,
-    "deployment": "No authenticated live test",
-    "status": "NOT_TESTED"
-   }
-  },
-  {
-   "id": "src/dashboards/admin/components/admin-schedule-tabs.tsx:47:11",
-   "baseline": "src/dashboards/admin/components/admin-schedule-tabs.tsx:47:11",
-   "component": "AdminScheduleTabs",
-   "tag": "TabsTrigger",
-   "kind": "TabsTrigger",
-   "label": "إدارة الحصص",
-   "visible": [],
-   "routes": [
-    "/admin/finance",
-    "/admin/schedule",
-    "/parent/schedule"
-   ],
-   "observed": [],
-   "roles": [
-    "admin",
-    "parent"
-   ],
-   "observedRoles": [],
-   "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "TabsTrigger",
-   "backendCandidates": [],
-   "expected": "Execute إدارة الحصص via TabsTrigger",
-   "databaseEffect": "No database effect inferred.",
-   "status": "NOT_TESTED",
-   "observedResult": "No runtime assertion",
-   "environment": "source",
-   "evidence": {
-    "events": [],
-    "actions": [],
-    "passedCases": [],
-    "navigation": [],
-    "checks": [],
-    "responses": []
-   },
-   "correction": null,
-   "regression": null,
-   "deployment": "unchanged or shared component",
-   "key": "LSI-0182",
-   "group": "D",
-   "phase1": "NOT_TESTED",
-   "contract": {
-    "signature": "TabsTrigger|||||||",
-    "locator": "[data-interaction=\"LSI-0182\"]",
-    "fixture": "scoped review queue",
-    "state": "Route policy plus server authorization. No inline condition identified",
-    "expectedAction": "Execute إدارة الحصص via TabsTrigger",
-    "expectedRoute": null,
-    "persistence": "No database effect inferred.",
-    "reference": null,
-    "backend": []
-   },
-   "phase1Result": "No runtime assertion",
-   "phase2": {
-    "roles": [],
-    "verifiedRoles": [],
-    "missingObservedRoles": [],
-    "cases": [],
-    "checks": [],
-    "source": null,
-    "deployment": "No authenticated live test",
-    "status": "NOT_TESTED"
-   }
-  },
-  {
-   "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-   "baseline": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-   "component": "AdminTabNav",
-   "tag": "Link",
-   "kind": "navigate",
-   "label": "{text}",
-   "visible": [
-    "الحسابات والملفات",
-    "طلبات التقديم",
-    "تعديلات الملف والتخصصات",
-    "إنهاء التعاون",
-    "المستحقات",
-    "المجموعات",
-    "طلبات الانضمام",
-    "توزيع الطلاب",
-    "الطلاب",
-    "المدرسون"
-   ],
-   "routes": [
-    "/admin/finance",
-    "/admin/group-requests",
-    "/admin/groups",
-    "/admin/people",
-    "/admin/search",
-    "/admin/service",
-    "/admin/structure",
-    "/admin/system"
-   ],
-   "observed": [
-    "/admin/finance",
-    "/admin/group-requests",
-    "/admin/groups",
-    "/admin/people",
-    "/admin/service",
-    "/admin/structure",
-    "/admin/teacher-applications",
-    "/admin/teachers",
-    "/admin/people?tab=teacher",
-    "/admin/people?tab=student",
-    "/admin/people?tab=parent",
-    "/admin/people?tab=teacher&view=applications",
-    "/admin/people?tab=teacher&view=reviews",
-    "/admin/people?tab=teacher&view=cooperation",
-    "/admin/groups?tab=requests",
-    "/admin/groups?tab=allocation",
-    "/admin/people?tab=admin",
-    "/admin/people?tab=archived",
-    "/admin/people?tab=student&view=accounts",
-    "/admin/people?tab=student&view=registrations",
-    "/admin/people?tab=student&view=changes",
-    "/admin/people?tab=student&view=guardians",
-    "/admin/people?tab=student&view=closures",
-    "/admin/structure?tab=stages",
-    "/admin/structure?tab=grades",
-    "/admin/structure?tab=subjects"
-   ],
-   "roles": [
-    "admin"
-   ],
-   "observedRoles": [
-    "admin"
-   ],
-   "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{href}",
-   "backendCandidates": [],
-   "expected": "Open {href}",
-   "databaseEffect": "No persistent mutation expected",
-   "status": "PASS_ISOLATED",
-   "observedResult": "navigation",
-   "environment": "loopback synthetic",
-   "evidence": {
-    "events": [
-     "click"
-    ],
-    "actions": [
-     "admin retains teacher accounts and reviews applications inside user management"
-    ],
-    "passedCases": [
-     "admin retains teacher accounts and reviews applications inside user management"
-    ],
-    "navigation": [
-     {
-      "role": "admin",
-      "path": "/admin/finance",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/people?tab=teacher",
-      "label": "الحسابات والملفات",
-      "actual": "/admin/people?tab=teacher",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/finance",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/people?tab=teacher&view=applications",
-      "label": "طلبات التقديم",
-      "actual": "/admin/people?tab=teacher&view=applications",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/finance",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/people?tab=teacher&view=reviews",
-      "label": "تعديلات الملف والتخصصات",
-      "actual": "/admin/people?tab=teacher&view=reviews",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/finance",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/people?tab=teacher&view=cooperation",
-      "label": "إنهاء التعاون",
-      "actual": "/admin/people?tab=teacher&view=cooperation",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/finance",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/finance?tab=operations",
-      "label": "المستحقات",
-      "actual": "/finance?tab=operations",
-      "ok": false,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/group-requests",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/groups",
-      "label": "المجموعات",
-      "actual": "/admin/groups",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/group-requests",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/groups?tab=requests",
-      "label": "طلبات الانضمام",
-      "actual": "/admin/groups?tab=requests",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/group-requests",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/groups?tab=allocation",
-      "label": "توزيع الطلاب",
-      "actual": "/admin/groups?tab=allocation",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/people?tab=student",
-      "label": "الطلاب",
-      "actual": "/admin/people?tab=student",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/people?tab=parent",
-      "label": "أولياء الأمور",
-      "actual": "/admin/people?tab=parent",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/people?tab=admin",
-      "label": "المشرفون",
-      "actual": "/admin/people?tab=admin",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/people?tab=archived",
-      "label": "الأرشيف",
-      "actual": "/admin/people?tab=archived",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/service",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/messages",
-      "label": "صندوق المحادثات",
-      "actual": "/messages",
-      "ok": false,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/service",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/reports?domain=operations",
-      "label": "تقارير العمليات",
-      "actual": "/reports?domain=operations",
-      "ok": false,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/structure",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/structure?tab=stages",
-      "label": "المراحل التعليمية",
-      "actual": "/admin/structure?tab=stages",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/structure",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/structure?tab=grades",
-      "label": "الصفوف الدراسية",
-      "actual": "/admin/structure?tab=grades",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/structure",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "href": "/admin/structure?tab=subjects",
-      "label": "المواد الدراسية",
-      "actual": "/admin/structure?tab=subjects",
-      "ok": true,
-      "back": true
-     }
-    ],
-    "checks": [],
-    "responses": [
-     {
-      "role": "admin",
-      "path": "/admin/finance",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "الحسابات والملفات",
-      "href": "/admin/people?tab=teacher",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/finance",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "طلبات التقديم",
-      "href": "/admin/people?tab=teacher&view=applications",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/finance",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "تعديلات الملف والتخصصات",
-      "href": "/admin/people?tab=teacher&view=reviews",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/finance",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "إنهاء التعاون",
-      "href": "/admin/people?tab=teacher&view=cooperation",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/finance",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "المستحقات",
-      "href": "/finance?tab=operations",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/group-requests",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "المجموعات",
-      "href": "/admin/groups",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/group-requests",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "طلبات الانضمام",
-      "href": "/admin/groups?tab=requests",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/group-requests",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "توزيع الطلاب",
-      "href": "/admin/groups?tab=allocation",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "الطلاب",
-      "href": "/admin/people?tab=student",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "أولياء الأمور",
-      "href": "/admin/people?tab=parent",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "المشرفون",
-      "href": "/admin/people?tab=admin",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "الأرشيف",
-      "href": "/admin/people?tab=archived",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/service",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "صندوق المحادثات",
-      "href": "/messages",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/service",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "تقارير العمليات",
-      "href": "/reports?domain=operations",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/structure",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "المراحل التعليمية",
-      "href": "/admin/structure?tab=stages",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/structure",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "الصفوف الدراسية",
-      "href": "/admin/structure?tab=grades",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/structure",
-      "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
-      "label": "المواد الدراسية",
-      "href": "/admin/structure?tab=subjects",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     }
-    ]
-   },
-   "correction": null,
-   "regression": null,
-   "deployment": "unchanged or shared component",
-   "key": "LSI-0183",
-   "group": "D",
-   "phase1": "PARTIAL",
-   "contract": {
-    "signature": "Link|||{href}||||",
-    "locator": "[data-interaction=\"LSI-0183\"]",
-    "fixture": "scoped review queue",
-    "state": "Route policy plus server authorization. No inline condition identified",
-    "expectedAction": "Open {href}",
-    "expectedRoute": "{href}",
-    "persistence": "No persistent mutation expected",
-    "reference": [
-     "tests/interaction-registry.ts",
-     "tests/portal-fixtures.ts"
-    ],
-    "backend": []
-   },
-   "phase1Result": "14/17 matched link, rendered main and returned",
-   "phase2": {
-    "roles": [
-     "admin"
-    ],
-    "verifiedRoles": [
-     "admin"
-    ],
-    "missingObservedRoles": [],
-    "cases": [
-     "admin retains teacher accounts and reviews applications inside user management"
-    ],
-    "checks": [
-     "navigation"
-    ],
-    "source": "phase2-evidence.json",
-    "deployment": "No authenticated live test",
-    "status": "PASS_ISOLATED"
-   }
-  },
-  {
    "id": "src/dashboards/admin/components/admin-users-workspace.tsx:40:13",
    "baseline": "src/dashboards/admin/components/admin-users-workspace.tsx:40:13",
    "component": "AdminUsersWorkspace",
@@ -27798,7 +26250,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:132:34",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:118:34",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:132:34",
    "component": "AdministrationModule",
    "tag": "Link",
@@ -27865,7 +26317,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:207:12",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:187:12",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:207:12",
    "component": "AdministrationModule",
    "tag": "form",
@@ -27933,7 +26385,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:207:66",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:187:66",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:207:66",
    "component": "AdministrationModule",
    "tag": "Button",
@@ -28001,7 +26453,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:208:12",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:188:12",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:208:12",
    "component": "AdministrationModule",
    "tag": "form",
@@ -28069,7 +26521,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:208:67",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:188:67",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:208:67",
    "component": "AdministrationModule",
    "tag": "Button",
@@ -28137,7 +26589,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:330:19",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:308:19",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:330:19",
    "component": "AdministrationModule",
    "tag": "Link",
@@ -28204,7 +26656,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:340:11",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:318:11",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:340:11",
    "component": "AdministrationModule",
    "tag": "form",
@@ -28272,7 +26724,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:340:63",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:318:63",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:340:63",
    "component": "AdministrationModule",
    "tag": "Button",
@@ -28340,7 +26792,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:341:11",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:319:11",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:341:11",
    "component": "AdministrationModule",
    "tag": "form",
@@ -28408,7 +26860,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:341:64",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:319:64",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:341:64",
    "component": "AdministrationModule",
    "tag": "Button",
@@ -28476,7 +26928,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:348:20",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:326:20",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:348:20",
    "component": "AdministrationModule",
    "tag": "Link",
@@ -28543,7 +26995,7 @@
    }
   },
   {
-   "id": "src/dashboards/admin/pages/admin-module.tsx:349:30",
+   "id": "src/dashboards/admin/pages/admin-module.tsx:327:30",
    "baseline": "src/dashboards/admin/pages/admin-module.tsx:349:30",
    "component": "AdministrationModule",
    "tag": "Link",
@@ -28607,203 +27059,6 @@
     "source": null,
     "deployment": "No authenticated live test",
     "status": "NOT_TESTED"
-   }
-  },
-  {
-   "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-   "baseline": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-   "component": "StudentAccounts",
-   "tag": "Link",
-   "kind": "navigate",
-   "label": "{tabs[key]}{key !== \"accounts\" && ( {failed ? \"—\" : (result.counts?.[key] ?? 0)} )}",
-   "visible": [
-    "الحسابات",
-    "طلبات التسجيل—",
-    "طلبات تعديل البيانات—",
-    "ربط أولياء الأمور—",
-    "طلبات إغلاق الحساب—"
-   ],
-   "routes": [
-    "/admin/group-requests",
-    "/admin/groups",
-    "/admin/people",
-    "/admin/search",
-    "/admin/service",
-    "/admin/structure",
-    "/admin/system"
-   ],
-   "observed": [
-    "/admin/people",
-    "/admin/people?tab=student",
-    "/admin/people?tab=student&view=accounts",
-    "/admin/people?tab=student&view=registrations",
-    "/admin/people?tab=student&view=changes",
-    "/admin/people?tab=student&view=guardians",
-    "/admin/people?tab=student&view=closures"
-   ],
-   "roles": [
-    "admin"
-   ],
-   "observedRoles": [
-    "admin"
-   ],
-   "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{base + key}",
-   "backendCandidates": [
-    "admin_student_requests",
-    "family_evidence_history",
-    "learner_private_versions"
-   ],
-   "expected": "Open {base + key}",
-   "databaseEffect": "No persistent mutation expected",
-   "status": "PASS_ISOLATED",
-   "observedResult": "5/5 matched link, rendered main and returned",
-   "environment": "loopback synthetic",
-   "evidence": {
-    "events": [],
-    "actions": [],
-    "passedCases": [],
-    "navigation": [
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-      "href": "/admin/people?tab=student&view=accounts",
-      "label": "الحسابات",
-      "actual": "/admin/people?tab=student&view=accounts",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-      "href": "/admin/people?tab=student&view=registrations",
-      "label": "طلبات التسجيل—",
-      "actual": "/admin/people?tab=student&view=registrations",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-      "href": "/admin/people?tab=student&view=changes",
-      "label": "طلبات تعديل البيانات—",
-      "actual": "/admin/people?tab=student&view=changes",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-      "href": "/admin/people?tab=student&view=guardians",
-      "label": "ربط أولياء الأمور—",
-      "actual": "/admin/people?tab=student&view=guardians",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-      "href": "/admin/people?tab=student&view=closures",
-      "label": "طلبات إغلاق الحساب—",
-      "actual": "/admin/people?tab=student&view=closures",
-      "ok": true,
-      "back": true
-     }
-    ],
-    "checks": [],
-    "responses": [
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-      "label": "الحسابات",
-      "href": "/admin/people?tab=student&view=accounts",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-      "label": "طلبات التسجيل—",
-      "href": "/admin/people?tab=student&view=registrations",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-      "label": "طلبات تعديل البيانات—",
-      "href": "/admin/people?tab=student&view=changes",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-      "label": "ربط أولياء الأمور—",
-      "href": "/admin/people?tab=student&view=guardians",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/admin/people",
-      "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
-      "label": "طلبات إغلاق الحساب—",
-      "href": "/admin/people?tab=student&view=closures",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     }
-    ]
-   },
-   "correction": null,
-   "regression": null,
-   "deployment": "unchanged or shared component",
-   "key": "LSI-0267",
-   "group": "D",
-   "phase1": "PASS_ISOLATED",
-   "contract": {
-    "signature": "Link|||{base + key}||||",
-    "locator": "[data-interaction=\"LSI-0267\"]",
-    "fixture": "scoped review queue",
-    "state": "Route policy plus server authorization. No inline condition identified",
-    "expectedAction": "Open {base + key}",
-    "expectedRoute": "{base + key}",
-    "persistence": "No persistent mutation expected",
-    "reference": [
-     "tests/functional-interactions.ts"
-    ],
-    "backend": [
-     "admin_student_requests",
-     "family_evidence_history",
-     "learner_private_versions"
-    ]
-   },
-   "phase1Result": "5/5 matched link, rendered main and returned",
-   "phase2": {
-    "roles": [],
-    "verifiedRoles": [],
-    "missingObservedRoles": [
-     "admin"
-    ],
-    "cases": [],
-    "checks": [],
-    "source": null,
-    "deployment": "No authenticated live test",
-    "status": "PASS_ISOLATED"
    }
   },
   {
@@ -40242,7 +38497,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/study.tsx:24:11",
+   "id": "src/dashboards/student/pages/study.tsx:23:11",
    "baseline": "src/dashboards/student/pages/study.tsx:24:11",
    "component": "Courses",
    "tag": "Link",
@@ -40306,7 +38561,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/study.tsx:37:10",
+   "id": "src/dashboards/student/pages/study.tsx:36:10",
    "baseline": "src/dashboards/student/pages/study.tsx:37:10",
    "component": "MyCourses",
    "tag": "StudyPage",
@@ -40349,7 +38604,7 @@
    "group": "A",
    "phase1": "NOT_TESTED",
    "contract": {
-    "signature": "StudyPage|\"مقرراتي\"||\"/student/subscriptions\"||||",
+    "signature": "StudyPage|{history?\"مقرراتي السابقة\":\"مقرراتي الحالية\"}||\"/student/subscriptions\"||||",
     "locator": "[data-interaction=\"LSI-0401\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -40374,209 +38629,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/study.tsx:39:7",
-   "baseline": "src/dashboards/student/pages/study.tsx:39:7",
-   "component": "MyCourses",
-   "tag": "Link",
-   "kind": "navigate",
-   "label": "الحالية",
-   "visible": [
-    "الحالية"
-   ],
-   "routes": [
-    "/student",
-    "/student/courses",
-    "/student/groups",
-    "/student/schedule"
-   ],
-   "observed": [
-    "/student/courses",
-    "/student/courses?view=previous"
-   ],
-   "roles": [
-    "student"
-   ],
-   "observedRoles": [
-    "student"
-   ],
-   "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "\"/student/courses\"",
-   "backendCandidates": [
-    "finance_catalog"
-   ],
-   "expected": "Open \"/student/courses\"",
-   "databaseEffect": "No persistent mutation expected",
-   "status": "PASS_ISOLATED",
-   "observedResult": "1/1 matched link, rendered main and returned",
-   "environment": "loopback synthetic",
-   "evidence": {
-    "events": [],
-    "actions": [],
-    "passedCases": [],
-    "navigation": [
-     {
-      "role": "student",
-      "path": "/student/courses?view=previous",
-      "id": "src/dashboards/student/pages/study.tsx:39:7",
-      "href": "/student/courses",
-      "label": "الحالية",
-      "actual": "/student/courses",
-      "ok": true,
-      "back": true
-     }
-    ],
-    "checks": [],
-    "responses": [
-     {
-      "role": "student",
-      "path": "/student/courses",
-      "id": "src/dashboards/student/pages/study.tsx:39:7",
-      "label": "الحالية",
-      "href": "/student/courses",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     }
-    ]
-   },
-   "correction": null,
-   "regression": null,
-   "deployment": "unchanged or shared component",
-   "key": "LSI-0402",
-   "group": "A",
-   "phase1": "PASS_ISOLATED",
-   "contract": {
-    "signature": "Link|||\"/student/courses\"||||",
-    "locator": "[data-interaction=\"LSI-0402\"]",
-    "fixture": "loopback role fixture",
-    "state": "Route policy plus server authorization. No inline condition identified",
-    "expectedAction": "Open \"/student/courses\"",
-    "expectedRoute": "\"/student/courses\"",
-    "persistence": "No persistent mutation expected",
-    "reference": [
-     "tests/functional-interactions.ts"
-    ],
-    "backend": [
-     "finance_catalog"
-    ]
-   },
-   "phase1Result": "1/1 matched link, rendered main and returned",
-   "phase2": {
-    "roles": [],
-    "verifiedRoles": [],
-    "missingObservedRoles": [
-     "student"
-    ],
-    "cases": [],
-    "checks": [],
-    "source": null,
-    "deployment": "No authenticated live test",
-    "status": "PASS_ISOLATED"
-   }
-  },
-  {
-   "id": "src/dashboards/student/pages/study.tsx:40:7",
-   "baseline": "src/dashboards/student/pages/study.tsx:40:7",
-   "component": "MyCourses",
-   "tag": "Link",
-   "kind": "navigate",
-   "label": "السابقة",
-   "visible": [
-    "السابقة"
-   ],
-   "routes": [
-    "/student",
-    "/student/courses",
-    "/student/groups",
-    "/student/schedule"
-   ],
-   "observed": [
-    "/student/courses",
-    "/student/courses?view=previous"
-   ],
-   "roles": [
-    "student"
-   ],
-   "observedRoles": [
-    "student"
-   ],
-   "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "\"/student/courses?view=previous\"",
-   "backendCandidates": [
-    "finance_catalog"
-   ],
-   "expected": "Open \"/student/courses?view=previous\"",
-   "databaseEffect": "No persistent mutation expected",
-   "status": "PASS_ISOLATED",
-   "observedResult": "1/1 matched link, rendered main and returned",
-   "environment": "loopback synthetic",
-   "evidence": {
-    "events": [],
-    "actions": [],
-    "passedCases": [],
-    "navigation": [
-     {
-      "role": "student",
-      "path": "/student/courses",
-      "id": "src/dashboards/student/pages/study.tsx:40:7",
-      "href": "/student/courses?view=previous",
-      "label": "السابقة",
-      "actual": "/student/courses?view=previous",
-      "ok": true,
-      "back": true
-     }
-    ],
-    "checks": [],
-    "responses": [
-     {
-      "role": "student",
-      "path": "/student/courses",
-      "id": "src/dashboards/student/pages/study.tsx:40:7",
-      "label": "السابقة",
-      "href": "/student/courses?view=previous",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     }
-    ]
-   },
-   "correction": null,
-   "regression": null,
-   "deployment": "unchanged or shared component",
-   "key": "LSI-0403",
-   "group": "A",
-   "phase1": "PASS_ISOLATED",
-   "contract": {
-    "signature": "Link|||\"/student/courses?view=previous\"||||",
-    "locator": "[data-interaction=\"LSI-0403\"]",
-    "fixture": "loopback role fixture",
-    "state": "Route policy plus server authorization. No inline condition identified",
-    "expectedAction": "Open \"/student/courses?view=previous\"",
-    "expectedRoute": "\"/student/courses?view=previous\"",
-    "persistence": "No persistent mutation expected",
-    "reference": [
-     "tests/functional-interactions.ts"
-    ],
-    "backend": [
-     "finance_catalog"
-    ]
-   },
-   "phase1Result": "1/1 matched link, rendered main and returned",
-   "phase2": {
-    "roles": [],
-    "verifiedRoles": [],
-    "missingObservedRoles": [
-     "student"
-    ],
-    "cases": [],
-    "checks": [],
-    "source": null,
-    "deployment": "No authenticated live test",
-    "status": "PASS_ISOLATED"
-   }
-  },
-  {
-   "id": "src/dashboards/student/pages/study.tsx:46:9",
+   "id": "src/dashboards/student/pages/study.tsx:42:9",
    "baseline": "src/dashboards/student/pages/study.tsx:46:9",
    "component": "MyCourses",
    "tag": "Link",
@@ -40644,7 +38697,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/study.tsx:57:10",
+   "id": "src/dashboards/student/pages/study.tsx:53:10",
    "baseline": "src/dashboards/student/pages/study.tsx:57:10",
    "component": "MyGroups",
    "tag": "StudyPage",
@@ -40714,7 +38767,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/study.tsx:65:5",
+   "id": "src/dashboards/student/pages/study.tsx:61:5",
    "baseline": "src/dashboards/student/pages/study.tsx:65:5",
    "component": "MyGroups",
    "tag": "Link",
@@ -40816,7 +38869,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/study.tsx:75:31",
+   "id": "src/dashboards/student/pages/study.tsx:71:31",
    "baseline": "src/dashboards/student/pages/study.tsx:75:31",
    "component": "MyGroups",
    "tag": "Link",
@@ -40886,7 +38939,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/study.tsx:83:9",
+   "id": "src/dashboards/student/pages/study.tsx:79:9",
    "baseline": "src/dashboards/student/pages/study.tsx:83:9",
    "component": "MyGroups",
    "tag": "Link",
@@ -40956,7 +39009,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/study.tsx:98:16",
+   "id": "src/dashboards/student/pages/study.tsx:94:16",
    "baseline": "src/dashboards/student/pages/study.tsx:98:16",
    "component": "Sessions",
    "tag": "Link",
@@ -41020,7 +39073,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/study.tsx:121:10",
+   "id": "src/dashboards/student/pages/study.tsx:117:10",
    "baseline": "src/dashboards/student/pages/study.tsx:121:10",
    "component": "Schedule",
    "tag": "StudyPage",
@@ -41084,7 +39137,7 @@
    }
   },
   {
-   "id": "src/dashboards/student/pages/study.tsx:128:23",
+   "id": "src/dashboards/student/pages/study.tsx:124:23",
    "baseline": "src/dashboards/student/pages/study.tsx:128:23",
    "component": "Schedule",
    "tag": "a",
@@ -44816,7 +42869,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:195:61",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:192:61",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:194:61",
    "component": "Academic",
    "tag": "Link",
@@ -44923,7 +42976,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:201:28",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:198:28",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:200:28",
    "component": "Academic",
    "tag": "form",
@@ -45019,7 +43072,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:205:24",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:202:24",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:204:24",
    "component": "Academic",
    "tag": "select",
@@ -45113,7 +43166,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:206:23",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:203:23",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:205:23",
    "component": "Academic",
    "tag": "input",
@@ -45213,7 +43266,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:207:28",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:204:28",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:206:28",
    "component": "Academic",
    "tag": "input",
@@ -45313,7 +43366,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:208:16",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:205:16",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:207:16",
    "component": "Academic",
    "tag": "input",
@@ -45413,7 +43466,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:210:41",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:207:41",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:209:41",
    "component": "Academic",
    "tag": "textarea",
@@ -45513,7 +43566,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:211:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:208:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:210:7",
    "component": "Academic",
    "tag": "button",
@@ -45597,7 +43650,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:217:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:214:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:216:7",
    "component": "Academic",
    "tag": "Link",
@@ -45672,7 +43725,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:234:5",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:231:5",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:233:5",
    "component": "Academic",
    "tag": "FilterForm",
@@ -45843,7 +43896,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:235:43",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:232:43",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:234:43",
    "component": "Academic",
    "tag": "select",
@@ -46022,7 +44075,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:237:25",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:234:25",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:236:25",
    "component": "Academic",
    "tag": "input",
@@ -46201,7 +44254,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:238:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:235:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:237:7",
    "component": "Academic",
    "tag": "button",
@@ -46306,7 +44359,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:238:48",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:235:48",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:237:48",
    "component": "Academic",
    "tag": "Link",
@@ -46431,7 +44484,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:243:14",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:240:14",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:242:14",
    "component": "Academic",
    "tag": "Link",
@@ -46679,7 +44732,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:252:32",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:249:32",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:251:32",
    "component": "Academic",
    "tag": "Link",
@@ -46754,7 +44807,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:265:32",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:262:32",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:264:32",
    "component": "Academic",
    "tag": "Link",
@@ -46829,7 +44882,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/pages/workspace.tsx:300:7",
+   "id": "src/dashboards/teacher/pages/workspace.tsx:297:7",
    "baseline": "src/dashboards/teacher/pages/workspace.tsx:299:7",
    "component": "TeacherWorkspace",
    "tag": "Link",
@@ -47187,10 +45240,10 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/teacher-shell.tsx:39:18",
+   "id": "src/dashboards/teacher/teacher-shell.tsx:40:18",
    "baseline": "src/dashboards/teacher/teacher-shell.tsx:39:18",
    "component": "AcademicShell",
-   "tag": "Link",
+   "tag": "DashboardNavigationItem",
    "kind": "navigate",
    "label": "{item.label}",
    "visible": [
@@ -48408,7 +46461,7 @@
    "group": "A",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "Link|||{href(item)}||||",
+    "signature": "DashboardNavigationItem|||{href(item)}||||",
     "locator": "[data-interaction=\"LSI-0474\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -48459,7 +46512,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/teacher-shell.tsx:43:9",
+   "id": "src/dashboards/teacher/teacher-shell.tsx:45:9",
    "baseline": "src/dashboards/teacher/teacher-shell.tsx:43:9",
    "component": "AcademicShell",
    "tag": "Link",
@@ -48628,7 +46681,7 @@
    }
   },
   {
-   "id": "src/dashboards/teacher/teacher-shell.tsx:46:9",
+   "id": "src/dashboards/teacher/teacher-shell.tsx:48:9",
    "baseline": "src/dashboards/teacher/teacher-shell.tsx:46:9",
    "component": "AcademicShell",
    "tag": "Link",
@@ -86700,7 +84753,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:129:7",
+   "id": "src/features/finance/finance-workspace.tsx:121:7",
    "baseline": "src/features/finance/finance-workspace.tsx:128:7",
    "component": "FinanceWorkspace",
    "tag": "Link",
@@ -86827,7 +84880,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:171:42",
+   "id": "src/features/finance/finance-workspace.tsx:163:42",
    "baseline": "src/features/finance/finance-workspace.tsx:170:42",
    "component": "renderClaim",
    "tag": "select",
@@ -86887,7 +84940,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:175:56",
+   "id": "src/features/finance/finance-workspace.tsx:167:56",
    "baseline": "src/features/finance/finance-workspace.tsx:174:56",
    "component": "renderClaim",
    "tag": "input",
@@ -86962,7 +85015,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:177:55",
+   "id": "src/features/finance/finance-workspace.tsx:169:55",
    "baseline": "src/features/finance/finance-workspace.tsx:176:55",
    "component": "renderClaim",
    "tag": "input",
@@ -87037,7 +85090,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:178:21",
+   "id": "src/features/finance/finance-workspace.tsx:170:21",
    "baseline": "src/features/finance/finance-workspace.tsx:177:21",
    "component": "renderClaim",
    "tag": "button",
@@ -87111,411 +85164,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:219:11",
-   "baseline": "src/features/finance/finance-workspace.tsx:218:11",
-   "component": "FinanceWorkspace",
-   "tag": "Link",
-   "kind": "navigate",
-   "label": "{t.label}",
-   "visible": [
-    "نظرة عامة",
-    "طلبات دفع",
-    "تقارير مالية",
-    "عمليات مباشرة",
-    "طلبات اشتراكات"
-   ],
-   "routes": [
-    "/account",
-    "/finance"
-   ],
-   "observed": [
-    "/finance",
-    "/finance?tab=operations",
-    "/finance?tab=overview",
-    "/finance?tab=claims",
-    "/finance?tab=reports",
-    "/account?portal=student",
-    "/notifications",
-    "/workspace/student/content",
-    "/workspace/student/curricula",
-    "/workspace/student/users",
-    "/workspace/student/group-chat",
-    "/workspace/student/group-requests",
-    "/finance?tab=orders"
-   ],
-   "roles": [
-    "admin",
-    "manager",
-    "student",
-    "parent",
-    "customer_service"
-   ],
-   "observedRoles": [
-    "admin",
-    "manager",
-    "student",
-    "parent",
-    "customer_service"
-   ],
-   "permission": "Route policy plus server authorization. No inline condition identified",
-   "handler": "{embedded ? \"#payments\" : { pathname: \"/finance\", query: { tab: t.key, from: query.from, until: query.until } }}",
-   "backendCandidates": [
-    "term_catalog",
-    "finance_staff_queue",
-    "finance_report_clock",
-    "finance_catalog",
-    "finance_my_orders",
-    "finance_report",
-    "finance_transactions",
-    "finance_accounting_summary",
-    "family_balances",
-    "family_packages",
-    "family_session_choices",
-    "guardian_order_actions",
-    "student_installments",
-    "booking_payment_summary",
-    "student_term_holds"
-   ],
-   "expected": "Open {embedded ? \"#payments\" : { pathname: \"/finance\", query: { tab: t.key, from: query.from, until: query.until } }}",
-   "databaseEffect": "No persistent mutation expected",
-   "status": "PASS_ISOLATED",
-   "observedResult": "11/11 matched link, rendered main and returned",
-   "environment": "loopback synthetic",
-   "evidence": {
-    "events": [
-     "click"
-    ],
-    "actions": [
-     "finance navigation and scoped data for admin",
-     "finance navigation and scoped data for manager",
-     "finance navigation and scoped data for parent",
-     "finance navigation and scoped data for customer_service",
-     "admin must explicitly verify the combined receipt amount"
-    ],
-    "passedCases": [
-     "finance navigation and scoped data for admin",
-     "finance navigation and scoped data for manager",
-     "finance navigation and scoped data for parent",
-     "finance navigation and scoped data for customer_service",
-     "admin must explicitly verify the combined receipt amount"
-    ],
-    "navigation": [
-     {
-      "role": "customer_service",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "href": "/finance?tab=overview",
-      "label": "نظرة عامة",
-      "actual": "/finance?tab=overview",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "customer_service",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "href": "/finance?tab=claims",
-      "label": "طلبات دفع",
-      "actual": "/finance?tab=claims",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "manager",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "href": "/finance?tab=overview",
-      "label": "نظرة عامة",
-      "actual": "/finance?tab=overview",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "manager",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "href": "/finance?tab=claims",
-      "label": "طلبات دفع",
-      "actual": "/finance?tab=claims",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "manager",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "href": "/finance?tab=reports",
-      "label": "تقارير مالية",
-      "actual": "/finance?tab=reports",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "parent",
-      "path": "/finance?tab=orders",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "href": "/finance?tab=overview",
-      "label": "نظرة عامة",
-      "actual": "/finance?tab=overview",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "parent",
-      "path": "/finance?tab=overview",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "href": "/finance?tab=orders",
-      "label": "طلبات اشتراكات",
-      "actual": "/finance?tab=orders",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "href": "/finance?tab=overview",
-      "label": "نظرة عامة",
-      "actual": "/finance?tab=overview",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "href": "/finance?tab=claims",
-      "label": "طلبات دفع",
-      "actual": "/finance?tab=claims",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "href": "/finance?tab=reports",
-      "label": "تقارير مالية",
-      "actual": "/finance?tab=reports",
-      "ok": true,
-      "back": true
-     },
-     {
-      "role": "admin",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "href": "/finance?tab=operations",
-      "label": "عمليات مباشرة",
-      "actual": "/finance?tab=operations",
-      "ok": true,
-      "back": true
-     }
-    ],
-    "checks": [],
-    "responses": [
-     {
-      "role": "admin",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "نظرة عامة",
-      "href": "/finance?tab=overview",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "طلبات دفع",
-      "href": "/finance?tab=claims",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "تقارير مالية",
-      "href": "/finance?tab=reports",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "admin",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "عمليات مباشرة",
-      "href": "/finance?tab=operations",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "manager",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "نظرة عامة",
-      "href": "/finance?tab=overview",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "manager",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "طلبات دفع",
-      "href": "/finance?tab=claims",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "manager",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "تقارير مالية",
-      "href": "/finance?tab=reports",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "student",
-      "path": "/account?portal=student",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "نظرة عامة",
-      "href": "/account?portal=student#payments",
-      "disabled": false,
-      "status": 200,
-      "fragment": true
-     },
-     {
-      "role": "student",
-      "path": "/notifications",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "نظرة عامة",
-      "href": "/account#payments",
-      "disabled": false,
-      "status": 200,
-      "fragment": true
-     },
-     {
-      "role": "student",
-      "path": "/workspace/student/content",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "نظرة عامة",
-      "href": "/account?message=section-unavailable&portal=workspace#payments",
-      "disabled": false,
-      "status": 200,
-      "fragment": true
-     },
-     {
-      "role": "parent",
-      "path": "/finance?tab=orders",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "نظرة عامة",
-      "href": "/finance?tab=overview",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "parent",
-      "path": "/finance?tab=orders",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "طلبات اشتراكات",
-      "href": "/finance?tab=orders",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "customer_service",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "نظرة عامة",
-      "href": "/finance?tab=overview",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     },
-     {
-      "role": "customer_service",
-      "path": "/finance",
-      "id": "src/features/finance/finance-workspace.tsx:218:11",
-      "label": "طلبات دفع",
-      "href": "/finance?tab=claims",
-      "disabled": false,
-      "status": 200,
-      "fragment": null
-     }
-    ]
-   },
-   "correction": null,
-   "regression": null,
-   "deployment": "unchanged or shared component",
-   "key": "LSI-0946",
-   "group": "F",
-   "phase1": "PASS_ISOLATED",
-   "contract": {
-    "signature": "Link|||{embedded ? \"#payments\" : { pathname: \"/finance\", query: { tab: t.key, from: query.from, until: query.until } }}||||",
-    "locator": "[data-interaction=\"LSI-0946\"]",
-    "fixture": "synthetic ledger and payer",
-    "state": "Route policy plus server authorization. No inline condition identified",
-    "expectedAction": "Open {embedded ? \"#payments\" : { pathname: \"/finance\", query: { tab: t.key, from: query.from, until: query.until } }}",
-    "expectedRoute": "{embedded ? \"#payments\" : { pathname: \"/finance\", query: { tab: t.key, from: query.from, until: query.until } }}",
-    "persistence": "No persistent mutation expected",
-    "reference": [
-     "tests/portal-fixtures.ts"
-    ],
-    "backend": [
-     "term_catalog",
-     "finance_staff_queue",
-     "finance_report_clock",
-     "finance_catalog",
-     "finance_my_orders",
-     "finance_report",
-     "finance_transactions",
-     "finance_accounting_summary",
-     "family_balances",
-     "family_packages",
-     "family_session_choices",
-     "guardian_order_actions",
-     "student_installments",
-     "booking_payment_summary",
-     "student_term_holds"
-    ]
-   },
-   "phase1Result": "11/11 matched link, rendered main and returned",
-   "phase2": {
-    "roles": [],
-    "verifiedRoles": [],
-    "missingObservedRoles": [
-     "admin",
-     "manager",
-     "student",
-     "parent",
-     "customer_service"
-    ],
-    "cases": [
-     "finance navigation and scoped data for admin",
-     "finance navigation and scoped data for manager",
-     "finance navigation and scoped data for parent",
-     "finance navigation and scoped data for customer_service",
-     "admin must explicitly verify the combined receipt amount"
-    ],
-    "checks": [],
-    "source": "phase2-evidence.json",
-    "deployment": "No authenticated live test",
-    "status": "PASS_ISOLATED"
-   }
-  },
-  {
-   "id": "src/features/finance/finance-workspace.tsx:269:24",
+   "id": "src/features/finance/finance-workspace.tsx:238:24",
    "baseline": "src/features/finance/finance-workspace.tsx:268:24",
    "component": "FinanceWorkspace",
    "tag": "Link",
@@ -87652,7 +85301,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:298:21",
+   "id": "src/features/finance/finance-workspace.tsx:267:21",
    "baseline": "src/features/finance/finance-workspace.tsx:297:21",
    "component": "FinanceWorkspace",
    "tag": "select",
@@ -87764,7 +85413,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:307:21",
+   "id": "src/features/finance/finance-workspace.tsx:276:21",
    "baseline": "src/features/finance/finance-workspace.tsx:306:21",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -87893,7 +85542,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:311:21",
+   "id": "src/features/finance/finance-workspace.tsx:280:21",
    "baseline": "src/features/finance/finance-workspace.tsx:310:21",
    "component": "FinanceWorkspace",
    "tag": "select",
@@ -88011,7 +85660,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:318:19",
+   "id": "src/features/finance/finance-workspace.tsx:287:19",
    "baseline": "src/features/finance/finance-workspace.tsx:317:19",
    "component": "FinanceWorkspace",
    "tag": "button",
@@ -88125,7 +85774,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:352:39",
+   "id": "src/features/finance/finance-workspace.tsx:321:39",
    "baseline": "src/features/finance/finance-workspace.tsx:351:39",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -88250,7 +85899,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:353:28",
+   "id": "src/features/finance/finance-workspace.tsx:322:28",
    "baseline": "src/features/finance/finance-workspace.tsx:352:28",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -88367,7 +86016,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:354:21",
+   "id": "src/features/finance/finance-workspace.tsx:323:21",
    "baseline": "src/features/finance/finance-workspace.tsx:353:21",
    "component": "FinanceWorkspace",
    "tag": "button",
@@ -88476,7 +86125,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:391:13",
+   "id": "src/features/finance/finance-workspace.tsx:360:13",
    "baseline": "src/features/finance/finance-workspace.tsx:390:13",
    "component": "FinanceWorkspace",
    "tag": "FilterForm",
@@ -88590,7 +86239,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:395:17",
+   "id": "src/features/finance/finance-workspace.tsx:364:17",
    "baseline": "src/features/finance/finance-workspace.tsx:394:17",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -88708,7 +86357,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:399:17",
+   "id": "src/features/finance/finance-workspace.tsx:368:17",
    "baseline": "src/features/finance/finance-workspace.tsx:398:17",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -88826,7 +86475,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:401:15",
+   "id": "src/features/finance/finance-workspace.tsx:370:15",
    "baseline": "src/features/finance/finance-workspace.tsx:400:15",
    "component": "FinanceWorkspace",
    "tag": "button",
@@ -88928,7 +86577,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:423:15",
+   "id": "src/features/finance/finance-workspace.tsx:392:15",
    "baseline": "src/features/finance/finance-workspace.tsx:422:15",
    "component": "FinanceWorkspace",
    "tag": "a",
@@ -89020,7 +86669,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:444:19",
+   "id": "src/features/finance/finance-workspace.tsx:413:19",
    "baseline": "src/features/finance/finance-workspace.tsx:443:19",
    "component": "FinanceWorkspace",
    "tag": "summary",
@@ -89144,7 +86793,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:454:29",
+   "id": "src/features/finance/finance-workspace.tsx:423:29",
    "baseline": "src/features/finance/finance-workspace.tsx:453:29",
    "component": "FinanceWorkspace",
    "tag": "select",
@@ -89299,7 +86948,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:460:29",
+   "id": "src/features/finance/finance-workspace.tsx:429:29",
    "baseline": "src/features/finance/finance-workspace.tsx:459:29",
    "component": "FinanceWorkspace",
    "tag": "input",
@@ -90216,7 +87865,7 @@
    }
   },
   {
-   "id": "src/features/finance/finance-workspace.tsx:471:21",
+   "id": "src/features/finance/finance-workspace.tsx:440:21",
    "baseline": "src/features/finance/finance-workspace.tsx:470:21",
    "component": "FinanceWorkspace",
    "tag": "button",
@@ -138541,10 +136190,10 @@
    }
   },
   {
-   "id": "src/shared/components/layout/live-portal-navigation.tsx:131:43",
+   "id": "src/shared/components/layout/live-portal-navigation.tsx:128:38",
    "baseline": "src/shared/components/layout/live-portal-navigation.tsx:131:43",
    "component": "sidebarNav",
-   "tag": "Link",
+   "tag": "DashboardNavigationItem",
    "kind": "navigate",
    "label": "{label}",
    "visible": [
@@ -139592,7 +137241,7 @@
    "group": "A",
    "phase1": "PARTIAL",
    "contract": {
-    "signature": "Link|||{href}||||",
+    "signature": "DashboardNavigationItem|||{href}||||",
     "locator": "[data-interaction=\"LSI-1488\"]",
     "fixture": "loopback role fixture",
     "state": "Route policy plus server authorization. No inline condition identified",
@@ -139635,7 +137284,7 @@
    }
   },
   {
-   "id": "src/shared/components/layout/live-portal-navigation.tsx:157:13",
+   "id": "src/shared/components/layout/live-portal-navigation.tsx:160:13",
    "baseline": "src/shared/components/layout/live-portal-navigation.tsx:157:13",
    "component": "LivePortalNavigation",
    "tag": "Link",
@@ -145609,18 +143258,273 @@
     "deployment": "No authenticated live test",
     "status": "NOT_TESTED"
    }
+  },
+  {
+   "id": "src/shared/components/layout/dashboard-navigation-item.tsx:26:9",
+   "baseline": "src/shared/components/layout/dashboard-navigation-item.tsx:26:9",
+   "component": "Branch",
+   "tag": "a",
+   "label": "روابط الأقسام الموضعية",
+   "roles": [
+    "teacher",
+    "student"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "navigate",
+   "expected": "روابط الأقسام الموضعية",
+   "permission": "Existing authorized portal scope",
+   "databaseEffect": "No mutation",
+   "handler": "item.href",
+   "key": "LSI-1534",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "a|||{item.href}||||",
+    "locator": "[data-interaction=\"LSI-1534\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/shared/components/layout/dashboard-navigation-item.tsx:27:9",
+   "baseline": "src/shared/components/layout/dashboard-navigation-item.tsx:27:9",
+   "component": "Branch",
+   "tag": "Link",
+   "label": "وجهة القسم",
+   "roles": [
+    "admin",
+    "manager",
+    "teacher",
+    "student",
+    "parent",
+    "support",
+    "customer_service"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "navigate",
+   "expected": "وجهة القسم",
+   "permission": "Existing authorized portal scope",
+   "databaseEffect": "No mutation",
+   "handler": "item.href",
+   "key": "LSI-1535",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "Link|||{item.href}||||",
+    "locator": "[data-interaction=\"LSI-1535\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/shared/components/layout/dashboard-navigation-item.tsx:28:28",
+   "baseline": "src/shared/components/layout/dashboard-navigation-item.tsx:28:28",
+   "component": "Branch",
+   "tag": "button",
+   "label": "توسيع القسم وطيه",
+   "roles": [
+    "admin",
+    "manager",
+    "teacher",
+    "student",
+    "parent",
+    "support",
+    "customer_service"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "toggle",
+   "expected": "توسيع القسم وطيه",
+   "permission": "Existing authorized portal scope",
+   "databaseEffect": "No mutation",
+   "handler": "disclosure",
+   "key": "LSI-1536",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "button|{\"أقسام \"+item.label}|\"button\"|||{()=>toggle(open=>!open)}||",
+    "locator": "[data-interaction=\"LSI-1536\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/shared/components/layout/live-portal-navigation.tsx:136:11",
+   "baseline": "src/shared/components/layout/live-portal-navigation.tsx:136:11",
+   "component": "LivePortalNavigation",
+   "tag": "summary",
+   "label": "الطلبات والنشاط",
+   "roles": [
+    "support",
+    "customer_service",
+    "manager"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "toggle",
+   "expected": "الطلبات والنشاط",
+   "permission": "Existing authorized portal scope",
+   "databaseEffect": "No mutation",
+   "handler": "disclosure",
+   "key": "LSI-1537",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "summary|||||||",
+    "locator": "[data-interaction=\"LSI-1537\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
+  },
+  {
+   "id": "src/dashboards/admin/pages/student-accounts.tsx:184:9",
+   "baseline": "src/dashboards/admin/pages/student-accounts.tsx:184:9",
+   "component": "StudentAccounts",
+   "tag": "summary",
+   "label": "طلبات الطلاب قيد المراجعة",
+   "roles": [
+    "admin"
+   ],
+   "routes": [],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "toggle",
+   "expected": "طلبات الطلاب قيد المراجعة",
+   "permission": "Existing authorized portal scope",
+   "databaseEffect": "No mutation",
+   "handler": "disclosure",
+   "key": "LSI-1538",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "summary|||||||",
+    "locator": "[data-interaction=\"LSI-1538\"]",
+    "fixture": "loopback per role",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
   }
  ],
  "phase2": {
   "application": "809b7af507cd3844be6a8f95d2f87f8085a2deca",
   "summary": {
-   "total": 1533,
-   "applicable": 1528,
+   "total": 1527,
+   "applicable": 1522,
    "overall": {
     "PASS_LIVE": 0,
-    "PASS_ISOLATED": 250,
+    "PASS_ISOLATED": 241,
     "PARTIAL": 230,
-    "NOT_TESTED": 1047,
+    "NOT_TESTED": 1050,
     "BLOCKED_EXTERNAL": 1,
     "NOT_APPLICABLE": 5,
     "FAIL": 0
@@ -145628,9 +143532,9 @@
    "groups": {
     "A": {
      "PASS_LIVE": 0,
-     "PASS_ISOLATED": 46,
+     "PASS_ISOLATED": 44,
      "PARTIAL": 10,
-     "NOT_TESTED": 96,
+     "NOT_TESTED": 101,
      "BLOCKED_EXTERNAL": 1,
      "NOT_APPLICABLE": 0,
      "FAIL": 0
@@ -145655,16 +143559,16 @@
     },
     "D": {
      "PASS_LIVE": 0,
-     "PASS_ISOLATED": 52,
+     "PASS_ISOLATED": 47,
      "PARTIAL": 27,
-     "NOT_TESTED": 195,
+     "NOT_TESTED": 193,
      "BLOCKED_EXTERNAL": 0,
      "NOT_APPLICABLE": 1,
      "FAIL": 0
     },
     "E": {
      "PASS_LIVE": 0,
-     "PASS_ISOLATED": 47,
+     "PASS_ISOLATED": 46,
      "PARTIAL": 44,
      "NOT_TESTED": 283,
      "BLOCKED_EXTERNAL": 0,
@@ -145673,7 +143577,7 @@
     },
     "F": {
      "PASS_LIVE": 0,
-     "PASS_ISOLATED": 23,
+     "PASS_ISOLATED": 22,
      "PARTIAL": 49,
      "NOT_TESTED": 59,
      "BLOCKED_EXTERNAL": 0,
@@ -145702,7 +143606,7 @@
    "roles": {
     "admin": {
      "PASS_LIVE": 0,
-     "PASS_ISOLATED": 118,
+     "PASS_ISOLATED": 111,
      "PARTIAL": 76,
      "NOT_TESTED": 47,
      "BLOCKED_EXTERNAL": 1,
@@ -145711,7 +143615,7 @@
     },
     "manager": {
      "PASS_LIVE": 0,
-     "PASS_ISOLATED": 24,
+     "PASS_ISOLATED": 22,
      "PARTIAL": 12,
      "NOT_TESTED": 2,
      "BLOCKED_EXTERNAL": 0,
@@ -145729,7 +143633,7 @@
     },
     "student": {
      "PASS_LIVE": 0,
-     "PASS_ISOLATED": 35,
+     "PASS_ISOLATED": 32,
      "PARTIAL": 46,
      "NOT_TESTED": 6,
      "BLOCKED_EXTERNAL": 0,
@@ -145738,7 +143642,7 @@
     },
     "parent": {
      "PASS_LIVE": 0,
-     "PASS_ISOLATED": 69,
+     "PASS_ISOLATED": 68,
      "PARTIAL": 67,
      "NOT_TESTED": 11,
      "BLOCKED_EXTERNAL": 0,
@@ -145756,7 +143660,7 @@
     },
     "customer_service": {
      "PASS_LIVE": 0,
-     "PASS_ISOLATED": 29,
+     "PASS_ISOLATED": 28,
      "PARTIAL": 12,
      "NOT_TESTED": 2,
      "BLOCKED_EXTERNAL": 0,
@@ -145766,9 +143670,9 @@
    },
    "before": {
     "PASS_LIVE": 0,
-    "PASS_ISOLATED": 88,
-    "PARTIAL": 363,
-    "NOT_TESTED": 1076,
+    "PASS_ISOLATED": 80,
+    "PARTIAL": 362,
+    "NOT_TESTED": 1079,
     "BLOCKED_EXTERNAL": 1,
     "NOT_APPLICABLE": 5,
     "FAIL": 0
@@ -145776,7 +143680,7 @@
    "coverage": {
     "PARTIAL": {
      "PASS_LIVE": 0,
-     "PASS_ISOLATED": 137,
+     "PASS_ISOLATED": 136,
      "PARTIAL": 226,
      "NOT_TESTED": 0,
      "BLOCKED_EXTERNAL": 0,
@@ -145787,12 +143691,2392 @@
      "PASS_LIVE": 0,
      "PASS_ISOLATED": 25,
      "PARTIAL": 4,
-     "NOT_TESTED": 1047,
+     "NOT_TESTED": 1050,
      "BLOCKED_EXTERNAL": 0,
      "NOT_APPLICABLE": 0,
      "FAIL": 0
     }
    }
   }
+ },
+ "navigationMigration": {
+  "baseline": "80bff893ca44c2fee0f3532ba637d2e638ea3b0a",
+  "mapping": "../nested-navigation/README.md",
+  "source": "src/features/auth/dashboard-sections.ts",
+  "retired": [
+   {
+    "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+    "baseline": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+    "component": "AttendancePage",
+    "tag": "Link",
+    "kind": "navigate",
+    "label": "{t.label}",
+    "visible": [
+     "قواعد الحضور والأعذار",
+     "الحصص",
+     "الطلاب",
+     "المدرسون",
+     "التقارير"
+    ],
+    "routes": [
+     "/admin/attendance"
+    ],
+    "observed": [
+     "/admin/attendance",
+     "/admin/attendance?tab=rules&period=last30&page=1",
+     "/admin/attendance?tab=sessions&period=last30&page=1",
+     "/admin/attendance?tab=students&period=last30&page=1",
+     "/admin/attendance?tab=teachers&period=last30&page=1",
+     "/admin/attendance?tab=reports&period=last30&page=1",
+     "/admin/attendance?tab=sessions&period=today&size=25",
+     "/admin/attendance?tab=sessions&period=last7&size=25",
+     "/admin/attendance?tab=sessions&period=last30&size=25"
+    ],
+    "roles": [
+     "admin"
+    ],
+    "observedRoles": [
+     "admin"
+    ],
+    "permission": "Route policy plus server authorization. No inline condition identified",
+    "handler": "{`/admin/attendance?tab=${t.key}&period=${period}&page=1`}",
+    "backendCandidates": [],
+    "expected": "Open {`/admin/attendance?tab=${t.key}&period=${period}&page=1`}",
+    "databaseEffect": "No persistent mutation expected",
+    "status": "PASS_ISOLATED",
+    "observedResult": "15/15 matched link, rendered main and returned",
+    "environment": "loopback synthetic",
+    "evidence": {
+     "events": [],
+     "actions": [],
+     "passedCases": [],
+     "navigation": [
+      {
+       "role": "admin",
+       "path": "/admin/attendance",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=rules&period=last30&page=1",
+       "label": "قواعد الحضور والأعذار",
+       "actual": "/admin/attendance?tab=rules&period=last30&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=sessions&period=last30&page=1",
+       "label": "الحصص",
+       "actual": "/admin/attendance?tab=sessions&period=last30&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=students&period=last30&page=1",
+       "label": "الطلاب",
+       "actual": "/admin/attendance?tab=students&period=last30&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=teachers&period=last30&page=1",
+       "label": "المدرسون",
+       "actual": "/admin/attendance?tab=teachers&period=last30&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=reports&period=last30&page=1",
+       "label": "التقارير",
+       "actual": "/admin/attendance?tab=reports&period=last30&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=today&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=rules&period=today&page=1",
+       "label": "قواعد الحضور والأعذار",
+       "actual": "/admin/attendance?tab=rules&period=today&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=today&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=sessions&period=today&page=1",
+       "label": "الحصص",
+       "actual": "/admin/attendance?tab=sessions&period=today&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=today&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=students&period=today&page=1",
+       "label": "الطلاب",
+       "actual": "/admin/attendance?tab=students&period=today&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=today&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=teachers&period=today&page=1",
+       "label": "المدرسون",
+       "actual": "/admin/attendance?tab=teachers&period=today&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=today&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=reports&period=today&page=1",
+       "label": "التقارير",
+       "actual": "/admin/attendance?tab=reports&period=today&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=last7&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=rules&period=last7&page=1",
+       "label": "قواعد الحضور والأعذار",
+       "actual": "/admin/attendance?tab=rules&period=last7&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=last7&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=sessions&period=last7&page=1",
+       "label": "الحصص",
+       "actual": "/admin/attendance?tab=sessions&period=last7&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=last7&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=students&period=last7&page=1",
+       "label": "الطلاب",
+       "actual": "/admin/attendance?tab=students&period=last7&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=last7&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=teachers&period=last7&page=1",
+       "label": "المدرسون",
+       "actual": "/admin/attendance?tab=teachers&period=last7&page=1",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=last7&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "href": "/admin/attendance?tab=reports&period=last7&page=1",
+       "label": "التقارير",
+       "actual": "/admin/attendance?tab=reports&period=last7&page=1",
+       "ok": true,
+       "back": true
+      }
+     ],
+     "checks": [],
+     "responses": [
+      {
+       "role": "admin",
+       "path": "/admin/attendance",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "قواعد الحضور والأعذار",
+       "href": "/admin/attendance?tab=rules&period=last30&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "الحصص",
+       "href": "/admin/attendance?tab=sessions&period=last30&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "الطلاب",
+       "href": "/admin/attendance?tab=students&period=last30&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "المدرسون",
+       "href": "/admin/attendance?tab=teachers&period=last30&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "التقارير",
+       "href": "/admin/attendance?tab=reports&period=last30&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=today&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "قواعد الحضور والأعذار",
+       "href": "/admin/attendance?tab=rules&period=today&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=today&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "الحصص",
+       "href": "/admin/attendance?tab=sessions&period=today&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=today&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "الطلاب",
+       "href": "/admin/attendance?tab=students&period=today&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=today&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "المدرسون",
+       "href": "/admin/attendance?tab=teachers&period=today&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=today&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "التقارير",
+       "href": "/admin/attendance?tab=reports&period=today&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=last7&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "قواعد الحضور والأعذار",
+       "href": "/admin/attendance?tab=rules&period=last7&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=last7&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "الحصص",
+       "href": "/admin/attendance?tab=sessions&period=last7&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=last7&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "الطلاب",
+       "href": "/admin/attendance?tab=students&period=last7&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=last7&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "المدرسون",
+       "href": "/admin/attendance?tab=teachers&period=last7&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/attendance?tab=sessions&period=last7&size=25",
+       "id": "src/app/(portals)/admin/attendance/page.tsx:119:11",
+       "label": "التقارير",
+       "href": "/admin/attendance?tab=reports&period=last7&page=1",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      }
+     ]
+    },
+    "correction": null,
+    "regression": null,
+    "deployment": "unchanged or shared component",
+    "key": "LSI-0002",
+    "group": "D",
+    "phase1": "PASS_ISOLATED",
+    "contract": {
+     "signature": "Link|||{`/admin/attendance?tab=${t.key}&period=${period}&page=1`}||||",
+     "locator": "[data-interaction=\"LSI-0002\"]",
+     "fixture": "scoped review queue",
+     "state": "Route policy plus server authorization. No inline condition identified",
+     "expectedAction": "Open {`/admin/attendance?tab=${t.key}&period=${period}&page=1`}",
+     "expectedRoute": "{`/admin/attendance?tab=${t.key}&period=${period}&page=1`}",
+     "persistence": "No persistent mutation expected",
+     "reference": [
+      "tests/functional-interactions.ts"
+     ],
+     "backend": []
+    },
+    "phase1Result": "15/15 matched link, rendered main and returned",
+    "phase2": {
+     "roles": [],
+     "verifiedRoles": [],
+     "missingObservedRoles": [
+      "admin"
+     ],
+     "cases": [],
+     "checks": [],
+     "source": null,
+     "deployment": "No authenticated live test",
+     "status": "PASS_ISOLATED"
+    },
+    "replacedBy": "LSI-1535",
+    "section": "attendance"
+   },
+   {
+    "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
+    "baseline": "src/app/(portals)/admin/catalog/page.tsx:118:11",
+    "component": "CatalogAdmin",
+    "tag": "Link",
+    "kind": "navigate",
+    "label": "{label}",
+    "visible": [
+     "المقررات",
+     "مقررات قيد المراجعة",
+     "مقررات مؤرشفة",
+     "طلبات الالتحاق"
+    ],
+    "routes": [
+     "/admin/catalog"
+    ],
+    "observed": [
+     "/admin/catalog",
+     "/admin/catalog?tab=review",
+     "/admin/catalog?tab=archived",
+     "/admin/catalog?tab=enrollments",
+     "/admin/catalog?track=arabic",
+     "/admin/catalog?track=languages"
+    ],
+    "roles": [
+     "admin"
+    ],
+    "observedRoles": [
+     "admin"
+    ],
+    "permission": "Route policy plus server authorization. No inline condition identified",
+    "handler": "{href}",
+    "backendCandidates": [],
+    "expected": "Open {href}",
+    "databaseEffect": "No persistent mutation expected",
+    "status": "PASS_ISOLATED",
+    "observedResult": "4/4 matched link, rendered main and returned",
+    "environment": "loopback synthetic",
+    "evidence": {
+     "events": [
+      "click"
+     ],
+     "actions": [
+      "dashboard tabs keep RTL selection visible across history and resizing"
+     ],
+     "passedCases": [
+      "dashboard tabs keep RTL selection visible across history and resizing"
+     ],
+     "navigation": [
+      {
+       "role": "admin",
+       "path": "/admin/catalog",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
+       "href": "/admin/catalog?tab=review",
+       "label": "مقررات قيد المراجعة",
+       "actual": "/admin/catalog?tab=review",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/catalog",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
+       "href": "/admin/catalog?tab=archived",
+       "label": "مقررات مؤرشفة",
+       "actual": "/admin/catalog?tab=archived",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/catalog",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
+       "href": "/admin/catalog?tab=enrollments",
+       "label": "طلبات الالتحاق",
+       "actual": "/admin/catalog?tab=enrollments",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/catalog?tab=review",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
+       "href": "/admin/catalog",
+       "label": "المقررات",
+       "actual": "/admin/catalog",
+       "ok": true,
+       "back": true
+      }
+     ],
+     "checks": [],
+     "responses": [
+      {
+       "role": "admin",
+       "path": "/admin/catalog",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
+       "label": "المقررات",
+       "href": "/admin/catalog",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/catalog",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
+       "label": "مقررات قيد المراجعة",
+       "href": "/admin/catalog?tab=review",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/catalog",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
+       "label": "مقررات مؤرشفة",
+       "href": "/admin/catalog?tab=archived",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/catalog",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:118:11",
+       "label": "طلبات الالتحاق",
+       "href": "/admin/catalog?tab=enrollments",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      }
+     ]
+    },
+    "correction": null,
+    "regression": null,
+    "deployment": "unchanged or shared component",
+    "key": "LSI-0015",
+    "group": "D",
+    "phase1": "PASS_ISOLATED",
+    "contract": {
+     "signature": "Link|||{href}||||",
+     "locator": "[data-interaction=\"LSI-0015\"]",
+     "fixture": "scoped review queue",
+     "state": "Route policy plus server authorization. No inline condition identified",
+     "expectedAction": "Open {href}",
+     "expectedRoute": "{href}",
+     "persistence": "No persistent mutation expected",
+     "reference": [
+      "tests/portal-fixtures.ts"
+     ],
+     "backend": []
+    },
+    "phase1Result": "4/4 matched link, rendered main and returned",
+    "phase2": {
+     "roles": [],
+     "verifiedRoles": [],
+     "missingObservedRoles": [
+      "admin"
+     ],
+     "cases": [
+      "dashboard tabs keep RTL selection visible across history and resizing"
+     ],
+     "checks": [],
+     "source": "phase2-evidence.json",
+     "deployment": "No authenticated live test",
+     "status": "PASS_ISOLATED"
+    },
+    "replacedBy": "LSI-1535",
+    "section": "catalog"
+   },
+   {
+    "id": "src/app/(portals)/admin/catalog/page.tsx:142:15",
+    "baseline": "src/app/(portals)/admin/catalog/page.tsx:142:15",
+    "component": "CatalogAdmin",
+    "tag": "Link",
+    "kind": "navigate",
+    "label": "{label}",
+    "visible": [
+     "عربي",
+     "لغات"
+    ],
+    "routes": [
+     "/admin/catalog"
+    ],
+    "observed": [
+     "/admin/catalog",
+     "/admin/catalog?track=arabic",
+     "/admin/catalog?track=languages"
+    ],
+    "roles": [
+     "admin"
+    ],
+    "observedRoles": [
+     "admin"
+    ],
+    "permission": "Route policy plus server authorization. showCourses",
+    "handler": "{`/admin/catalog?track=${value}`}",
+    "backendCandidates": [],
+    "expected": "Open {`/admin/catalog?track=${value}`}",
+    "databaseEffect": "No persistent mutation expected",
+    "status": "PASS_ISOLATED",
+    "observedResult": "2/2 matched link, rendered main and returned",
+    "environment": "loopback synthetic",
+    "evidence": {
+     "events": [],
+     "actions": [],
+     "passedCases": [],
+     "navigation": [
+      {
+       "role": "admin",
+       "path": "/admin/catalog",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:142:15",
+       "href": "/admin/catalog?track=arabic",
+       "label": "عربي",
+       "actual": "/admin/catalog?track=arabic",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/catalog",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:142:15",
+       "href": "/admin/catalog?track=languages",
+       "label": "لغات",
+       "actual": "/admin/catalog?track=languages",
+       "ok": true,
+       "back": true
+      }
+     ],
+     "checks": [],
+     "responses": [
+      {
+       "role": "admin",
+       "path": "/admin/catalog",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:142:15",
+       "label": "عربي",
+       "href": "/admin/catalog?track=arabic",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/catalog",
+       "id": "src/app/(portals)/admin/catalog/page.tsx:142:15",
+       "label": "لغات",
+       "href": "/admin/catalog?track=languages",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      }
+     ]
+    },
+    "correction": null,
+    "regression": null,
+    "deployment": "unchanged or shared component",
+    "key": "LSI-0016",
+    "group": "D",
+    "phase1": "PASS_ISOLATED",
+    "contract": {
+     "signature": "Link|||{`/admin/catalog?track=${value}`}||||",
+     "locator": "[data-interaction=\"LSI-0016\"]",
+     "fixture": "scoped review queue",
+     "state": "Route policy plus server authorization. showCourses",
+     "expectedAction": "Open {`/admin/catalog?track=${value}`}",
+     "expectedRoute": "{`/admin/catalog?track=${value}`}",
+     "persistence": "No persistent mutation expected",
+     "reference": [
+      "tests/functional-interactions.ts"
+     ],
+     "backend": []
+    },
+    "phase1Result": "2/2 matched link, rendered main and returned",
+    "phase2": {
+     "roles": [],
+     "verifiedRoles": [],
+     "missingObservedRoles": [
+      "admin"
+     ],
+     "cases": [],
+     "checks": [],
+     "source": null,
+     "deployment": "No authenticated live test",
+     "status": "PASS_ISOLATED"
+    },
+    "replacedBy": "LSI-1535",
+    "section": "tracks"
+   },
+   {
+    "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+    "baseline": "src/app/(portals)/exam-management/page.tsx:95:11",
+    "component": "ExamManagementPage",
+    "tag": "Link",
+    "kind": "navigate",
+    "label": "{t.label}",
+    "visible": [
+     "نظرة عامة",
+     "إدارة الاختبارات",
+     "التصحيح والنتائج",
+     "التقارير",
+     "تفويض الصلاحيات"
+    ],
+    "routes": [
+     "/exam-management"
+    ],
+    "observed": [
+     "/exam-management",
+     "/exam-management?tab=overview",
+     "/exam-management?tab=exams",
+     "/exam-management?tab=grading",
+     "/exam-management?tab=reports",
+     "/exam-management?tab=permissions"
+    ],
+    "roles": [
+     "admin",
+     "manager"
+    ],
+    "observedRoles": [
+     "admin",
+     "manager"
+    ],
+    "permission": "Route policy plus server authorization. No inline condition identified",
+    "handler": "{`/exam-management?tab=${t.key}${version ? `&version=${version}` : \"\"}${attempt ? `&attempt=${attempt}` : \"\"}${query.bank ? `&bank=${query.bank}` : \"\"}`}",
+    "backendCandidates": [
+     "exam_author_scopes",
+     "exam_staff_versions",
+     "exam_staff_preview",
+     "exam_grade_queue",
+     "exam_grade_view",
+     "exam_reports",
+     "exam_item_report",
+     "exam_bank"
+    ],
+    "expected": "Open {`/exam-management?tab=${t.key}${version ? `&version=${version}` : \"\"}${attempt ? `&attempt=${attempt}` : \"\"}${query.bank ? `&bank=${query.bank}` : \"\"}`}",
+    "databaseEffect": "No persistent mutation expected",
+    "status": "PASS_ISOLATED",
+    "observedResult": "9/9 matched link, rendered main and returned",
+    "environment": "loopback synthetic",
+    "evidence": {
+     "events": [],
+     "actions": [],
+     "passedCases": [],
+     "navigation": [
+      {
+       "role": "manager",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "href": "/exam-management?tab=overview",
+       "label": "نظرة عامة",
+       "actual": "/exam-management?tab=overview",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "manager",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "href": "/exam-management?tab=exams",
+       "label": "إدارة الاختبارات",
+       "actual": "/exam-management?tab=exams",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "manager",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "href": "/exam-management?tab=grading",
+       "label": "التصحيح والنتائج",
+       "actual": "/exam-management?tab=grading",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "manager",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "href": "/exam-management?tab=reports",
+       "label": "التقارير",
+       "actual": "/exam-management?tab=reports",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "href": "/exam-management?tab=overview",
+       "label": "نظرة عامة",
+       "actual": "/exam-management?tab=overview",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "href": "/exam-management?tab=exams",
+       "label": "إدارة الاختبارات",
+       "actual": "/exam-management?tab=exams",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "href": "/exam-management?tab=grading",
+       "label": "التصحيح والنتائج",
+       "actual": "/exam-management?tab=grading",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "href": "/exam-management?tab=reports",
+       "label": "التقارير",
+       "actual": "/exam-management?tab=reports",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "href": "/exam-management?tab=permissions",
+       "label": "تفويض الصلاحيات",
+       "actual": "/exam-management?tab=permissions",
+       "ok": true,
+       "back": true
+      }
+     ],
+     "checks": [],
+     "responses": [
+      {
+       "role": "admin",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "label": "نظرة عامة",
+       "href": "/exam-management?tab=overview",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "label": "إدارة الاختبارات",
+       "href": "/exam-management?tab=exams",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "label": "التصحيح والنتائج",
+       "href": "/exam-management?tab=grading",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "label": "التقارير",
+       "href": "/exam-management?tab=reports",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "label": "تفويض الصلاحيات",
+       "href": "/exam-management?tab=permissions",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "manager",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "label": "نظرة عامة",
+       "href": "/exam-management?tab=overview",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "manager",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "label": "إدارة الاختبارات",
+       "href": "/exam-management?tab=exams",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "manager",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "label": "التصحيح والنتائج",
+       "href": "/exam-management?tab=grading",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "manager",
+       "path": "/exam-management",
+       "id": "src/app/(portals)/exam-management/page.tsx:95:11",
+       "label": "التقارير",
+       "href": "/exam-management?tab=reports",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      }
+     ]
+    },
+    "correction": null,
+    "regression": null,
+    "deployment": "unchanged or shared component",
+    "key": "LSI-0037",
+    "group": "E",
+    "phase1": "PASS_ISOLATED",
+    "contract": {
+     "signature": "Link|||{`/exam-management?tab=${t.key}${version ? `&version=${version}` : \"\"}${attempt ? `&attempt=${attempt}` : \"\"}${query.bank ? `&bank=${query.bank}` : \"\"}`}||||",
+     "locator": "[data-interaction=\"LSI-0037\"]",
+     "fixture": "loopback role fixture",
+     "state": "Route policy plus server authorization. No inline condition identified",
+     "expectedAction": "Open {`/exam-management?tab=${t.key}${version ? `&version=${version}` : \"\"}${attempt ? `&attempt=${attempt}` : \"\"}${query.bank ? `&bank=${query.bank}` : \"\"}`}",
+     "expectedRoute": "{`/exam-management?tab=${t.key}${version ? `&version=${version}` : \"\"}${attempt ? `&attempt=${attempt}` : \"\"}${query.bank ? `&bank=${query.bank}` : \"\"}`}",
+     "persistence": "No persistent mutation expected",
+     "reference": [
+      "tests/functional-interactions.ts"
+     ],
+     "backend": [
+      "exam_author_scopes",
+      "exam_staff_versions",
+      "exam_staff_preview",
+      "exam_grade_queue",
+      "exam_grade_view",
+      "exam_reports",
+      "exam_item_report",
+      "exam_bank"
+     ]
+    },
+    "phase1Result": "9/9 matched link, rendered main and returned",
+    "phase2": {
+     "roles": [],
+     "verifiedRoles": [],
+     "missingObservedRoles": [
+      "admin",
+      "manager"
+     ],
+     "cases": [],
+     "checks": [],
+     "source": null,
+     "deployment": "No authenticated live test",
+     "status": "PASS_ISOLATED"
+    },
+    "replacedBy": "LSI-1535",
+    "section": "exam-management"
+   },
+   {
+    "id": "src/dashboards/admin/components/admin-schedule-tabs.tsx:41:11",
+    "baseline": "src/dashboards/admin/components/admin-schedule-tabs.tsx:41:11",
+    "component": "AdminScheduleTabs",
+    "tag": "TabsTrigger",
+    "kind": "TabsTrigger",
+    "label": "الجدول الأسبوعي",
+    "visible": [],
+    "routes": [
+     "/admin/finance",
+     "/admin/schedule",
+     "/parent/schedule"
+    ],
+    "observed": [],
+    "roles": [
+     "admin",
+     "parent"
+    ],
+    "observedRoles": [],
+    "permission": "Route policy plus server authorization. No inline condition identified",
+    "handler": "TabsTrigger",
+    "backendCandidates": [],
+    "expected": "Execute الجدول الأسبوعي via TabsTrigger",
+    "databaseEffect": "No database effect inferred.",
+    "status": "NOT_TESTED",
+    "observedResult": "No runtime assertion",
+    "environment": "source",
+    "evidence": {
+     "events": [],
+     "actions": [],
+     "passedCases": [],
+     "navigation": [],
+     "checks": [],
+     "responses": []
+    },
+    "correction": null,
+    "regression": null,
+    "deployment": "unchanged or shared component",
+    "key": "LSI-0181",
+    "group": "D",
+    "phase1": "NOT_TESTED",
+    "contract": {
+     "signature": "TabsTrigger|||||||",
+     "locator": "[data-interaction=\"LSI-0181\"]",
+     "fixture": "scoped review queue",
+     "state": "Route policy plus server authorization. No inline condition identified",
+     "expectedAction": "Execute الجدول الأسبوعي via TabsTrigger",
+     "expectedRoute": null,
+     "persistence": "No database effect inferred.",
+     "reference": null,
+     "backend": []
+    },
+    "phase1Result": "No runtime assertion",
+    "phase2": {
+     "roles": [],
+     "verifiedRoles": [],
+     "missingObservedRoles": [],
+     "cases": [],
+     "checks": [],
+     "source": null,
+     "deployment": "No authenticated live test",
+     "status": "NOT_TESTED"
+    },
+    "replacedBy": "LSI-1535",
+    "section": "calendar"
+   },
+   {
+    "id": "src/dashboards/admin/components/admin-schedule-tabs.tsx:47:11",
+    "baseline": "src/dashboards/admin/components/admin-schedule-tabs.tsx:47:11",
+    "component": "AdminScheduleTabs",
+    "tag": "TabsTrigger",
+    "kind": "TabsTrigger",
+    "label": "إدارة الحصص",
+    "visible": [],
+    "routes": [
+     "/admin/finance",
+     "/admin/schedule",
+     "/parent/schedule"
+    ],
+    "observed": [],
+    "roles": [
+     "admin",
+     "parent"
+    ],
+    "observedRoles": [],
+    "permission": "Route policy plus server authorization. No inline condition identified",
+    "handler": "TabsTrigger",
+    "backendCandidates": [],
+    "expected": "Execute إدارة الحصص via TabsTrigger",
+    "databaseEffect": "No database effect inferred.",
+    "status": "NOT_TESTED",
+    "observedResult": "No runtime assertion",
+    "environment": "source",
+    "evidence": {
+     "events": [],
+     "actions": [],
+     "passedCases": [],
+     "navigation": [],
+     "checks": [],
+     "responses": []
+    },
+    "correction": null,
+    "regression": null,
+    "deployment": "unchanged or shared component",
+    "key": "LSI-0182",
+    "group": "D",
+    "phase1": "NOT_TESTED",
+    "contract": {
+     "signature": "TabsTrigger|||||||",
+     "locator": "[data-interaction=\"LSI-0182\"]",
+     "fixture": "scoped review queue",
+     "state": "Route policy plus server authorization. No inline condition identified",
+     "expectedAction": "Execute إدارة الحصص via TabsTrigger",
+     "expectedRoute": null,
+     "persistence": "No database effect inferred.",
+     "reference": null,
+     "backend": []
+    },
+    "phase1Result": "No runtime assertion",
+    "phase2": {
+     "roles": [],
+     "verifiedRoles": [],
+     "missingObservedRoles": [],
+     "cases": [],
+     "checks": [],
+     "source": null,
+     "deployment": "No authenticated live test",
+     "status": "NOT_TESTED"
+    },
+    "replacedBy": "LSI-1535",
+    "section": "sessions"
+   },
+   {
+    "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+    "baseline": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+    "component": "AdminTabNav",
+    "tag": "Link",
+    "kind": "navigate",
+    "label": "{text}",
+    "visible": [
+     "الحسابات والملفات",
+     "طلبات التقديم",
+     "تعديلات الملف والتخصصات",
+     "إنهاء التعاون",
+     "المستحقات",
+     "المجموعات",
+     "طلبات الانضمام",
+     "توزيع الطلاب",
+     "الطلاب",
+     "المدرسون"
+    ],
+    "routes": [
+     "/admin/finance",
+     "/admin/group-requests",
+     "/admin/groups",
+     "/admin/people",
+     "/admin/search",
+     "/admin/service",
+     "/admin/structure",
+     "/admin/system"
+    ],
+    "observed": [
+     "/admin/finance",
+     "/admin/group-requests",
+     "/admin/groups",
+     "/admin/people",
+     "/admin/service",
+     "/admin/structure",
+     "/admin/teacher-applications",
+     "/admin/teachers",
+     "/admin/people?tab=teacher",
+     "/admin/people?tab=student",
+     "/admin/people?tab=parent",
+     "/admin/people?tab=teacher&view=applications",
+     "/admin/people?tab=teacher&view=reviews",
+     "/admin/people?tab=teacher&view=cooperation",
+     "/admin/groups?tab=requests",
+     "/admin/groups?tab=allocation",
+     "/admin/people?tab=admin",
+     "/admin/people?tab=archived",
+     "/admin/people?tab=student&view=accounts",
+     "/admin/people?tab=student&view=registrations",
+     "/admin/people?tab=student&view=changes",
+     "/admin/people?tab=student&view=guardians",
+     "/admin/people?tab=student&view=closures",
+     "/admin/structure?tab=stages",
+     "/admin/structure?tab=grades",
+     "/admin/structure?tab=subjects"
+    ],
+    "roles": [
+     "admin"
+    ],
+    "observedRoles": [
+     "admin"
+    ],
+    "permission": "Route policy plus server authorization. No inline condition identified",
+    "handler": "{href}",
+    "backendCandidates": [],
+    "expected": "Open {href}",
+    "databaseEffect": "No persistent mutation expected",
+    "status": "PASS_ISOLATED",
+    "observedResult": "navigation",
+    "environment": "loopback synthetic",
+    "evidence": {
+     "events": [
+      "click"
+     ],
+     "actions": [
+      "admin retains teacher accounts and reviews applications inside user management"
+     ],
+     "passedCases": [
+      "admin retains teacher accounts and reviews applications inside user management"
+     ],
+     "navigation": [
+      {
+       "role": "admin",
+       "path": "/admin/finance",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/people?tab=teacher",
+       "label": "الحسابات والملفات",
+       "actual": "/admin/people?tab=teacher",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/finance",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/people?tab=teacher&view=applications",
+       "label": "طلبات التقديم",
+       "actual": "/admin/people?tab=teacher&view=applications",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/finance",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/people?tab=teacher&view=reviews",
+       "label": "تعديلات الملف والتخصصات",
+       "actual": "/admin/people?tab=teacher&view=reviews",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/finance",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/people?tab=teacher&view=cooperation",
+       "label": "إنهاء التعاون",
+       "actual": "/admin/people?tab=teacher&view=cooperation",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/finance",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/finance?tab=operations",
+       "label": "المستحقات",
+       "actual": "/finance?tab=operations",
+       "ok": false,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/group-requests",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/groups",
+       "label": "المجموعات",
+       "actual": "/admin/groups",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/group-requests",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/groups?tab=requests",
+       "label": "طلبات الانضمام",
+       "actual": "/admin/groups?tab=requests",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/group-requests",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/groups?tab=allocation",
+       "label": "توزيع الطلاب",
+       "actual": "/admin/groups?tab=allocation",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/people?tab=student",
+       "label": "الطلاب",
+       "actual": "/admin/people?tab=student",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/people?tab=parent",
+       "label": "أولياء الأمور",
+       "actual": "/admin/people?tab=parent",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/people?tab=admin",
+       "label": "المشرفون",
+       "actual": "/admin/people?tab=admin",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/people?tab=archived",
+       "label": "الأرشيف",
+       "actual": "/admin/people?tab=archived",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/service",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/messages",
+       "label": "صندوق المحادثات",
+       "actual": "/messages",
+       "ok": false,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/service",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/reports?domain=operations",
+       "label": "تقارير العمليات",
+       "actual": "/reports?domain=operations",
+       "ok": false,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/structure",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/structure?tab=stages",
+       "label": "المراحل التعليمية",
+       "actual": "/admin/structure?tab=stages",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/structure",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/structure?tab=grades",
+       "label": "الصفوف الدراسية",
+       "actual": "/admin/structure?tab=grades",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/structure",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "href": "/admin/structure?tab=subjects",
+       "label": "المواد الدراسية",
+       "actual": "/admin/structure?tab=subjects",
+       "ok": true,
+       "back": true
+      }
+     ],
+     "checks": [],
+     "responses": [
+      {
+       "role": "admin",
+       "path": "/admin/finance",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "الحسابات والملفات",
+       "href": "/admin/people?tab=teacher",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/finance",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "طلبات التقديم",
+       "href": "/admin/people?tab=teacher&view=applications",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/finance",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "تعديلات الملف والتخصصات",
+       "href": "/admin/people?tab=teacher&view=reviews",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/finance",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "إنهاء التعاون",
+       "href": "/admin/people?tab=teacher&view=cooperation",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/finance",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "المستحقات",
+       "href": "/finance?tab=operations",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/group-requests",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "المجموعات",
+       "href": "/admin/groups",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/group-requests",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "طلبات الانضمام",
+       "href": "/admin/groups?tab=requests",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/group-requests",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "توزيع الطلاب",
+       "href": "/admin/groups?tab=allocation",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "الطلاب",
+       "href": "/admin/people?tab=student",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "أولياء الأمور",
+       "href": "/admin/people?tab=parent",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "المشرفون",
+       "href": "/admin/people?tab=admin",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "الأرشيف",
+       "href": "/admin/people?tab=archived",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/service",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "صندوق المحادثات",
+       "href": "/messages",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/service",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "تقارير العمليات",
+       "href": "/reports?domain=operations",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/structure",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "المراحل التعليمية",
+       "href": "/admin/structure?tab=stages",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/structure",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "الصفوف الدراسية",
+       "href": "/admin/structure?tab=grades",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/structure",
+       "id": "src/dashboards/admin/components/admin-tab-nav.tsx:23:9",
+       "label": "المواد الدراسية",
+       "href": "/admin/structure?tab=subjects",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      }
+     ]
+    },
+    "correction": null,
+    "regression": null,
+    "deployment": "unchanged or shared component",
+    "key": "LSI-0183",
+    "group": "D",
+    "phase1": "PARTIAL",
+    "contract": {
+     "signature": "Link|||{href}||||",
+     "locator": "[data-interaction=\"LSI-0183\"]",
+     "fixture": "scoped review queue",
+     "state": "Route policy plus server authorization. No inline condition identified",
+     "expectedAction": "Open {href}",
+     "expectedRoute": "{href}",
+     "persistence": "No persistent mutation expected",
+     "reference": [
+      "tests/interaction-registry.ts",
+      "tests/portal-fixtures.ts"
+     ],
+     "backend": []
+    },
+    "phase1Result": "14/17 matched link, rendered main and returned",
+    "phase2": {
+     "roles": [
+      "admin"
+     ],
+     "verifiedRoles": [
+      "admin"
+     ],
+     "missingObservedRoles": [],
+     "cases": [
+      "admin retains teacher accounts and reviews applications inside user management"
+     ],
+     "checks": [
+      "navigation"
+     ],
+     "source": "phase2-evidence.json",
+     "deployment": "No authenticated live test",
+     "status": "PASS_ISOLATED"
+    },
+    "replacedBy": "LSI-1535",
+    "section": "people, structure, groups, service, teacher views"
+   },
+   {
+    "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+    "baseline": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+    "component": "StudentAccounts",
+    "tag": "Link",
+    "kind": "navigate",
+    "label": "{tabs[key]}{key !== \"accounts\" && ( {failed ? \"—\" : (result.counts?.[key] ?? 0)} )}",
+    "visible": [
+     "الحسابات",
+     "طلبات التسجيل—",
+     "طلبات تعديل البيانات—",
+     "ربط أولياء الأمور—",
+     "طلبات إغلاق الحساب—"
+    ],
+    "routes": [
+     "/admin/group-requests",
+     "/admin/groups",
+     "/admin/people",
+     "/admin/search",
+     "/admin/service",
+     "/admin/structure",
+     "/admin/system"
+    ],
+    "observed": [
+     "/admin/people",
+     "/admin/people?tab=student",
+     "/admin/people?tab=student&view=accounts",
+     "/admin/people?tab=student&view=registrations",
+     "/admin/people?tab=student&view=changes",
+     "/admin/people?tab=student&view=guardians",
+     "/admin/people?tab=student&view=closures"
+    ],
+    "roles": [
+     "admin"
+    ],
+    "observedRoles": [
+     "admin"
+    ],
+    "permission": "Route policy plus server authorization. No inline condition identified",
+    "handler": "{base + key}",
+    "backendCandidates": [
+     "admin_student_requests",
+     "family_evidence_history",
+     "learner_private_versions"
+    ],
+    "expected": "Open {base + key}",
+    "databaseEffect": "No persistent mutation expected",
+    "status": "PASS_ISOLATED",
+    "observedResult": "5/5 matched link, rendered main and returned",
+    "environment": "loopback synthetic",
+    "evidence": {
+     "events": [],
+     "actions": [],
+     "passedCases": [],
+     "navigation": [
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+       "href": "/admin/people?tab=student&view=accounts",
+       "label": "الحسابات",
+       "actual": "/admin/people?tab=student&view=accounts",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+       "href": "/admin/people?tab=student&view=registrations",
+       "label": "طلبات التسجيل—",
+       "actual": "/admin/people?tab=student&view=registrations",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+       "href": "/admin/people?tab=student&view=changes",
+       "label": "طلبات تعديل البيانات—",
+       "actual": "/admin/people?tab=student&view=changes",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+       "href": "/admin/people?tab=student&view=guardians",
+       "label": "ربط أولياء الأمور—",
+       "actual": "/admin/people?tab=student&view=guardians",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+       "href": "/admin/people?tab=student&view=closures",
+       "label": "طلبات إغلاق الحساب—",
+       "actual": "/admin/people?tab=student&view=closures",
+       "ok": true,
+       "back": true
+      }
+     ],
+     "checks": [],
+     "responses": [
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+       "label": "الحسابات",
+       "href": "/admin/people?tab=student&view=accounts",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+       "label": "طلبات التسجيل—",
+       "href": "/admin/people?tab=student&view=registrations",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+       "label": "طلبات تعديل البيانات—",
+       "href": "/admin/people?tab=student&view=changes",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+       "label": "ربط أولياء الأمور—",
+       "href": "/admin/people?tab=student&view=guardians",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/admin/people",
+       "id": "src/dashboards/admin/pages/student-accounts.tsx:193:11",
+       "label": "طلبات إغلاق الحساب—",
+       "href": "/admin/people?tab=student&view=closures",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      }
+     ]
+    },
+    "correction": null,
+    "regression": null,
+    "deployment": "unchanged or shared component",
+    "key": "LSI-0267",
+    "group": "D",
+    "phase1": "PASS_ISOLATED",
+    "contract": {
+     "signature": "Link|||{base + key}||||",
+     "locator": "[data-interaction=\"LSI-0267\"]",
+     "fixture": "scoped review queue",
+     "state": "Route policy plus server authorization. No inline condition identified",
+     "expectedAction": "Open {base + key}",
+     "expectedRoute": "{base + key}",
+     "persistence": "No persistent mutation expected",
+     "reference": [
+      "tests/functional-interactions.ts"
+     ],
+     "backend": [
+      "admin_student_requests",
+      "family_evidence_history",
+      "learner_private_versions"
+     ]
+    },
+    "phase1Result": "5/5 matched link, rendered main and returned",
+    "phase2": {
+     "roles": [],
+     "verifiedRoles": [],
+     "missingObservedRoles": [
+      "admin"
+     ],
+     "cases": [],
+     "checks": [],
+     "source": null,
+     "deployment": "No authenticated live test",
+     "status": "PASS_ISOLATED"
+    },
+    "replacedBy": "LSI-1535",
+    "section": "student views"
+   },
+   {
+    "id": "src/dashboards/student/pages/study.tsx:39:7",
+    "baseline": "src/dashboards/student/pages/study.tsx:39:7",
+    "component": "MyCourses",
+    "tag": "Link",
+    "kind": "navigate",
+    "label": "الحالية",
+    "visible": [
+     "الحالية"
+    ],
+    "routes": [
+     "/student",
+     "/student/courses",
+     "/student/groups",
+     "/student/schedule"
+    ],
+    "observed": [
+     "/student/courses",
+     "/student/courses?view=previous"
+    ],
+    "roles": [
+     "student"
+    ],
+    "observedRoles": [
+     "student"
+    ],
+    "permission": "Route policy plus server authorization. No inline condition identified",
+    "handler": "\"/student/courses\"",
+    "backendCandidates": [
+     "finance_catalog"
+    ],
+    "expected": "Open \"/student/courses\"",
+    "databaseEffect": "No persistent mutation expected",
+    "status": "PASS_ISOLATED",
+    "observedResult": "1/1 matched link, rendered main and returned",
+    "environment": "loopback synthetic",
+    "evidence": {
+     "events": [],
+     "actions": [],
+     "passedCases": [],
+     "navigation": [
+      {
+       "role": "student",
+       "path": "/student/courses?view=previous",
+       "id": "src/dashboards/student/pages/study.tsx:39:7",
+       "href": "/student/courses",
+       "label": "الحالية",
+       "actual": "/student/courses",
+       "ok": true,
+       "back": true
+      }
+     ],
+     "checks": [],
+     "responses": [
+      {
+       "role": "student",
+       "path": "/student/courses",
+       "id": "src/dashboards/student/pages/study.tsx:39:7",
+       "label": "الحالية",
+       "href": "/student/courses",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      }
+     ]
+    },
+    "correction": null,
+    "regression": null,
+    "deployment": "unchanged or shared component",
+    "key": "LSI-0402",
+    "group": "A",
+    "phase1": "PASS_ISOLATED",
+    "contract": {
+     "signature": "Link|||\"/student/courses\"||||",
+     "locator": "[data-interaction=\"LSI-0402\"]",
+     "fixture": "loopback role fixture",
+     "state": "Route policy plus server authorization. No inline condition identified",
+     "expectedAction": "Open \"/student/courses\"",
+     "expectedRoute": "\"/student/courses\"",
+     "persistence": "No persistent mutation expected",
+     "reference": [
+      "tests/functional-interactions.ts"
+     ],
+     "backend": [
+      "finance_catalog"
+     ]
+    },
+    "phase1Result": "1/1 matched link, rendered main and returned",
+    "phase2": {
+     "roles": [],
+     "verifiedRoles": [],
+     "missingObservedRoles": [
+      "student"
+     ],
+     "cases": [],
+     "checks": [],
+     "source": null,
+     "deployment": "No authenticated live test",
+     "status": "PASS_ISOLATED"
+    },
+    "replacedBy": "LSI-1535",
+    "section": "current"
+   },
+   {
+    "id": "src/dashboards/student/pages/study.tsx:40:7",
+    "baseline": "src/dashboards/student/pages/study.tsx:40:7",
+    "component": "MyCourses",
+    "tag": "Link",
+    "kind": "navigate",
+    "label": "السابقة",
+    "visible": [
+     "السابقة"
+    ],
+    "routes": [
+     "/student",
+     "/student/courses",
+     "/student/groups",
+     "/student/schedule"
+    ],
+    "observed": [
+     "/student/courses",
+     "/student/courses?view=previous"
+    ],
+    "roles": [
+     "student"
+    ],
+    "observedRoles": [
+     "student"
+    ],
+    "permission": "Route policy plus server authorization. No inline condition identified",
+    "handler": "\"/student/courses?view=previous\"",
+    "backendCandidates": [
+     "finance_catalog"
+    ],
+    "expected": "Open \"/student/courses?view=previous\"",
+    "databaseEffect": "No persistent mutation expected",
+    "status": "PASS_ISOLATED",
+    "observedResult": "1/1 matched link, rendered main and returned",
+    "environment": "loopback synthetic",
+    "evidence": {
+     "events": [],
+     "actions": [],
+     "passedCases": [],
+     "navigation": [
+      {
+       "role": "student",
+       "path": "/student/courses",
+       "id": "src/dashboards/student/pages/study.tsx:40:7",
+       "href": "/student/courses?view=previous",
+       "label": "السابقة",
+       "actual": "/student/courses?view=previous",
+       "ok": true,
+       "back": true
+      }
+     ],
+     "checks": [],
+     "responses": [
+      {
+       "role": "student",
+       "path": "/student/courses",
+       "id": "src/dashboards/student/pages/study.tsx:40:7",
+       "label": "السابقة",
+       "href": "/student/courses?view=previous",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      }
+     ]
+    },
+    "correction": null,
+    "regression": null,
+    "deployment": "unchanged or shared component",
+    "key": "LSI-0403",
+    "group": "A",
+    "phase1": "PASS_ISOLATED",
+    "contract": {
+     "signature": "Link|||\"/student/courses?view=previous\"||||",
+     "locator": "[data-interaction=\"LSI-0403\"]",
+     "fixture": "loopback role fixture",
+     "state": "Route policy plus server authorization. No inline condition identified",
+     "expectedAction": "Open \"/student/courses?view=previous\"",
+     "expectedRoute": "\"/student/courses?view=previous\"",
+     "persistence": "No persistent mutation expected",
+     "reference": [
+      "tests/functional-interactions.ts"
+     ],
+     "backend": [
+      "finance_catalog"
+     ]
+    },
+    "phase1Result": "1/1 matched link, rendered main and returned",
+    "phase2": {
+     "roles": [],
+     "verifiedRoles": [],
+     "missingObservedRoles": [
+      "student"
+     ],
+     "cases": [],
+     "checks": [],
+     "source": null,
+     "deployment": "No authenticated live test",
+     "status": "PASS_ISOLATED"
+    },
+    "replacedBy": "LSI-1535",
+    "section": "previous"
+   },
+   {
+    "id": "src/features/finance/finance-workspace.tsx:219:11",
+    "baseline": "src/features/finance/finance-workspace.tsx:218:11",
+    "component": "FinanceWorkspace",
+    "tag": "Link",
+    "kind": "navigate",
+    "label": "{t.label}",
+    "visible": [
+     "نظرة عامة",
+     "طلبات دفع",
+     "تقارير مالية",
+     "عمليات مباشرة",
+     "طلبات اشتراكات"
+    ],
+    "routes": [
+     "/account",
+     "/finance"
+    ],
+    "observed": [
+     "/finance",
+     "/finance?tab=operations",
+     "/finance?tab=overview",
+     "/finance?tab=claims",
+     "/finance?tab=reports",
+     "/account?portal=student",
+     "/notifications",
+     "/workspace/student/content",
+     "/workspace/student/curricula",
+     "/workspace/student/users",
+     "/workspace/student/group-chat",
+     "/workspace/student/group-requests",
+     "/finance?tab=orders"
+    ],
+    "roles": [
+     "admin",
+     "manager",
+     "student",
+     "parent",
+     "customer_service"
+    ],
+    "observedRoles": [
+     "admin",
+     "manager",
+     "student",
+     "parent",
+     "customer_service"
+    ],
+    "permission": "Route policy plus server authorization. No inline condition identified",
+    "handler": "{embedded ? \"#payments\" : { pathname: \"/finance\", query: { tab: t.key, from: query.from, until: query.until } }}",
+    "backendCandidates": [
+     "term_catalog",
+     "finance_staff_queue",
+     "finance_report_clock",
+     "finance_catalog",
+     "finance_my_orders",
+     "finance_report",
+     "finance_transactions",
+     "finance_accounting_summary",
+     "family_balances",
+     "family_packages",
+     "family_session_choices",
+     "guardian_order_actions",
+     "student_installments",
+     "booking_payment_summary",
+     "student_term_holds"
+    ],
+    "expected": "Open {embedded ? \"#payments\" : { pathname: \"/finance\", query: { tab: t.key, from: query.from, until: query.until } }}",
+    "databaseEffect": "No persistent mutation expected",
+    "status": "PASS_ISOLATED",
+    "observedResult": "11/11 matched link, rendered main and returned",
+    "environment": "loopback synthetic",
+    "evidence": {
+     "events": [
+      "click"
+     ],
+     "actions": [
+      "finance navigation and scoped data for admin",
+      "finance navigation and scoped data for manager",
+      "finance navigation and scoped data for parent",
+      "finance navigation and scoped data for customer_service",
+      "admin must explicitly verify the combined receipt amount"
+     ],
+     "passedCases": [
+      "finance navigation and scoped data for admin",
+      "finance navigation and scoped data for manager",
+      "finance navigation and scoped data for parent",
+      "finance navigation and scoped data for customer_service",
+      "admin must explicitly verify the combined receipt amount"
+     ],
+     "navigation": [
+      {
+       "role": "customer_service",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "href": "/finance?tab=overview",
+       "label": "نظرة عامة",
+       "actual": "/finance?tab=overview",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "customer_service",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "href": "/finance?tab=claims",
+       "label": "طلبات دفع",
+       "actual": "/finance?tab=claims",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "manager",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "href": "/finance?tab=overview",
+       "label": "نظرة عامة",
+       "actual": "/finance?tab=overview",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "manager",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "href": "/finance?tab=claims",
+       "label": "طلبات دفع",
+       "actual": "/finance?tab=claims",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "manager",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "href": "/finance?tab=reports",
+       "label": "تقارير مالية",
+       "actual": "/finance?tab=reports",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "parent",
+       "path": "/finance?tab=orders",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "href": "/finance?tab=overview",
+       "label": "نظرة عامة",
+       "actual": "/finance?tab=overview",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "parent",
+       "path": "/finance?tab=overview",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "href": "/finance?tab=orders",
+       "label": "طلبات اشتراكات",
+       "actual": "/finance?tab=orders",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "href": "/finance?tab=overview",
+       "label": "نظرة عامة",
+       "actual": "/finance?tab=overview",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "href": "/finance?tab=claims",
+       "label": "طلبات دفع",
+       "actual": "/finance?tab=claims",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "href": "/finance?tab=reports",
+       "label": "تقارير مالية",
+       "actual": "/finance?tab=reports",
+       "ok": true,
+       "back": true
+      },
+      {
+       "role": "admin",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "href": "/finance?tab=operations",
+       "label": "عمليات مباشرة",
+       "actual": "/finance?tab=operations",
+       "ok": true,
+       "back": true
+      }
+     ],
+     "checks": [],
+     "responses": [
+      {
+       "role": "admin",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "نظرة عامة",
+       "href": "/finance?tab=overview",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "طلبات دفع",
+       "href": "/finance?tab=claims",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "تقارير مالية",
+       "href": "/finance?tab=reports",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "admin",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "عمليات مباشرة",
+       "href": "/finance?tab=operations",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "manager",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "نظرة عامة",
+       "href": "/finance?tab=overview",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "manager",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "طلبات دفع",
+       "href": "/finance?tab=claims",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "manager",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "تقارير مالية",
+       "href": "/finance?tab=reports",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "student",
+       "path": "/account?portal=student",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "نظرة عامة",
+       "href": "/account?portal=student#payments",
+       "disabled": false,
+       "status": 200,
+       "fragment": true
+      },
+      {
+       "role": "student",
+       "path": "/notifications",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "نظرة عامة",
+       "href": "/account#payments",
+       "disabled": false,
+       "status": 200,
+       "fragment": true
+      },
+      {
+       "role": "student",
+       "path": "/workspace/student/content",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "نظرة عامة",
+       "href": "/account?message=section-unavailable&portal=workspace#payments",
+       "disabled": false,
+       "status": 200,
+       "fragment": true
+      },
+      {
+       "role": "parent",
+       "path": "/finance?tab=orders",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "نظرة عامة",
+       "href": "/finance?tab=overview",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "parent",
+       "path": "/finance?tab=orders",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "طلبات اشتراكات",
+       "href": "/finance?tab=orders",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "customer_service",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "نظرة عامة",
+       "href": "/finance?tab=overview",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      },
+      {
+       "role": "customer_service",
+       "path": "/finance",
+       "id": "src/features/finance/finance-workspace.tsx:218:11",
+       "label": "طلبات دفع",
+       "href": "/finance?tab=claims",
+       "disabled": false,
+       "status": 200,
+       "fragment": null
+      }
+     ]
+    },
+    "correction": null,
+    "regression": null,
+    "deployment": "unchanged or shared component",
+    "key": "LSI-0946",
+    "group": "F",
+    "phase1": "PASS_ISOLATED",
+    "contract": {
+     "signature": "Link|||{embedded ? \"#payments\" : { pathname: \"/finance\", query: { tab: t.key, from: query.from, until: query.until } }}||||",
+     "locator": "[data-interaction=\"LSI-0946\"]",
+     "fixture": "synthetic ledger and payer",
+     "state": "Route policy plus server authorization. No inline condition identified",
+     "expectedAction": "Open {embedded ? \"#payments\" : { pathname: \"/finance\", query: { tab: t.key, from: query.from, until: query.until } }}",
+     "expectedRoute": "{embedded ? \"#payments\" : { pathname: \"/finance\", query: { tab: t.key, from: query.from, until: query.until } }}",
+     "persistence": "No persistent mutation expected",
+     "reference": [
+      "tests/portal-fixtures.ts"
+     ],
+     "backend": [
+      "term_catalog",
+      "finance_staff_queue",
+      "finance_report_clock",
+      "finance_catalog",
+      "finance_my_orders",
+      "finance_report",
+      "finance_transactions",
+      "finance_accounting_summary",
+      "family_balances",
+      "family_packages",
+      "family_session_choices",
+      "guardian_order_actions",
+      "student_installments",
+      "booking_payment_summary",
+      "student_term_holds"
+     ]
+    },
+    "phase1Result": "11/11 matched link, rendered main and returned",
+    "phase2": {
+     "roles": [],
+     "verifiedRoles": [],
+     "missingObservedRoles": [
+      "admin",
+      "manager",
+      "student",
+      "parent",
+      "customer_service"
+     ],
+     "cases": [
+      "finance navigation and scoped data for admin",
+      "finance navigation and scoped data for manager",
+      "finance navigation and scoped data for parent",
+      "finance navigation and scoped data for customer_service",
+      "admin must explicitly verify the combined receipt amount"
+     ],
+     "checks": [],
+     "source": "phase2-evidence.json",
+     "deployment": "No authenticated live test",
+     "status": "PASS_ISOLATED"
+    },
+    "replacedBy": "LSI-1535",
+    "section": "finance"
+   }
+  ]
  }
 }

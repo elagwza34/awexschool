@@ -21,8 +21,7 @@ import type { ReactNode } from "react";
 import { getAccount, ownerClient, sessionClient } from "@/lib/supabase/server";
 import { DeleteUserControl } from "@/dashboards/admin/components/delete-user-control";
 import { AccountStatusControl } from "@/dashboards/admin/components/account-status-control";
-import { AdminTabNav } from "@/dashboards/admin/components/admin-tab-nav";
-import { teacherNavLinks } from "@/features/teachers/admin-teachers-nav";
+import { directoryTabs,structureTabs,teacherNavLinks } from "@/features/auth/dashboard-sections";
 import { AddUserDialog } from "@/dashboards/admin/components/add-user-dialog";
 import { StructureManager } from "@/dashboards/admin/components/structure-manager";
 import { AdminGroupsManager } from "@/features/enrollments/admin-groups-manager";
@@ -65,18 +64,6 @@ const statuses: Record<string, string> = {
   new: "جديد", "in-progress": "قيد المعالجة", resolved: "تم الحل",
 };
 
-const directoryTabs = [
-  { key: "student", label: "الطلاب" },
-  { key: "teacher", label: "المدرسون" },
-  { key: "parent", label: "أولياء الأمور" },
-  { key: "admin", label: "المشرفون" },
-  { key: "archived", label: "الأرشيف" },
-];
-const structureTabs = [
-  { key: "stages", label: "المراحل التعليمية" },
-  { key: "grades", label: "الصفوف الدراسية" },
-  { key: "subjects", label: "المواد الدراسية" },
-];
 
 type Item = { id: string; label: string; detail?: string; href?: string; userId?: string; tab?: string; status?: string; reviewGroup?: boolean };
 
@@ -100,8 +87,7 @@ export default async function AdministrationModule({ module, searchParams }: {
   const groupId = uuid.test(query.group ?? "") ? query.group : undefined;
   const items: Item[] = [];
   let custom: ReactNode = null;
-  let links: { id: string; href: string; label: string }[] = [];
-  let activeLink = "";
+  let sectionTitle = "";
   let failed = false;
   let more = false;
   let title = "";
@@ -110,15 +96,15 @@ export default async function AdministrationModule({ module, searchParams }: {
     title = "إدارة المستخدمين";
     if (query.tab === "requests") redirect(legacyRequestTarget(query));
     const tab = directoryTabs.find(({ key }) => key === query.tab) ?? directoryTabs[0];
-    links = directoryTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/people?tab=" + key }));
-    activeLink = "tab-" + tab.key;
+    sectionTitle = tab.label;
     if (tab.key === "student") {
       custom = <StudentAccounts query={query}/>;
     } else if (tab.key === "teacher") {
-      const view = teacherNavLinks.find(item => item.id === query.view)?.id ?? "accounts";
+      const selected = teacherNavLinks.find(item => item.id === query.view) ?? teacherNavLinks[0];
+      const view=selected.id;
+      sectionTitle += " · "+selected.label;
       custom = (
         <div className="min-w-0 space-y-4">
-          <AdminTabNav label="أقسام إدارة المدرسين" items={teacherNavLinks} active={view} />
           {view === "applications" ? <TeacherApplications searchParams={searchParams} /> :
             view === "reviews" ? <>
               {query.message === "invalid-review" && <p role="alert">تعذر حفظ القرار. تحقق من سبب الرفض وحالة الطلب.</p>}
@@ -139,8 +125,7 @@ export default async function AdministrationModule({ module, searchParams }: {
   } else if (module === "structure") {
     title = "الهيكل التعليمي";
     const tab = structureTabs.find(({ key }) => key === query.tab) ?? structureTabs[0];
-    links = structureTabs.map(({ key, label }) => ({ id: "tab-" + key, label, href: "/admin/structure?tab=" + key }));
-    activeLink = "tab-" + tab.key;
+    sectionTitle = tab.label;
     if (tab.key === "subjects") {
       const [subjects, levels, grades] = await Promise.all([
         privileged?.from("subjects").select("id,name,image_path,subject_code,name_en,description,category,languages,position,active,catalog_revision,grade_subjects(grade_id,school_system,branch,academic_year)").order("position").order("name"),
@@ -170,12 +155,7 @@ export default async function AdministrationModule({ module, searchParams }: {
   } else if (module === "groups") {
     title = "المجموعات التعليمية";
     const tab = query.tab === "allocation" ? "allocation" : query.tab === "requests" ? "requests" : "groups";
-    links = [
-      { id: "groups", href: "/admin/groups", label: "المجموعات" },
-      { id: "requests", href: "/admin/groups?tab=requests", label: "طلبات الانضمام" },
-    ];
-    links.push({ id: "allocation", href: "/admin/groups?tab=allocation", label: "توزيع الطلاب" });
-    activeLink = tab;
+    sectionTitle = tab==="allocation"?"توزيع الطلاب":tab==="requests"?"طلبات الانضمام":"المجموعات";
     if (tab === "allocation") {
       custom = <><OperationHistory view="admin" kind="transfer"/><GroupAllocation message={query.message} /></>;
     } else if (tab === "requests") {
@@ -224,7 +204,6 @@ export default async function AdministrationModule({ module, searchParams }: {
     }
   } else if (module === "attendance") {
     title = "الحضور والغياب";
-    links = [{ id: "schedule", href: "/admin/schedule", label: "جدول الحصص" }];
     let read = privileged?.from("session_attendance").select("session_id,student_id,status,marked_at,class_sessions!inner(title,group_id),profiles!session_attendance_student_id_fkey(display_name)")
       .order("marked_at", { ascending: false }).order("session_id").order("student_id").range(start, start + pageSize);
     if (sessionId) read = read?.eq("session_id", sessionId);
@@ -239,7 +218,6 @@ export default async function AdministrationModule({ module, searchParams }: {
     }
   } else if (module === "service") {
     title = "دعم العملاء";
-    links = [{ id: "messages", href: "/messages", label: "صندوق المحادثات" }, { id: "reports", href: "/reports?domain=operations", label: "تقارير العمليات" }];
     const scoped = account.roles.includes("admin") ? privileged : session;
     const categories:Record<string,string>={general:"عام",technical:"دعم فني",registration:"التسجيل",enrollment:"الاشتراك"};
     let tickets=scoped?.from("support_requests").select("id,title,status,created_at,service_category",{count:"exact"})
@@ -312,7 +290,7 @@ export default async function AdministrationModule({ module, searchParams }: {
     ) : query.message && deleteMessages[query.message] ? (
       <p role="status" className="text-sm font-semibold text-primary">{deleteMessages[query.message]}</p>
     ) : null}
-    {links.length > 0 && <AdminTabNav label="روابط القسم" items={links} active={activeLink} />}
+    {sectionTitle && <h2 className="font-bold">{sectionTitle}</h2>}
     {module==="service"&&account.roles.includes("admin")&&<ServiceControls message={query.message}/>}
     {module === "service" && account.roles.includes("admin") && <>
       <ChatReviewQueue />

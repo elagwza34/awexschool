@@ -1,4 +1,3 @@
-import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import {TransferTerms} from "@/features/enrollments/transfer-terms";
 import {StudentConflict} from "@/features/sessions/student-conflict";
 import {AcademicRequest} from "@/features/teachers/academic-request";
@@ -34,11 +33,8 @@ export async function MyCourses({searchParams}:{searchParams:Promise<{view?:stri
   type Past={kind:string;title:string;state:string;ends_at:string};
   const previous:Past[]|null=!result?.error&&Array.isArray(result?.data?.subscriptions)?
     result.data.subscriptions.filter((row:Past)=>["course","group"].includes(row.kind)&&row.state==="expired"):null;
-  return <StudyPage title="مقرراتي" href="/student/subscriptions" label="الحجز والاشتراكات">
-    <ScrollableTabs aria-label="فترة الدراسة" className="flex gap-4">
-      <Link href="/student/courses" className={action} aria-current={!history?"page":undefined}>الحالية</Link>
-      <Link href="/student/courses?view=previous" className={action} aria-current={history?"page":undefined}>السابقة</Link>
-    </ScrollableTabs>
+  return <StudyPage title={history?"مقرراتي السابقة":"مقرراتي الحالية"} href="/student/subscriptions" label="الحجز والاشتراكات">
+
     {history?<StudyList items={previous} empty="لا توجد اشتراكات دراسية منتهية.">
       {row=><article key={JSON.stringify(row)} className="soft-card space-y-2 p-4">
         <h3 className="font-bold">{row.title}</h3>

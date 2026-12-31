@@ -1,4 +1,4 @@
-import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
+import { cn } from "@/shared/utils/class-names";
 import { BankForm } from "@/features/exams/bank-form";
 import Link from "next/link";
 import {GradingOptions} from "@/features/exams/grading-options";
@@ -7,7 +7,6 @@ import { getAccount, sessionClient } from "@/lib/supabase/server";
 import { manageExam } from "@/features/exams/actions";
 import { QuestionEditor } from "@/features/exams/question-editor";
 import { cairoOperationInput } from "@/features/sessions/session-time";
-import { cn } from "@/shared/utils/class-names";
 
 type Scope = { course: string; group_id: string | null; title: string };
 type Version = { exam: string; version: string; title: string; state: string; revision: number };
@@ -26,12 +25,7 @@ function Operation({ name, version, attempt }: { name: string; version?: string;
   return <><input type="hidden" name="operation" value={name} />{version && <input type="hidden" name="version" value={version} />}{attempt && <input type="hidden" name="attempt" value={attempt} />}</>;
 }
 
-const tabs = [
-  { key: "overview", label: "نظرة عامة" },
-  { key: "exams", label: "إدارة الاختبارات" },
-  { key: "grading", label: "التصحيح والنتائج" },
-  { key: "reports", label: "التقارير" },
-];
+import { examSections as tabs } from "@/features/auth/dashboard-sections";
 
 export default async function ExamManagementPage({ searchParams }: { searchParams: Promise<{ version?: string; attempt?: string; bank?: string; status?: string; tab?: string }> }) {
   const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams]);
@@ -63,7 +57,6 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
   const draft = preview?.settings;
   const selectedBank = bank.find((item) => item.id === query.bank);
   const failed = [scopesResponse,versionsResponse,previewResponse,queueResponse,gradesResponse,reportsResponse,itemsResponse,bankResponse].some((result) => result?.error);
-  const allTabs = owner ? [...tabs, { key: "permissions", label: "تفويض الصلاحيات" }] : tabs;
   return (
     <main id="main-content" dir="rtl" className="dashboard-width space-y-6 py-5">
       {activeTab==="permissions"&&owner&&<GradingOptions manage/>}
@@ -90,23 +83,7 @@ export default async function ExamManagementPage({ searchParams }: { searchParam
         <p role="status" className="rounded-lg border border-success/50 bg-success/10 p-3 text-sm text-success">تم الحفظ.</p>
       )}
 
-      <ScrollableTabs aria-label="أقسام إدارة الاختبارات" className="flex gap-2 overflow-x-auto border-b border-border">
-        {allTabs.map((t) => (
-          <Link
-            key={t.key}
-            href={`/exam-management?tab=${t.key}${version ? `&version=${version}` : ""}${attempt ? `&attempt=${attempt}` : ""}${query.bank ? `&bank=${query.bank}` : ""}`}
-            aria-current={activeTab === t.key ? "page" : undefined}
-            className={cn(
-              "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-3 text-sm font-semibold transition-colors",
-              activeTab === t.key
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:bg-muted/50 hover:text-primary"
-            )}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </ScrollableTabs>
+      <h2 className="font-bold">{activeTab==="permissions"?"تفويض الصلاحيات":tabs.find(t=>t.key===activeTab)?.label}</h2>
       {/* Overview Tab */}
       {activeTab === "overview" && (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
