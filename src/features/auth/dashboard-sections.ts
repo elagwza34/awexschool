@@ -49,7 +49,6 @@ export const catalogSections = [
   {key:"courses",label:"المقررات"}, {key:"review",label:"مقررات قيد المراجعة"},
   {key:"archived",label:"مقررات مؤرشفة"}, {key:"enrollments",label:"طلبات الالتحاق"}
 ];
-export const tracks = [{key:"arabic",label:"عربي"},{key:"languages",label:"لغات"}];
 const schedule = [{key:"calendar",label:"الجدول الأسبوعي"},{key:"sessions",label:"إدارة الحصص"}];
 const groups = [{key:"groups",label:"المجموعات"},{key:"requests",label:"طلبات الانضمام"},{key:"allocation",label:"توزيع الطلاب"}];
 
@@ -88,9 +87,7 @@ export function dashboardSections(parent:string,role:string,roles:readonly strin
     case "/admin/structure":return list(structureTabs,tab,key=>target(key));
     case "/admin/groups":return list(groups,tab,key=>key==="groups"?parent:target(key));
     case "/admin/catalog":
-      return list(catalogSections,tab,key=>key==="courses"?parent:target(key)).map((link,i)=>i?link:{
-        ...link,children:list(tracks,q.get("track"),key=>parent+"?track="+key,"arabic",link.active)
-      });
+      return list(catalogSections,tab,key=>key==="courses"?parent:target(key));
     case "/admin/schedule":return list(schedule,tab,key=>target(key));
     case "/admin/attendance":{
       const period=here&&["today","last7"].includes(q.get("period")??"")?q.get("period"):"last30";

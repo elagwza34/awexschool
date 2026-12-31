@@ -1,4 +1,4 @@
-import { tracks } from "@/features/auth/dashboard-sections";
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import {AdminRecords} from "@/dashboards/admin/components/admin-records";
 import {listWindow,anyText,type ListQuery} from "@/dashboards/admin/components/admin-list-query";
 import { TeacherReviews } from "@/features/teachers/teacher-reviews";
@@ -11,6 +11,11 @@ import { archiveCourse, reviewEnrollment, editCourse, deleteCourse } from "@/fea
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
 import { PublishedCourseCard } from "@/shared/components/published-course-card";
+
+const courseTracks = [
+  {key:"arabic",label:"عربي"},
+  {key:"languages",label:"إنجليزي"},
+] as const;
 
 export default async function CatalogAdmin({ searchParams }: { searchParams: Promise<ListQuery & { notice?: string; published?: string; tab?: string; track?: string; course?: string; page?: string; edit?: string }> }) {
   const account = await getAccount();
@@ -57,7 +62,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
   if(courseId)context.set("course",courseId);
   const catalogList=<AdminRecords label={showReview?"المقررات قيد المراجعة":"المقررات المؤرشفة"} total={archived?.count??null} search="عنوان المقرر أو المدرس أو المادة" filters={stageFilters}
     columns={[{label:"المقرر",sort:"title"},{label:"المسار"}]}
-    rows={(archived?.data??[]).map(item=>({id:item.id,title:item.title,cells:[item.title,item.track==="languages"?"لغات":"عربي"],details:<p className="whitespace-pre-line">{item.description}</p>}))}/>;
+    rows={(archived?.data??[]).map(item=>({id:item.id,title:item.title,cells:[item.title,item.track==="languages"?"إنجليزي":"عربي"],details:<p className="whitespace-pre-line">{item.description}</p>}))}/>;
   return (
     <main className="dashboard-width space-y-7 pt-5 pb-10" id="main-content">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -94,7 +99,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
                     <label htmlFor="edit-course-track">المسار</label>
                     <select id="edit-course-track" name="track" className="field" defaultValue={editCourseData.data.track}>
                       <option value="arabic">عربي</option>
-                      <option value="languages">لغات</option>
+                      <option value="languages">إنجليزي</option>
                     </select>
                   </div>
                   <div className="flex gap-2">
@@ -122,11 +127,22 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
       </p>}
       {showCourses &&
         <section className="space-y-3" aria-labelledby="published-courses-title">
-          <h2 id="published-courses-title" className="text-lg font-bold">المقررات المنشورة · {tracks.find(t=>t.key===activeTrack)?.label}</h2>
+          <h2 id="published-courses-title" className="text-lg font-bold">المقررات المنشورة</h2>
+          <ScrollableTabs aria-label="مسارات المقررات المنشورة">
+            {courseTracks.map(({key,label})=>{
+              const params=new URLSearchParams({track:key});
+              for(const field of ["q","stage","sort","dir","size"] as const){
+                const value=query[field];
+                if(typeof value==="string"&&value)params.set(field,value);
+              }
+              return <Link key={key} href={"/admin/catalog?"+params}
+                aria-current={activeTrack===key?"page":undefined}>{label}</Link>;
+            })}
+          </ScrollableTabs>
 
           {courses?.error ? <p role="alert">تعذّر تحميل المقررات المنشورة.</p> : <AdminRecords label="المقررات المنشورة" search="عنوان المقرر أو المدرس أو المادة" filters={stageFilters} clear={["course"]} total={courses?.count??null}
               columns={[{label:"المقرر",sort:"title"},{label:"الصف"},{label:"المسار"}]}
-              rows={pageCourses.map(course=>({id:course.id,title:course.title,cells:[course.title,grades?.data?.find(g=>g.id===course.grade_id)?.name,course.track==="languages"?"لغات":"عربي"],
+              rows={pageCourses.map(course=>({id:course.id,title:course.title,cells:[course.title,grades?.data?.find(g=>g.id===course.grade_id)?.name,course.track==="languages"?"إنجليزي":"عربي"],
                 details:<PublishedCourseCard course={course} grade={grades?.data?.find(({ id }) => id === course.grade_id)?.name} cover={course.cover_path ?? undefined} headingLevel={3}
                       actions={
                         <div className="flex flex-wrap gap-2">

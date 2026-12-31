@@ -11,7 +11,12 @@ test("directory defaults, nested application links and notification fragments",(
   const teachers=selected(items("admin","/admin/people?tab=teacher&view=reviews#videos"));
   assert.equal(selected(teachers.children).href,"/admin/people?tab=teacher&view=reviews");
   assert.equal(selected(selected(items("admin","/admin/people")).children).href,"/admin/people?tab=student&view=accounts");
-  assert.equal(selected(selected(items("admin","/admin/catalog?track=languages&course=x")).children).label,"لغات");
+  for(const track of ["arabic","languages"]){
+    const catalog=items("admin","/admin/catalog?track="+track+"&course=x");
+    assert.equal(selected(catalog).label,"المقررات");
+    assert.equal(catalog.some(item=>item.children||item.href.includes("track=")),false);
+    assert.equal(catalog.length,4);
+  }
   assert.equal(selected(items("admin","/admin/schedule?tab=sessions")).label,"إدارة الحصص");
 });
 test("staff, payer and exam permissions",()=>{

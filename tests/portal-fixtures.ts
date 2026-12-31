@@ -137,6 +137,7 @@ export async function openAttachmentThread(page: import("@playwright/test").Page
 }
 let sessionUser = applicant;
 let catalogFixture=false;
+let checkTracks=false;
 const fixtures = createServer((request, response) => {
   const { pathname: path, searchParams } = new URL(request.url ?? "/", "http://127.0.0.1");
   if(path==="/auth/v1/authorize" && searchParams.get("provider")==="google"){
@@ -508,6 +509,12 @@ const fixtures = createServer((request, response) => {
       {reference:examId,kind:"identity",official:"Teacher official name",version:"1",card:true,degree:true},
       {reference:examId,kind:"review",agreement:"Synthetic agreement"},{reference:examId,kind:"verified"}];
     if(path==="/rest/v1/teacher_profile_changes")responses[path]=[{id:attemptId,reviewed_at:null}];
+  }
+  if(checkTracks&&path==="/rest/v1/courses"&&searchParams.get("status")==="eq.published"){
+    const track=searchParams.get("track");
+    const title=track==="eq.languages"?"English course sample":track==="eq.arabic"?"Arabic course sample":"Unknown course";
+    response.setHeader("Content-Range","0-0/1");
+    responses[path]=[{...catalog["/rest/v1/courses"][0],title,track:track?.slice(3)}];
   }
   if (request.method === "GET" && Object.hasOwn(responses, path)) {
     response.writeHead(200, { "Content-Type": "application/json" });
@@ -1352,6 +1359,25 @@ for(const role of Object.keys(nestedDestinations) as (keyof typeof nestedDestina
         if(mobile)await expect(drawer).toBeVisible();
         await toggle.click();
         await expect(selected).toHaveText(label);
+        const panel=page.locator(mobile?"dialog.dashboard-drawer[open]":"aside:has(.nav-line):visible").first();
+        await expect(panel).toHaveCSS("background-color","rgb(255, 255, 255)");
+        await expect(panel).toHaveCSS("background-image","none");
+        await expect(panel.locator('img[src="/awex-school-emerald.png"]')).toBeVisible();
+        await expect(panel.locator('a[href*="track="]')).toHaveCount(0);
+        await expect(selected.locator("..")).toHaveCSS("background-color","rgb(236, 253, 245)");
+        const dots=await nav.evaluate(root=>Array.from(root.querySelectorAll<HTMLElement>(".nav-children .nav-line a,details .nav-line a"))
+          .filter(a=>a.getClientRects().length).map(a=>{
+            const dot=getComputedStyle(a,"::before");
+            const line=a.closest(".nav-children");
+            return {active:!!a.closest("[data-active].nav-line"),size:dot.height,color:dot.backgroundColor,
+              edge:line?getComputedStyle(line).borderInlineStartWidth:"0px"};
+          }));
+        expect(dots.some(dot=>dot.active)).toBe(true);
+        for(const dot of dots){
+          expect(dot.size).toBe("6px");
+          expect(dot.edge).toBe("0px");
+          expect(dot.color).toBe(dot.active?"rgb(4, 120, 87)":"rgb(148, 163, 184)");
+        }
         await selected.scrollIntoViewIfNeeded();
         await expect(selected).toBeInViewport();
         expect(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
@@ -1475,7 +1501,7 @@ for (const role of ["admin","manager","teacher","student","parent","customer_ser
         expect.soft(response?.status(),path).toBe(200);
         await waitForDashboard(page);
         await page.evaluate(() => document.fonts.ready);
-        const retained=labels.filter(label=>["مؤشرات الأداء","تصفية المحادثات","نطاق تاريخ الحضور","طريقة عرض الكالندر","أيام الحصص","أسئلة الاختبار","روابط Learner 1","حالة الطلب"].includes(label));
+        const retained=labels.filter(label=>["مؤشرات الأداء","تصفية المحادثات","نطاق تاريخ الحضور","طريقة عرض الكالندر","أيام الحصص","أسئلة الاختبار","روابط Learner 1","مسارات المقررات المنشورة","حالة الطلب"].includes(label));
         for(const label of labels.filter(label=>!retained.includes(label)))
           await expect(page.locator('[data-scroll-tabs][aria-label="'+label+'"]')).toHaveCount(0);
         if(retained.length&&retained[0]!=="حالة الطلب")await checkTabRows(page,path,retained);
@@ -1556,6 +1582,44 @@ for (const role of ["admin","manager","teacher","student","parent","customer_ser
   });
 }
 
+test("course tracks stay in the published catalog with filters and history",async({page,baseURL})=>{
+  test.setTimeout(90000);
+  portal={role:"admin",active:true};
+  checkTracks=true;
+  try{
+    await signInFixture(page,baseURL!);
+    await page.goto("/admin/catalog?track=languages&q=course&size=10&dir=desc&sort=title&stage=primary");
+    await waitForDashboard(page);
+    const tracks=page.getByRole("navigation",{name:"مسارات المقررات المنشورة"});
+    const active=tracks.locator("a[aria-current=page]");
+    await expect(page.locator('aside a[href*="track="],.dashboard-drawer a[href*="track="]')).toHaveCount(0);
+    await expect(tracks.getByRole("link")).toHaveText(["عربي","إنجليزي"]);
+    await expect(active).toHaveText("إنجليزي");
+    await expect(page.locator("main")).toContainText("English course sample");
+    await expect(page.locator("main")).toContainText("1 نتيجة");
+    for(const width of tabWidths){
+      await page.setViewportSize({width,height:820});
+      await expect(tracks).toHaveCSS("flex-wrap","nowrap");
+      await expect(active).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+      await expect(active).toHaveCSS("box-shadow",/inset/);
+      await expect(active).toBeInViewport();
+      if([375,768,1440].includes(width))await page.screenshot({path:"docs/nested-navigation/tracks-"+width+".png",animations:"disabled"});
+    }
+    await tracks.getByText("عربي",{exact:true}).click();
+    await expect(page.locator("main")).toContainText("Arabic course sample");
+    const params=new URL(page.url()).searchParams;
+    expect(Object.fromEntries(params)).toEqual({track:"arabic",q:"course",size:"10",dir:"desc",sort:"title",stage:"primary"});
+    await page.reload();
+    await expect(active).toHaveText("عربي");
+    await page.goBack();
+    await expect(active).toHaveText("إنجليزي");
+    await page.goForward();
+    await expect(active).toHaveText("عربي");
+    await page.goto("/admin/catalog?tab=archived");
+    await expect(tracks).toHaveCount(0);
+  }finally{checkTracks=false;portal=undefined}
+});
+
 test("nested catalog keeps selection across history and resizing",async({page,baseURL})=>{
   portal = {role:"admin", active:true};
   overviewFixture = true;
@@ -1584,7 +1648,8 @@ test("nested catalog keeps selection across history and resizing",async({page,ba
     await page.goBack();
     await expect(selected).toHaveText("طلبات الالتحاق");
     await page.goForward();
-    await expect(selected).toHaveText("عربي");
+    await expect(selected).toHaveText("المقررات");
+    await expect(page.locator('main [data-scroll-tabs] a[aria-current=page]')).toHaveText("عربي");
   } finally { portal=undefined; overviewFixture=false; }
 });
 
