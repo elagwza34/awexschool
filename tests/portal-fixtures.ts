@@ -358,6 +358,15 @@ const fixtures = createServer((request, response) => {
     response.end(JSON.stringify({user:googleUser,expires_in:3600,access_token:token,token_type:"bearer",refresh_token:"local-only",provider_token:"never-persist-this-fixture"}));
     return;
   }
+  if(path==="/rest/v1/rpc/public_teacher_index" && request.method==="POST"){
+    const directory=pagedDirectory?Array.from({length:25},(_,index)=>({
+      user_id:"70000000-0000-4000-8000-"+String(index+1).padStart(12,"0"),
+      full_name:"مدرس "+(index+1),portrait_path:null,bio:"نبذة",subject:index%2?"العلوم":"الرياضيات",
+      grade_ids:index<13?["primary-1"]:index<20?["primary-2"]:["secondary-1"],
+    })):publicDirectory.map(row=>({...row,subject:row.subjects?.name,grade_ids:[]}));
+    response.writeHead(200,{"Content-Type":"application/json"});
+    response.end(JSON.stringify(directory));return;
+  }
   if(pagedDirectory && ["/rest/v1/teacher_profiles","/rest/v1/rpc/directory_teacher_grades"].includes(path)){
     responses[path]=Array.from({length:25},(_,index)=>({
       user_id:"70000000-0000-4000-8000-"+String(index+1).padStart(12,"0"),
@@ -713,7 +722,23 @@ const fixtures = createServer((request, response) => {
         response.setHeader("content-range","*/"+rows.length);
         responses[action] = rows;
       }
-      if (overviewFixture && action === "admin_review_history") responses[action] = [];
+      if(portal?.role==="admin"&&!overviewFixture&&["teacher_application_queue","admin_people_rows"].includes(action)){
+        const common={roles:"teacher",email:"fixture@example.test",registered:"2026-12-19T15:00:00Z",verified:true};
+        const rows=args.p_tab==="teacher"?[{...common,id:attemptId,name:"مدرس تجريبي",phone:"01000000000",state:"active"}]:
+          args.p_tab==="applications"?[
+            {...common,id:attemptId,name:"طلب تجريبي",state:"pending"},
+            {...common,id:examId,name:"طلب مقبول",state:"accepted"},
+            {...common,id:secondCourse,name:"طلب بمستندات",state:"accepted"}
+          ].filter(r=>!args.p_filter||args.p_filter==="all"||r.state===(args.p_filter==="new"?"pending":"accepted")&&args.p_filter!=="activated"):[];
+        response.setHeader("content-range","*/"+rows.length);
+        responses[action]=rows;
+      }
+      if(portal?.role==="admin" && action==="teacher_onboarding_state"){
+        const items=args.ref===secondCourse?["card","degree"]:[];
+        responses[action]={files:Object.fromEntries(items.map(k=>[k,{size:100,ext:"pdf"}])),
+          events:items.map((item,id)=>({id,item,action:"approved",date:"2026-12-21T12:00:00Z"})),steps:[],notifications:[]};
+      }
+      if (portal?.role==="admin" && action === "admin_review_history") responses[action] = [];
       if (overviewFixture && action === "reporting_activity") {
         reportWindow = args;
         responses[action] = [
@@ -822,11 +847,14 @@ test("subject catalog admin filters and edits associations",async({page,baseURL}
   try {
     await signInFixture(page,baseURL!);
     await page.goto("/admin/structure?tab=subjects");
-    await page.getByLabel("بحث المواد").fill("Math");
-    await page.getByLabel("فلتر الصف").selectOption("primary-1");
-    await page.getByLabel("فلتر النظام").selectOption("arabic");
+    await page.getByRole("searchbox",{name:"اسم المادة أو الكود"}).fill("Math");
+    await page.getByRole("combobox",{name:"كل الصفوف",exact:true}).selectOption("primary-1");
+    await expect(page).toHaveURL(/grade=primary-1/);
+    await page.getByRole("combobox",{name:"كل الأنظمة",exact:true}).selectOption("arabic");
+    await expect(page).toHaveURL(/system=arabic/);
+    await page.getByRole("button",{name:"عرض التفاصيل",exact:true}).click();
     await page.getByRole("button",{name:"تعديل",exact:true}).click();
-    const modal=page.getByRole("dialog");
+    const modal=page.getByRole("dialog",{name:"تعديل العنصر"});
     await expect(modal.locator('input[name="name_en"]')).toHaveValue("Mathematics");
     await modal.getByText("إضافة صف",{exact:true}).click();
     await expect(modal.getByLabel("الصف الدراسي",{exact:true})).toHaveCount(2);
@@ -1273,7 +1301,7 @@ for (const role of ["admin", "manager", "teacher", "student", "parent", "custome
   });
 }
 
-const tabWidths = [320,375,390,768,1024,1440,1920];
+const tabWidths = [320,375,390,414,768,1024,1440,1920];
 
 async function checkTabRows(page: import("@playwright/test").Page, route: string, labels: string[]) {
   for (const label of labels) await expect.soft(page.locator(`[data-scroll-tabs][aria-label="${label}"]:visible`).first(),route+" "+label).toBeVisible({timeout:3000});
@@ -1356,7 +1384,7 @@ for (const role of ["admin","manager","teacher","student","parent","customer_ser
       if (role === "teacher") {
         await visit("/teacher/help","تصفية المحادثات");
         await visit("/teacher/assignments#exams","أقسام التكليفات");
-        await expect(page.locator('[href="#exams"]')).toHaveAttribute("aria-current","location");
+        await expect(page.locator('[href="#exams"]:visible')).toHaveAttribute("aria-current","location");
         await visit("/teacher/sessions","أيام الحصص");
         const last = page.locator("[data-scroll-tabs] a").last();
         await last.click();
@@ -1713,9 +1741,12 @@ for (const width of [375, 768, 1440]) {
           expect((await page.goto(path))?.status()).toBe(200);
           await expect(page).toHaveURL(path);
           await expect(page.getByRole("heading",{level:1})).toBeVisible();
-          await expect(page.locator("aside")).toHaveCount(0);
-          const current=width>=1024&&!suffix?"location":"page";
-          await expect(page.locator('nav a[aria-current="'+current+'"]:visible')).toHaveAttribute("href",path);
+          await waitForDashboard(page);
+          const rail=page.locator("aside:visible");
+          await expect(rail).toHaveCount(width>=1024?1:0);
+          if(width<1024)await page.getByRole("button",{name:"فتح القائمة"}).click();
+          await expect(page.locator('nav a[aria-current="page"]:visible')).toHaveAttribute("href",path);
+          if(width<1024)await page.keyboard.press("Escape");
           await check(path);
         }
       }
@@ -2046,7 +2077,7 @@ test("PA-01-02 PA-01-05 sibling shortcuts recheck permissions in an existing ses
     await expect(card.locator("dd")).toHaveCount(0);
     await expect(card.getByText(/Science Two|التواصل مع المدرس/)).toHaveCount(0);
     await expect(card).toHaveCount(1);
-    await card.getByRole("link",{name:"الاشتراكات والمدفوعات",exact:true}).click();
+    await card.getByRole("link",{name:"الاشتراكات والمدفوعات · Learner 2",exact:true}).click();
     await uniqueVisible(page.getByRole("heading",{name:/الاشتراكات والمدفوعات · Learner 2/}));
     linked=family.map(l=>({...l,guardian_access:["academic"]}));
     await page.reload();
@@ -2921,11 +2952,14 @@ test("teacher requests parent access, switches dashboards and can select only a 
     portal={role:"admin",active:true,parentPending:true};
     teachingFixture=false;
     await page.goto("/admin/people?tab=teacher&view=reviews");
-    const request=page.locator("form").filter({hasText:"teacher@example.invalid"});
+    const record=page.getByRole("row").filter({hasText:"teacher@example.invalid"});
+    await record.getByRole("button",{name:"عرض التفاصيل"}).click();
+    const request=page.getByRole("dialog").filter({hasText:"teacher@example.invalid"});
     await expect(request.getByRole("button",{name:"رفض",exact:true})).toBeVisible();
     await request.getByRole("button",{name:"موافقة",exact:true}).click();
     await expect(page.getByText("تم تسجيل قرار الإدارة.",{exact:true})).toBeVisible();
     await expect(request).toHaveCount(0);
+    await expect(record).toHaveCount(0);
     teachingFixture=true;
     portal={role:"parent",active:true,teacherParent:true};
     await page.goto("/account?portal=parent");
@@ -3431,13 +3465,15 @@ test("catalog remains responsive without teacher draft assignment", async ({page
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.setViewportSize({width:320,height:700});
     await page.goto("/admin/catalog");
+    await page.getByRole("button",{name:"عرض التفاصيل"}).first().click();
     for (const width of [320,375,390,768,1024,1440]) {
       await page.setViewportSize({width,height:700});
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      const edit = page.locator('main a[aria-label^="تعديل"]').first();
+      const edit = page.getByRole("dialog").locator('a[aria-label^="تعديل"]').first();
       expect(await edit.evaluate(el=>el.parentElement!.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
     }
     await page.setViewportSize({width:320,height:700});
+    await page.keyboard.press("Escape");
     await expect(page.getByRole("button",{name:"إسناد مسودة مقرر"})).toHaveCount(0);
     await expect(page.getByRole("heading",{name:"إدارة المقررات"})).toBeVisible();
   } finally {
@@ -3681,17 +3717,34 @@ test("admin retains teacher accounts and reviews applications inside user manage
     await expect(page.getByRole("cell",{name:"01000000000"})).toBeVisible();
     await page.getByRole("link",{name:"طلبات التقديم",exact:true}).click();
     await expect(page).toHaveURL(/people[?]tab=teacher&view=applications/);
+    const review=async (name:string,step:number)=>{
+      await page.getByRole("row").filter({hasText:name}).getByRole("button",{name:"عرض التفاصيل"}).click();
+      await page.locator('nav[aria-label="خطوات المراجعة"] [data-scroll-tabs] button').nth(step-1).click();
+    };
+    await review("طلب تجريبي",1);
     await expect(page.getByRole("button",{name:"قبول مبدئي"})).toBeVisible();
     await expect(page.getByRole("button",{name:"رفض الطلب"})).toBeVisible();
-    await page.getByRole("link",{name:"المقبولة",exact:true}).click();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button",{name:"قيد المراجعة",exact:true}).click();
+    await expect(page).toHaveURL(/filter=review/);
+    await expect(page.getByRole("row").filter({hasText:"طلب تجريبي"})).toHaveCount(0);
+    await review("طلب مقبول",4);
     await expect(page.getByRole("button",{name:"إتاحة الاتفاقية وطلب المستندات"})).toBeVisible();
     await expect(page.getByRole("button",{name:"قبول مبدئي"})).toHaveCount(0);
     await expect(page.getByRole("link",{name:"استكمال إنشاء حساب المدرس"})).toHaveCount(0);
-    await page.getByRole("link",{name:"قيد المراجعة",exact:true}).click();
-    await expect(page.getByRole("heading",{name:"طلب مقبول",exact:true})).toHaveCount(0);
+    await page.keyboard.press("Escape");
     await expect(page.getByText("المستندات قيد المراجعة",{exact:true})).toBeVisible();
+    await review("طلب بمستندات",5);
     await expect(page.getByRole("button",{name:"اعتماد التوثيق وتفعيل الحساب",exact:true})).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button",{name:"المقبولة",exact:true}).click();
+    await expect(page).toHaveURL(/filter=activated/);
+    await expect(page.getByRole("row").filter({hasText:"طلب مقبول"})).toHaveCount(0);
+    await page.getByRole("button",{name:"الطلبات الجديدة",exact:true}).click();
+    await expect(page).toHaveURL(/filter=new/);
+    await review("طلب تجريبي",1);
     await expect(page.getByRole("button",{name:"قبول مبدئي"})).toHaveCount(1);
+    await page.keyboard.press("Escape");
     await page.getByRole("link",{name:"تعديلات الملف والتخصصات"}).click();
     await expect(page.getByText("طلبات التخصص",{exact:true})).toBeVisible();
     await page.goto("/admin/attendance?tab=rules");
@@ -3957,7 +4010,7 @@ for (const width of [375,768,1024,1440,1920]) {
         await expect(nav.locator('[aria-current="page"]')).toHaveAttribute("href",path);
         if(width<1024) await page.keyboard.press("Escape");
         expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-        if(width===375||width===1440) await page.screenshot({path:"docs/student-dashboard-v2/screenshots/"+width+"-"+sections.indexOf(path)+".png"});
+        if(width===375||width===1440) await page.screenshot({path:test.info().outputPath("student-"+width+"-"+sections.indexOf(path)+".png")});
       }
       expect(errors).toEqual([]);
     } finally {portal=undefined;}
@@ -3972,7 +4025,8 @@ test("admin must explicitly verify the combined receipt amount",async({page,base
     await signInFixture(page,baseURL!);
     await page.goto("/finance");
     await page.getByRole("navigation",{name:"أقسام التبويب"}).getByText("طلبات دفع").click();
-    const card=page.getByRole("heading",{name:"حجز العلوم والجبر"}).locator("..");
+    await page.getByRole("row").filter({hasText:"حجز العلوم والجبر"}).getByRole("button",{name:"عرض التفاصيل"}).click();
+    const card=page.getByRole("dialog").getByRole("heading",{level:3,name:"حجز العلوم والجبر"}).locator("..");
     await expect(card).toContainText("3.00 EGP");
     await expect(card.getByLabel("قرار التحصيل")).toHaveValue("");
     await card.getByLabel("قرار التحصيل").selectOption("yes");
@@ -4175,7 +4229,7 @@ test("parent evidence across twelve workspaces",async({page,baseURL})=>{
         await page.setViewportSize({width,height:980});
         await page.evaluate(()=>document.fonts.ready);
         expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+" "+width).toBe(true);
-        if(width===375||width===1440)await page.screenshot({path:"docs/parent-dashboard-v2/screenshots/isolated/"+(index+1)+"-"+width+".png",fullPage:true,animations:"disabled"});
+        if(width===375||width===1440)await page.screenshot({path:test.info().outputPath("parent-"+(index+1)+"-"+width+".png"),fullPage:true,animations:"disabled"});
       }
       const scan=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
       expect.soft(scan.violations.map(v=>v.id),path).toEqual([]);

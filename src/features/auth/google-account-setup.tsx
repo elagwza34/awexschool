@@ -1,5 +1,6 @@
 "use client";
 
+import {RequiredProgress} from "@/features/teachers/required-progress";
 import {TeacherPhone,TeacherPhoto} from "@/features/teachers/teacher-contact";
 import { ApplicationFields, type TeachingOptions } from "@/features/teachers/application-fields";
 import { useActionState, useState } from "react";
@@ -107,6 +108,7 @@ export function GoogleAccountSetup({en,intent,invalid,name,email,terms,privacy,s
         <input type="hidden" name="lang" value={en?"en":"ar"}/>
         <input type="hidden" name="kind" value={kind}/>
         <input type="hidden" name="consent" value={consent?"yes":""}/>
+        {teacher&&available&&<RequiredProgress en={en}/>}
         {teacher&&<TeacherPhoto en={en}/>}
         <label className="grid gap-2 text-sm font-semibold">{en?"Full name":"الاسم الكامل"}<input name="name" className="field" required minLength={2} maxLength={100} autoComplete={teacher?"off":"name"} value={teacher?teacherName:fullName} onChange={event=>(teacher?setTeacherName:setFullName)(event.target.value)}/></label>
         {teacher?<TeacherPhone en={en}/>: <label className="grid gap-2 text-sm font-semibold">{en?"Phone number":"رقم الهاتف"}<input name="phone" className="field" type="tel" dir="ltr" autoComplete="tel" maxLength={25} required pattern={registrationPhonePattern} value={phone} onChange={event=>setPhone(event.target.value)}/></label>}

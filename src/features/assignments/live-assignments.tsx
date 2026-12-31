@@ -105,7 +105,7 @@ export async function LiveAssignments({ role, searchParams }: {
           exceptions={extensions.filter(row=>row.task===item.id)}
         />
       ))}
-      {!visibleAssignments.length && !failed && <li className="soft-card p-5">لسه مفيش واجبات متاحة.</li>}
+      {!visibleAssignments.length && !failed && <li className="soft-card p-5"><p role="status">{selected !== undefined ? "الواجب المحدد غير متاح. اختر «عرض جميع الواجبات» لمراجعة القائمة." : "لا توجد واجبات متاحة حاليًا."}</p></li>}
     </ul>
   </main>;
 }

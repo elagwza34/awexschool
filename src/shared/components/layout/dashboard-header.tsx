@@ -5,8 +5,8 @@ import { UserRound } from "lucide-react";
 import { MobileNavigationDrawer } from "./mobile-navigation-drawer";
 
 export function DashboardBrand() {
-  return <Link href="/" aria-label="AWEX School، الصفحة الرئيسية" className="flex min-h-11 min-w-0 items-center">
-    <Image src="/awex-school-emerald.png" alt="AWEX School" width={2172} height={724}
+  return <Link href="/" aria-label="LiveSchool، الصفحة الرئيسية" className="flex min-h-11 min-w-0 items-center">
+    <Image src="/liveschool-dashboard.svg" alt="LiveSchool" width={156} height={46}
       className="h-auto w-32 max-w-full" unoptimized />
   </Link>;
 }

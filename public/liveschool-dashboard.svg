@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="46" viewBox="0 0 156 46">
+  <title>LiveSchool</title>
+  <g fill="none" stroke="#086047" stroke-width="3" stroke-linejoin="round">
+    <path d="M3 15q8 0 15 5v17q-7-5-15-5zM33 15q-8 0-15 5v17q7-5 15-5z"/>
+    <path stroke="#10966d" stroke-linecap="round" d="M12 11l6 4 6-4"/>
+  </g>
+  <text x="40" y="31" fill="#064e3b" font-family="Arial,sans-serif" font-size="22" font-weight="700" textLength="112" lengthAdjust="spacingAndGlyphs">LiveSchool</text>
+</svg>

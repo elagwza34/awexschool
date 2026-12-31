@@ -2,7 +2,7 @@
 import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { WhatsAppPhone } from "@/shared/components/whatsapp-phone";
 
-import {useRef,useState,useTransition,type ReactNode} from "react";
+import {useEffect,useId,useRef,useState,useTransition,type ReactNode} from "react";
 import {useRouter,useSearchParams} from "next/navigation";
 import {ArrowDown,ArrowUp,ArrowUpDown,Columns3,Download,Search,X,ChevronLeft,ChevronRight} from "lucide-react";
 import {Dialog,DialogTrigger} from "@/shared/components/ui/dialog";
@@ -36,6 +36,28 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
  const [selection,select]=useState<string[]>([]);
  const [open,setOpen]=useState(params.get("application")&&(apps||reviews)?params.get("application"):null);
  const search=useRef<HTMLInputElement>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+ const hint=useId();
+ const picker=useRef<HTMLDetailsElement>(null);
+ useEffect(()=>{
+   const menu=picker.current;
+   if(!menu)return;
+   const outside=(event:Event)=>{if(menu.open&&!event.composedPath().includes(menu))menu.open=false};
+   const escape=(event:KeyboardEvent)=>{
+     if(menu.open&&event.key==="Escape"&&!event.defaultPrevented){
+       menu.open=false;
+       menu.querySelector("summary")?.focus();
+     }
+   };
+   document.addEventListener("pointerdown",outside,true);
+   document.addEventListener("focusin",outside,true);
+   document.addEventListener("keydown",escape);
+   return ()=>{
+     clearTimeout(timer.current);
+     document.removeEventListener("pointerdown",outside,true);
+     document.removeEventListener("focusin",outside,true);
+     document.removeEventListener("keydown",escape);
+   };
+ },[]);
  const columns=(Object.keys(labels) as Key[]).filter(k=>{
    if(k==="progress")return apps;
    if(["profile","qualification","experience"].includes(k))return teacher;
@@ -72,19 +94,20 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
  }
  const active=["q","state","filter","subject","stage","role","profile","from","until","verified","application"].filter(k=>params.get(k)&&params.get(k)!=="all");
  return <section dir="rtl" aria-label={apps?"طلبات تقديم المدرسين":"دليل الحسابات"} aria-busy={busy} className="min-w-0 max-w-full rounded-xl border bg-white text-sm shadow-sm">
-  <div className="flex flex-wrap items-center gap-2 border-b p-3">
+  <div className="relative flex flex-wrap items-center gap-2 border-b p-3">
    <div className="relative min-w-0 flex-[1_1_26rem]">
     <Search className="absolute start-3 top-3 size-4 text-muted-foreground"/>
     <input ref={search} defaultValue={params.get("q")??""} type="search" aria-label="البحث في الجدول" maxLength={120}
-     className="h-10 w-full rounded-lg border bg-slate-50/60 ps-9 pe-8 text-sm" placeholder="البحث بالاسم أو البريد الإلكتروني أو الهاتف أو المعرف..."
+     className="h-10 w-full rounded-lg border bg-slate-50/60 ps-9 pe-8 text-sm" aria-describedby={hint} placeholder="بحث في الجدول"
      onKeyDown={e=>{if(e.key==="Enter")change({q:e.currentTarget.value.trim()})}}
      onChange={e=>{const q=e.target.value.trim();clearTimeout(timer.current);timer.current=setTimeout(()=>{if(search.current)change({q})},400)}}/>
+    <p id={hint} className="mt-1 text-xs text-muted-foreground">ابحث بالاسم أو البريد الإلكتروني أو الهاتف أو المعرّف</p>
     <button className="absolute end-0 top-0 p-3" aria-label="مسح البحث" onClick={()=>{if(search.current)search.current.value="";change({q:""})}}><X size={15}/></button>
    </div>
-   <details className="relative">
+   <details ref={picker} className="sm:relative">
     <summary className={button+" cursor-pointer"}><Columns3 size={15}/>الأعمدة</summary>
-    <div className="absolute end-0 z-30 mt-1 grid max-h-72 w-48 overflow-auto rounded-lg border bg-white p-2 shadow-lg">
-    {columns.map(k=><label key={k} className="flex gap-2 p-1.5"><input type="checkbox" disabled={k==="name"} checked={!hidden.includes(k)}
+    <div className="absolute inset-x-3 z-30 mt-1 grid max-h-[min(18rem,45dvh)] overflow-auto overscroll-contain rounded-lg border bg-white p-2 shadow-lg sm:inset-x-auto sm:start-0 sm:w-48">
+    {columns.map(k=><label key={k} className="flex min-h-10 items-center gap-2 p-1.5"><input type="checkbox" disabled={k==="name"} checked={!hidden.includes(k)}
      onChange={()=>hide(hidden.includes(k)?hidden.filter(x=>x!==k):[...hidden,k])}/>{label(k)}</label>)}</div>
    </details>
    <button className={button} disabled={!selected.length||busy} onClick={()=>download(false)}><Download size={14}/>CSV</button>

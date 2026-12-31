@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Panel, MetricCards } from "./dashboard-panels";
 import { TeamManagement } from "../admin/components/team-management";
@@ -45,7 +45,26 @@ export function StaffWorkspaceView({
   initialFilter?: ServiceStatusFilter;
 }) {
   const live = persisted;
-  const [replyFeedback, setReplyFeedback] = useState<{ id: string; error?: string }>();
+  const locks = useRef(new Set<string>());
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [feedback, setFeedback] = useState<Record<string, { pending?: boolean; error?: string }>>({});
+
+  async function save(id: string, action: () => void | Promise<string | undefined> | string, clearReply = false) {
+    if (locks.current.has(id)) return;
+    locks.current.add(id);
+    setFeedback(previous => ({ ...previous, [id]: { pending: true } }));
+    try {
+      const error = await action();
+      if (!error && clearReply) setDrafts(previous => ({ ...previous, [id]: "" }));
+      setFeedback(previous => ({ ...previous, [id]: { error: error || undefined } }));
+    } catch {
+      setFeedback(previous => ({ ...previous, [id]: {
+        error: "انقطع الاتصال ولم نتمكن من تأكيد الحفظ. راجع سجل النشاط قبل إعادة المحاولة.",
+      } }));
+    } finally {
+      locks.current.delete(id);
+    }
+  }
   const [filter, setFilter] = useState<string>(initialFilter),
     [query, setQuery] = useState("");
   const definition = role === "customer-service" ? { label: "خدمة العملاء", description: "تابع الطلبات المسندة إليك ورد على العملاء." }
@@ -144,7 +163,7 @@ export function StaffWorkspaceView({
                 البحث في الطلبات
               </label>
               <input
-                id="staff-query"
+                id="staff-query" type="search"
                 className="field"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -172,9 +191,16 @@ export function StaffWorkspaceView({
               </select>
             </div>
           </div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span role="status">النتائج {visible.length} من {requests.length}</span>
+            {(query || filter !== "all") && <button type="button" className="min-h-11 font-bold text-primary underline"
+              onClick={() => { setQuery(""); setFilter("all"); document.getElementById("staff-query")?.focus(); }}>
+              مسح عوامل التصفية
+            </button>}
+          </div>
           <div className="space-y-4">
             {visible.map((item) => (
-              <article key={item.id} className="rounded-xl border p-4">
+              <article key={item.id} aria-busy={!!feedback[item.id]?.pending} className="rounded-xl border p-4 [overflow-wrap:anywhere]">
                 <p className="text-xs text-muted-foreground">
                   <bdi>{item.id}</bdi> · {item.sender}
                 </p>
@@ -193,15 +219,16 @@ export function StaffWorkspaceView({
                       htmlFor={`request-${item.id}`}
                       className="mb-2 block text-sm font-bold"
                     >
-                      حالة {item.id}
+                      حالة الطلب<span className="sr-only"> · {item.title} · <bdi>{item.id}</bdi></span>
                     </label>
                     <select
                       id={`request-${item.id}`}
                       className="field sm:max-w-xs"
                       value={item.status}
-                      onChange={async (event) => {
-                        const error = await updateRequest?.(item.id, event.target.value as RequestStatus);
-                        if (live) setReplyFeedback({ id: item.id, error: error || undefined });
+                      disabled={feedback[item.id]?.pending || !updateRequest}
+                      onChange={event => {
+                        const status = event.target.value as RequestStatus;
+                        if (updateRequest) void save(item.id, () => updateRequest(item.id, status));
                       }}
                     >
                       {Object.entries(requestStatusLabels).map(
@@ -220,42 +247,40 @@ export function StaffWorkspaceView({
                 {replyToRequest && (!live || item.status !== "resolved") && (
                   <form className="mt-4 grid gap-2" onSubmit={async (event) => {
                     event.preventDefault();
-                    const form = event.currentTarget;
-                    const error = await replyToRequest(item.id, String(new FormData(form).get("reply") ?? ""));
-                    setReplyFeedback({ id: item.id, error });
-                    if (!error) form.reset();
+                    const body = String(new FormData(event.currentTarget).get("reply") ?? "");
+                    await save(item.id, () => replyToRequest(item.id, body), true);
                   }}>
                     <label className="grid gap-2 text-sm font-semibold">رد الفريق
-                      <textarea className="field min-h-20 py-2" name="reply" required minLength={3} maxLength={2000} />
+                      <textarea className="field min-h-20 py-2" name="reply" value={drafts[item.id] ?? ""} readOnly={feedback[item.id]?.pending}
+                        onChange={event => { const text = event.target.value; setDrafts(previous => ({ ...previous, [item.id]: text })); }} required minLength={3} maxLength={2000} />
                     </label>
-                    <Button type="submit" className="justify-self-start">إضافة الرد</Button>
+                    <Button type="submit" disabled={feedback[item.id]?.pending} className="justify-self-start">إضافة الرد</Button>
                   </form>
                 )}
                 {live && managers.length > 0 && escalateRequest && item.status !== "resolved" && !item.escalated && (
                   <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={async (event) => {
                     event.preventDefault();
                     const manager = String(new FormData(event.currentTarget).get("manager") ?? "");
-                    const error = await escalateRequest(item.id, manager);
-                    setReplyFeedback({ id: item.id, error });
+                    await save(item.id, () => escalateRequest(item.id, manager));
                   }}>
                     <label className="grid gap-2 text-sm font-semibold">المدير
-                      <select className="field" name="manager" required>
+                      <select className="field" name="manager" disabled={feedback[item.id]?.pending} required>
                         <option value="">اختر مديرًا</option>
                         {managers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
                       </select>
                     </label>
-                    <Button type="submit">تصعيد الطلب</Button>
+                    <Button type="submit" disabled={feedback[item.id]?.pending}>تصعيد الطلب</Button>
                   </form>
                 )}
-                {replyFeedback?.id === item.id && <p role={replyFeedback.error ? "alert" : "status"} className="mt-2 text-sm">
-                  {replyFeedback.error ?? (live ? "تم حفظ التحديث." : "تم إضافة الرد.")}
+                {feedback[item.id] && <p role={feedback[item.id].error ? "alert" : "status"} className="mt-2 text-sm">
+                  {feedback[item.id].pending ? "جارٍ الحفظ…" : feedback[item.id].error ?? (live ? "تم حفظ التحديث." : "تم إضافة الرد.")}
                 </p>}
               </article>
             ))}
           </div>
           {!visible.length && (
             <p role="status" className="py-4 text-center">
-              لا توجد طلبات مطابقة.
+              {requests.length ? "لا توجد طلبات مطابقة." : "لا توجد طلبات مسندة إليك حاليًا."}
             </p>
           )}
         </Panel>

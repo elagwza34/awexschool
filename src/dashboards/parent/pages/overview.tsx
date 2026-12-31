@@ -76,15 +76,15 @@ export async function ChildrenOverview({requested,compact=false}:{requested?:str
     </form>}
     <div className="grid items-start gap-4 xl:grid-cols-2">
     {(requested!==undefined&&selected?[selected]:learners.data).map(({student_id:id,profiles,guardian_access:rights})=>
-      <article key={id} className="soft-card min-w-0 space-y-4 break-words p-5">
-        <h2 className="text-xl font-bold">{profiles.display_name}</h2>
+      <article key={id} aria-labelledby={"learner-"+id} className="soft-card min-w-0 space-y-4 break-words p-5">
+        <h2 id={"learner-"+id} className="text-xl font-bold"><bdi>{profiles.display_name}</bdi></h2>
         {compact&&(rights==null||rights.includes("requests"))&&<Actions student={id}/>}
         {!compact && <Highlights id={id} rights={rights}/>}
         <ScrollableTabs aria-label={"روابط " + profiles.display_name} className="gap-x-4 border-t pt-2">
           {Object.entries({"/parent/courses":"المقررات","/parent/attendance":"الحضور","/parent/schedule":"الجدول","/parent/progress":"التقارير","/exams":"النتائج"}).filter(([path])=>rights==null||rights.includes(path==="/parent/attendance"?"attendance":path==="/exams"?"assessments":path==="/parent/progress"?"reports":"academic")).map(([path,label])=>
-            <Link className="inline-flex min-h-11 items-center font-bold text-primary underline" key={path} href={path+"?student="+id}>{label}</Link>)}
-          {!compact&&(rights==null||rights.includes("communication"))&&<Link className="inline-flex min-h-11 items-center font-bold text-primary underline" href={"/messages?student="+id}>التواصل مع المدرس</Link>}
-          {!compact&&(rights==null||rights.some(scope=>["finance","booking","payments"].includes(scope)))&&<Link className="inline-flex min-h-11 items-center font-bold text-primary underline" href={"/finance?tab=orders&student="+id}>الاشتراكات والمدفوعات</Link>}
+            <Link className="inline-flex min-h-11 items-center font-bold text-primary underline" aria-label={label+" · "+profiles.display_name} key={path} href={path+"?student="+id}>{label}</Link>)}
+          {!compact&&(rights==null||rights.includes("communication"))&&<Link className="inline-flex min-h-11 items-center font-bold text-primary underline" aria-label={"التواصل مع المدرس · "+profiles.display_name} href={"/messages?student="+id}>التواصل مع المدرس</Link>}
+          {!compact&&(rights==null||rights.some(scope=>["finance","booking","payments"].includes(scope)))&&<Link className="inline-flex min-h-11 items-center font-bold text-primary underline" aria-label={"الاشتراكات والمدفوعات · "+profiles.display_name} href={"/finance?tab=orders&student="+id}>الاشتراكات والمدفوعات</Link>}
         </ScrollableTabs>
       </article>)}
   </div></>;

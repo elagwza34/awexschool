@@ -24,6 +24,7 @@ export default async function SessionDetailPage({
     return (
       <main id="main-content" className="dashboard-width space-y-5 py-5" dir="rtl">
         <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl font-bold">تفاصيل حضور الحصة</h1>
           <Link href="/admin/attendance" className="min-h-11 inline-flex items-center rounded-md border border-border px-3 text-sm hover:bg-secondary">
             العودة إلى الحضور والغياب
           </Link>

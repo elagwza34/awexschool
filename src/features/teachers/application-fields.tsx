@@ -79,7 +79,7 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
           </fieldset>;
   const title=(ar:string,english:string)=><h2 className="col-span-full border-t pt-4 text-lg font-bold text-primary">{en?english:ar}</h2>;
   return <>
-        <RequiredProgress en={en}/>
+        {!wide&&<RequiredProgress en={en}/>}
         <fieldset className={wide?"contents":"grid gap-4 sm:grid-cols-2"}>
           <legend className={wide?"sr-only":"mb-3 font-bold"}>{en?"Qualifications and experience":"المؤهل والخبرة"}</legend>
           <label className="grid gap-2 text-sm font-semibold">{en?"Date of birth":"تاريخ الميلاد"}

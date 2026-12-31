@@ -457,7 +457,6 @@ export function DashboardCalendar({
                         width: `calc(${100 / lanes}% - 8px)`,
                       }}
                       onClick={() => setSelectedId(event.id)}
-                      aria-label={`${event.title}، ${calendarDateLabel(event.date, { weekday: "long", day: "numeric", month: "long" })}، ${calendarTime(calendarMinutes(event.time))}، ${event.duration} دقيقة، ${event.teacherName}${event.status === "cancelled" ? "، ملغاة" : ""}`}
                     >
                       <span className="block truncate text-xs font-semibold">
                         {event.status === "cancelled" && "ملغاة · "}
@@ -472,6 +471,10 @@ export function DashboardCalendar({
                           {event.teacherName}
                         </span>
                       )}
+                      <span className="sr-only">
+                        {event.duration < 60 ? "، " + event.teacherName : ""}
+                        {"، " + calendarDateLabel(event.date, { weekday: "long", day: "numeric", month: "long" })}
+                      </span>
                     </button>
                   );
                 })}

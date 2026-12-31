@@ -51,10 +51,10 @@ function Overview({data,entries}:{data:TeacherData;entries:Earning[]|null}) {
   const {next,today:lessons}=dailySchedule(data.sessions,now);
 
   const metrics=[
-    ["طلاب نشطون",m.students,null,Users],["مقررات من تأليفي",data.courses.length,"courses",LibraryBig],
+    ["طلاب نشطون",m.students,"progress",Users],["مقررات من تأليفي",data.courses.length,"courses",LibraryBig],
     ["مجموعات نشطة",m.groups,"groups",Users],["تقوية نشطة",data.classes.filter(c=>c.status==="active").length,"remedial-classes",BookOpen],
-    ["حصص اليوم",lessons.length,null,CalendarDays],["الحضور المسجل",attendanceRate(m),null,CircleCheck],
-    ["بانتظار التصحيح",m.grading,null,Clock],["اختبارات قادمة",m.exams,null,CalendarDays],
+    ["حصص اليوم",lessons.length,"sessions",CalendarDays],["الحضور المسجل",attendanceRate(m),"attendance",CircleCheck],
+    ["بانتظار التصحيح",m.grading,"assignments",Clock],["اختبارات قادمة",m.exams,"assignments#exams",CalendarDays],
   ] as const;
   return <>
     <section className="ts-hero">

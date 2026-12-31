@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, useState, type ReactNode } from "react";
+import { Children, useRef, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 
 type Props = {
@@ -16,6 +16,7 @@ type Props = {
 const size = 9;
 
 export function Records({labels, categories, children, label, layout="grid", alwaysSearch=false, initialIndex=0}:Props) {
+  const input=useRef<HTMLInputElement>(null);
   const [term,setTerm]=useState("");
   const [category,setCategory]=useState("");
   const [page,setPage]=useState(Math.floor(Math.max(initialIndex,0)/size));
@@ -31,7 +32,7 @@ export function Records({labels, categories, children, label, layout="grid", alw
   return <>
     {controls&&<div className="ts-filters print:hidden">
       <label className="flex min-w-0 flex-1 items-center gap-2"><Search aria-hidden size={20}/>
-        <input type="search" className="field" aria-label={label} placeholder={label} value={term}
+        <input ref={input} type="search" className="field" aria-label={label} placeholder={label} value={term}
           onChange={e=>{setTerm(e.target.value);setPage(0);}}/>
       </label>
       {options.length>1&&<select aria-label={"فلتر "+label} className="field" value={selected}
@@ -40,6 +41,8 @@ export function Records({labels, categories, children, label, layout="grid", alw
         {options.map(option=><option key={option}>{option}</option>)}
       </select>}
       <span className="text-sm" aria-live="polite">النتائج {matches.length}</span>
+      {(term||selected)&&<button type="button" className="min-h-11 px-2 text-sm font-bold text-primary underline"
+        onClick={()=>{setTerm("");setCategory("");setPage(0);input.current?.focus();}}>مسح عوامل التصفية</button>}
     </div>}
     {!matches.length&&<p role="status">لا توجد نتائج مطابقة.</p>}
     <div className={layout==="grid"?"ts-grid":"ts-list"}>
