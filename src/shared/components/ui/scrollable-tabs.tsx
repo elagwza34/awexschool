@@ -9,7 +9,7 @@ export function observeTabRow(row: HTMLElement | null) {
 
   const reveal = () => {
     const selected = row.querySelector(
-      ':scope > :is([aria-current]:not([aria-current="false"]),[aria-selected="true"],[aria-pressed="true"])',
+      ':is([aria-current]:not([aria-current="false"]),[aria-selected="true"],[aria-pressed="true"],[data-state="active"])',
     );
     if (!selected || row.scrollWidth <= row.clientWidth) return;
     const bounds = row.getBoundingClientRect();

@@ -1,4 +1,5 @@
 "use client";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Panel, MetricCards } from "./dashboard-panels";
@@ -154,7 +155,7 @@ export function StaffWorkspaceView({
               : live ? "حدّث الحالة أو أضف ردًا على الطلب." : "حدّث الحالة أو أضف ردًا يظهر لصاحب الطلب في المعاينة."
           }
         >
-          <div className="mb-4 grid gap-3 sm:grid-cols-2">
+          <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 lg:grid-cols-2">
             <div>
               <label
                 htmlFor="staff-query"
@@ -169,7 +170,7 @@ export function StaffWorkspaceView({
                 onChange={(event) => setQuery(event.target.value)}
               />
             </div>
-            <div>
+            <ResponsiveFilters values={{filter}} defaults={{filter:"all"}} apply={next=>setFilter(next.filter)}>{(draft,change)=><div>
               <label
                 htmlFor="staff-status"
                 className="mb-2 block text-sm font-bold"
@@ -179,8 +180,8 @@ export function StaffWorkspaceView({
               <select
                 id="staff-status"
                 className="field"
-                value={filter}
-                onChange={(event) => setFilter(event.target.value)}
+                value={draft.filter}
+                onChange={(event) => change({filter:event.target.value})}
               >
                 <option value="all">الكل</option>
                 {Object.entries(requestStatusLabels).map(([value, label]) => (
@@ -189,7 +190,7 @@ export function StaffWorkspaceView({
                   </option>
                 ))}
               </select>
-            </div>
+            </div>}</ResponsiveFilters>
           </div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
             <span role="status">النتائج {visible.length} من {requests.length}</span>

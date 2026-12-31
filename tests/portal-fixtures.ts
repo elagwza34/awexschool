@@ -498,6 +498,17 @@ const fixtures = createServer((request, response) => {
     responses[path]=[{id:attemptId,title:"جلسة النطاق التجريبي",group_id:examId,
       starts_at:new Date(Date.now()+600000).toISOString(),ends_at:new Date(Date.now()+4200000).toISOString(),status:"scheduled"}];
   }
+  if(portal?.role==="teacher"&&profileScenario){
+    if(path==="/rest/v1/teacher_profiles"&&searchParams.has("user_id"))responses[path]=[{
+      user_id:applicant.id,full_name:"Synthetic Teacher",subject_id:"math",qualification:"Degree",experience_years:0,
+      bio:"Synthetic teacher biography",onboarding_details:{approach:"Interactive classes",phone:"01000000000",governorate:"Cairo",grades:["1"]}
+    }];
+    if(path==="/rest/v1/teacher_applications"&&searchParams.has("teacher_user_id"))responses[path]=[{id:examId,status:"accepted",teacher_user_id:applicant.id}];
+    if(path==="/rest/v1/teacher_intake_records")responses[path]=profileScenario==="legacy"?[]:[
+      {reference:examId,kind:"identity",official:"Teacher official name",version:"1",card:true,degree:true},
+      {reference:examId,kind:"review",agreement:"Synthetic agreement"},{reference:examId,kind:"verified"}];
+    if(path==="/rest/v1/teacher_profile_changes")responses[path]=[{id:attemptId,reviewed_at:null}];
+  }
   if (request.method === "GET" && Object.hasOwn(responses, path)) {
     response.writeHead(200, { "Content-Type": "application/json" });
     response.end(JSON.stringify(responses[path]));
@@ -1304,12 +1315,16 @@ for (const role of ["admin", "manager", "teacher", "student", "parent", "custome
 const tabWidths = [320,375,390,414,768,1024,1440,1920];
 
 async function checkTabRows(page: import("@playwright/test").Page, route: string, labels: string[]) {
+  if(labels.includes("حالة الطلب"))await page.setViewportSize({width:1440,height:850});
   for (const label of labels) await expect.soft(page.locator(`[data-scroll-tabs][aria-label="${label}"]:visible`).first(),route+" "+label).toBeVisible({timeout:3000});
-  const rows = page.locator("[data-scroll-tabs]:visible");
+  const rows = page.locator("[data-scroll-tabs]:visible:not([aria-label=\"حالة الطلب\"])");
+  const filterRows=page.locator('[data-scroll-tabs][aria-label="حالة الطلب"]');
+  const filterCount=await filterRows.count();
   const rowCount = await rows.count();
   expect(rowCount,route).toBeGreaterThan(0);
   for (const width of tabWidths) {
     await page.setViewportSize({width, height:850});
+    await expect.soft(filterRows).toHaveCount(filterCount);
     await expect.soft(rows, route+" at "+width).toHaveCount(rowCount,{timeout:1800});
     await expect.soft.poll(() => page.evaluate(() => {
       const errors: string[] = [];
@@ -3838,8 +3853,9 @@ test("teacher drawer, group pagination, search and calendar preserve navigation"
     await expect(last).toBeHidden();
     await page.getByRole("link",{name:"حصص المجموعة"}).click();
     await expect(page).toHaveURL(/sessions\?group=/);
+    await page.locator("main .filter-trigger").first().click();
     await page.locator("main input[name=day]").fill("2026-12-19");
-    await page.getByRole("button",{name:"تصفية",exact:true}).click();
+    await page.getByRole("button",{name:"عرض النتائج",exact:true}).click();
     await expect(page).toHaveURL(/day=2026-12-19/);
     expect(new URL(page.url()).searchParams.get("group")).toBe(examId);
   } finally {portal=undefined;teachingFixture=false;extraTeachingGroups=0;}
@@ -4161,6 +4177,8 @@ export async function prepareLegacyPage(page: import("@playwright/test").Page, b
   await signInFixture(page, baseURL);
 }
 
+let profileScenario:"complete"|"legacy"|undefined;
+export function useProfileScenario(value:typeof profileScenario){profileScenario=value}
 export const sessionTest = test.extend<{ legacySession: void }>({
   legacySession: [async ({ page, baseURL }, runCase, info) => {
     if (info.project.name !== "legacy-session") return runCase();

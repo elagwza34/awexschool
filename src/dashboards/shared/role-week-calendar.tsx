@@ -1,4 +1,5 @@
 "use client";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 
 import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { useState, useSyncExternalStore } from "react";
@@ -152,14 +153,14 @@ export function RoleWeekCalendar({
             </ScrollableTabs>
           </div>
         </div>
-        <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+        <div className="mt-4 grid items-end gap-3 grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[1fr_1fr_1fr_auto]">
           <div>
             <label htmlFor="schedule-calendar-date" className="mb-2 block text-xs font-bold">انتقل إلى تاريخ</label>
             <input id="schedule-calendar-date" disabled={!ready} type="date" className="field text-sm" value={date} dir="ltr" onChange={(e) => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) setDate(e.target.value); }} />
           </div>
-          <div>
+          <ResponsiveFilters values={{courseId,statusFilter}} apply={v=>{if(v.courseId!==undefined)setCourseId(v.courseId);if(v.statusFilter!==undefined)setStatusFilter(v.statusFilter);}}>{(draft,update)=><><div>
             <label htmlFor="schedule-calendar-course" className="mb-2 block text-xs font-bold">{onDateChange ? "تصفية حسب المجموعة أو الفصل" : "تصفية حسب المقرر"}</label>
-            <select id="schedule-calendar-course" className="field text-sm" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+            <select id="schedule-calendar-course" className="field text-sm" value={draft.courseId} onChange={(e) => update({courseId:e.target.value})}>
               <option value="">{onDateChange ? "كل المجموعات والفصول" : "كل المقررات"}</option>
               {calendarCourses.map((entry) => <option key={entry.courseId} value={entry.courseId}>
                 {filtered.find(lesson=>lesson.courseId===entry.courseId)?.groupName ?? entry.courseId}
@@ -169,7 +170,7 @@ export function RoleWeekCalendar({
           {!isLearner && (
             <div>
               <label htmlFor="schedule-calendar-status" className="mb-2 block text-xs font-bold">حالة الحصة</label>
-              <select id="schedule-calendar-status" className="field" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+              <select id="schedule-calendar-status" className="field" value={draft.statusFilter} onChange={(e) => update({statusFilter:e.target.value})}>
                 <option value="">كل الحالات</option>
                 <option value="scheduled">مجدولة</option>
                 <option value="cancelled">ملغاة</option>
@@ -177,7 +178,7 @@ export function RoleWeekCalendar({
               </select>
             </div>
           )}
-          <p role="status" className="pb-3 text-xs text-muted-foreground col-span-full">{visible.length} حصص في {view === "week" ? "الأسبوع" : "اليوم"} · توقيت القاهرة</p>
+          </>}</ResponsiveFilters><p role="status" className="pb-3 text-xs text-muted-foreground col-span-full">{visible.length} حصص في {view === "week" ? "الأسبوع" : "اليوم"} · توقيت القاهرة</p>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
           <Badge>بيانات حقيقية · Africa/Cairo</Badge>

@@ -1,3 +1,4 @@
+import { FilterForm } from "@/shared/components/ui/responsive-filters";
 ﻿import { GuardianExport } from "@/features/reporting/guardian-export";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -495,7 +496,7 @@ export async function LiveOperationsSection({
       {reviews}
 
       {role==="parent" && section==="schedule" && !error && !!options.length &&
-        <form action="/parent/schedule" className="soft-card space-y-3 p-4">
+        <><FilterForm keys={["child"]} action="/parent/schedule" className="soft-card space-y-3 p-4">
           <fieldset className="flex flex-wrap gap-3">
             <legend className="font-semibold">تصفية الجدول حسب الأبناء</legend>
             {options.map(row=><label className="flex min-h-11 items-center gap-2" key={row.id}>
@@ -504,8 +505,9 @@ export async function LiveOperationsSection({
           </fieldset>
           <button className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">عرض المحدد</button>
           <Link className="inline-flex min-h-11 items-center px-4 underline" href="/parent/schedule">جدول كل الأبناء</Link>
+        </FilterForm>
           {overlap && <p role="status">تتزامن حصص لأبناء مختلفين. يمكنك متابعة كل جدول بشكل مستقل.</p>}
-        </form>}
+        </>}
       {role==="parent"&&section==="schedule"&&!error&&!unavailableLearner&&studentIds.length===1&&
         <GuardianExport events={slots} user={account.user.id} student={studentIds[0]} scope="academic" title="جدول الحصص"
           columns={["الحصة","المجموعة","اليوم","بتوقيت القاهرة","المدة بالدقائق","الحالة"]}

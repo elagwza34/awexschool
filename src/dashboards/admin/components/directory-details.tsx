@@ -1,4 +1,5 @@
 "use client";
+import {ProfileBadge} from "@/features/teachers/profile-badge";
 import { WhatsAppPhone } from "@/shared/components/whatsapp-phone";
 
 
@@ -12,7 +13,7 @@ const icons = {email:Mail,phone:Phone,roles:ShieldCheck,subject:BookOpen,stages:
 
 type Field = {key:keyof typeof icons; label:string; value:string};
 type Props = {
-  name:string; id:string; photo?:ReactNode; status:string; state:string;
+  complete?:boolean;name:string; id:string; photo?:ReactNode; status:string; state:string;
   date:string; tab:string; fields:Field[]; children:ReactNode;
 };
 
@@ -35,7 +36,7 @@ function Reference({id,label}:{id:string;label:string}) {
   </div>;
 }
 
-export function DirectoryDetails({name,id,photo,status,state,date,tab,fields,children}:Props) {
+export function DirectoryDetails({name,complete,id,photo,status,state,date,tab,fields,children}:Props) {
   const application=tab==="applications";
   const request=application||tab==="reviews";
   const title=application?"طلب تدريس":request?"طلب تعديل الملف المهني":"تفاصيل الحساب";
@@ -54,7 +55,7 @@ export function DirectoryDetails({name,id,photo,status,state,date,tab,fields,chi
           {title}<span aria-hidden>·</span><CalendarDays size={13}/>{date}
         </DialogDescription>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <DialogTitle className="text-start text-lg font-bold leading-relaxed text-emerald-950 [overflow-wrap:anywhere] sm:text-xl">{name}</DialogTitle>
+          <DialogTitle className="text-start text-lg font-bold leading-relaxed text-emerald-950 [overflow-wrap:anywhere] sm:text-xl">{name} {complete&&<ProfileBadge/>}</DialogTitle>
           <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset",tone)}>
             <span className="size-1.5 rounded-full bg-current"/>{status}
           </span>

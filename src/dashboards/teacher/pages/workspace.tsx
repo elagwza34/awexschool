@@ -1,3 +1,4 @@
+import { FilterForm } from "@/shared/components/ui/responsive-filters";
 import { ScrollableTabs, SectionTabs } from "@/shared/components/ui/scrollable-tabs";
 import {HomeworkReview} from "@/features/assignments/homework-review";
 import {ReviewQueue} from "@/features/exams/review-queue";
@@ -100,13 +101,13 @@ async function Report({data,query}:{data:TeacherData;query:Query}) {
     {!data.groups.length&&!data.classes.length&&<Empty>تظهر التقارير عند إسناد مجموعة أو فصل لك.</Empty>}</div></>;
   if(!group===!room || (query.group&&query.room)) return <p role="alert">هذا التقرير غير متاح لحسابك.</p>;
   const period=reportPeriod(query.from,query.to);
-  const filter=<form className="ts-filters print:hidden">
+  const filter=<FilterForm keys={["from","to"]} className="ts-filters print:hidden">
     <input type="hidden" name={group?"group":"room"} value={group?.id??room?.id}/>
     <label>من تاريخ<input className="field" type="date" name="from" max={today()} defaultValue={period?.start??query.from} required/></label>
     <label>إلى تاريخ<input className="field" type="date" name="to" max={today()} defaultValue={period?.end??query.to} required/></label>
     <button className={action}>عرض التقرير</button>
     <Link className={action} href={"/teacher/progress?"+(group?"group="+group.id:"room="+room?.id)}>آخر ٣٠ يومًا</Link>
-  </form>;
+  </FilterForm>;
   if(!period) return <>{filter}<p role="alert">اختر فترة صحيحة حتى اليوم بحد أقصى ٩٣ يومًا.</p></>;
   const title=(group?.name??room?.name)+" · "+period.start+" — "+period.end;
   const client=await sessionClient();
@@ -230,11 +231,11 @@ async function Academic({section,data:workspace,query}:{section:Section;data:Tea
   const history=selected?await (await sessionClient())?.rpc("teacher_attendance_history",{p_session:selected.id}):null;
   return <>
     {context}
-    <form className="ts-filters">
+    <FilterForm keys={["group","day"]} className="ts-filters">
       {!!allGroups.length&&<label>المجموعة<select name="group" className="field" defaultValue={query.group??""}>
         <option value="">كل المجموعات</option>{allGroups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}
       <label>تاريخ الحصة<input type="date" className="field" name="day" defaultValue={query.day}/></label>
-      <button className={action}>تصفية</button><Link className={action} href={(attendance?"/teacher/attendance":"/teacher/sessions")+scope.replace("&","?")}>كل التواريخ</Link></form>
+      <button className={action}>تصفية</button><Link className={action} href={(attendance?"/teacher/attendance":"/teacher/sessions")+scope.replace("&","?")}>كل التواريخ</Link></FilterForm>
     {!attendance&&<ScrollableTabs aria-label="أيام الحصص" className="gap-2">{Array.from({length:7},(_,i)=>{
       const day=new Date(today()+"T12:00:00Z");
       day.setUTCDate(day.getUTCDate()+i);

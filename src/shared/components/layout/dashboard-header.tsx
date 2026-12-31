@@ -6,8 +6,8 @@ import { MobileNavigationDrawer } from "./mobile-navigation-drawer";
 
 export function DashboardBrand() {
   return <Link href="/" aria-label="LiveSchool، الصفحة الرئيسية" className="flex min-h-11 min-w-0 items-center">
-    <Image src="/liveschool-dashboard.svg" alt="LiveSchool" width={156} height={46}
-      className="h-auto w-32 max-w-full" unoptimized />
+    <Image src="/awex-school-emerald.png" alt="LiveSchool" width={2172} height={724}
+      className="h-auto w-32 max-w-full object-contain" unoptimized />
   </Link>;
 }
 
@@ -27,8 +27,8 @@ export function DashboardHeader({ title, roleLabel, name, accountHref, navigatio
   const initials = name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join(" ");
   return <header dir="rtl" className="dashboard-header print:hidden">
     <MobileNavigationDrawer title={title} className={drawerClassName}>{navigation}</MobileNavigationDrawer>
-    <div className="me-auto min-w-0 lg:hidden"><DashboardBrand /></div>
-    <strong className="me-auto hidden shrink-0 text-lg font-bold lg:block">{title}</strong>
+    <div className="me-auto min-w-0 lg:me-1"><DashboardBrand /></div>
+    <strong className="me-auto hidden min-w-0 truncate text-lg font-bold lg:block">{title}</strong>
     {actions}
     {notifications}
     <Link href={accountHref} data-dashboard-account

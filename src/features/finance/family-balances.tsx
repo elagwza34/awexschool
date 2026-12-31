@@ -1,4 +1,5 @@
 "use client";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 
 import {useState} from "react";
 import {createClient} from "@/lib/supabase/browser";
@@ -28,10 +29,10 @@ export function FamilyBalances({data,fixedStudent}:{data:Balance[];fixedStudent?
  return <section className="soft-card min-w-0 space-y-3 p-4">
    <h2 className="font-bold">كشف التزامات الأبناء</h2>
    <p>يعرض المبالغ المحصّلة دون بيانات الدافعين الآخرين. لا يضاف المسترد إلى الرصيد المطلوب مجددًا.</p>
-   <label>تصفية الكشف بالابن<select className="field" value={student} onChange={e=>setStudent(e.target.value)}>
+   <ResponsiveFilters values={{student}} apply={v=>setStudent(v.student)}>{(draft,change)=><label>تصفية الكشف بالابن<select className="field" value={draft.student} onChange={e=>change({student:e.target.value})}>
      <option value="">جميع الأبناء المصرح بهم</option>
      {[...children].map(([id,name])=><option key={id} value={id}>{name}</option>)}
-   </select></label>
+   </select></label>}</ResponsiveFilters>
    <p>إجمالي المتبقي في الطلبات المعروضة {egpMinor(scope.reduce((total,b)=>total+BigInt(b.remaining),BigInt(0)))}</p>
    {scope.map((b,i)=><details key={b.student+b.opened+i} className="border-t py-3">
      <summary className="cursor-pointer">{b.name} · {b.title} · المتبقي {egpMinor(b.remaining)}</summary>

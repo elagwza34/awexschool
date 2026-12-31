@@ -1,4 +1,5 @@
 "use client";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 import { TeacherAvatar } from "@/shared/components/teacher-avatar";
 import { portalCourseHref } from "@/features/content/routes";
 import { useEnrollmentPreview } from "@/features/enrollments/context";
@@ -411,16 +412,16 @@ export function ReviewTable({
       title={title}
       subtitle="نماذج للعرض فقط؛ لا يوجد تصحيح أو نشر فعلي"
       action={
-        <select
+        <ResponsiveFilters values={{status}} defaults={{status:"all"}} apply={v=>{if(v.status!==undefined)setStatus(v.status);}}>{(draft,update)=><><select
           aria-label="حالة المراجعة"
           className="min-h-11 rounded-lg border bg-white px-2 text-xs"
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          value={draft.status}
+          onChange={(e) => update({status:e.target.value})}
         >
           <option value="all">كل الحالات</option>
           <option value="pending">قيد المراجعة</option>
           <option value="done">تمت المراجعة</option>
-        </select>
+        </select></>}</ResponsiveFilters>
       }
     >
       {filtered.length ? (

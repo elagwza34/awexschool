@@ -1,4 +1,5 @@
 "use client";
+import { ResponsiveFilters } from "@/shared/components/ui/responsive-filters";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/shared/components/ui/button";
@@ -130,7 +131,7 @@ export function TeamManagement({ editable = false }: { editable?: boolean }) {
         ) : undefined
       }
     >
-      <div className="mb-4 grid gap-3 sm:grid-cols-2">
+      <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 lg:grid-cols-2">
         <div>
           <label htmlFor="team-search" className="mb-2 block text-sm font-bold">
             البحث في الفريق
@@ -143,15 +144,15 @@ export function TeamManagement({ editable = false }: { editable?: boolean }) {
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
-        <div>
+        <ResponsiveFilters values={{role}} defaults={{role:"all"}} apply={v=>setRole(v.role)}>{(draft,change)=><div>
           <label htmlFor="team-filter" className="mb-2 block text-sm font-bold">
             تصفية دور الفريق
           </label>
           <select
             id="team-filter"
             className="field"
-            value={role}
-            onChange={(event) => setRole(event.target.value)}
+            value={draft.role}
+            onChange={(event) => change({role:event.target.value})}
           >
             <option value="all">الكل</option>
             {staffRoles.map((item) => (
@@ -160,7 +161,7 @@ export function TeamManagement({ editable = false }: { editable?: boolean }) {
               </option>
             ))}
           </select>
-        </div>
+        </div>}</ResponsiveFilters>
       </div>
       {status && (
         <p role="status" className="mb-4 text-sm text-primary">
