@@ -101,7 +101,7 @@ function destination(notice: Notice, roles: string[]) {
   }
   if (notice.thread_id) return conversationHref({ thread: notice.thread_id });
   if (notice.event_type === "support_reply" && notice.source_id) return conversationHref({ ticket: notice.source_id });
-  if (notice.event_type === "teacher_application") return roles.includes("admin") ? "/admin/people?tab=teacher&view=applications" : "/account/teacher";
+  if (notice.event_type === "teacher_application") return roles.includes("admin") ? "/admin/people?tab=teacher&view=applications" : "/account/teacher#application-status";
   if (notice.event_type.startsWith("finance_")) return dashboardFor(roles) === "/student" ? "/account#payments" : "/finance";
   if (notice.event_type.startsWith("exam_")) return examDestination(roles) ?? detail;
   const academicRole = ["student", "parent", "teacher"].find((role) => roles.includes(role));

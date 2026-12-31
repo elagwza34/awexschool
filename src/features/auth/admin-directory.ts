@@ -22,8 +22,10 @@ export async function directoryPage(tab:string, query:DirectoryQuery) {
   const academic=applications||tab==="teacher"||tab==="reviews";
   const focus=applications&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(query.application??"");
   const str=(v?:string)=>typeof v==="string"?v.slice(0,120):"";
-  let request=db.rpc("admin_people_rows",{
-    p_tab:tab,p_query:focus?"":str(query.q),p_filter:applications&&!focus?str(query.filter)||"all":"",
+  const filter=query.filter==="pending"?"new":query.filter==="accepted"?"activated":str(query.filter);
+  const queue=applications&&!focus&&["new","review","activated"].includes(filter);
+  let request=db.rpc(queue?"teacher_application_queue":"admin_people_rows",{
+    p_tab:tab,p_query:focus?"":str(query.q),p_filter:applications&&!focus?filter||"all":"",
     p_subject:academic&&!focus?str(query.subject):"",p_stage:academic&&!focus?str(query.stage):"",
   },{count:"exact"});
   if(focus)request=request.eq("id",query.application);

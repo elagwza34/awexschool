@@ -17,6 +17,8 @@ select pg_temp.assert_applicant(
 
 do $$
 declare
+  workflow boolean := to_regprocedure('public.review_teacher_file(uuid,text,bigint,text,text)') is not null;
+  decision_id bigint;
   atomic_activation boolean := to_regprocedure('public.approve_teacher_documents(uuid,date,text[])') is not null;
   applicant_id uuid := gen_random_uuid();
   admin_id uuid := gen_random_uuid();
@@ -128,7 +130,13 @@ begin
   perform set_config('request.jwt.claim.sub', admin_id::text, true);
   perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,'candidate@example.test',details) is null, 'administrator cannot onboard pending applicant');
   reset role;
-  update public.teacher_applications set status = 'accepted' where id = application_id;
+  if workflow then
+    perform public.save_teacher_review(application_id,0,'accepted','',0);
+    assert exists(select from public.in_app_notifications where recipient_id=applicant_id and source_id=application_id);
+    assert not exists(select from public.account_roles where user_id=applicant_id);
+  else
+    update public.teacher_applications set status = 'accepted' where id = application_id;
+  end if;
   set local role authenticated;
   perform pg_temp.assert_applicant(public.complete_verified_teacher_applicant(application_id,null,details) is null, 'activation requires the verified email');
   if atomic_activation then
@@ -165,6 +173,21 @@ begin
       raise exception 'review grade allowed';
     exception when raise_exception then if sqlerrm <> 'grade_scope_changed' then raise; end if;
     end;
+    if workflow then
+      decision_id:=public.review_teacher_file(application_id,'degree',0,'replace','New scan');
+      begin
+        perform public.approve_teacher_documents(application_id,current_date,array['primary-1']);
+        raise exception 'unreviewed replacement';
+      exception when raise_exception then if sqlerrm<>'unresolved_document_review' then raise; end if;
+      end;
+      reset role;
+      perform set_config('request.jwt.claim.sub',applicant_id::text,true);
+      assert public.open_teacher_file(application_id,'degree',0)->>'body'='fixture';
+      decision_id:=public.replace_teacher_file(application_id,'degree',decision_id,applicant_id,'{"ext":"pdf","body":"new scan"}');
+      perform set_config('request.jwt.claim.sub',admin_id::text,true);
+      set local role authenticated;
+      perform public.review_teacher_file(application_id,'degree',decision_id,'approved','');
+    end if;
     -- Rehearse recovery of an earlier approval, then undo just this branch.
     begin
       reset role;

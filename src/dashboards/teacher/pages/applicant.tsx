@@ -1,3 +1,6 @@
+import {sessionClient} from "@/lib/supabase/server";
+import {ApplicantReply,EvidenceList} from "@/features/teachers/evidence-list";
+import type {Onboarding} from "@/features/teachers/onboarding";
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {Clock3, FileCheck2, LockKeyhole, CircleAlert} from "lucide-react";
@@ -42,10 +45,17 @@ export default async function ApplicantPage({searchParams}:{searchParams:Promise
     <p role="alert">تعذّر تحميل بيانات طلب التدريس.</p><Link className="underline" href="/account/teacher">إعادة المحاولة</Link>
     <form action={signOut}><button className="min-h-11">تسجيل الخروج</button></form>
   </main>;
+  const result=await (await sessionClient())?.rpc("teacher_onboarding_state",{ref:current.id});
+  const state:Onboarding|undefined=result?.data?.files?result.data:undefined;
+  const labels:Record<string,string>={accepted:"قبول مبدئي",rejected:"رفض الطلب",section:"تحديث مراجعة البيانات",file:"قرار بشأن مستند",agreement:"اتفاقية التعاون متاحة",info:"مطلوب استكمال بيانات"};
+  const statuses:Record<string,string>={approved:"معتمد",information:"مطلوب استكمال",reviewing:"قيد المراجعة"};
   const {title,description,Icon}=states[current.status];
   const overview=active.id==="overview";
   return <TeacherShell name={current.name} applicantSection={active.id} notifications={
     <NotificationMenu>
+      {state?.notifications.map(n=><Link key={n.id} className="block rounded-lg border-b p-2 hover:bg-secondary" href={"/account/teacher"+(n.key==="file"||n.key==="agreement"?"#documents":"#application-status")}>
+       <strong>{labels[n.key]??title}</strong><time className="block text-xs">{new Date(n.date).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"})}</time>
+      </Link>)}
       <Link href="/account/teacher#application-status" className="block rounded-lg p-2 hover:bg-secondary">
         <strong className="text-primary underline">{title}</strong>
         <span className="block">{description}</span>
@@ -54,7 +64,11 @@ export default async function ApplicantPage({searchParams}:{searchParams:Promise
     </NotificationMenu>}>
     <main id="main-content" tabIndex={-1} className="dashboard-width space-y-5">
       <h1 className="text-2xl font-bold">{overview?"أهلًا، "+current.name:active.label}</h1>
-      {current.information.length>0&&<section className="rounded-xl border bg-amber-50 p-4"><h2 className="font-bold">مطلوب استكمال بيانات</h2>{current.information.map((note,i)=><p key={i} className="whitespace-pre-wrap break-words">{note}</p>)}</section>}
+      {current.information.length>0&&<section className="rounded-xl border bg-amber-50 p-4"><h2 className="font-bold">مطلوب استكمال بيانات</h2>{state?state.steps.filter(s=>s.request).map(s=>{
+        const reply=state.answers?.find(a=>a.id===s.id);
+        return <div key={s.id} className="my-2 whitespace-pre-wrap break-words"><p>{s.request}</p>
+         {reply?<p>أُرسل ردك للمراجعة · {reply.answer}</p>:<ApplicantReply id={current.id} request={s.id}/>}</div>;
+       }):current.information.map((note,i)=><p key={i} className="whitespace-pre-wrap break-words">{note}</p>)}</section>}
       {overview?<section className={"flex items-start gap-3 rounded-2xl border p-5 "+(current.status==="pending"?"border-amber-200 bg-amber-50 text-amber-950":current.status==="accepted"?"border-emerald-200 bg-emerald-50 text-emerald-950":"border-red-200 bg-red-50 text-red-950")}>
         <Icon aria-hidden className="shrink-0"/>
         <div id="application-status" className="scroll-mt-24 space-y-2"><h2 className="text-lg font-bold">{title}</h2><p>{description}</p>
@@ -66,7 +80,12 @@ export default async function ApplicantPage({searchParams}:{searchParams:Promise
           <div className="space-y-2"><h2 className="font-bold">بيانات المدرس</h2><p>{current.name}</p><bdi>{current.email}</bdi></div>
           <div className="space-y-2"><h2 className="font-bold">طلب التدريس</h2><p>{current.subject}</p><TeacherApplicationTime createdAt={current.createdAt}/></div>
         </section>
-        {current.status==="accepted"&&<IdentityRequests/>}
+        <section id="documents" className="min-w-0 scroll-mt-24 space-y-3">
+         {!!state&&<div className="grid gap-2 rounded-xl border bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+         {["البيانات الشخصية","البيانات الأكاديمية","المستندات والمؤهلات","الاتفاقية"].map((label,i)=>
+          <p key={label} className="grid gap-1 text-sm"><strong>{label}</strong>{statuses[state.steps.find(s=>s.step===i+1)?.decision??""]??"بانتظار المراجعة"}</p>)}</div>}
+         {current.status==="accepted"?<IdentityRequests selected={current.id} state={state}/>:state&&Object.keys(state.files).length>0&&<EvidenceList id={current.id} state={state} closed={current.status==="rejected"}/>}
+        </section>
         {current.linked&&<Link href="/account" className="inline-block py-3 underline">الرجوع لحسابي الأساسي</Link>}
         {active.id==="account"&&<form action={signOut}><button className="min-h-11 rounded-xl border bg-white px-5">تسجيل الخروج</button></form>}
       </>:<section className="soft-card grid justify-items-start gap-3 p-6">

@@ -18,7 +18,11 @@ export async function teacherDraft(form?:FormData):Promise<Record<string,string[
   if(form){
     const details=draftValues(form);
     if(!details)return null;
-    const result=await table.upsert({kind:"draft",reference:actor,actor,details,created_at:new Date().toISOString()},{onConflict:"kind,reference"});
+    const previous=await table.select("details").eq("kind","draft").eq("reference",actor).eq("actor",actor).maybeSingle();
+    if(previous.error)return null;
+    const original=previous.data?.details??{};
+    const merged=details.applicationRef?{...original,...details}:{...details,official:original.official,applicationRef:original.applicationRef};
+    const result=await table.upsert({kind:"draft",reference:actor,actor,details:merged,created_at:new Date().toISOString()},{onConflict:"kind,reference"});
     return result.error?null:details;
   }
   const result=await table.select("details").eq("kind","draft").eq("reference",actor).eq("actor",actor).maybeSingle();

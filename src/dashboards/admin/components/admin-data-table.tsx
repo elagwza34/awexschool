@@ -14,8 +14,8 @@ import {directoryExport} from "./directory-export";
 type Page=Awaited<ReturnType<typeof directoryPage>>;
 export type Entry=Person & {details:ReactNode;progress?:string;badge?:string;photo?:ReactNode;qualification?:string;experience?:string};
 const roles:Record<string,string>={student:"طالب",parent:"ولي أمر",teacher:"مدرس",admin:"مشرف",manager:"مدير",customer_service:"خدمة العملاء",support:"الدعم"};
-const states:Record<string,string>={active:"نشط",disabled:"موقوف",pending:"قيد المراجعة",accepted:"مقبول",rejected:"مرفوض"};
-const filters={all:"كل الطلبات",pending:"قيد المراجعة",accepted:"المقبولة",rejected:"المرفوضة"};
+const states:Record<string,string>={active:"نشط",disabled:"موقوف",pending:"طلب جديد",accepted:"مقبول",rejected:"مرفوض"};
+const filters={all:"كل الطلبات",new:"الطلبات الجديدة",review:"قيد المراجعة",activated:"المقبولة",rejected:"المرفوضة"};
 const labels={name:"الاسم",state:"الحالة",progress:"تقدم المراجعة",subject:"التخصص",stages:"المراحل",roles:"الدور",email:"البريد الإلكتروني",phone:"الهاتف",profile:"الملف",qualification:"المؤهل",experience:"سنوات الخبرة",registered:"التسجيل",verified:"تأكيد البريد",last_seen:"آخر دخول",id:"المعرف"};
 type Key=keyof typeof labels;
 const date=(value:string)=>new Date(value).toLocaleDateString("ar-EG",{timeZone:"Africa/Cairo",day:"numeric",month:"short",year:"numeric"});
@@ -93,7 +93,7 @@ export function AdminDataTable({tab,data,entries}:{tab:string;data:Omit<Page,"ro
   </div>
   <div className="flex flex-wrap items-center gap-2 border-b p-3">
    {apps?<ScrollableTabs aria-label="حالة الطلب" className="flex gap-1">{Object.entries(filters).map(([key,text])=>
-    <button key={key} aria-current={(params.get("filter")||"all")===key?"page":undefined} className={button+" aria-[current=page]:bg-primary aria-[current=page]:text-white"} onClick={()=>change({filter:key})}>{text}</button>)}</ScrollableTabs>
+    <button key={key} aria-current={(params.get("filter")==="pending"?"new":params.get("filter")==="accepted"?"activated":params.get("filter")||"all")===key?"page":undefined} className={button+" aria-[current=page]:bg-primary aria-[current=page]:text-white"} onClick={()=>change({filter:key})}>{text}</button>)}</ScrollableTabs>
     :reviews?null:tab==="archived"?pick("role","كل الأدوار",roles):pick("state","حالة الحساب",teacher?{active:"نشط",disabled:"موقوف",pending:"معلّق"}:{active:"نشط",pending:"معلّق"})}
    {academic&&pick("subject","كل التخصصات",Object.fromEntries(data.subjects.map(s=>[s.id,s.name])))}
    {academic&&pick("stage","كل المراحل",Object.fromEntries(data.stages.map(s=>[s.id,s.name])))}

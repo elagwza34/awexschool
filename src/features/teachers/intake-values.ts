@@ -54,7 +54,7 @@ export function intakeDetails(form:FormData,today?:string) {
 
 export function draftValues(form:FormData){
   const values:Record<string,string[]>={};
-  const allowed=new Set(["name","fullName","phone","governorate","qualification","experience","bio","approach","video","subject","grades","otherCity",...Object.keys(extraFields)]);
+  const allowed=new Set(["official","applicationRef","name","fullName","phone","governorate","qualification","experience","bio","approach","video","subject","grades","otherCity",...Object.keys(extraFields)]);
   for(const [key,value] of form){
     if(typeof value!=="string"||value.length>2048||(!allowed.has(key)&&!/^(start|end)[0-6]$/.test(key)))continue;
     (values[key]??=[]).push(value);

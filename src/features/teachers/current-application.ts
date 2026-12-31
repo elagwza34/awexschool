@@ -24,7 +24,7 @@ export const currentApplication=cache(async()=>{
   const subject=Array.isArray(data.subjects)?data.subjects[0]:data.subjects;
   const requests=await db?.rpc("my_teacher_information",{p_application:data.id});
   const information:string[]=requests?.data?.map((r:{note:string})=>r.note)??[];
-  return {information,state:"submitted",status:data.status as "pending"|"accepted"|"rejected",
+  return {id:String(data.id),information,state:"submitted",status:data.status as "pending"|"accepted"|"rejected",
     name:String(data.full_name),subject:subject?.name,createdAt:data.created_at,
     email:account.user.email,linked:!account.applicant} as const;
 });

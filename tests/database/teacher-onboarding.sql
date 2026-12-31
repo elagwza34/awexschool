@@ -1,0 +1,50 @@
+-- Disposable intake fixture, after admin-people.sql.
+do $$ begin if current_database()<>'public_teacher_intake' or inet_server_addr()<>'127.0.0.1'::inet then raise exception 'wrong target'; end if; end $$;
+create table public.in_app_notifications(id uuid default gen_random_uuid(),recipient_id uuid,event_type text,event_key text,source_id uuid,created_at timestamptz default now(),read_at timestamptz,unique(recipient_id,event_type,event_key));
+\ir ../../supabase/migrations/20261231010000_teacher_onboarding_evidence.sql
+begin;
+do $$
+declare manager uuid:=gen_random_uuid(); learner uuid:=gen_random_uuid(); stranger uuid:=gen_random_uuid(); ref uuid:=gen_random_uuid(); v bigint; revision bigint;
+begin
+ insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data) values(manager,'admin@example.test',now(),'{"liveschool_role":"admin"}');
+ insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values(learner,'learner@example.test',now(),'{"account_kind":"student"}'),(stranger,'other@example.test',now(),'{"account_kind":"student"}');
+ insert into public.profiles(user_id,display_name,status) values(manager,'QA Admin','active'),(learner,'QA Student','active'),(stranger,'Other','active') on conflict(user_id) do update set status='active';
+ insert into public.account_roles values(manager,'admin'),(learner,'student'),(stranger,'student') on conflict do nothing;
+ insert into public.teacher_applications(id,email,full_name,subject_id,details,requester_id) values(ref,'qa@example.test','QA applicant','math','{"grades":["primary-1"]}',learner);
+ insert into public.teacher_intake_records(kind,reference,actor,details,files) values('application',ref,learner,'{}','{"cv":{"body":"original","ext":"pdf"}}');
+ assert not has_table_privilege('authenticated','liveschool_internal.evidence_events','select');
+ assert not has_function_privilege('anon','public.open_teacher_file(uuid,text,bigint)','execute');
+ assert not has_function_privilege('authenticated','public.replace_teacher_file(uuid,text,bigint,uuid,jsonb)','execute');
+ perform set_config('request.jwt.claim.sub',manager::text,true);
+ set local role authenticated;
+ assert exists(select from public.teacher_application_queue('applications','','new','','') where id=ref);
+ perform public.save_teacher_review(ref,0,'accepted','',0);
+ assert not exists(select from public.teacher_application_queue('applications','','new','','') where id=ref);
+ assert exists(select from public.teacher_application_queue('applications','','review','','') where id=ref);
+ begin perform public.save_teacher_review(ref,0,'accepted','',0);raise exception 'duplicate';exception when raise_exception then assert sqlerrm='stale_review';end;
+ v:=public.save_teacher_review(ref,2,'information','clarify',0);
+ perform set_config('request.jwt.claim.sub',learner::text,true);
+ assert public.answer_teacher_request(ref,v,'Here is my answer');
+ assert not public.answer_teacher_request(ref,v,'another');
+ assert public.teacher_onboarding_state(ref)#>>'{answers,0,answer}'='Here is my answer';
+ perform set_config('request.jwt.claim.sub',manager::text,true);
+ assert public.open_teacher_file(ref,'cv',0)->>'body'='original';
+ v:=public.review_teacher_file(ref,'cv',0,'replace','clear copy');
+ begin perform public.review_teacher_file(ref,'cv',0,'approved','');raise exception 'stale accepted';exception when raise_exception then assert sqlerrm='stale_review';end;
+ perform set_config('request.jwt.claim.sub',stranger::text,true);
+ begin perform public.open_teacher_file(ref,'cv',0);raise exception 'leak';exception when insufficient_privilege then null;end;
+ begin perform public.teacher_onboarding_state(ref);raise exception 'metadata leak';exception when insufficient_privilege then null;end;
+ reset role;
+ begin perform public.replace_teacher_file(ref,'cv',v,stranger,'{"body":"other","ext":"pdf"}');raise exception 'wrong owner';exception when insufficient_privilege then null;end;
+ revision:=public.replace_teacher_file(ref,'cv',v,learner,'{"body":"new","ext":"pdf"}');
+ perform set_config('request.jwt.claim.sub',learner::text,true);
+ assert public.open_teacher_file(ref,'cv',revision)->>'body'='new';
+ assert public.teacher_onboarding_state(ref)#>>'{events,1,reason}'='clear copy';
+ assert public.teacher_onboarding_state(ref)#>>'{events,1,reviewer}' is null;
+ perform set_config('request.jwt.claim.sub',manager::text,true);
+ perform public.review_teacher_file(ref,'cv',revision,'approved','');
+ assert public.open_teacher_file(ref,'cv',0)->>'body'='original';
+ delete from public.account_roles where user_id=manager;
+ begin perform public.open_teacher_file(ref,'cv',revision);raise exception 'revoked';exception when insufficient_privilege then null;end;
+end $$;
+rollback;

@@ -1,8 +1,9 @@
 "use client";
 import {canTeachGrade,type SubjectScope} from "@/features/structure/subject-catalog";
-import {useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {locations,citiesFor} from "./teaching-locations";
 import {week,extraFields,teacherDates} from "./intake-values";
+import {DocumentField} from "./document-field";
 import {teacherDraft} from "./intake-draft";
 
 type Option = {id:string;name:string};
@@ -22,6 +23,25 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
   const regions=Object.hasOwn(locations,country)?Object.keys(locations[country]):[];
   const cities=citiesFor(country,region);
   const [notice,setNotice]=useState("");
+  const progress=useRef<HTMLDivElement>(null);
+  const [completion,setCompletion]=useState(0);
+  useEffect(()=>{
+    const form=progress.current?.closest("form");
+    if(!form)return;
+    const measure=()=>{
+      const fields=Array.from(form.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>("input[required],textarea[required],select[required]"));
+      const valid=fields.filter(f=>!f.disabled&&f.validity.valid&&!!f.value.trim()&&
+        (f.type!=="checkbox"||(f as HTMLInputElement).checked)&&
+        (!("minLength" in f)||f.value.trim().length>=f.minLength)).length;
+      const grades=form.querySelectorAll("input[name=grades]:checked").length;
+      setCompletion(Math.round(100*(valid+Number(grades>0&&grades<=20))/(fields.length+1)));
+    };
+    const schedule=()=>requestAnimationFrame(measure);
+    measure();
+    form.addEventListener("input",schedule);
+    form.addEventListener("change",schedule);
+    return ()=>{form.removeEventListener("input",schedule);form.removeEventListener("change",schedule)};
+  },[]);
   const [busy,setBusy]=useState(false);
   async function draft(form:HTMLFormElement,save:boolean){
     setBusy(true);
@@ -51,6 +71,7 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
         }
       });
     }
+    if(!save)requestAnimationFrame(()=>form.dispatchEvent(new Event("input")));
     setNotice(save?(en?"Draft saved without attachments":"اتحفظت المسودة بدون المرفقات"):(en?"Draft restored":"تم استرجاع المسودة"));
   }
   const gradeChoices=<fieldset className="col-span-full min-w-0 space-y-2">
@@ -76,6 +97,11 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
           </fieldset>;
   const title=(ar:string,english:string)=><h2 className="col-span-full border-t pt-4 text-lg font-bold text-primary">{en?english:ar}</h2>;
   return <>
+        <div ref={progress} className="col-span-full grid gap-2 rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-950">
+          <span>{en?"Required fields":"استكمال حقول الطلب المطلوبة"} · {completion}%</span>
+          <progress className="h-2 w-full accent-emerald-700" aria-label={en?"Required fields":"استكمال الحقول"} max={100} value={completion}/>
+          <p className="font-normal">{en?"Save a draft below to resume later.":"يمكن حفظ مسودة أسفل النموذج. تظل المستندات والتفعيل مرحلتين منفصلتين بعد القبول المبدئي."}</p>
+        </div>
         <fieldset className={wide?"contents":"grid gap-4 sm:grid-cols-2"}>
           <legend className={wide?"sr-only":"mb-3 font-bold"}>{en?"Qualifications and experience":"المؤهل والخبرة"}</legend>
           <label className="grid gap-2 text-sm font-semibold">{en?"Date of birth":"تاريخ الميلاد"}
@@ -150,7 +176,7 @@ export function ApplicationFields({subjects,grades,stages,en=false,wide=false}:T
           <input name="video" className="field" type="url" dir="ltr" maxLength={2048} />
         </label>
         <label className="grid gap-2 text-sm font-semibold">{en?"Previous work":"الخبرات وأماكن العمل السابقة"}<textarea className="field min-h-24" maxLength={1000} name="employment"/></label>
-        <label className="grid content-start gap-2 text-sm font-semibold">{en?"CV (PDF)":"السيرة الذاتية PDF"}<input className="field min-w-0" type="file" name="cv" accept="application/pdf"/></label>
+        <DocumentField name="cv" label={en?"CV":"السيرة الذاتية"} en={en}/>
         <p className="col-span-full text-sm">{en?"5 MB total. Attach files again after restoring a draft.":"إجمالي الملفات حتى ٥ ميجابايت. أعد إرفاقها بعد استرجاع المسودة. لا ترفع مستندات الهوية أو بيانات الصرف هنا."}</p>
         <div className="col-span-full flex flex-wrap items-center gap-4 text-primary">
           {[true,false].map(save=><button key={String(save)} type="button" className="min-h-11 underline" disabled={busy} onClick={e=>void draft(e.currentTarget.form!,save)}>{save?(en?"Save draft":"حفظ مسودة"):(en?"Restore draft":"استرجاع المسودة")}</button>)}

@@ -78,7 +78,7 @@ export function IntroVideoField({ file, onChange, onPending }: {
         }} />
       {pending && <p role="status" className="text-sm">جاري التحقق من مدة الفيديو…</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      {file && <><IntroVideo file={file} /><Button type="button" variant="outline" className="justify-self-start" disabled={pending} onClick={() => { onChange(undefined); setError(""); }}>إزالة الفيديو</Button></>}
+      {file && <><p className="break-all text-sm">{file.name} · {file.type} · {Math.ceil(file.size/1024)} KB</p><IntroVideo file={file} /><Button type="button" variant="outline" className="justify-self-start" disabled={pending} onClick={() => { onChange(undefined); setError(""); }}>إزالة الفيديو</Button></>}
     </div>
   );
 }
