@@ -2,5 +2,5 @@ import { LiveOperationsSection } from "@/dashboards/shared/live-operations-secti
 import { AdminTeachersNav } from "@/features/teachers/admin-teachers-nav";
 
 export default function Page() {
-  return <LiveOperationsSection role="admin" section="finance"><AdminTeachersNav active="finance" /></LiveOperationsSection>;
+  return <LiveOperationsSection role="admin" section="finance"><AdminTeachersNav /></LiveOperationsSection>;
 }

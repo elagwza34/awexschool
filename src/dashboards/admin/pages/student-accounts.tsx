@@ -1,8 +1,7 @@
-import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import { WhatsAppPhone } from "@/shared/components/whatsapp-phone";
 import { redirect } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
+import { studentViews as tabs } from "@/features/auth/dashboard-sections";
 import { sessionClient } from "@/lib/supabase/server";
 import { AdminTeachersRoster } from "@/features/teachers/admin-teachers-roster";
 import { FamilyLinks } from "@/features/enrollments/family-links";
@@ -14,13 +13,6 @@ import { AdminRecords, AdminStatus } from "../components/admin-records";
 import { listWindow } from "../components/admin-list-query";
 import type { AdminModuleQuery } from "./admin-module";
 
-const tabs = {
-  accounts: "الحسابات",
-  registrations: "طلبات التسجيل",
-  changes: "طلبات تعديل البيانات",
-  guardians: "ربط أولياء الأمور",
-  closures: "طلبات إغلاق الحساب",
-};
 const statuses = { pending: "قيد المراجعة", approved: "مقبول", rejected: "مرفوض" };
 type View = keyof typeof tabs;
 type Entry = {
@@ -188,26 +180,11 @@ export async function StudentAccounts({ query }: { query: AdminModuleQuery }) {
   const rows = failed ? [] : result.rows;
   return (
     <div className="min-w-0 space-y-4">
-      <ScrollableTabs aria-label="أقسام الطلاب" className="flex gap-2">
-        {(Object.keys(tabs) as View[]).map((key) => (
-          <Link
-            key={key}
-            href={base + key}
-            aria-current={view === key ? "page" : undefined}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-semibold hover:bg-secondary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-white"
-          >
-            {tabs[key]}
-            {key !== "accounts" && (
-              <span
-                aria-label="قيد المراجعة"
-                className="rounded-full bg-white px-2 py-0.5 text-xs tabular-nums text-emerald-900 ring-1 ring-inset ring-emerald-100"
-              >
-                {failed ? "—" : (result.counts?.[key] ?? 0)}
-              </span>
-            )}
-          </Link>
-        ))}
-      </ScrollableTabs>
+      <details className="text-sm">
+        <summary className="cursor-pointer py-2">طلبات الطلاب قيد المراجعة</summary>
+        {(Object.keys(tabs) as View[]).filter(key=>key!=="accounts").map(key=>
+          <p key={key}>{tabs[key]} · {failed?"—":result.counts?.[key]??0}</p>)}
+      </details>
       {failed && <p role="alert">تعذّر تحميل طلبات الطلاب. أعد المحاولة.</p>}
       {view === "accounts" ? (
         <AdminTeachersRoster tab="student" query={query} />

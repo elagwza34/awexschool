@@ -432,8 +432,8 @@ try {
   await page.getByRole("heading", { name: "إدارة المستخدمين" }).waitFor();
   assert.equal(await page.getByRole("link", { name: "الطلبات", exact: true }).count(), 0);
   assert.equal(await page.locator("#videos").count(), 1);
-  await page.locator('main a[href="/admin/people?tab=teacher"]').first().click();
-  const teacherNav = page.getByRole("navigation", { name: "أقسام إدارة المدرسين" });
+  await page.locator('aside a[href="/admin/people?tab=teacher"]').first().click();
+  const teacherNav = page.locator('aside [role="group"][aria-label="المدرسون"]');
   assert.equal(await teacherNav.getByRole("link", { name: "الفيديوهات التعريفية" }).count(), 0);
   await teacherNav.getByRole("link", { name: "تعديلات الملف والتخصصات" }).click();
   await page.waitForURL("**/admin/people?tab=teacher&view=reviews");
@@ -468,7 +468,7 @@ try {
   await page.getByRole("button", { name: "إيقاف النشر" }).waitFor();
   assert.equal(item.state, "published");
   await page.goto(site + "/admin/people?tab=student", { waitUntil: "load" });
-  const nav = page.getByRole("navigation", { name: "أقسام الطلاب" });
+  const nav = page.locator('aside [role="group"][aria-label="الطلاب"]');
   await nav.waitFor();
   assert.equal(await nav.getByRole("link").count(), 5);
   const showDetails = page.locator("main").getByRole("button", { name: "عرض التفاصيل", exact: true });

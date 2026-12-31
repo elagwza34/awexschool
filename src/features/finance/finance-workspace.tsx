@@ -1,5 +1,4 @@
 import { FilterForm } from "@/shared/components/ui/responsive-filters";
-import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import {AdminRecords} from "@/dashboards/admin/components/admin-records";
 import {listWindow,anyText,isReference,type ListQuery} from "@/dashboards/admin/components/admin-list-query";
 import {PublishPlan,SubjectPlan,type Plan} from "./subject-plan";
@@ -26,7 +25,6 @@ import { FamilyCart } from "./family-cart";
 import { egpMinor } from "@/features/finance/money";
 import { financeReportRange, financeTransactionsCsv, type FinancePosting } from "@/features/finance/export";
 import { FilePayment, ReceiptDownload } from "@/features/finance/payment-form";
-import { cn } from "@/shared/utils/class-names";
 import Link from "next/link";
 
 type Catalog = {
@@ -49,13 +47,7 @@ const labels: Record<string, string> = {
 const button = "min-h-11 rounded-lg bg-primary px-4 text-primary-foreground";
 function status(key: string) { return labels[key] ?? key; }
 
-const tabs = [
-  { key: "overview", label: "نظرة عامة" },
-  { key: "orders", label: "طلبات اشتراكات" },
-  { key: "claims", label: "طلبات دفع" },
-  { key: "reports", label: "تقارير مالية" },
-  { key: "operations", label: "عمليات مباشرة" },
-];
+import { financeSections as tabs } from "@/features/auth/dashboard-sections";
 
 export async function FinanceWorkspace({ searchParams, embedded = false }: { searchParams?: Promise<ListQuery & { from?: string; until?: string; tab?: string; student?:string|string[] }>; embedded?: boolean }) {
   const [account, client, query] = await Promise.all([getAccount(), sessionClient(), searchParams ?? Promise.resolve({ from: undefined, until: undefined, tab: undefined, student:undefined })]);
@@ -187,13 +179,6 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
 
   const operations = staff ? financialOperations.filter(operation =>
     operation.name !== "finance_place_order" && operation.roles.some(role => roles.includes(role))) : [];
-  const allTabs = [
-    tabs[0],
-    ...(customer && !embedded ? [{ key: "orders", label: "طلبات اشتراكات" }] : []),
-    ...(staff ? [{ key: "claims", label: "طلبات دفع" }] : []),
-    ...(report ? [{ key: "reports", label: "تقارير مالية" }] : []),
-    ...(operations.length ? [{ key: "operations", label: "عمليات مباشرة" }] : []),
-  ];
 
   const Container = embedded ? "section" : "main";
   const Heading = embedded ? "h2" : "h1";
@@ -214,25 +199,9 @@ export async function FinanceWorkspace({ searchParams, embedded = false }: { sea
       )}
       {showReports && !range && <p role="alert">تعذر تحديد فترة التقرير. اختر تاريخ بداية ونهاية صحيحة.</p>}
 
-      <ScrollableTabs aria-label="أقسام التبويب" className="flex gap-2 overflow-x-auto border-b border-border">
-        {allTabs.map((t) => (
-          <Link
-            key={t.key}
-            href={embedded ? "#payments" : { pathname: "/finance", query: { tab: t.key, from: query.from, until: query.until } }}
-            aria-current={activeTab === t.key ? "page" : undefined}
-            className={cn(
-              "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-3 text-sm font-semibold transition-colors",
-              activeTab === t.key
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:bg-muted/50 hover:text-primary"
-            )}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </ScrollableTabs>
+      {!embedded&&<h2 className="font-bold">{tabs.find(t=>t.key===activeTab)?.label}</h2>}
       {/* Overview Tab */}
-      {(activeTab === "overview" || (!activeTab || allTabs.length === 0)) && (
+      {(activeTab === "overview") && (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {customer && (
             <>

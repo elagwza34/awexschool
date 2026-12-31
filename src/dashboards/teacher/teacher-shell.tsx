@@ -1,5 +1,6 @@
 "use client";
 
+import {DashboardNavigationItem} from "@/shared/components/layout/dashboard-navigation-item";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
@@ -36,7 +37,8 @@ export function AcademicShell({parent=false,teacherAccess,learner,student = fals
         <h2>{title}</h2>
         {navigation.slice(i*4,i*4+4).map(item=>{
           const Icon = icons[item.id];
-          return <Link key={item.id} href={href(item)} prefetch={applicantSection?false:undefined} aria-current={active===item?"page":undefined}><Icon size={20} aria-hidden/>{item.label}</Link>;
+          return <DashboardNavigationItem key={item.id} href={href(item)} label={item.label} active={active===item}
+            role={applicantSection?"applicant":parent?"parent":student?"student":"teacher"} icon={<Icon size={20} aria-hidden/>}/>;
         })}
       </section>)}
       {parent && teacherAccess && <section><h2>تبديل اللوحة</h2>

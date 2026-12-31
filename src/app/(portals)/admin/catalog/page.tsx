@@ -1,4 +1,4 @@
-import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
+import { tracks } from "@/features/auth/dashboard-sections";
 import {AdminRecords} from "@/dashboards/admin/components/admin-records";
 import {listWindow,anyText,type ListQuery} from "@/dashboards/admin/components/admin-list-query";
 import { TeacherReviews } from "@/features/teachers/teacher-reviews";
@@ -11,7 +11,6 @@ import { archiveCourse, reviewEnrollment, editCourse, deleteCourse } from "@/fea
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
 import { PublishedCourseCard } from "@/shared/components/published-course-card";
-import { cn } from "@/shared/utils/class-names";
 
 export default async function CatalogAdmin({ searchParams }: { searchParams: Promise<ListQuery & { notice?: string; published?: string; tab?: string; track?: string; course?: string; page?: string; edit?: string }> }) {
   const account = await getAccount();
@@ -108,20 +107,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
           )}
         </div>
       </div>
-      <ScrollableTabs aria-label="أقسام المقررات" className="flex gap-2 overflow-x-auto border-b">
-        {[
-          { href: "/admin/catalog", label: "المقررات", active: showCourses },
-          { href: "/admin/catalog?tab=review", label: "مقررات قيد المراجعة", active: showReview },
-          { href: "/admin/catalog?tab=archived", label: "مقررات مؤرشفة", active: showArchive },
-          { href: "/admin/catalog?tab=enrollments", label: "طلبات الالتحاق", active: showEnrollments },
-        ].map(({ href, label, active }) => (
-          <Link key={href} href={href} aria-current={active ? "page" : undefined}
-            className={cn("inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-3 text-sm font-semibold",
-              active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:bg-accent")}>
-            {label}
-          </Link>
-        ))}
-      </ScrollableTabs>
+
       {notice && notice !== "publish-failed" && <p role="status" className="rounded-lg bg-accent p-3">
         {notice === "reviewed" ? "تمت مراجعة الطلب." :
           notice === "identity-unresolved" ? "هوية الطالب في طلب الالتحاق القديم غير محسومة، ولا يمكن قبوله." :
@@ -136,16 +122,8 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
       </p>}
       {showCourses &&
         <section className="space-y-3" aria-labelledby="published-courses-title">
-          <h2 id="published-courses-title" className="text-lg font-bold">المقررات المنشورة</h2>
-          <ScrollableTabs aria-label="مسارات المقررات المنشورة" className="flex gap-2 border-b">
-            {([{ value: "arabic", label: "عربي" }, { value: "languages", label: "لغات" }] as const).map(({ value, label }) => (
-              <Link key={value} href={`/admin/catalog?track=${value}`} aria-current={activeTrack === value ? "page" : undefined}
-                className={cn("inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold",
-                  activeTrack === value ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:bg-accent")}>
-                {label}
-              </Link>
-            ))}
-          </ScrollableTabs>
+          <h2 id="published-courses-title" className="text-lg font-bold">المقررات المنشورة · {tracks.find(t=>t.key===activeTrack)?.label}</h2>
+
           {courses?.error ? <p role="alert">تعذّر تحميل المقررات المنشورة.</p> : <AdminRecords label="المقررات المنشورة" search="عنوان المقرر أو المدرس أو المادة" filters={stageFilters} clear={["course"]} total={courses?.count??null}
               columns={[{label:"المقرر",sort:"title"},{label:"الصف"},{label:"المسار"}]}
               rows={pageCourses.map(course=>({id:course.id,title:course.title,cells:[course.title,grades?.data?.find(g=>g.id===course.grade_id)?.name,course.track==="languages"?"لغات":"عربي"],

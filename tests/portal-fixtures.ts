@@ -1314,6 +1314,111 @@ for (const role of ["admin", "manager", "teacher", "student", "parent", "custome
 
 const tabWidths = [320,375,390,414,768,1024,1440,1920];
 
+
+const nestedDestinations = {
+  admin: ["/admin/people?tab=teacher&view=applications","/admin/people?tab=teacher&view=reviews","طلبات التقديم"],
+  manager: ["/exam-management?tab=reports","/exam-management?tab=overview","التقارير"],
+  teacher: ["/teacher/assignments#exams","/teacher/assignments#homework","الاختبارات"],
+  student: ["/student/courses?view=previous","/student/courses","السابقة"],
+  parent: ["/finance?tab=orders","/finance?tab=overview","طلبات اشتراكات"],
+  customer_service: ["/finance?tab=claims","/finance?tab=overview","طلبات دفع"],
+  support: ["/support/requests","/support/activity","طلبات دعم العملاء"],
+} as const;
+
+for(const role of Object.keys(nestedDestinations) as (keyof typeof nestedDestinations)[]){
+  test("nested navigation for "+role,async({page,baseURL})=>{
+    test.setTimeout(120000);
+    portal={role,active:true};
+    overviewFixture=role==="admin";
+    teachingFixture=role==="teacher";
+    const [start,target,label]=nestedDestinations[role];
+    try{
+      await signInFixture(page,baseURL!);
+      await page.goto(start);
+      await waitForDashboard(page);
+      const trigger=page.getByRole("button",{name:"فتح القائمة",exact:true});
+      const drawer=page.locator("dialog.dashboard-drawer");
+      const selected=page.locator("aside nav .nav-line a[aria-current=page]:visible,dialog[open] nav .nav-line a[aria-current=page]:visible");
+      for(const width of tabWidths){
+        await page.setViewportSize({width,height:820});
+        const mobile=width<1024;
+        if(mobile){await trigger.click();await settleDrawer(page)}
+        await expect(selected).toHaveText(label);
+        const nav=page.locator(mobile?"dialog.dashboard-drawer nav":"aside nav").first();
+        const toggle=role==="support"?nav.locator("summary").first():nav.locator(".nav-line[data-active] button").last();
+        await toggle.click();
+        await expect(selected).toHaveCount(0);
+        await expect(page).toHaveURL(start);
+        if(mobile)await expect(drawer).toBeVisible();
+        await toggle.click();
+        await expect(selected).toHaveText(label);
+        await selected.scrollIntoViewIfNeeded();
+        await expect(selected).toBeInViewport();
+        expect(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        if(width===375||width===1440){
+          await page.evaluate(()=>document.fonts.ready);
+          await page.screenshot({path:"docs/nested-navigation/"+role+"-"+width+".png",animations:"disabled"});
+        }
+        if(mobile){
+          if(width===390)await page.mouse.click(2,100);
+          else await page.keyboard.press("Escape");
+          await expect(drawer).toBeHidden();
+          await expect(trigger).toBeFocused();
+        }
+      }
+      await page.setViewportSize({width:375,height:820});
+      await trigger.click();
+      await drawer.locator('a[href="'+target+'"]').first().click();
+      await expect(drawer).toBeHidden();
+      await expect(page).toHaveURL(target);
+      await page.reload();
+      await waitForDashboard(page);
+      await page.setViewportSize({width:1440,height:820});
+      await expect(selected).toHaveAttribute("href",target);
+      await page.goBack();
+      await expect(page).toHaveURL(start);
+      await expect(selected).toHaveText(label);
+      await page.goForward();
+      await expect(page).toHaveURL(target);
+      await expect(selected).toHaveAttribute("href",target);
+    }finally{portal=undefined;overviewFixture=false;teachingFixture=false}
+  });
+}
+
+test("nested destinations follow existing admin links",async({page,baseURL})=>{
+  test.setTimeout(180000);
+  portal={role:"admin",active:true};
+  overviewFixture=true;
+  try{
+    await signInFixture(page,baseURL!);
+    await page.setViewportSize({width:1440,height:840});
+    await page.goto("/admin");
+    await waitForDashboard(page);
+    const rail=page.locator("aside nav").first();
+    const paths=await rail.locator(".nav-children a").evaluateAll(links=>links.map(a=>a.getAttribute("href")!));
+    expect(paths.length).toBeGreaterThanOrEqual(40);
+    for(const href of new Set(paths)){
+      const link=rail.locator('.nav-children a[href="'+href+'"]').first();
+      for(const toggle of await link.locator("xpath=ancestor::div[@data-branch]/div[contains(@class,'nav-line')]/button").all()){
+        if(await toggle.isVisible()&&await toggle.getAttribute("aria-expanded")==="false")await toggle.click();
+      }
+      await link.click({timeout:5000});
+      await expect(page).toHaveURL(href);
+      await waitForDashboard(page);
+      await expect(page.locator("main").first()).toBeVisible();
+      await expect(page.locator("main").first()).not.toHaveText("");
+      await expect(page.getByText("Application error",{exact:false})).toHaveCount(0);
+      await expect(rail.locator(".nav-line a[aria-current=page]"),href).toHaveCount(1);
+      const current=await rail.locator(".nav-line a[aria-current=page]").getAttribute("href");
+      await page.reload();
+      await waitForDashboard(page);
+      await expect(rail.locator(".nav-line a[aria-current=page]"),href).toHaveAttribute("href",current!);
+      await expect(page).toHaveURL(href);
+    }
+  }finally{portal=undefined;overviewFixture=false}
+});
+
 async function checkTabRows(page: import("@playwright/test").Page, route: string, labels: string[]) {
   if(labels.includes("حالة الطلب"))await page.setViewportSize({width:1440,height:850});
   for (const label of labels) await expect.soft(page.locator(`[data-scroll-tabs][aria-label="${label}"]:visible`).first(),route+" "+label).toBeVisible({timeout:3000});
@@ -1370,7 +1475,12 @@ for (const role of ["admin","manager","teacher","student","parent","customer_ser
         expect.soft(response?.status(),path).toBe(200);
         await waitForDashboard(page);
         await page.evaluate(() => document.fonts.ready);
-        await checkTabRows(page, path, labels);
+        const retained=labels.filter(label=>["مؤشرات الأداء","تصفية المحادثات","نطاق تاريخ الحضور","طريقة عرض الكالندر","أيام الحصص","أسئلة الاختبار","روابط Learner 1","حالة الطلب"].includes(label));
+        for(const label of labels.filter(label=>!retained.includes(label)))
+          await expect(page.locator('[data-scroll-tabs][aria-label="'+label+'"]')).toHaveCount(0);
+        if(retained.length&&retained[0]!=="حالة الطلب")await checkTabRows(page,path,retained);
+        if(labels.includes("حالة الطلب"))await expect(page.locator('[aria-label="حالة الطلب"]:visible')).toBeVisible();
+        if(labels.length>retained.length)await expect(page.locator("aside nav [aria-current=page]:visible")).toHaveCount(1);
       };
       if (role === "admin") {
         await visit("/admin","مؤشرات الأداء");
@@ -1399,7 +1509,7 @@ for (const role of ["admin","manager","teacher","student","parent","customer_ser
       if (role === "teacher") {
         await visit("/teacher/help","تصفية المحادثات");
         await visit("/teacher/assignments#exams","أقسام التكليفات");
-        await expect(page.locator('[href="#exams"]:visible')).toHaveAttribute("aria-current","location");
+        await expect(page.locator('aside [href$="#exams"]:visible')).toHaveAttribute("aria-current","page");
         await visit("/teacher/sessions","أيام الحصص");
         const last = page.locator("[data-scroll-tabs] a").last();
         await last.click();
@@ -1446,27 +1556,22 @@ for (const role of ["admin","manager","teacher","student","parent","customer_ser
   });
 }
 
-test("dashboard tabs keep RTL selection visible across history and resizing", async ({page, baseURL, browserName}) => {
+test("nested catalog keeps selection across history and resizing",async({page,baseURL})=>{
   portal = {role:"admin", active:true};
   overviewFixture = true;
   try {
-    await signInFixture(page, baseURL!);
-    await page.setViewportSize({width:320, height:740});
+    await signInFixture(page,baseURL!);
     await page.goto("/admin/catalog?tab=enrollments");
     await waitForDashboard(page);
-    const row = page.getByRole("navigation", {name:"أقسام المقررات"});
-    const selected = row.locator('[aria-current="page"]');
-    await expect(selected).toHaveText("طلبات الالتحاق");
-    await expect.poll(() => row.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
-    for (const width of [320,375,390,414,768,1024,1440,1920,320]) {
+    const selected=page.locator("aside nav .nav-line a[aria-current=page]:visible,dialog[open] nav .nav-line a[aria-current=page]:visible");
+    for(const width of tabWidths){
       await page.setViewportSize({width,height:740});
-      await expect(selected).toBeInViewport({ratio:0.98});
-      await expect(row).toHaveCSS("flex-wrap","nowrap");
-      expect(await row.evaluate(el => new Set([...el.children].map(item => item.getBoundingClientRect().top)).size)).toBe(1);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if(width<1024)await page.getByRole("button",{name:"فتح القائمة"}).click();
+      await expect(selected).toHaveText("طلبات الالتحاق");
+      await expect(selected).toBeInViewport();
+      if(width<1024)await page.keyboard.press("Escape");
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
-    if (process.env.NAV_CAPTURE === "1")
-      await page.screenshot({path:"docs/mobile-navigation/catalog.png", animations:"disabled"});
     const table = page.locator("#enrollment-requests table");
     await expect(table).toBeVisible();
     await table.getByRole("button", {name:/عرض التفاصيل/}).first().click();
@@ -1474,22 +1579,12 @@ test("dashboard tabs keep RTL selection visible across history and resizing", as
     await expect(details).toBeInViewport({ratio:0.99});
     await page.keyboard.press("Escape");
     await expect(details).toBeHidden();
-    if (browserName === "chromium") {
-      const client = await page.context().newCDPSession(page);
-      const box = (await row.boundingBox())!;
-      const y = box.y + box.height / 2;
-      await client.send("Input.dispatchTouchEvent", {type:"touchStart",touchPoints:[{x:265,y}]});
-      for (const x of [235,205,175,145,115,85,55])
-        await client.send("Input.dispatchTouchEvent", {type:"touchMove",touchPoints:[{x,y}]});
-      await client.send("Input.dispatchTouchEvent", {type:"touchEnd",touchPoints:[]});
-      await expect(row.getByRole("link").first()).toBeInViewport();
-      await client.detach();
-    }
-    await row.getByRole("link").first().press("Enter");
+    await page.locator('aside [data-branch="/admin/catalog"] .nav-children a').first().press("Enter");
     await expect(page).toHaveURL("/admin/catalog");
     await page.goBack();
     await expect(selected).toHaveText("طلبات الالتحاق");
-    await expect(selected).toBeInViewport({ratio:0.98});
+    await page.goForward();
+    await expect(selected).toHaveText("عربي");
   } finally { portal=undefined; overviewFixture=false; }
 });
 
@@ -2393,7 +2488,7 @@ for (const role of ["admin", "manager", "teacher", "parent", "student", "custome
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto("/finance");
       const financeCalls = () => [...new Set(rpcCalls.filter(name => name.startsWith("finance_")))].sort();
-      const tabs = page.getByRole("navigation", { name: "أقسام التبويب" });
+      const tabs = page.locator('dialog.dashboard-drawer [data-branch="/finance"] .nav-children');
       if (role === "support") {
         await expect(tabs).toHaveCount(0);
         expect(financeCalls()).toEqual([]);
@@ -2411,7 +2506,7 @@ for (const role of ["admin", "manager", "teacher", "parent", "student", "custome
         await expect(page.getByText(/0\.00 ج\.م/)).toHaveCount(0);
         return;
       }
-      await expect(tabs).toBeVisible();
+      if(role!=="student"){await page.getByRole("button",{name:"فتح القائمة"}).click();await expect(tabs).toBeVisible()}
       await expect(tabs.getByText("عمليات مباشرة")).toHaveCount(role === "admin" ? 1 : 0);
       await expect(tabs.getByText("تقارير مالية")).toHaveCount(["admin", "manager"].includes(role) ? 1 : 0);
       if (role === "parent" || role === "student") {
@@ -3137,7 +3232,7 @@ test("admin overview uses scoped totals, Cairo days, RTL tabs and the review que
     await expect(page.getByRole("tabpanel")).toContainText("١٢٢٫٤٥");
     expect(await page.getByRole("tabpanel").locator("circle").evaluateAll(nodes => nodes.map(n => Number(n.getAttribute("cy"))).every(y => y >= 0 && y <= 250) && nodes.length === 2)).toBe(true);
     await expect(page.getByRole("link",{name:"مراجعة المحتوى التعليمي"})).toHaveAttribute("href","/admin/catalog?tab=review");
-    await page.locator('a[href="/admin/catalog?tab=review"]').first().click();
+    await page.locator('main a[href="/admin/catalog?tab=review"]').first().click();
     await expect(page.getByRole("cell", {name:"Review 12", exact:true})).toBeVisible();
     await page.goto("/admin/catalog?tab=review&size=10");
     await waitForDashboard(page);
@@ -3883,16 +3978,16 @@ for (const width of [375, 768, 1440]) {
         name: "أقسام لوحة المدرس",
         exact: true,
       });
-      await expect(nav.getByRole("link")).toHaveCount(teacherSections.length);
+      await expect(nav.locator("section > [data-branch]")).toHaveCount(teacherSections.length);
       const active = nav.getByRole("link", {
         name: section.label,
         exact: true,
       });
-      await expect(active).toHaveAttribute("aria-current", "page");
+      await expect(active.locator("..")).toHaveAttribute("data-active","true");
       await active.scrollIntoViewIfNeeded();
       await expect(active).toBeInViewport();
       const positions = await nav
-        .getByRole("link")
+        .locator("section > [data-branch] > .nav-line > a")
         .evaluateAll((links) =>
           links.map((link) => link.getBoundingClientRect().top),
         );
@@ -4020,7 +4115,7 @@ for (const width of [375,768,1024,1440,1920]) {
         await expect(page.locator("header.dashboard-header")).toHaveCount(1);
         await expect(page.locator("header.dashboard-header")).not.toContainText("تسجيل الخروج");
         if(width<1024) await page.getByRole("button",{name:"فتح القائمة",exact:true}).click();
-        const links=nav.getByRole("link");
+        const links=nav.locator("section > [data-branch] > .nav-line > a");
         await expect(links).toHaveCount(12);
         expect(await links.evaluateAll(items=>items.map(item=>item.getAttribute("href")))).toEqual(sections);
         await expect(nav.locator('[aria-current="page"]')).toHaveAttribute("href",path);
@@ -4040,7 +4135,7 @@ test("admin must explicitly verify the combined receipt amount",async({page,base
   try {
     await signInFixture(page,baseURL!);
     await page.goto("/finance");
-    await page.getByRole("navigation",{name:"أقسام التبويب"}).getByText("طلبات دفع").click();
+    await page.locator('aside [data-branch="/finance"]').getByText("طلبات دفع").click();
     await page.getByRole("row").filter({hasText:"حجز العلوم والجبر"}).getByRole("button",{name:"عرض التفاصيل"}).click();
     const card=page.getByRole("dialog").getByRole("heading",{level:3,name:"حجز العلوم والجبر"}).locator("..");
     await expect(card).toContainText("3.00 EGP");

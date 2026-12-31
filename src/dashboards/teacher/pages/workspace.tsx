@@ -1,5 +1,5 @@
 import { FilterForm } from "@/shared/components/ui/responsive-filters";
-import { ScrollableTabs, SectionTabs } from "@/shared/components/ui/scrollable-tabs";
+import { ScrollableTabs } from "@/shared/components/ui/scrollable-tabs";
 import {HomeworkReview} from "@/features/assignments/homework-review";
 import {ReviewQueue} from "@/features/exams/review-queue";
 import {Revisions} from "@/features/assignments/revisions";
@@ -188,16 +188,13 @@ async function Academic({section,data:workspace,query}:{section:Section;data:Tea
   const scope=query.group?"&group="+data.groups[0].id:"";
   if(section==="assignments") return <>
     {context}
-    <SectionTabs label="أقسام التكليفات" className={action} links={[
-      { href: "#homework", label: "الواجبات" }, { href: "#exams", label: "الاختبارات" },
-    ]} />
     <ReviewQueue role="teacher"/>
     {query.assess==="1"?<TeacherAssessments query={query}/>:<Link prefetch={false} className={action} href={"/teacher/assignments?assess=1"+scope}>بنك الأسئلة وإعداد الاختبارات وتصحيحها</Link>}
     {query.result==="saved"&&<p role="status">تم نشر الواجب.</p>}
     {query.result==="reviewed"&&<p role="status">تم حفظ تعليق التصحيح.</p>}
     {query.result==="invalid"&&<p role="alert">تعذر الحفظ. راجع التكليف والموعد والحقول.</p>}
     <HomeworkReview/>
-    <section id="homework" className="ts-list">
+    <section id="homework" className="ts-list scroll-mt-24">
     {!!data.groups.length&&<form action={publishHomework} className={card}>
       {query.group&&<input type="hidden" name="contextGroup" value={query.group}/>}
       <h2 className="font-bold">واجب جديد</h2>
@@ -219,7 +216,7 @@ async function Academic({section,data:workspace,query}:{section:Section;data:Tea
     </article>)}
     </Records>
     </section>
-    <h2 id="exams" className="font-bold">الاختبارات المفتوحة والقادمة</h2>{!data.exams.length&&empty}
+    <h2 id="exams" className="scroll-mt-24 font-bold">الاختبارات المفتوحة والقادمة</h2>{!data.exams.length&&empty}
     <Records label="بحث في الاختبارات" labels={data.exams.map(t=>t.title+" "+t.service)}>
       {data.exams.map(t=><article className={card} key={t.id}>{t.title} · {t.service} · {timestamp(t.opens_at)} — {timestamp(t.closes_at)}</article>)}
     </Records>

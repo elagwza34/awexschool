@@ -12,7 +12,7 @@ import { adminNavigationDomains, adminRelatedSections, dashboardLinks, dashboard
 import { examDestination } from "@/features/exams/access";
 import { MessageShortcut } from "@/features/messaging/message-shortcut";
 import { reportingDashboardHref } from "@/features/reporting/activity";
-import { cn } from "@/shared/utils/class-names";
+import {DashboardNavigationItem} from "./dashboard-navigation-item";
 
 type NavigationLink = { href: string; label: string };
 
@@ -123,16 +123,19 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
   const sidebarNav = (mobile = false) => <nav aria-label={adminWorkspace && !mobile ? "أقسام الإدارة" : "أقسام لوحة التحكم"} className="space-y-4">
     {domains.map(({ label, links }, index) => {
       const Icon = adminWorkspace ? icons[index] : undefined;
+      const foldable=!adminWorkspace&&links.length>1;
+      const items=<div className="mr-3 space-y-0.5 pr-2">
+          {links.map(({href,label})=><DashboardNavigationItem key={href} href={href} label={label}
+            active={activeLink?.href===href} roles={roles} role={current.role}/>)}
+        </div>;
       return <section key={label} className="space-y-1.5">
-        {(adminWorkspace || links.length > 1) && <h2 className="flex items-center gap-2 border-b border-white/10 px-2 pb-2 text-sm font-bold text-[#a7d8c4]">
+        {adminWorkspace && <h2 className="flex items-center gap-2 border-b border-white/10 px-2 pb-2 text-sm font-bold text-[#a7d8c4]">
           {Icon && <Icon size={17} aria-hidden="true" />}{label}
         </h2>}
-        <div className="mr-3 space-y-0.5 pr-2">
-          {links.map(({ href, label }) => <Link key={href} href={href}
-            aria-current={activeLink?.href === href ? "page" : undefined}
-            className={cn("flex min-h-11 items-center rounded-md px-3 text-sm text-[#d7efe6] hover:bg-white/10 hover:text-white",
-              activeLink?.href === href && "bg-[#047857] font-bold text-white hover:bg-[#047857]")}>{label}</Link>)}
-        </div>
+        {foldable?<details key={pathname+search.toString()} open>
+          <summary className="min-h-11 cursor-pointer px-2 py-3 text-sm font-bold text-[#a7d8c4]">{label}</summary>
+          {items}
+        </details>:items}
       </section>;
     })}
   </nav>;
