@@ -124,29 +124,29 @@ export function LivePortalNavigation({ name, roles, accountRole, notifications, 
     {domains.map(({ label, links }, index) => {
       const Icon = adminWorkspace ? icons[index] : undefined;
       const foldable=!adminWorkspace&&links.length>1;
-      const items=<div className="mr-3 space-y-0.5 pr-2">
+      const items=<div className="space-y-0.5">
           {links.map(({href,label})=><DashboardNavigationItem key={href} href={href} label={label}
             active={activeLink?.href===href} roles={roles} role={current.role}/>)}
         </div>;
       return <section key={label} className="space-y-1.5">
-        {adminWorkspace && <h2 className="flex items-center gap-2 border-b border-white/10 px-2 pb-2 text-sm font-bold text-[#a7d8c4]">
+        {adminWorkspace && <h2 className="flex items-center gap-2 border-b border-border px-2 pb-2 text-sm font-bold text-muted-foreground">
           {Icon && <Icon size={17} aria-hidden="true" />}{label}
         </h2>}
         {foldable?<details key={pathname+search.toString()} open>
-          <summary className="min-h-11 cursor-pointer px-2 py-3 text-sm font-bold text-[#a7d8c4]">{label}</summary>
+          <summary className="min-h-11 cursor-pointer px-2 py-3 text-sm font-bold text-muted-foreground">{label}</summary>
           {items}
         </details>:items}
       </section>;
     })}
   </nav>;
-  const sidebar = <aside className="fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l border-[#0b3b2e] bg-gradient-to-b from-[#064e3b] to-[#053b2d] px-3 pb-3 [direction:ltr] print:hidden lg:flex">
-    <div className="mb-3 flex h-16 shrink-0 items-center justify-center border-b border-white/10"><div className="rounded-lg bg-white px-3"><DashboardBrand /></div></div>
+  const sidebar = <aside className="dashboard-rail fixed inset-y-0 right-0 z-40 hidden w-60 flex-col overflow-y-auto border-l border-border bg-white text-foreground px-3 pb-3 [direction:ltr] print:hidden lg:flex">
+    <div className="mb-3 flex h-16 shrink-0 items-center justify-center border-b border-border"><DashboardBrand /></div>
     <div dir="rtl">{sidebarNav()}</div>
   </aside>;
 
   const header = <DashboardHeader title={current.label} name={name} accountHref="/account"
     roleLabel={adminWorkspace ? "مدير النظام" : current.label.replace(/^لوحة /, "")}
-    navigation={sidebarNav(true)} drawerClassName="dark-rail" notifications={notifications}
+    navigation={<><div className="mb-3 flex h-16 items-center justify-center border-b border-border"><DashboardBrand /></div>{sidebarNav(true)}</>} drawerClassName="dashboard-rail" notifications={notifications}
     actions={adminWorkspace ? <AdminHeaderActions /> : undefined} />;
 
   if (adminWorkspace) {

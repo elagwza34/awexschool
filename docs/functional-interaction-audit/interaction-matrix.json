@@ -628,7 +628,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:73:17",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:78:17",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:74:17",
    "component": "CatalogAdmin",
    "tag": "form",
@@ -690,7 +690,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:75:81",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:80:81",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:76:81",
    "component": "CatalogAdmin",
    "tag": "input",
@@ -752,7 +752,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:76:76",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:81:76",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:77:76",
    "component": "CatalogAdmin",
    "tag": "textarea",
@@ -814,7 +814,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:77:92",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:82:92",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:78:92",
    "component": "CatalogAdmin",
    "tag": "input",
@@ -876,7 +876,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:81:21",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:86:21",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:82:21",
    "component": "CatalogAdmin",
    "tag": "select",
@@ -938,7 +938,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:88:21",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:93:21",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:89:21",
    "component": "CatalogAdmin",
    "tag": "select",
@@ -1000,7 +1000,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:95:21",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:100:21",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:96:21",
    "component": "CatalogAdmin",
    "tag": "select",
@@ -1062,7 +1062,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:102:21",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:107:21",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:103:21",
    "component": "CatalogAdmin",
    "tag": "DialogClose",
@@ -1124,7 +1124,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:102:42",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:107:42",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:103:42",
    "component": "CatalogAdmin",
    "tag": "Button",
@@ -1186,7 +1186,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:133:27",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:149:27",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:155:27",
    "component": "CatalogAdmin",
    "tag": "Link",
@@ -1260,7 +1260,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:137:29",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:153:29",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:159:29",
    "component": "CatalogAdmin",
    "tag": "DialogTrigger",
@@ -1321,7 +1321,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:138:31",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:154:31",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:160:31",
    "component": "CatalogAdmin",
    "tag": "Button",
@@ -1395,7 +1395,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:145:31",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:161:31",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:167:31",
    "component": "CatalogAdmin",
    "tag": "form",
@@ -1457,7 +1457,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:147:33",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:163:33",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:169:33",
    "component": "CatalogAdmin",
    "tag": "DialogClose",
@@ -1519,7 +1519,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:147:54",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:163:54",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:169:54",
    "component": "CatalogAdmin",
    "tag": "Button",
@@ -1581,7 +1581,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:152:29",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:168:29",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:174:29",
    "component": "CatalogAdmin",
    "tag": "DialogTrigger",
@@ -1642,7 +1642,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:153:31",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:169:31",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:175:31",
    "component": "CatalogAdmin",
    "tag": "Button",
@@ -1716,7 +1716,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:160:31",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:176:31",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:182:31",
    "component": "CatalogAdmin",
    "tag": "form",
@@ -1778,7 +1778,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:162:33",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:178:33",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:184:33",
    "component": "CatalogAdmin",
    "tag": "DialogClose",
@@ -1840,7 +1840,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:162:54",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:178:54",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:184:54",
    "component": "CatalogAdmin",
    "tag": "Button",
@@ -1902,7 +1902,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:194:38",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:210:38",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:216:38",
    "component": "CatalogAdmin",
    "tag": "Link",
@@ -1963,7 +1963,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:197:17",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:213:17",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:219:17",
    "component": "CatalogAdmin",
    "tag": "form",
@@ -2025,7 +2025,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:198:19",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:214:19",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:220:19",
    "component": "CatalogAdmin",
    "tag": "button",
@@ -2088,7 +2088,7 @@
    }
   },
   {
-   "id": "src/app/(portals)/admin/catalog/page.tsx:201:19",
+   "id": "src/app/(portals)/admin/catalog/page.tsx:217:19",
    "baseline": "src/app/(portals)/admin/catalog/page.tsx:223:19",
    "component": "CatalogAdmin",
    "tag": "button",
@@ -143513,18 +143513,69 @@
     "deployment": "No authenticated live test",
     "status": "NOT_TESTED"
    }
+  },
+  {
+   "id": "src/app/(portals)/admin/catalog/page.tsx:138:22",
+   "baseline": "src/app/(portals)/admin/catalog/page.tsx:138:22",
+   "component": "CatalogAdmin",
+   "tag": "Link",
+   "label": "مسارات المقررات المنشورة · عربي وإنجليزي",
+   "roles": [
+    "admin"
+   ],
+   "routes": [
+    "/admin/catalog"
+   ],
+   "observedRoles": [],
+   "observed": [],
+   "kind": "navigate",
+   "expected": "مسارات المقررات المنشورة · عربي وإنجليزي",
+   "permission": "Published course list, admin access",
+   "databaseEffect": "No mutation",
+   "handler": "{\"/admin/catalog?\"+params}",
+   "key": "LSI-1539",
+   "group": "A",
+   "phase1": "NOT_TESTED",
+   "status": "NOT_TESTED",
+   "observedResult": "Awaiting registry-specific evidence",
+   "contract": {
+    "signature": "Link|||{\"/admin/catalog?\"+params}||||",
+    "locator": "[data-interaction=\"LSI-1539\"]",
+    "fixture": "admin published catalog, two tracks",
+    "expectedRoute": "/admin/catalog?track=arabic or languages",
+    "reference": null
+   },
+   "evidence": {
+    "navigation": [],
+    "passedCases": [],
+    "events": [],
+    "actions": [],
+    "checks": [],
+    "responses": []
+   },
+   "phase1Result": "Awaiting registry-specific evidence",
+   "phase2": {
+    "roles": [],
+    "verifiedRoles": [],
+    "missingObservedRoles": [],
+    "cases": [],
+    "checks": [],
+    "source": null,
+    "deployment": "No authenticated live test",
+    "status": "NOT_TESTED"
+   }
   }
  ],
  "phase2": {
   "application": "809b7af507cd3844be6a8f95d2f87f8085a2deca",
   "summary": {
-   "total": 1527,
-   "applicable": 1522,
+   "total": 1528,
+   "applicable": 1523,
    "overall": {
     "PASS_LIVE": 0,
     "PASS_ISOLATED": 241,
     "PARTIAL": 230,
-    "NOT_TESTED": 1050,
+    "NOT_TESTED": 1051,
     "BLOCKED_EXTERNAL": 1,
     "NOT_APPLICABLE": 5,
     "FAIL": 0
@@ -143534,7 +143585,7 @@
      "PASS_LIVE": 0,
      "PASS_ISOLATED": 44,
      "PARTIAL": 10,
-     "NOT_TESTED": 101,
+     "NOT_TESTED": 102,
      "BLOCKED_EXTERNAL": 1,
      "NOT_APPLICABLE": 0,
      "FAIL": 0
@@ -143672,7 +143723,7 @@
     "PASS_LIVE": 0,
     "PASS_ISOLATED": 80,
     "PARTIAL": 362,
-    "NOT_TESTED": 1079,
+    "NOT_TESTED": 1080,
     "BLOCKED_EXTERNAL": 1,
     "NOT_APPLICABLE": 5,
     "FAIL": 0
@@ -143691,7 +143742,7 @@
      "PASS_LIVE": 0,
      "PASS_ISOLATED": 25,
      "PARTIAL": 4,
-     "NOT_TESTED": 1050,
+     "NOT_TESTED": 1051,
      "BLOCKED_EXTERNAL": 0,
      "NOT_APPLICABLE": 0,
      "FAIL": 0
@@ -144377,7 +144428,7 @@
      "deployment": "No authenticated live test",
      "status": "PASS_ISOLATED"
     },
-    "replacedBy": "LSI-1535",
+    "replacedBy": "LSI-1539",
     "section": "tracks"
    },
    {
